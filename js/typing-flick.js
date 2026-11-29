@@ -139,10 +139,6 @@ function showStartScreen() {
                  style="-webkit-appearance: auto; appearance: auto; width:1rem; height:1rem; cursor:pointer;">
           答えのかなを最初から表示する
         </label>
-        <p style="font-size:0.8rem; color:#888; margin:4px 0 0;">
-          ふだんは隠れています。詰まったら「ヒント」ボタン（Enterキー）で次の言葉が表示されます。<br>
-          ${HINT_MISS_LIMIT}回続けて間違えたときや、${HINT_IDLE_MS / 1000}秒入力が止まったときも1文字ずつ表示されます。
-        </p>
       </div>
 
       ${recordPanelHtml()}
@@ -163,14 +159,8 @@ function recordChip(s, color) {
 function recordPanelHtml() {
   const weak = songsWithStatus("weak");
   const learned = songsWithStatus("learned");
-  const note = `<p style="font-size:0.75rem; color:#999; margin:8px 0 0;">
-      記録はこのページを開いている間だけ残ります。再読み込みしたりページを閉じたりすると消えます。</p>`;
-
   if (weak.length === 0 && learned.length === 0) {
-    return `<div style="margin:24px auto 0; max-width:460px; text-align:center;">
-      <p style="font-size:0.85rem; color:#888; margin:0;">
-        ヒントを使ったり${HINT_MISS_LIMIT}回以上間違えたりした札は「苦手札」、すらすら打てた札は「覚えた札」として記録されます。
-      </p>${note}</div>`;
+    return '';
   }
 
   return `
@@ -191,7 +181,6 @@ function recordPanelHtml() {
         style="margin-top:10px; padding:4px 12px; font-size:0.8rem; border:1px solid #ccc; border-radius:6px; background:#fff; color:#666; cursor:pointer;">
         記録を消す
       </button>
-      ${note}
     </div>`;
 }
 
@@ -571,7 +560,7 @@ function showResults() {
     <div style="border:1px solid #e0d8c8; border-radius:8px; padding:10px 14px; margin:8px 0; background:#fdf8f2;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 6px; font-family:'Noto Sans JP',sans-serif;">
         <p style="color:#888; font-size:0.78rem; margin:0;">
-          第${i + 1}問 — ${q.timeTaken.toFixed(2)}秒 ／ ミス${q.missCount}回${q.hintUsed ? ' ／ ヒントあり' : ''}
+          第${i + 1}問 — ${q.timeTaken.toFixed(2)}秒${q.hintUsed ? ' ／ ヒントあり' : ''}
         </p>
         <span class="rec-wrap" data-id="${q.song.id}" style="white-space:nowrap;">${recordButtonsHtml(q.song.id)}</span>
       </div>

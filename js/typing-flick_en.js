@@ -146,10 +146,6 @@ function showStartScreen() {
                  style="-webkit-appearance: auto; appearance: auto; width:1rem; height:1rem; cursor:pointer;">
           Show the answer in kana from the start
         </label>
-        <p style="font-size:0.8rem; color:#888; margin:4px 0 0;">
-          The answer is hidden. If you get stuck, press the “Hint” button (or Enter) to reveal the next word.<br>
-          A letter is also revealed after ${HINT_MISS_LIMIT} misses in a row, or after ${HINT_IDLE_MS / 1000} seconds without input.
-        </p>
       </div>
 
       ${recordPanelHtml()}
@@ -170,14 +166,8 @@ function recordChip(s, color) {
 function recordPanelHtml() {
   const weak = songsWithStatus("weak");
   const learned = songsWithStatus("learned");
-  const note = `<p style="font-size:0.75rem; color:#999; margin:8px 0 0;">
-      Your record is kept only while this page is open. It is cleared when you reload or close the page.</p>`;
-
   if (weak.length === 0 && learned.length === 0) {
-    return `<div style="margin:24px auto 0; max-width:460px; text-align:center;">
-      <p style="font-size:0.85rem; color:#888; margin:0;">
-        Cards where you used a hint or missed ${HINT_MISS_LIMIT}+ times are recorded as “Needs Work”; cards you typed smoothly are recorded as “Learned”.
-      </p>${note}</div>`;
+    return '';
   }
 
   return `
@@ -198,7 +188,6 @@ function recordPanelHtml() {
         style="margin-top:10px; padding:4px 12px; font-size:0.8rem; border:1px solid #ccc; border-radius:6px; background:#fff; color:#666; cursor:pointer;">
         Clear Record
       </button>
-      ${note}
     </div>`;
 }
 
@@ -582,7 +571,7 @@ function showResults() {
     <div style="border:1px solid #e0d8c8; border-radius:8px; padding:10px 14px; margin:8px 0; background:#fdf8f2;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 6px; font-family:'Noto Sans JP',sans-serif;">
         <p style="color:#888; font-size:0.78rem; margin:0;">
-          Question ${i + 1} — ${q.timeTaken.toFixed(2)}s / ${q.missCount} miss${q.missCount === 1 ? '' : 'es'}${q.hintUsed ? ' / hint used' : ''}
+          Question ${i + 1} — ${q.timeTaken.toFixed(2)}s${q.hintUsed ? ' / hint used' : ''}
         </p>
         <span class="rec-wrap" data-id="${q.song.id}" style="white-space:nowrap;">${recordButtonsHtml(q.song.id)}</span>
       </div>
