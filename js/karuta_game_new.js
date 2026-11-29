@@ -167,6 +167,7 @@ let kimarijiMap          = {};   // number → kimariji string
 let hyakuninMap          = {};   // number → full hyakunin.json song object
 let kimarijiStats        = {};   // { 1:{correct,total}, 2:…, … }  — fault-free only
 let missedSongs          = [];   // cards where a fault was made
+let takenSongs           = [];   // cards taken without a fault (取れた札)
 let audioCache           = {};
 
 // --- Initialization ---
@@ -224,6 +225,7 @@ function setupGame(count) {
     audioCache          = {};
     kimarijiStats       = {};
     missedSongs         = [];
+    takenSongs          = [];
     currentSong         = null;
     hasFaultedOnCurrent = false;
 
@@ -246,6 +248,8 @@ function setupGame(count) {
         audio.load();
         audioCache[song.number] = audio;
     });
+
+    fitMojikan(container);
 
     if (window.innerWidth <= 600) {
         requestAnimationFrame(() => {
@@ -378,6 +382,7 @@ function cardClickHandler(song, element) {
             if (!kimarijiStats[kLen]) kimarijiStats[kLen] = { correct: 0, total: 0 };
             kimarijiStats[kLen].correct++;
             kimarijiStats[kLen].total++;
+            if (currentSong) takenSongs.push(resultCardData(currentSong));
         }
 
         // Correct animation: pop → sparkles → fade out
@@ -398,13 +403,7 @@ function cardClickHandler(song, element) {
 
         // Add to missed list only on the first fault for this card + record as incorrect in stats
         if (!hasFaultedOnCurrent && currentSong) {
-            const consoleParts = (currentSong.forConsole || '').split('\n');
-            missedSongs.push({
-                number   : currentSong.number,
-                torihuda : currentSong.torihuda || '',
-                uta      : consoleParts[0] || '',
-                kimariji : currentSong.kimariji || ''
-            });
+            missedSongs.push(resultCardData(currentSong));
             hasFaultedOnCurrent = true;
 
             // Increment total only (not correct) → recorded as incorrect in the chart
@@ -455,25 +454,28 @@ function finishGame() {
         resultText.appendChild(replayButton);
     }
 
-    // Inject missed cards section after resultText
-    if (missedSongs.length > 0) {
+    // 結果画面の札（お手つき札・取れた札）を resultText のあとに入れる
+    if (missedSongs.length > 0 || takenSongs.length > 0) {
         let missedSection = document.getElementById('karuta-missed-section');
         if (!missedSection) {
             missedSection = document.createElement('div');
             missedSection.id = 'karuta-missed-section';
             resultText.parentNode.insertBefore(missedSection, resultText.nextSibling);
         }
-        missedSection.innerHTML = `
-            <p class="missed-cards-heading" style="font-size:14px;font-weight:bold;color:#B82343;margin:24px 0 10px;text-align:center;">
-                ❌ お手つき札
+        const listStyle = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#f0ebe0;border-radius:8px;padding:10px;';
+        const block = (id, color, label, count) => count === 0 ? '' : `
+            <p class="missed-cards-heading" style="font-size:14px;font-weight:bold;color:${color};margin:24px 0 10px;text-align:center;">
+                ${label}（${count}枚）
             </p>
-            <div id="karuta-missed-list"
-                 style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
-                        background:#f0ebe0;border-radius:8px;padding:10px;"></div>
+            <div id="${id}" style="${listStyle}"></div>`;
+        missedSection.innerHTML =
+            block('karuta-missed-list', '#B82343', '❌ お手つき札', missedSongs.length) +
+            block('karuta-taken-list',  '#007e5e', '⭕ 取れた札',   takenSongs.length) + `
             <p style="font-size:11px;color:#999;text-align:center;margin-top:6px;">
                 タップで裏返すと和歌全体を確認できます
             </p>`;
-        showMissedCards(missedSongs);
+        showMissedCards(missedSongs, document.getElementById('karuta-missed-list'));
+        showMissedCards(takenSongs,  document.getElementById('karuta-taken-list'));
     }
 
     const finishAudio = new Audio('../sound/finish.m4a?v=20260527');
@@ -485,21 +487,72 @@ function finishGame() {
 
 // ─── Missed card flip display ─────────────────────────────────────────
 
+// ─── 6文字の行（21番「いてつるかな」= .mojikan）を5文字の行と同じ長さにそろえる ───
+// 字間を少しつめ、残りは平体（縦方向に縮める）で調整する。
+// 1文字目の上端と最後の文字の下端が、5文字の行とそろう。
+// 札の文字の大きさ・字間は画面幅で変わるので、札を作ったとき・画面幅が変わったときに計算しなおす。
+const MOJIKAN_REF_CHARS = 5;     // そろえる相手の行の文字数
+const MOJIKAN_MIN_SCALE = 0.92;  // 平体の下限（これより縮める分は字間をつめる）
+function fitMojikan(root) {
+    if (!root) return;
+    root.querySelectorAll('.mojikan').forEach(function (span) {
+        const n = [...span.textContent].length;
+        const ref = MOJIKAN_REF_CHARS;
+        if (n <= ref) return;
+        const cs = getComputedStyle(span.parentElement);
+        const F  = parseFloat(cs.fontSize);
+        const L  = parseFloat(cs.letterSpacing) || 0;   // 'normal' は 0
+        if (!F) return;
+        const target  = ref * F + (ref - 1) * L;         // 5文字の行の、1文字目の上端〜最後の文字の下端
+        const natural = n * F + (n - 1) * L;             // 同じ字間で6文字書いたときの長さ
+        const k  = Math.min(1, Math.max(MOJIKAN_MIN_SCALE, target / natural));
+        const ls = (target / k - n * F) / (n - 1);       // 平体をかけたあとで target になる字間
+        Object.assign(span.style, {
+            display        : 'inline-block',
+            whiteSpace     : 'nowrap',
+            letterSpacing  : (ls / F) + 'em',
+            // 行の長さ（札の中での上下の中央ぞろえ）は5文字の行と同じにする。はみ出した分は平体で縮んで収まる
+            height         : (ref * (F + L) / F) + 'em',
+            transform      : 'scaleY(' + k + ')',
+            transformOrigin: 'top'
+        });
+    });
+}
+let fitMojikanRaf = 0;
+window.addEventListener('resize', function () {
+    cancelAnimationFrame(fitMojikanRaf);
+    fitMojikanRaf = requestAnimationFrame(function () {
+        fitMojikan(document.getElementById('karuta_container'));
+    });
+});
+
 function fitTextToFace(textEl, faceEl, startPx, minPx) {
     let size = startPx;
     textEl.style.fontSize = size + 'px';
     requestAnimationFrame(function () {
+        fitMojikan(textEl);
         while (size > minPx &&
                (textEl.scrollHeight > faceEl.clientHeight - 10 ||
                 textEl.scrollWidth  > faceEl.clientWidth  - 10)) {
             size -= 0.5;
             textEl.style.fontSize = size + 'px';
         }
+        fitMojikan(textEl);
     });
 }
 
-function showMissedCards(songs) {
-    const list = document.getElementById('karuta-missed-list');
+// 結果画面の札に使う情報（hyakunin.json の歌から）
+function resultCardData(song) {
+    return {
+        number   : song.number,
+        torihuda : song.torihuda || '',
+        uta      : (song.forConsole || '').split('\n')[0] || '',
+        kimariji : song.kimariji || ''
+    };
+}
+
+// 結果画面の札（タップで裏返る）を list に並べる。お手つき札・取れた札の両方で使う
+function showMissedCards(songs, list) {
     if (!list || !songs || songs.length === 0) return;
 
     list.innerHTML = '';
