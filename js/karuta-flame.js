@@ -197,7 +197,7 @@
   const RESULT = {
     ja: {
       win: {
-        perfect: { easy: '全部取れた！', normal: '全部取れた！', hard: 'パーフェクト！', master: '鬼に完勝！' },
+        perfect: { easy: 'パーフェクト！', normal: 'パーフェクト！', hard: 'パーフェクト！', master: '鬼に完勝！' },
         comeback: { easy: '逆転！', normal: '逆転！', hard: '大逆転！', master: '大逆転！' },
         grit: { easy: '粘り勝ち！', normal: '粘り勝ち！', hard: '粘り勝ち！', master: '鬼退治！' },
         close: { easy: '粘り勝ち！', normal: '粘り勝ち！', hard: 'ギリギリ勝ち！', master: '鬼退治！' },
