@@ -16,8 +16,22 @@ let TOTAL_QUESTIONS = 10;
 let selectedColor = "すべて";
 let gameMode = "A"; // "A": 上の句→下の句  "B": 下の句→決まり字  "C": 下の句→上の句
 let songQueue = [];
-let hideTyping = false;
-let typingAreaHovered = false;
+let showRomaji = false; // true: 答えを最初から表示（既定は隠す）
+let reviewMode = false; // 苦手札だけの復習モード
+
+// ── 苦手札・覚えた札の記録 ─────────────────────────────────────
+// ページを開いている間だけメモリに保持する（localStorage 等には保存しない）。
+// 再読み込み・ページを閉じると消えるので、結果は次回に残らない。
+const cardRecords = new Map(); // id -> "weak" | "learned"
+
+// ── ヒント ──────────────────────────────────────────────────────
+const HINT_MISS_LIMIT = 3;   // 同じ位置でこの回数ミスしたら次の1文字を表示
+const HINT_IDLE_MS = 5000;   // この時間入力が止まったら次の1文字を表示
+let missCount = 0;     // この問題のミス総数
+let missAtPos = 0;     // 現在位置での連続ミス数
+let hintUsed = false;  // この問題でヒントを使ったか
+let hintEnd = 0;       // ここ（文字位置）までの答えを表示する
+let idleTimer = null;
 
 // HTMLタグを除去してプレーンなひらがなを取得
 function stripHtml(html) {
@@ -120,23 +134,119 @@ function showStartScreen() {
       </div>
 
       <div style="text-align:center; margin-top:24px;">
-        <label style="font-size:1.1rem; color:#666; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          <input type="checkbox" id="hide-typing-checkbox" ${hideTyping ? 'checked' : ''}
+        <label style="font-size:1rem; color:#666; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="show-romaji-checkbox" ${showRomaji ? 'checked' : ''}
                  style="-webkit-appearance: auto; appearance: auto; width:1rem; height:1rem; cursor:pointer;">
-          タイプする文字を隠す<br>（ホバー時は表示）
+          答えのかなを最初から表示する
         </label>
+        <p style="font-size:0.8rem; color:#888; margin:4px 0 0;">
+          ふだんは隠れています。詰まったら「ヒント」ボタン（Enterキー）で次の言葉が表示されます。<br>
+          ${HINT_MISS_LIMIT}回続けて間違えたときや、${HINT_IDLE_MS / 1000}秒入力が止まったときも1文字ずつ表示されます。
+        </p>
       </div>
+
+      ${recordPanelHtml()}
+    </div>`;
+}
+
+// ── 記録パネル（スタート画面） ──────────────────────────────────
+function songsWithStatus(status) {
+  return allSongs.filter(s => cardRecords.get(s.id) === status);
+}
+
+function recordChip(s, color) {
+  return `<span style="display:inline-block; margin:2px; padding:2px 8px; border-radius:12px;
+                       border:1px solid ${color}; color:${color}; font-size:0.8rem; background:#fff;">
+            ${s.id}. ${s.kimariji_head}</span>`;
+}
+
+function recordPanelHtml() {
+  const weak = songsWithStatus("weak");
+  const learned = songsWithStatus("learned");
+  const note = `<p style="font-size:0.75rem; color:#999; margin:8px 0 0;">
+      記録はこのページを開いている間だけ残ります。再読み込みしたりページを閉じたりすると消えます。</p>`;
+
+  if (weak.length === 0 && learned.length === 0) {
+    return `<div style="margin:24px auto 0; max-width:460px; text-align:center;">
+      <p style="font-size:0.85rem; color:#888; margin:0;">
+        ヒントを使ったり${HINT_MISS_LIMIT}回以上間違えたりした札は「苦手札」、すらすら打てた札は「覚えた札」として記録されます。
+      </p>${note}</div>`;
+  }
+
+  return `
+    <div style="margin:24px auto 0; max-width:460px; border:1px solid #e0d8c8; border-radius:8px; padding:12px 14px; background:#fdf8f2; text-align:center;">
+      <p style="margin:0 0 6px; font-weight:bold; color:#333;">今回の記録</p>
+      <p style="margin:0 0 4px; font-size:0.9rem; color:#B82343;">苦手札：${weak.length}首</p>
+      <div style="margin-bottom:8px;">${weak.map(s => recordChip(s, '#B82343')).join('')}</div>
+      <p style="margin:0 0 4px; font-size:0.9rem; color:#488056;">覚えた札：${learned.length}首</p>
+      <div style="margin-bottom:10px;">${learned.map(s => recordChip(s, '#488056')).join('')}</div>
+      <button class="review-start-btn" ${weak.length === 0 ? 'disabled' : ''}
+        style="padding:10px 18px; font-size:0.95rem; font-weight:bold; border:none; border-radius:8px;
+               cursor:${weak.length === 0 ? 'default' : 'pointer'};
+               background:${weak.length === 0 ? '#ddd' : '#B82343'}; color:#fff;">
+        苦手札だけ復習する（${weak.length}首）
+      </button>
+      <p style="font-size:0.75rem; color:#888; margin:6px 0 0;">上で選んだモードで出題します（色の選択は使いません）。</p>
+      <button class="record-reset-btn"
+        style="margin-top:10px; padding:4px 12px; font-size:0.8rem; border:1px solid #ccc; border-radius:6px; background:#fff; color:#666; cursor:pointer;">
+        記録を消す
+      </button>
+      ${note}
     </div>`;
 }
 
 // イベントリスナー
 document.addEventListener('change', (e) => {
-  if (e.target.id === 'hide-typing-checkbox') {
-    hideTyping = e.target.checked;
+  if (e.target.id === 'show-romaji-checkbox') {
+    showRomaji = e.target.checked;
   }
 });
 
+function startGame(queue) {
+  songQueue = queue;
+  TOTAL_QUESTIONS = queue.length;
+  solvedCount = 0;
+  completedQuestions = [];
+  nextQuestion();
+
+  const container = document.getElementById('quiz-container');
+  if (container) {
+    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 document.addEventListener('click', (e) => {
+  if (e.target.closest('.hint-btn')) {
+    showHint(true);
+    return;
+  }
+
+  const recBtn = e.target.closest('.rec-btn');
+  if (recBtn) {
+    const id = Number(recBtn.getAttribute('data-id'));
+    const status = recBtn.getAttribute('data-status');
+    if (cardRecords.get(id) === status) cardRecords.delete(id);
+    else cardRecords.set(id, status);
+    refreshRecordButtons(id);
+    return;
+  }
+
+  if (e.target.classList.contains('review-start-btn')) {
+    const weak = songsWithStatus("weak");
+    if (weak.length === 0) return;
+    reviewMode = true;
+    startGame(fyShuffle([...weak]));
+    return;
+  }
+
+  if (e.target.classList.contains('record-reset-btn')) {
+    if (confirm('苦手札・覚えた札の記録を消しますか？')) {
+      cardRecords.clear();
+      showStartScreen();
+    }
+    return;
+  }
+
   if (e.target.classList.contains('mode-select-btn')) {
     gameMode = e.target.getAttribute('data-mode');
     showStartScreen();
@@ -158,17 +268,9 @@ document.addEventListener('click', (e) => {
       return;
     }
 
-    const shuffled = fyShuffle([...filteredSongs]);
-    songQueue = shuffled.slice(0, TOTAL_QUESTIONS);
-
-    solvedCount = 0;
-    completedQuestions = [];
-    nextQuestion();
-
-    const container = document.getElementById('quiz-container');
-    if (container) {
-      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    // シャッフルして出題キューを作成（重複なし）
+    reviewMode = false;
+    startGame(fyShuffle([...filteredSongs]).slice(0, TOTAL_QUESTIONS));
   }
 });
 
@@ -217,11 +319,57 @@ function nextQuestion() {
   // 答えの先頭スペースをスキップ
   while (currentIdx < targetSong.answer.length && targetSong.answer[currentIdx] === ' ') currentIdx++;
 
+  missCount = 0;
+  missAtPos = 0;
+  hintUsed = false;
+  hintEnd = 0;
+
   gameActive = true;
   renderBoard();
   isPlaying = true;
   // モードBは問題表示時点からタイム計測、A/Cは最初のキー入力時から
   questionStartTime = gameMode === "B" ? Date.now() : null;
+  resetIdleTimer();
+}
+
+// ── ヒント ──────────────────────────────────────────────────────
+// 答えのかな文字列と現在位置（スペース込みの位置）
+function currentCandidate() {
+  return { str: targetSong.answer, idx: currentIdx };
+}
+
+function resetIdleTimer() {
+  clearTimeout(idleTimer);
+  idleTimer = null;
+  if (!isPlaying || showRomaji) return;
+  idleTimer = setTimeout(() => {
+    showHint(false);
+    resetIdleTimer(); // 止まったままなら、さらに1文字ずつ表示
+  }, HINT_IDLE_MS);
+}
+
+// wholeWord: true なら次の言葉（スペースまで）を、false なら次の1文字を表示
+function showHint(wholeWord) {
+  if (!isPlaying || showRomaji) return;
+  const { str, idx } = currentCandidate();
+  if (idx >= str.length) return;
+  let end = idx + 1;
+  // 決まり字（モードB）は短いので、ボタンでも1文字ずつ
+  if (gameMode === "B") wholeWord = false;
+  if (wholeWord) {
+    const sp = str.indexOf(' ', idx);
+    end = sp === -1 ? str.length : sp;
+  }
+  if (end <= hintEnd) {
+    if (!wholeWord) return;
+    // すでに次の言葉まで出ているときは、その次の言葉まで広げる
+    const sp = str.indexOf(' ', hintEnd + 1);
+    end = sp === -1 ? str.length : sp;
+    if (end <= hintEnd) return;
+  }
+  hintEnd = end;
+  hintUsed = true;
+  updateDisplay();
 }
 
 function renderBoard() {
@@ -240,7 +388,7 @@ function renderBoard() {
 
       <div id="card-display" style="border: 4px solid ${targetSong.cardColor}; padding: 10px; border-radius: 12px; display: inline-block; width: 90%; max-width: 350px; background: #fff; box-shadow: 0 10px 20px rgba(0,0,0,0.05); position:relative; z-index:1;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-          <p style="color:#888; font-size:0.8rem; margin:0;">第 ${solvedCount + 1} 問 / ${TOTAL_QUESTIONS}</p>
+          <p style="color:#888; font-size:0.8rem; margin:0;">${reviewMode ? '苦手札の復習　' : ''}第 ${solvedCount + 1} 問 / ${TOTAL_QUESTIONS}</p>
           <p style="color:${targetSong.cardColor}; font-size:0.75rem; margin:0; font-weight:bold;">${targetSong.displayLabel}</p>
         </div>
         <div style="font-size:1.4rem; font-family:'Kaisei HarunoUmi', serif; margin:6px 0 0; line-height:1.8; color: #333;">
@@ -255,7 +403,14 @@ function renderBoard() {
       <div id="input-ui" style="margin-top:15px; position:relative; z-index:1;">
         <div id="type-view" style="font-size: 1.5rem; letter-spacing: 0.1em; min-height:1.5em; word-break: break-all; overflow-wrap: break-word;"></div>
       </div>
-    </div>`;
+    </div>
+    ${showRomaji ? '' : `
+    <div id="hint-ui" style="text-align:center; margin-top:12px; font-family:'Noto Sans JP', sans-serif;">
+      <button class="hint-btn" type="button"
+        style="padding:6px 18px; font-size:0.9rem; border:1px solid #d4a017; border-radius:16px; background:#fffbea; color:#8a6d1c; cursor:pointer;">
+        ヒント（Enter）
+      </button>
+    </div>`}`;
 
   const input = document.getElementById('mobile-input');
   input.addEventListener('blur', () => {
@@ -266,11 +421,6 @@ function renderBoard() {
       }, 50);
     }
   });
-  if (hideTyping) {
-    typingAreaHovered = false;
-    input.addEventListener('mouseenter', () => { typingAreaHovered = true;  updateDisplay(); });
-    input.addEventListener('mouseleave', () => { typingAreaHovered = false; updateDisplay(); });
-  }
   input.focus();
   updateDisplay();
 }
@@ -282,6 +432,8 @@ function handleInput(char) {
   const targetKey = targetSong.answer[currentIdx];
 
   if (char === targetKey) {
+    missAtPos = 0;
+    resetIdleTimer();
     if (questionStartTime === null) questionStartTime = Date.now();
     currentIdx++;
     // 答えの途中のスペースをスキップ
@@ -291,11 +443,21 @@ function handleInput(char) {
         song: targetSong.song,
         timeTaken: (Date.now() - questionStartTime) / 1000,
         answer: targetSong.answer,
+        missCount,
+        hintUsed,
       });
+      // 答えを見ながら打った場合は覚えたかどうか判断できないので自動記録しない
+      if (!showRomaji) {
+        const weak = hintUsed || missCount >= HINT_MISS_LIMIT;
+        cardRecords.set(targetSong.song.id, weak ? "weak" : "learned");
+      }
       if (window.confetti) {
         confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
       }
       isPlaying = false;
+      clearTimeout(idleTimer);
+      const hintUi = document.getElementById('hint-ui');
+      if (hintUi) hintUi.style.visibility = 'hidden';
       solvedCount++;
       updateDisplay();
       document.getElementById('reveal-text').style.display = 'block';
@@ -308,11 +470,20 @@ function handleInput(char) {
     const area = document.getElementById('card-display');
     area.style.borderColor = "red";
     setTimeout(() => area.style.borderColor = targetSong.cardColor, 150);
+    missCount++;
+    missAtPos++;
+    if (missAtPos >= HINT_MISS_LIMIT) showHint(false);
   }
 }
 
 // PCキー
 window.addEventListener('keydown', (e) => {
+  // 変換確定の Enter（IME入力中）はヒントにしない
+  if (e.key === 'Enter' && isPlaying && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    showHint(true);
+    return;
+  }
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) handleInput(e.key);
 });
 
@@ -336,14 +507,18 @@ function updateDisplay() {
   const answer = targetSong.answer;
   const typed = answer.slice(0, currentIdx);
   const nextChar = currentIdx < answer.length ? answer[currentIdx] : '';
-  const rest = answer.slice(currentIdx + 1);
+  const hintTo = Math.max(hintEnd, currentIdx + 1);
+  const hinted = answer.slice(currentIdx + 1, hintTo); // ヒントで出した残り
+  const rest = answer.slice(hintTo);
 
-  const isHidden = hideTyping && !typingAreaHovered;
-  const dispNext = isHidden && nextChar ? '*' : nextChar;
-  const dispRest = isHidden ? rest.replace(/./g, '*') : rest;
+  // 隠すときは文字数だけ「*」で示す（空白はそのまま）
+  const mask = s => showRomaji ? s : s.replace(/[^ ]/g, '*');
+  const nextShown = showRomaji || hintEnd > currentIdx;
+  const dispNext = !nextChar ? '' : nextShown ? nextChar : '*';
+  const dispHinted = nextShown ? hinted : mask(hinted);
 
   tView.innerHTML = `
-    <span style="color:#488056;">${typed}</span><span style="color:#B82343; border-bottom:3px solid #B82343; font-size:3rem">${dispNext}</span><span style="color:#ccc;">${dispRest}</span>
+    <span style="color:#488056;">${typed}</span><span style="color:#B82343; border-bottom:3px solid #B82343; font-size:3rem">${dispNext}</span><span style="color:#d4a017;">${dispHinted}</span><span style="color:#ccc;">${mask(rest)}</span>
   `;
 }
 
@@ -352,6 +527,8 @@ function showResults() {
   isPlaying = false;
   gameActive = false;
   setPageHeaderVisible(false);
+  clearTimeout(idleTimer);
+  const weakCount = songsWithStatus("weak").length;
 
   function formatVerse(html) {
     return (html || '')
@@ -392,9 +569,12 @@ function showResults() {
 
   const cards = completedQuestions.map((q, i) => `
     <div style="border:1px solid #e0d8c8; border-radius:8px; padding:10px 14px; margin:8px 0; background:#fdf8f2;">
-      <p style="color:#888; font-size:0.78rem; margin:0 0 6px; font-family:'Noto Sans JP',sans-serif;">
-        第${i + 1}問 — ${q.timeTaken.toFixed(2)}秒
-      </p>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 6px; font-family:'Noto Sans JP',sans-serif;">
+        <p style="color:#888; font-size:0.78rem; margin:0;">
+          第${i + 1}問 — ${q.timeTaken.toFixed(2)}秒 ／ ミス${q.missCount}回${q.hintUsed ? ' ／ ヒントあり' : ''}
+        </p>
+        <span class="rec-wrap" data-id="${q.song.id}" style="white-space:nowrap;">${recordButtonsHtml(q.song.id)}</span>
+      </div>
       <div style="font-family:'Kaisei HarunoUmi',serif; font-size:0.95rem; line-height:1.9; color:#333;">
         ${formatVerse(q.song.kami_no_ku_kana || q.song.kami_no_ku)}
       </div>
@@ -433,6 +613,17 @@ function showResults() {
       <div style="text-align:center;">
         <div style="text-align:center;"><div id="replay-button"></div></div>
       </div>
+      <div style="text-align:center; margin:-8px 0 8px;">
+        <button class="review-start-btn" ${weakCount === 0 ? 'disabled' : ''}
+          style="padding:8px 16px; font-size:0.9rem; font-weight:bold; border:none; border-radius:8px;
+                 background:${weakCount === 0 ? '#ddd' : '#B82343'}; color:#fff; cursor:${weakCount === 0 ? 'default' : 'pointer'};">
+          苦手札だけ復習する（${weakCount}首）
+        </button>
+      </div>
+      <p style="text-align:center; font-size:0.75rem; color:#888; margin:0 0 8px;">
+        ${showRomaji ? 'かなを表示して打った札は自動では記録されません。' : 'ヒントを使ったか' + HINT_MISS_LIMIT + '回以上間違えた札を「苦手」、それ以外を「覚えた」として記録しました。'}
+        各札のボタンで変更できます。
+      </p>
       <div style="margin:16px auto 0; max-width:420px; padding:0 8px;">
         <p style="text-align:center; color:#666; font-size:0.8rem; margin:0 0 6px;">タイピング速度（KPM）</p>
         <div style="display:flex; align-items:flex-end; height:100px; border-bottom:1px solid #e0d0c0;">
@@ -447,7 +638,11 @@ function showResults() {
       </div>
     </div>`;
 
-  document.getElementById('replay-button').onclick = () => location.reload();
+  // 再読み込みすると記録が消えるので、スタート画面に戻るだけにする
+  document.getElementById('replay-button').onclick = () => {
+    showStartScreen();
+    window.scrollTo({ top: 0 });
+  };
   animateWpmChart(maxWpm);
 
   if (window.confetti) {
@@ -463,6 +658,31 @@ function showResults() {
       confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
     }, 250);
   }
+}
+
+// 結果画面の「苦手」「覚えた」切り替えボタン（押し直すと記録なしに戻る）
+function recordButtonsHtml(id) {
+  const status = cardRecords.get(id);
+  const btn = (s, label, color) => `
+    <button class="rec-btn" type="button" data-id="${id}" data-status="${s}"
+      style="padding:2px 10px; margin-left:4px; font-size:0.75rem; border-radius:12px; cursor:pointer;
+             border:1px solid ${color};
+             background:${status === s ? color : '#fff'};
+             color:${status === s ? '#fff' : color};">${label}</button>`;
+  return btn("weak", "苦手", "#B82343") + btn("learned", "覚えた", "#488056");
+}
+
+function refreshRecordButtons(id) {
+  document.querySelectorAll(`.rec-wrap[data-id="${id}"]`).forEach(w => {
+    w.innerHTML = recordButtonsHtml(id);
+  });
+  const weakCount = songsWithStatus("weak").length;
+  document.querySelectorAll('.review-start-btn').forEach(b => {
+    b.textContent = `苦手札だけ復習する（${weakCount}首）`;
+    b.disabled = weakCount === 0;
+    b.style.background = weakCount === 0 ? '#ddd' : '#B82343';
+    b.style.cursor = weakCount === 0 ? 'default' : 'pointer';
+  });
 }
 
 function animateWpmChart(maxWpm) {
