@@ -20,6 +20,24 @@ document.addEventListener('DOMContentLoaded', () => {
     // 現在再生中の項目を表す変数 currentTrackLi を停止して先頭のリスト項目を代入
     let currentTrackLi = tracks[0];
 
+    // ===== 音声の種類：朗読用（sound/N.m4a、NHKクリエイティブ・ライブラリー）／競技かるた用（sound/d_NNN.mp3、karuta-taisen.html と同じ音声） =====
+    // 選んだ種類はこの端末に覚えておく。ボタンが無いページ（ほかのプレーヤー）では何もしない
+    const VOICE_KEY = 'soundListVoice';
+    const voiceToggle = playList.querySelector('#voice-toggle');   // オン＝競技かるた用
+    const voiceCredit = playList.querySelector('.voice-credit');
+    tracks.forEach((li) => { li.dataset.no = trackNo(li.dataset.audioSrc); });
+    const voiceSrc = (no, voice) => voice === 'kyogi' ? `../sound/d_${String(no).padStart(3, '0')}.mp3?v=20260527` : `../sound/${no}.m4a`;
+    function setVoice(voice) {
+      if (!voiceToggle) return;
+      voiceToggle.checked = voice === 'kyogi';
+      tracks.forEach((li) => { li.dataset.audioSrc = voiceSrc(li.dataset.no, voice); });
+      if (voiceCredit) voiceCredit.textContent = voiceCredit.dataset[voice] || voiceCredit.textContent;
+      try { localStorage.setItem(VOICE_KEY, voice); } catch (e) { }
+    }
+    let savedVoice = 'roudoku';
+    try { if (localStorage.getItem(VOICE_KEY) === 'kyogi') savedVoice = 'kyogi'; } catch (e) { }
+    setVoice(savedVoice);
+
     // currentTrackLi の更新などを行う関数を実行して初期化
     updateTrack(currentTrackLi);
     //音声データを取得
@@ -38,6 +56,15 @@ document.addEventListener('DOMContentLoaded', () => {
     ctSpan.textContent = secToHMS(audio.currentTime);
     // 再生時間の長さを表示する要素を取得
     const durSpan = playList.querySelector('.time .duration');
+
+    // 音声の種類を切り替えたら、いまの歌をその音声に替える（再生中なら頭から再生し直す）
+    if (voiceToggle) voiceToggle.addEventListener('change', () => {
+      const wasPlaying = !audio.paused;
+      setVoice(voiceToggle.checked ? 'kyogi' : 'roudoku');
+      audio.pause();
+      audio.src = currentTrackLi.dataset.audioSrc;
+      if (wasPlaying) playAudio();
+    });
 
     // ループボタン
     const loopBtn = playList.querySelector('.loop');
@@ -223,8 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 歌番号の取得
     function displayAudioFileName(audioSrc) {
-      let fileName = audioSrc.split('/').pop();
-      fileName = fileName.slice(0, -4);
+      const fileName = trackNo(audioSrc);
 
       // 要素を取得
       const playingNumber = playList.querySelector('.playing-number');
@@ -359,6 +385,12 @@ document.addEventListener('DOMContentLoaded', () => {
       updateSlider(slider);
     });
   });
+
+  // 音声ファイルの URL から歌番号を取り出す（../sound/12.m4a・../sound/d_012.mp3?v=… → 12）
+  function trackNo(src) {
+    const m = String(src).split('?')[0].split('/').pop().match(/(\d+)\.\w+$/);
+    return m ? String(parseInt(m[1], 10)) : '';
+  }
 
   /**
   * 秒数を引数に受け取り hh:mm:ss に変換する関数（前述の例と同じ）
