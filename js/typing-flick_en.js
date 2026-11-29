@@ -616,7 +616,7 @@ function showResults() {
         </button>
       </div>
       <p style="text-align:center; font-size:0.75rem; color:#888; margin:0 0 8px;">
-        ${showRomaji ? 'Cards typed with the kana shown are not recorded automatically.' : 'Cards where you used a hint or missed ' + HINT_MISS_LIMIT + '+ times were marked “Needs Work”; the rest “Learned”.'}
+        ${showRomaji ? 'Cards typed with the kana shown are not recorded automatically.' : ''}
         Use the buttons on each card to change this.
       </p>
       <div style="margin:16px auto 0; max-width:420px; padding:0 8px;">

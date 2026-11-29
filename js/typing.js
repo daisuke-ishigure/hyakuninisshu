@@ -738,7 +738,7 @@ function showResults() {
         </button>
       </div>
       <p style="text-align:center; font-size:0.75rem; color:#888; margin:0 0 8px;">
-        ${showRomaji ? 'ローマ字を表示して打った札は自動では記録されません。' : 'ヒントを使ったか' + HINT_MISS_LIMIT + '回以上間違えた札を「苦手」、それ以外を「覚えた」として記録しました。'}
+        ${showRomaji ? 'ローマ字を表示して打った札は自動では記録されません。' : ''}
         各札のボタンで変更できます。
       </p>
       <div style="margin:16px auto 0; max-width:420px; padding:0 8px;">
