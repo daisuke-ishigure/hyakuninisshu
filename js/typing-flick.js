@@ -338,7 +338,8 @@ function resetIdleTimer() {
 }
 
 // wholeWord: true なら次の言葉（スペースまで）を、false なら次の1文字を表示
-function showHint(wholeWord) {
+// counts: false のとき（連続ミスによる自動ヒント）は苦手判定に数えない
+function showHint(wholeWord, counts = true) {
   if (!isPlaying || showRomaji) return;
   const { str, idx } = currentCandidate();
   if (idx >= str.length) return;
@@ -350,14 +351,18 @@ function showHint(wholeWord) {
     end = sp === -1 ? str.length : sp;
   }
   if (end <= hintEnd) {
-    if (!wholeWord) return;
+    if (!wholeWord) {
+      // 連続ミスのヒントで出ている文字を打てずに止まっている場合も苦手にする
+      if (counts) hintUsed = true;
+      return;
+    }
     // すでに次の言葉まで出ているときは、その次の言葉まで広げる
     const sp = str.indexOf(' ', hintEnd + 1);
     end = sp === -1 ? str.length : sp;
     if (end <= hintEnd) return;
   }
   hintEnd = end;
-  hintUsed = true;
+  if (counts) hintUsed = true;
   updateDisplay();
 }
 
@@ -437,7 +442,8 @@ function handleInput(char) {
       });
       // 答えを見ながら打った場合は覚えたかどうか判断できないので自動記録しない
       if (!showRomaji) {
-        const weak = hintUsed || missCount >= HINT_MISS_LIMIT;
+        // ヒントボタン（Enter）か、入力が止まったときのヒントが出た札だけ苦手にする
+        const weak = hintUsed;
         cardRecords.set(targetSong.song.id, weak ? "weak" : "learned");
       }
       if (window.confetti) {
@@ -461,7 +467,7 @@ function handleInput(char) {
     setTimeout(() => area.style.borderColor = targetSong.cardColor, 150);
     missCount++;
     missAtPos++;
-    if (missAtPos >= HINT_MISS_LIMIT) showHint(false);
+    if (missAtPos >= HINT_MISS_LIMIT) showHint(false, false);
   }
 }
 
