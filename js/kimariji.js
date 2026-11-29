@@ -371,17 +371,20 @@ function displayNextQuestion(selectedColor) {
 
     // 選択肢ボタン（アニメーション中も回答可能）
     const choicesContainer = document.getElementById('choices-container');
-    const borderColor = colorMap[selectedColor] || '#333';
+    // 色別の問題では札の枠を色ごとの色にする。全歌対象は karuta.html と同じ枠の色（kimariji.html の CSS）のまま
+    const borderColor = colorMap[selectedColor] || '';
+    if (borderColor) document.getElementById('question-card-el').style.borderColor = borderColor;  // 問題の札も同じ枠の色
     shuffledChoiceSongs.forEach(choiceSong => {
         const button = document.createElement('button');
         button.classList.add('kimariji-card');
-        button.style.borderColor = borderColor;
+        if (borderColor) button.style.borderColor = borderColor;
         button.disabled = false;
         const display = choiceSong.torihuda;
         button.innerHTML = `<p>${display}</p>`;
         button.addEventListener('click', (e) => handleAnswer(button, display, currentSong, selectedColor, e));
         choicesContainer.appendChild(button);
     });
+    fitMojikan(choicesContainer);
 
     // アニメーション完了コールバック（選択肢はすでに有効なのでスキップヒントを消すだけ）
     function enableChoices() {
@@ -890,14 +893,56 @@ function shuffleArray(array) {
 
 /* ─── 間違えた札フリップカード ─────────────────────────────────────── */
 
+// ─── 6文字の行（21番「いてつるかな」= .mojikan）を5文字の行と同じ長さにそろえる ───
+// （karuta_game_new.js と同じ処理）
+// 字間を少しつめ、残りは平体（縦方向に縮める）で調整する。
+// 1文字目の上端と最後の文字の下端が、5文字の行とそろう。
+// 札の文字の大きさ・字間は画面幅で変わるので、札を作ったとき・画面幅が変わったときに計算しなおす。
+const MOJIKAN_REF_CHARS = 5;     // そろえる相手の行の文字数
+const MOJIKAN_MIN_SCALE = 0.92;  // 平体の下限（これより縮める分は字間をつめる）
+function fitMojikan(root) {
+    if (!root) return;
+    root.querySelectorAll('.mojikan').forEach(function (span) {
+        const n = [...span.textContent].length;
+        const ref = MOJIKAN_REF_CHARS;
+        if (n <= ref) return;
+        const cs = getComputedStyle(span.parentElement);
+        const F  = parseFloat(cs.fontSize);
+        const L  = parseFloat(cs.letterSpacing) || 0;   // 'normal' は 0
+        if (!F) return;
+        const target  = ref * F + (ref - 1) * L;         // 5文字の行の、1文字目の上端〜最後の文字の下端
+        const natural = n * F + (n - 1) * L;             // 同じ字間で6文字書いたときの長さ
+        const k  = Math.min(1, Math.max(MOJIKAN_MIN_SCALE, target / natural));
+        const ls = (target / k - n * F) / (n - 1);       // 平体をかけたあとで target になる字間
+        Object.assign(span.style, {
+            display        : 'inline-block',
+            whiteSpace     : 'nowrap',
+            letterSpacing  : (ls / F) + 'em',
+            // 行の長さ（札の中での上下の中央ぞろえ）は5文字の行と同じにする。はみ出した分は平体で縮んで収まる
+            height         : (ref * (F + L) / F) + 'em',
+            transform      : 'scaleY(' + k + ')',
+            transformOrigin: 'top'
+        });
+    });
+}
+let fitMojikanRaf = 0;
+window.addEventListener('resize', function () {
+    cancelAnimationFrame(fitMojikanRaf);
+    fitMojikanRaf = requestAnimationFrame(function () {
+        fitMojikan(document.getElementById('choices-container'));
+    });
+});
+
 function fitTextToFace(textEl, faceEl, startPx, minPx) {
     let size = startPx;
     textEl.style.fontSize = size + 'px';
     requestAnimationFrame(function () {
+        fitMojikan(textEl);
         while (size > minPx && (textEl.scrollHeight > faceEl.clientHeight - 10 || textEl.scrollWidth > faceEl.clientWidth - 10)) {
             size -= 0.5;
             textEl.style.fontSize = size + 'px';
         }
+        fitMojikan(textEl);
     });
 }
 

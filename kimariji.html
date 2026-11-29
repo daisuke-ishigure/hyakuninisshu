@@ -294,6 +294,78 @@
     .kimariji-card p, .question-card, .question-card p, #message-container {
       font-family: "Noto Serif JP", serif;
     }
+
+    /* ── 取る札：karuta.html の札（.karuta_card）と同じ縦横比・デザイン・文字の高さにする ──
+       札の幅は画面幅ごとに kimariji.css のまま。高さは縦横比 0.7 で決める。
+       文字の大きさは札の高さに比例させ（cqh = 札の内側の高さの1%）、karuta.html と同じ比率にする：
+       文字の大きさ ≒ 札の高さの 11.8%、字間 ≒ 0.34em → 5文字の行の天地 ≒ 札の高さの 75%
+       （スマホ幅では karuta.html と同じく 11.5%・字間 0.55em → 天地 ≒ 83%）
+       6文字の行（21番「いてつるかな」）は js の fitMojikan() が5文字の行の長さにそろえる */
+    .kimariji-card {
+      box-sizing: border-box;
+      height: auto;
+      aspect-ratio: 0.7;
+      padding: 0;
+      border: 3px solid #007e5e; /* 色別の問題では js が色ごとの枠の色にする */
+      background: #fff url(../img/huda_karuta.webp);
+      letter-spacing: normal;
+      container-type: size;
+    }
+    .kimariji-card p {
+      font-family: "noto-serif-japanese", serif;
+      font-weight: 700;
+      font-size: 12.2cqh;
+      margin-top: 5.2cqh; /* karuta.html の札の上の余白（札の高さの約5%）と同じ。文字が少し下寄りになる */
+      letter-spacing: 0.34em;
+      line-height: 1.7;
+      white-space: nowrap;
+    }
+    @media (max-width: 500px) {
+      .kimariji-card p {
+        font-weight: 600;
+        font-size: 11.8cqh;
+        letter-spacing: 0.55em;
+        line-height: 1.6;
+      }
+    }
+    /* 問題の札の枠も取る札と同じにする（色別の問題では js が両方を色ごとの枠の色にする） */
+    .question-card {
+      border: 3px solid #007e5e;
+    }
+    @media (max-width: 400px) {
+      .kimariji-card,
+      .question-card {
+        border: 2px solid #4e3052;
+      }
+    }
+
+    /* ── 問題の札（上の句）も取る札と同じ大きさにする ──
+       幅は画面幅ごとに kimariji.css の .kimariji-card の幅と同じ値、高さは縦横比 0.7 で決める。
+       （kimariji.css で取る札の幅を変えたら、ここもそろえる）
+       上の句の文字は札の高さに比例させる。いちばん長い行（8文字：4・15・24番など）が収まる大きさ */
+    .question-card {
+      width: 205px;
+      height: auto;
+      aspect-ratio: 0.7;
+      container-type: size;
+    }
+    .question-card p {
+      font-size: 10.4cqh;
+      white-space: nowrap; /* 行の途中で折り返さない */
+    }
+    @media (max-width: 760px) {
+      .question-card { width: 185px; }
+    }
+    @media (max-width: 550px) {
+      .question-card { width: 126px; }
+    }
+    @media (max-width: 435px) {
+      .question-card { width: 105px; }
+      .question-card p { line-height: 1.8; }
+    }
+    @media (max-width: 360px) {
+      .question-card { width: 90px; }
+    }
   </style>
   <!-- ── ここまで ── -->
   <!-- Cloudflare Web Analytics -->
@@ -361,7 +433,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <!-- ▼ かるた共通モジュール -->
 <script src="js/firebase-karuta.js?20261122-01"></script>
-<script src="js/kimariji.js?20261104-03"></script>
+<script src="js/kimariji.js?20261129-02"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.3.2/dist/confetti.browser.min.js"></script>
 </body>
 
