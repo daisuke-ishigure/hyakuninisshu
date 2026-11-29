@@ -361,8 +361,19 @@
     } else if (shareBtn) shareBtn.style.display = 'none';
 
     // ===== ゲーム画面へ遷移（CPU） =====
+    // 遊んでいるモード（ロボットの強さ＋札の枚数）のバッジ。強さのバッジは karuta-taisen.html と同じ部品（js/karuta-analysis.js）
+    function modeBadgeHtml() {
+      const n = [6, 12, 24, 50][cardMode] || 50;
+      const cards = document.documentElement.lang === 'en' ? `${n} cards` : `${n}枚`;
+      const lv = window.KarutaAnalysis && window.KarutaAnalysis.modeBadge
+        ? window.KarutaAnalysis.modeBadge(cpuDifficulty, document.documentElement.lang === 'en' ? 'en' : 'ja') : '';
+      return `${lv}<span class="ci-mode-cards">${cards}</span>`;
+    }
+
     function startCpuGame() {
       document.querySelectorAll('.header, footer').forEach(el => el.style.display = 'none');
+      const modeEl = document.getElementById('ci_mode');
+      if (modeEl) { modeEl.innerHTML = modeBadgeHtml(); modeEl.style.display = ''; }
       document.querySelector('.section').style.display = 'none';
       setGameNoScroll(true);
       document.getElementById('room_setup').style.display = 'none';
@@ -2378,7 +2389,7 @@
       const myLeftEnd = Object.keys(cardFields).filter(k => cardFields[k] === 'mine' && !takenCards[k]).length;
       const isWin = _scheduledGameWin !== null ? _scheduledGameWin : myLeftEnd === 0;
       _scheduledGameWin = null;
-      ['ci_player_label', 'ci_my_bar', 'ci_my_count', 'ci_badge', 'ci_enemy_bar', 'ci_enemy_count', 'others_icons'].forEach(id => {
+      ['ci_mode', 'ci_player_label', 'ci_my_bar', 'ci_my_count', 'ci_badge', 'ci_enemy_bar', 'ci_enemy_count', 'others_icons'].forEach(id => {
         const el = document.getElementById(id); if (el) el.style.display = 'none';
       });
       const kamiEl = document.getElementById('kami_no_ku_display');
@@ -2426,6 +2437,7 @@
       lastGameWon = myRank === 1;
 
       document.getElementById('result_text').innerHTML =
+        `<div class="result-mode">${modeBadgeHtml()}</div>` +   // どのモードで遊んだか
         resultHeader +
         `<div style="font-size:1.1rem;line-height:1.6;">${rankListHtml}</div>`;
       document.getElementById('result_container').style.display = 'block';

@@ -15,13 +15,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="index, follow">
   <title>Competitive Karuta Game (with Penalty Cards) [Free] | Shigure no Hyakunin Isshu</title>
-  <meta name="description" content="A competitive karuta game based on the Ogura Hyakunin Isshu. Play free matches against a robot in your browser, with authentic rules including false starts and card sending. Play solo and start right away!">
+  <meta name="description" content="A free competitive karuta game based on the Ogura Hyakunin Isshu. Play a robot in your browser by authentic rules, including false starts and card sending.">
   <link rel="canonical" href="https://hyakuninisshu.com/karuta-taisen-pro_en.html">
   <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-taisen-pro.html">
   <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-taisen-pro_en.html">
   <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-taisen-pro.html">
   <meta property="og:title" content="Hyakunin Isshu Game | Competitive Karuta (Free, Robot Battle, Penalty Cards) | Shigure no Hyakunin Isshu">
-  <meta property="og:description" content="A competitive karuta game based on the Ogura Hyakunin Isshu. Play free matches against a robot in your browser, with authentic rules including false starts and card sending. Play solo and start right away!">
+  <meta property="og:description" content="A free competitive karuta game based on the Ogura Hyakunin Isshu. Play a robot in your browser by authentic rules, including false starts and card sending.">
   <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta-taisen-pro_en.html">
@@ -32,7 +32,7 @@
   <meta property="og:locale:alternate" content="ja_JP">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Competitive Karuta Game (with Penalty Cards) [Free] | Shigure no Hyakunin Isshu">
-  <meta name="twitter:description" content="A competitive karuta game based on the Ogura Hyakunin Isshu. Play free matches against a robot in your browser, with authentic rules including false starts and card sending. Play solo and start right away!">
+  <meta name="twitter:description" content="A free competitive karuta game based on the Ogura Hyakunin Isshu. Play a robot in your browser by authentic rules, including false starts and card sending.">
   <meta name="twitter:image" content="https://hyakuninisshu.com/img/ogp_okurihuda.webp">
 
   <script type="application/ld+json">
@@ -95,7 +95,7 @@
   <!-- 3D表示の札の文字（karuta-taisen-3d.html と同じ書体） -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="../css/karuta-taisen-pro-shared.css?20261128-01">
+  <link rel="stylesheet" href="../css/karuta-taisen-pro-shared.css?20261129-01">
   <style>
     #medetashi-overlay span {
       font-family: "Noto Serif JP", serif;
@@ -435,6 +435,7 @@
     </div>
 
     <div id="player_info">
+      <span id="ci_mode" style="display:none;"></span>
       <span id="ci_player_label" style="display:none;">You</span>
       <span id="my_id" style="display:none;"></span>
       <span id="ci_my_bar" class="ci-bar-span" style="display:none;"></span>
@@ -592,8 +593,9 @@
       rankingLoadErrorHtml: msg => `<div style="color:#e74c3c;text-align:center;padding:16px;">Failed to load ${msg}<br><small style="color:#aaa;">Check the browser console (F12) for errors</small></div>`,
     };
   </script>
+  <script src="../js/karuta-analysis.js?20261127-03"></script>
   <script src="../js/karuta-share.js?20261127-09"></script>
-  <script src="../js/karuta-taisen-pro-shared.js?20261127-03"></script>
+  <script src="../js/karuta-taisen-pro-shared.js?20261129-01"></script>
   <script type="module" src="../js/karuta-taisen-pro-3d.js?20261123-04"></script>
   <script type="module" src="../js/karuta-taisen-pro-module.js?20261022-01"></script>
 </body>

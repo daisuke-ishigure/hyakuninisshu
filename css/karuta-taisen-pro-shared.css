@@ -53,6 +53,46 @@ button {
   text-shadow: none;
 }
 
+/* 遊んでいるモード（ロボットの強さ＋札の枚数）。対戦中は枚数の行の左端、結果画面はいちばん上 */
+#ci_mode,
+.result-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-shadow: none;
+}
+
+.result-mode {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+/* スマホ縦（幅が狭い）：枚数の行に入りきらないので、モードは1段上に分ける */
+@media (max-width: 480px) {
+  #player_info {
+    flex-wrap: wrap;
+  }
+
+  #ci_mode {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}
+
+.ci-mode-cards {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1.5px solid #888;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #555;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 #player_info>span {
   white-space: nowrap;
 }
