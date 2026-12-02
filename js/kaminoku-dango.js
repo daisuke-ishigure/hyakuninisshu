@@ -326,9 +326,12 @@ async function requestOrientationPermission() {
 // 串（プレイヤー）が端へ張り付いて動かせなくなるため、画面の回転角で軸を選び直す。
 function getScreenTilt(e) {
   if (e.beta === null || e.gamma === null) return null;
+  // 回転角は window.orientation を優先する。iPad の Safari では screen.orientation.angle が
+  // 傾きセンサーの基準（縦向き）とずれた値になり、縦向き・横向きとも串が勝手に流れたため。
+  // window.orientation が無いブラウザだけ screen.orientation.angle を使う。
   let angle = 0;
-  if (screen.orientation && typeof screen.orientation.angle === 'number') angle = screen.orientation.angle;
-  else if (typeof window.orientation === 'number') angle = window.orientation;
+  if (typeof window.orientation === 'number') angle = window.orientation;
+  else if (screen.orientation && typeof screen.orientation.angle === 'number') angle = screen.orientation.angle;
   switch (((angle % 360) + 360) % 360) {
     case 90:  return e.beta;
     case 270: return -e.beta;
