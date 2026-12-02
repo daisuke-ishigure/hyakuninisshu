@@ -53,6 +53,7 @@ const state = {
   selectedChoiceIndex: 0,
   choiceMode: 'kimariji',
   tiltVelocity: 0,
+  tiltTarget: 0,
   orientationEnabled: false,
   pixiApp: null,
   running: false,
@@ -205,9 +206,11 @@ function startGame() {
 // ============================================================
 // ゲームループ
 // ============================================================
-function gameLoop() {
+// delta は PixiJS の ticker が渡す経過フレーム数（60fps で 1）。
+// 画面の更新回数が端末によって違っても、同じ傾きなら同じ速さで動くように掛ける
+function gameLoop(delta) {
   if (!state.running) return;
-  movePLayer();
+  movePLayer(delta);
   checkAlignment();
   updateTimer();
   checkGameOver();
@@ -381,14 +384,20 @@ function setupStars() {
 // ============================================================
 // 台座（プレイヤー）
 // ============================================================
-function movePLayer() {
+function movePLayer(delta = 1) {
   const ga = getGameArea();
   const max = ga.left + ga.width - PLAYER_W / 2;
   const min = ga.left + PLAYER_W / 2;
   let dx = 0;
   if (state.moveLeft)  dx -= PLAYER_SPEED;
   if (state.moveRight) dx += PLAYER_SPEED;
+  // 傾きから求めた速さ（tiltTarget）へ毎コマ少しずつ近づける。センサーの細かいぶれで
+  // 速さがガタつかず、センサーの値が届く回数が端末によって違っても同じ速さになる
+  const tt = state.tiltTarget || 0;
+  state.tiltVelocity = (Math.abs(tt) < 0.01 && Math.abs(state.tiltVelocity) < 0.05)
+    ? 0 : state.tiltVelocity + (tt - state.tiltVelocity) * 0.3;
   dx += state.tiltVelocity;
+  dx *= Math.min(3, delta || 1);
   if (dx !== 0) {
     state.playerX = Math.max(min, Math.min(max, state.playerX + dx));
     updatePlayerDOM();
@@ -1074,6 +1083,21 @@ async function requestOrientationPermission() {
 // 横向きで持つと gamma は「手前・奥への傾き」になってしまう。
 // タブレットを横向き・少し後ろに倒して持つと gamma が常に数十度になり、
 // 串（プレイヤー）が端へ張り付いて動かせなくなるため、画面の回転角で軸を選び直す。
+// 傾きの角度から移動速度（px/フレーム）を求める。
+// ・TILT_DEAD 未満は手ぶれとみなして止める
+// ・TILT_MAX で最高速（45°まで倒すと画面が見にくいので、ふだん傾ける範囲で最高速が出るようにする）
+// ・その間は曲線（TILT_CURVE 乗）で増やす。少し傾けたときはゆっくり動いて狙いを合わせやすく、
+//   大きく傾けるほどぐっと速くなるので、傾き加減で速さを調整していることが体感しやすい
+const TILT_DEAD = 2;
+const TILT_MAX = 25;
+const TILT_CURVE = 1.7;
+function tiltToVelocity(tilt, maxSpeed) {
+  const a = Math.abs(tilt);
+  if (a < TILT_DEAD) return 0;
+  const r = Math.min(1, (a - TILT_DEAD) / (TILT_MAX - TILT_DEAD));
+  return Math.sign(tilt) * Math.pow(r, TILT_CURVE) * maxSpeed;
+}
+
 function getScreenTilt(e) {
   if (e.beta === null || e.gamma === null) return null;
   // 回転角は window.orientation を優先する。iPad の Safari では screen.orientation.angle が
@@ -1094,10 +1118,7 @@ function activateOrientationSensor() {
   window.addEventListener('deviceorientation', e => {
     const tilt = getScreenTilt(e);
     if (!state.running || tilt === null) return;
-    if (Math.abs(tilt) < 3) { state.tiltVelocity = 0; return; }
-    // 3°〜45° で 0〜PLAYER_SPEED に線形スケール、45°超えは最大速度
-    const ratio = Math.min(1, (Math.abs(tilt) - 3) / 42);
-    state.tiltVelocity = Math.sign(tilt) * ratio * PLAYER_SPEED;
+    state.tiltTarget = tiltToVelocity(tilt, PLAYER_SPEED); // 実際の速さは移動処理で毎コマなめらかに近づける
   });
   state.orientationEnabled = true;
 }

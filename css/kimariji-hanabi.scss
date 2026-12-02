@@ -56,6 +56,10 @@ body.game-active {
 #game-section {
   position: relative;
   overflow: hidden;
+  /* 幅を明示する。style.css が幅750px以下で main に justify-items:center を指定しており、
+     最近の Chrome は display:block の main でもそれを当てはめるため、中身が絶対配置だけの
+     このセクションは幅0に縮み、台座が左端から動けなくなっていた */
+  width: 100%;
   height: calc(100dvh - var(--header-h) - var(--footer-h));
   min-height: 480px;
   background: #0d1b3e;
