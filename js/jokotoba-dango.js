@@ -225,12 +225,14 @@ function setupInput() {
     // （ジャイロのないタブレットなどで傾きの値が届かず、串を動かせなくなるため）
     moveKushiBy(dx);
   }, { passive: true });
+  // タップのたびに unlockSounds() を呼び、iOS で止まった音の再生（AudioContext）を戻す
   section.addEventListener('touchend', () => {
+    unlockSounds();
     if (!touchMoved) tryStab();
   });
 
   // PC: ドラッグでない単純クリックで刺す
-  section.addEventListener('click', () => tryStab());
+  section.addEventListener('click', () => { unlockSounds(); tryStab(); });
 }
 
 // ============================================================
@@ -999,33 +1001,70 @@ function spawnFirework(cx, cy, scale) {
 // ============================================================
 // サウンド
 // ============================================================
-// iOSなどスマホのブラウザは「ユーザー操作の瞬間から離れた再生」をブロックするため、
-// setTimeout/アニメーション完了後に鳴らす音（団子完成・クリア音）だけが無音になっていた。
-// 対策として、音源を使い回し（毎回 new Audio しない）、「はじめる」タップという
-// 確実なユーザー操作の中で一度再生してアンロックしておく。
-const SOUNDS = {
-  stab:  Object.assign(new Audio('sound/kozutsumi.mp3'), { volume: 0.4 }),
-  clear: Object.assign(new Audio('sound/hyoushigi.mp3'), { volume: 0.5 }),
-  poem:  Object.assign(new Audio('sound/wadaiko_kaka.mp3'), { volume: 0.5 }),
+// 効果音は Web Audio API で鳴らす（使えないブラウザだけ <audio> で鳴らす）。
+// 以前は <audio> 要素を使い回し、「はじめる」のタップで無音再生→停止してアンロックしていたが、
+// iPad などで音がときどき鳴らなかった。アンロックの完了が遅れると直後に鳴らした音まで止めたり、
+// ミュートのまま鳴らしたりするうえ、他の音や画面の切り替えで止まった再生を戻す処理もなかったため。
+// Web Audio は音源をメモリに展開しておき、毎回新しく再生するので、重なっても途切れず遅れも少ない。
+// iOS では AudioContext が止まる（suspended / interrupted）ことがあるので、タップのたびに resume() する。
+const SOUND_FILES = {
+  stab:  { src: 'sound/kozutsumi.mp3',     volume: 0.4 },
+  clear: { src: 'sound/hyoushigi.mp3',     volume: 0.5 },
+  poem:  { src: 'sound/wadaiko_kaka.mp3',  volume: 0.5 },
 };
+const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let audioUnlocked = false;
+const soundBuffers = {};
 
-function unlockSounds() {
-  Object.values(SOUNDS).forEach(audio => {
-    // muted で再生するので、pause() が間に合わず一瞬再生されても無音のまま
-    audio.muted = true;
-    audio.play().then(() => {
-      audio.pause();
-      audio.currentTime = 0;
-      audio.muted = false;
-    }).catch(() => {
-      audio.muted = false;
-    });
+// Web Audio は iPhone の消音モードで鳴らなくなるため、<audio> と同じく鳴るようにする（Safari 16.4+）
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 未対応 */ }
+
+function loadSounds() {
+  if (!AudioCtxClass) return;
+  try { audioCtx = new AudioCtxClass(); } catch (e) { audioCtx = null; return; }
+  Object.entries(SOUND_FILES).forEach(([key, { src }]) => {
+    fetch(src)
+      .then(res => res.arrayBuffer())
+      // 古い Safari は Promise 版の decodeAudioData に対応していないのでコールバック形式で呼ぶ
+      .then(data => new Promise((resolve, reject) => audioCtx.decodeAudioData(data, resolve, reject)))
+      .then(buffer => { soundBuffers[key] = buffer; })
+      .catch(() => { /* 読み込めなかった音は <audio> で鳴らす */ });
   });
+}
+loadSounds();
+
+// ユーザー操作（「はじめる」や札を刺すタップ）の中で呼び、音を鳴らせる状態にする
+function unlockSounds() {
+  if (!audioCtx) return;
+  if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+  if (!audioUnlocked) {
+    // 古い iOS は、ユーザー操作の中で一度何か再生しないと音が出ないため、無音を1回鳴らす
+    const silent = audioCtx.createBufferSource();
+    silent.buffer = audioCtx.createBuffer(1, 1, 22050);
+    silent.connect(audioCtx.destination);
+    silent.start(0);
+    audioUnlocked = true;
+  }
 }
 
 function playSound(key) {
-  const audio = SOUNDS[key];
-  audio.currentTime = 0;
+  const { src, volume } = SOUND_FILES[key];
+  const buffer = soundBuffers[key];
+  if (audioCtx && buffer) {
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    const source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    const gain = audioCtx.createGain();
+    gain.gain.value = volume;
+    source.connect(gain);
+    gain.connect(audioCtx.destination);
+    source.start(0);
+    return;
+  }
+  // Web Audio が使えない／まだ読み込み中のとき。毎回新しい <audio> で鳴らす
+  const audio = new Audio(src);
+  audio.volume = volume;
   audio.play().catch(() => {});
 }
 
