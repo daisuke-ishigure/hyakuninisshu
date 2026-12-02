@@ -848,3 +848,16 @@ canvas {
   }
   body:has(#game-section:not(.hidden)).has-sp-appbar .back-to-top { bottom: 0.85rem; }
 }
+
+// 操作説明：画面の幅ではなく「タッチ操作の端末か」で切り替える。
+// （.pc / .sp は幅で切り替えるため、幅の広いタブレットにパソコン用の説明が出てしまう）
+.touch-only { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .mouse-only { display: none; }
+  span.touch-only { display: inline; }
+  div.touch-only { display: block; }
+}
+
+.how-to-box .how-line { margin: 0 0 4px; }
+.how-to-box .how-line .key { margin-right: 4px; }
+.how-to-box .how-note { margin: 6px 0 0; font-size: 11px; color: #777; }

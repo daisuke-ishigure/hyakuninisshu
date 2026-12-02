@@ -232,7 +232,9 @@ function setupInput() {
     const dx = e.touches[0].clientX - touchX;
     if (Math.abs(dx) > 4) touchMoved = true;
     touchX = e.touches[0].clientX;
-    if (!state.orientationEnabled) moveKushiBy(dx);
+    // 傾き操作が有効でも、指のドラッグで動かせるようにする
+    // （ジャイロのないタブレットなどで傾きの値が届かず、串を動かせなくなるため）
+    moveKushiBy(dx);
   }, { passive: true });
   section.addEventListener('touchend', () => {
     if (!touchMoved) tryStab();
@@ -317,11 +319,29 @@ async function requestOrientationPermission() {
   }
 }
 
+// 画面の向き（縦・横）に合わせて「画面から見た左右の傾き」を返す。
+// deviceorientation の gamma は端末本来の向き（iPad・スマホは縦）を基準にした値なので、
+// 横向きで持つと gamma は「手前・奥への傾き」になってしまう。
+// タブレットを横向き・少し後ろに倒して持つと gamma が常に数十度になり、
+// 串（プレイヤー）が端へ張り付いて動かせなくなるため、画面の回転角で軸を選び直す。
+function getScreenTilt(e) {
+  if (e.beta === null || e.gamma === null) return null;
+  let angle = 0;
+  if (screen.orientation && typeof screen.orientation.angle === 'number') angle = screen.orientation.angle;
+  else if (typeof window.orientation === 'number') angle = window.orientation;
+  switch (((angle % 360) + 360) % 360) {
+    case 90:  return e.beta;
+    case 270: return -e.beta;
+    case 180: return -e.gamma;
+    default:  return e.gamma;
+  }
+}
+
 function activateOrientationSensor() {
   if (state.orientationEnabled) return; // リプレイのたびにリスナーが重複登録されるのを防ぐ
   window.addEventListener('deviceorientation', e => {
-    if (!state.running || e.gamma === null) return;
-    const tilt = e.gamma;
+    const tilt = getScreenTilt(e);
+    if (!state.running || tilt === null) return;
     if (Math.abs(tilt) < 3) { state.tiltVelocity = 0; return; }
     // 3°〜45° で 0〜KUSHI_SPEED に線形スケール、45°超えは最大速度
     const ratio = Math.min(1, (Math.abs(tilt) - 3) / 42);

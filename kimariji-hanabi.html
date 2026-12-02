@@ -117,7 +117,7 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
-  <link rel="stylesheet" href="css/kimariji-hanabi.css?09">
+  <link rel="stylesheet" href="css/kimariji-hanabi.css?20261202-01">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
@@ -163,22 +163,26 @@
           </div>
 
           <ul class="rules-list">
-            <li>落ちてくる札の下の句を読んで台座を合わせ、<span class="sp">タップ</span><span class="pc">上矢印キー</span>でロックします。</li>
+            <li>落ちてくる札の下の句を読んで台座を合わせ、<span class="touch-only">台座をタップして</span><span class="mouse-only">上矢印キーで</span>ロックします。</li>
             <li>正しい決まり字を選びます。正解したら花火が打ち上がります。</li>
             <li>10回正解すると、夜空は美しい花火で埋め尽くされます。</li>
             <li>札が赤いラインに触れるとゲーム終了です。</li>
           </ul>
 
           <div class="how-to-box">
-            <h2 class="was-h3">パソコンでの操作：</h2>
-            <div><span class="key">← →</span> 台座を動かす &ensp;<span class="key">↑</span> / <span class="key">Space</span>
-              選択肢を表示</div>
-            <div><span class="key">↑ ↓</span> 選択肢を選ぶ &ensp;<span class="key">Enter</span> 決定</div>
-          </div>
-          <div class="how-to-box">
-            <h2 class="was-h3">スマホでの操作：</h2>
-            <div><span class="key">スマホを傾けて</span> で移動 &ensp;<span class="key">台座タップ</span> で選択肢を表示</div>
-            <div><span class="key">選択肢をタップ</span> で選ぶ</div>
+            <h2 class="was-h3">操作：</h2>
+            <div class="mouse-only">
+              <div><span class="key">← →</span> 台座を動かす &ensp;<span class="key">↑</span> / <span class="key">Space</span>
+                選択肢を表示</div>
+              <div><span class="key">↑ ↓</span> 選択肢を選ぶ &ensp;<span class="key">Enter</span> 決定</div>
+            </div>
+            <div class="touch-only">
+              <p class="how-line"><span class="key">左右に傾ける</span> 傾けた方へ台座が動きます（大きく傾けるほど速く動きます）</p>
+              <p class="how-line"><span class="key">指でなぞる</span> 台座を動かすこともできます</p>
+              <p class="how-line"><span class="key">台座をタップ</span> 選択肢を表示</p>
+              <p class="how-line"><span class="key">選択肢をタップ</span> 決定</p>
+              <p class="how-note">※iPhone・iPadでは「はじめる」を押すと、傾きセンサーを使ってよいか確認する画面が出ます。「許可」を選んでください。</p>
+            </div>
           </div>
 
           <div class="color-section">
@@ -282,7 +286,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
-  <script src="js/kimariji-hanabi.js?20261024-03"></script>
+  <script src="js/kimariji-hanabi.js?20261202-01"></script>
 </body>
 
 </html>

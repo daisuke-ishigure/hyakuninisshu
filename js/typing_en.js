@@ -609,6 +609,9 @@ window.addEventListener('keydown', (e) => {
     showHint(true);
     return;
   }
+  // 入力欄（#mobile-input）に文字が入るキーは、下の input イベントで判定する。
+  // ここでも判定すると1回のキー入力が2回数えられ、2回目が次の文字と比べられてミスになる
+  if (e.target && e.target.id === 'mobile-input') return;
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) handleInput(e.key);
 });
 

@@ -242,6 +242,36 @@ canvas {
   white-space: nowrap;
 }
 
+/* 操作説明：画面の幅ではなく「タッチ操作の端末か」で切り替える。
+   （幅で切り替えると、幅の広いタブレットにパソコン用の説明が出てしまうため） */
+.how-to-box .how-touch {
+  display: none;
+}
+
+.how-to-box .how-line {
+  margin: 0 0 4px;
+}
+
+.how-to-box .how-line .key {
+  margin-right: 4px;
+}
+
+.how-to-box .how-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #777;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .how-to-box .how-pc {
+    display: none;
+  }
+  .how-to-box .how-touch {
+    display: block;
+  }
+}
+
+
 /* ============================================================
    難易度セレクター
    ============================================================ */
