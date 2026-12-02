@@ -115,6 +115,29 @@ function initAudio() {
   noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.4, actx.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  loadTakeSounds();
+}
+
+// 札を取る音：karuta-taisen-pro と同じ音声を使い、取った人で分ける（自分＝tap.mp3、相手＝robot.mp3）。
+// ロボット対戦のロボットも、オンライン対戦の相手も 'cpu' として扱う。
+const TAKE_SOUNDS = { me: '/sound/tap.mp3?v=20260527', cpu: '/sound/robot.mp3?v=20260527' };
+const takeBufs = {};
+function loadTakeSounds() {
+  Object.entries(TAKE_SOUNDS).forEach(([who, url]) => {
+    if (takeBufs[who]) return;
+    fetch(url)
+      .then(r => r.arrayBuffer())
+      // 古い Safari は Promise 版の decodeAudioData に対応していないのでコールバック形式で呼ぶ
+      .then(data => new Promise((resolve, reject) => actx.decodeAudioData(data, resolve, reject)))
+      .then(buf => { takeBufs[who] = buf; })
+      .catch(() => { });
+  });
+}
+function sfxTake(by, k) {
+  const buf = takeBufs[by === 'me' ? 'me' : 'cpu'];
+  if (!actx || actx.state !== 'running' || !buf) { sfxHit(k); return; }   // 読み込みが間に合わないときは払いの音
+  const src = actx.createBufferSource(); src.buffer = buf;
+  src.connect(actx.destination); src.start(0);
 }
 function noise(vol, dur, freq, q) {
   if (!actx || actx.state !== 'running') return;
@@ -450,7 +473,7 @@ function strike(c, hitX, hitZ, vx, vz, curve, by, force = false) {
     }
   }
 
-  sfxHit(k);
+  if (correct) sfxTake(by, k); else sfxHit(k);                         // 取った札は取った人の音、それ以外は払いの音
   if (shakeOn) shake = Math.max(shake, k * k * SHAKE_MAX);                     // 画面のゆれ（以前の 0.9 の5倍。払いが強いほど大きい）
   // 振動：ゆれがあるときはゆれに合わせて（ロボットの払いも）、ないときは自分の払いだけ短く
   if (!(shakeOn && vibrateShake(shake)) && by === 'me' && navigator.vibrate) navigator.vibrate(Math.round(8 + 28 * k));
