@@ -240,6 +240,103 @@ function setupFudaShowButton() {
 }
 
 // ============================================================
+// 傾きでねらう（スマホ・タブレット）
+// ------------------------------------------------------------
+// 端末を左右に傾けると弓の向きが変わり、画面のどこをタップしても今の向きで射る。
+// 開始画面の「ねらい方」で「タッチ」（タップした所へ射る）に切り替えられる（端末に保存）。
+// iPhone/iPad は「はじめる」を押したときに傾きセンサーの許可を求める。
+// 許可されなかったときや、傾きが取れない端末では、自動でタッチのねらい方に戻る。
+// ============================================================
+const AIM_MODE_KEY = 'kimariji-yumiya-aim';
+const TILT_GAIN = 2;        // 端末の傾き1度で、弓を何度回すか（40度傾けると端の80度）
+const TILT_SMOOTH = 12;     // 弓が傾きに追いつく速さ（大きいほどすばやく、小さいほどなめらか）
+const TILT_WAIT_MS = 1500;  // 傾きが届くのをこの時間待ち、来なければタッチに戻す
+let aimMode = 'tilt';       // 'tilt' | 'touch'（スマホ・タブレットのみ）
+let tiltReady = false;      // 傾きが実際に届いている
+let tiltTarget = null;      // 傾きから決めた弓の向き（度）
+let tiltListening = false;
+let tiltCheckTimer = 0;
+
+function isTouchDevice() {
+  return window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+}
+
+// 傾きでねらっているか（タッチ端末で「傾き」を選び、傾きが届いている）
+function isTiltAiming() {
+  return aimMode === 'tilt' && tiltReady && isTouchDevice();
+}
+
+function setAimMode(mode) {
+  aimMode = mode === 'touch' ? 'touch' : 'tilt';
+  try { localStorage.setItem(AIM_MODE_KEY, aimMode); } catch (e) {}
+  document.querySelectorAll('.aim-btn').forEach(b => b.classList.toggle('selected', b.dataset.aim === aimMode));
+  document.querySelectorAll('.how-aim').forEach(el => el.classList.toggle('hidden', el.dataset.aim !== aimMode));
+}
+
+function setupAimMode() {
+  let saved = null;
+  try { saved = localStorage.getItem(AIM_MODE_KEY); } catch (e) {}
+  setAimMode(saved || 'tilt');
+  document.querySelectorAll('.aim-btn').forEach(btn => btn.addEventListener('click', () => setAimMode(btn.dataset.aim)));
+}
+
+// 画面の向きに合わせて「左右の傾き」（右に傾けるとプラス）を取り出す
+function getRollFromOrientation(e) {
+  if (e.gamma == null || e.beta == null) return null;
+  const angle = (screen.orientation && typeof screen.orientation.angle === 'number')
+    ? screen.orientation.angle : (window.orientation || 0);
+  switch (((angle % 360) + 360) % 360) {
+    case 90:  return e.beta;
+    case 270: return -e.beta;
+    case 180: return -e.gamma;
+    default:  return e.gamma;
+  }
+}
+
+function onDeviceOrientation(e) {
+  const roll = getRollFromOrientation(e);
+  if (roll == null) return;
+  tiltReady = true;
+  tiltTarget = Math.max(-AIM_LIMIT, Math.min(AIM_LIMIT, roll * TILT_GAIN));
+}
+
+// 「はじめる」を押したときに呼ぶ（iPhone/iPad の許可ダイアログは、押した直後にしか出せない）
+function startTiltIfNeeded() {
+  if (aimMode !== 'tilt' || !isTouchDevice() || !window.DeviceOrientationEvent) return;
+  const listen = () => {
+    if (!tiltListening) {
+      window.addEventListener('deviceorientation', onDeviceOrientation);
+      tiltListening = true;
+    }
+    clearTimeout(tiltCheckTimer);
+    tiltCheckTimer = setTimeout(() => {
+      if (!tiltReady && state.running) showTiltFallbackNotice();
+    }, TILT_WAIT_MS);
+  };
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission()
+      .then(res => { if (res === 'granted') listen(); else showTiltFallbackNotice(); })
+      .catch(() => showTiltFallbackNotice());
+  } else {
+    listen();
+  }
+}
+
+function showTiltFallbackNotice() {
+  if (!state.running) return;
+  const w = getGameWidth();
+  showHitPop(w / 2, getGameHeight() * 0.55,
+    isEnPage() ? 'Tap to aim' : 'タップでねらいます', 'you', true);
+}
+
+// 毎フレーム：弓を傾きの向きへなめらかに近づける
+function updateTiltAim(dt) {
+  if (!isTiltAiming() || tiltTarget == null) return;
+  const cur = state.you.aimAngle;
+  setAim('you', cur + (tiltTarget - cur) * Math.min(1, dt * TILT_SMOOTH));
+}
+
+// ============================================================
 // 起動
 // ============================================================
 async function init() {
@@ -269,9 +366,11 @@ async function init() {
 
   document.getElementById('start-btn').addEventListener('click', () => {
     unlockSounds();
+    startTiltIfNeeded();
     startGame();
   });
 
+  setupAimMode();
   setupInput();
   setupFudaShowButton();
 }
@@ -368,7 +467,7 @@ function setupInput() {
     touchStartX = touchLastX = t.clientX;
     touchStartY = touchLastY = t.clientY;
     touchVertical = false;
-    if (state.running) {
+    if (state.running && !isTiltAiming()) {
       const p = toSectionPoint(t.clientX, t.clientY);
       aimAt('you', p.x, p.y);
     }
@@ -385,7 +484,7 @@ function setupInput() {
       touchVertical = true;
       setFastByTouch(dy > 0);
     }
-    if (touchVertical) return;
+    if (touchVertical || isTiltAiming()) return;
     const p = toSectionPoint(t.clientX, t.clientY);
     aimAt('you', p.x, p.y);
   }, { passive: true });
@@ -394,8 +493,11 @@ function setupInput() {
     unlockSounds();
     setFastByTouch(false);
     if (!state.running || touchVertical) return;
-    const p = toSectionPoint(touchLastX, touchLastY);
-    aimAt('you', p.x, p.y);
+    // 傾きでねらっているときは、どこをタップしても今の弓の向きで射る
+    if (!isTiltAiming()) {
+      const p = toSectionPoint(touchLastX, touchLastY);
+      aimAt('you', p.x, p.y);
+    }
     shoot('you');
   });
   section.addEventListener('touchcancel', () => setFastByTouch(false));
@@ -874,6 +976,7 @@ function startGame() {
   resetFastFall();
   updateLivesUI();
   updateTakenUI();
+  resetBows();
   setAim('you', 15);
   setAim('cpu', -15);
   updateAimGuide();
@@ -896,6 +999,7 @@ function gameLoop(delta) {
   const now = performance.now();
   const dt = state.pixiApp.ticker.deltaMS / 1000;
   if (state.aimLeft !== state.aimRight) setAim('you', state.you.aimAngle + (state.aimRight ? 1 : -1) * AIM_KEY_SPEED * delta);
+  updateTiltAim(dt);
   // ロボットの早送りは、押し始め（fastFrom）と終わり（fastUntil）が来たら札の速さに反映する
   if (getFallRate() !== fastShown) updateFastFall();
   moveArrows(Math.min(dt, 0.05));
@@ -1182,6 +1286,39 @@ function getOutcomeWord(winner) {
 }
 let endTimer = 0; // 決着の演出のあと、スタート画面へ戻すタイマー
 
+// 決着したら、負けた方の弓がはじけ飛ぶ（あなたが勝てばロボットの弓が右上へ、負ければあなたの弓が左上へ）。
+// 一瞬ふくらんで震えたあと、くるくる回りながら高く跳ね上がり、画面の下へ落ちていく。次の試合の開始時に元へ戻す（resetBows）。
+function flyAwayBow(loser) {
+  const el = document.getElementById('bow-' + loser);
+  const dir = loser === 'cpu' ? 1 : -1;
+  const w = getGameWidth();
+  const h = getGameHeight();
+  const rot = state[loser].aimAngle;
+  gsap.killTweensOf(el);
+  gsap.timeline({ delay: 0.25 })
+    .to(el, { scale: 1.3, duration: 0.08, ease: 'power2.out' })
+    .to(el, { keyframes: { x: [-5, 5, -3, 3, 0] }, duration: 0.18, ease: 'none' })
+    .call(() => {
+      playShootSound(1.4);
+      shakeScreen({ who: 'you', angle: dir * 35 }, true);
+    })
+    // 放物線：x は一定の速さで外側へ、y は高く跳ね上がってから画面の下へ落ちる
+    .to(el, { x: dir * w * 0.28, duration: 1.7, ease: 'none' })
+    .to(el, { keyframes: [
+      { y: -h * 0.45, duration: 0.7, ease: 'power2.out' },
+      { y: 300, duration: 1.0, ease: 'power2.in' },
+    ] }, '<')
+    .to(el, { rotation: rot + dir * 1080, duration: 1.7, ease: 'power1.out' }, '<');
+}
+
+function resetBows() {
+  ['you', 'cpu'].forEach(who => {
+    const el = document.getElementById('bow-' + who);
+    gsap.killTweensOf(el);
+    gsap.set(el, { x: 0, y: 0, scale: 1, opacity: 1 });
+  });
+}
+
 function endGame(winner) {
   state.running = false;
   lastWinner = winner;
@@ -1196,6 +1333,7 @@ function endGame(winner) {
   }
   for (const arrow of state.arrows) gsap.to(arrow.el, { opacity: 0, duration: 0.4 });
   updateBowReady();
+  flyAwayBow(winner === 'you' ? 'cpu' : 'you');
 
   if (winner === 'you') {
     const w = getGameWidth();
@@ -1268,12 +1406,12 @@ function escapeHtml(s) {
 
 const RESULT_TEXT = {
   ja: {
-    win: '勝ち', lose: '負け', title: '今回の歌', again: 'もう一度あそぶ', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
+    title: '今回の歌', again: 'もう一度あそぶ', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
     hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳と決まり字が表示されます。',
     error: '歌の一覧を読み込めませんでした。', kaichu: '皆中', byYou: 'あなた', byCpu: 'ロボット',
   },
   en: {
-    win: 'You win', lose: 'You lose', title: 'Poems in this game', again: 'Play again', th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
+    title: 'Poems in this game', again: 'Play again', th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
     hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation and kimariji.',
     error: 'Could not load the list of poems.', kaichu: 'Kaichū (every arrow hit)', byYou: 'You', byCpu: 'Robot',
   },
@@ -1288,15 +1426,15 @@ function renderResults() {
 
   const diffBtn = document.querySelector('.diff-btn[data-diff="' + state.difficulty + '"]');
   const diffText = diffBtn ? diffBtn.textContent.trim() : '';
-  const summary = getTakenText() + (en ? ' / ' : '　') + getAccuracyText()
-    + (diffText ? (en ? ' (' + diffText + ')' : '（' + diffText + '）') : '');
+  // 1行目に取った枚数、2行目に命中率と難易度
+  const summary = escapeHtml(getTakenText()) + '<br>'
+    + escapeHtml(getAccuracyText() + (diffText ? (en ? ' (' + diffText + ')' : '（' + diffText + '）') : ''));
   const win = lastWinner === 'you';
 
   box.innerHTML =
-    '<h2 class="result-title"><span class="result-outcome ' + (win ? 'win' : 'lose') + '">' + getOutcomeWord(lastWinner)
-    + '<small class="result-outcome-sub">' + (win ? T.win : T.lose) + '</small></span>'
-    + '</h2>'
-    + '<p class="result-summary">' + escapeHtml(summary) + '</p>'
+    // 見出しは「お見事」「惜敗」などの言葉だけ（勝ち・負けは言葉で分かるので書かない）
+    '<h2 class="result-title"><span class="result-outcome ' + (win ? 'win' : 'lose') + '">' + getOutcomeWord(lastWinner) + '</span></h2>'
+    + '<p class="result-summary">' + summary + '</p>'
     + (taken.length ? '<h3 class="result-subtitle">' + T.title + '</h3><p class="result-note">' + T.hint + '</p><div class="ka-list"></div>' : '')
     + '<button type="button" class="action-btn result-again">' + T.again + '</button>';
   box.querySelector('.result-again').addEventListener('click', () => document.getElementById('start-btn').click());

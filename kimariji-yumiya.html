@@ -114,7 +114,7 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261204-01">
-  <link rel="stylesheet" href="css/kimariji-yumiya.css?20261205-04">
+  <link rel="stylesheet" href="css/kimariji-yumiya.css?20261205-06">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
@@ -171,9 +171,20 @@
             <div class="how-pc"><span class="key">マウス</span> ねらう &ensp;<span class="key">クリック</span> 射る &ensp;<span class="key">← →</span> / <span
                 class="key">Space</span> キーでもねらって射られます &ensp;<span class="key">↓</span> 押している間、札が速く落ちる</div>
             <div class="how-touch">
-              <p class="how-line"><span class="key">タップ</span> タップした所へ矢を射ます（指でなぞってねらい、離すと射ることもできます）</p>
+              <p class="how-line how-aim" data-aim="tilt"><span class="key">左右に傾ける</span> 端末を傾けた向きに弓が向きます</p>
+              <p class="how-line how-aim" data-aim="tilt"><span class="key">タップ</span> 画面のどこをタップしても、今の向きで矢を射ます</p>
+              <p class="how-line how-aim hidden" data-aim="touch"><span class="key">タップ</span> タップした所へ矢を射ます（指でなぞってねらい、離すと射ることもできます）</p>
               <p class="how-line"><span class="key">下にスワイプ</span> 指を画面に置いている間、札が速く落ちます</p>
               <p class="how-line"><span class="key">札を表示</span> 右上のボタンで、取り札をもう一度見られます</p>
+            </div>
+          </div>
+
+          <!-- ねらい方（スマホ・タブレットだけに出す） -->
+          <div class="diff-section aim-section">
+            <p class="diff-label">ねらい方をお選びください</p>
+            <div class="diff-row">
+              <button class="mode-btn aim-btn selected" data-aim="tilt">傾き</button>
+              <button class="mode-btn aim-btn" data-aim="touch">タッチ</button>
             </div>
           </div>
 
@@ -283,7 +294,7 @@
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
   <script src="js/list-rows.js?20261127-03"></script>
-  <script src="js/kimariji-yumiya.js?20261205-08"></script>
+  <script src="js/kimariji-yumiya.js?20261205-11"></script>
 </body>
 
 </html>

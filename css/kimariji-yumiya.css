@@ -24,6 +24,29 @@
   color: #999;
 }
 
+/* スマホの操作説明は、バッジ（「タップ」「下にスワイプ」など）のすぐあとで改行して読みやすく */
+@media (max-width: 600px) {
+  .how-to-box .how-touch .how-line .key {
+    display: table;
+    margin: 0 0 2px;
+  }
+
+  .how-to-box .how-touch .how-line {
+    margin-bottom: 8px;
+  }
+}
+
+/* 開始画面の「ねらい方（傾き／タッチ）」は、スマホ・タブレットだけに出す */
+.aim-section {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .aim-section {
+    display: block;
+  }
+}
+
 /* 早送り中の表示（得点の下） */
 #fast-badge {
   display: inline-block;
@@ -270,24 +293,6 @@
 
 #result-box .result-outcome.win { color: #c0396b; }
 #result-box .result-outcome.lose { color: #4a5a78; }
-
-/* 「お見事」の横に小さく「（勝ち）」 */
-#result-box .result-outcome-sub {
-  margin-left: 4px;
-  font-size: 0.65em;
-  color: #888;
-}
-
-#result-box .result-kaichu {
-  display: inline-block;
-  margin-left: 10px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: #c8961e;
-  color: #fff;
-  font-size: 0.8em;
-  vertical-align: middle;
-}
 
 #result-box .result-subtitle {
   margin: 4px 0 4px;
