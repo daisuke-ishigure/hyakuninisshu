@@ -854,6 +854,8 @@ canvas {
 }
 
 .how-to-box .how-line {
+  /* style.css の「750px以下は p を 1.1rem」に負けて、スマホ・小さめのタブレットだけ文字が大きくなっていたので、箱の大きさ（12px）にそろえる */
+  font-size: inherit;
   margin: 0 0 4px;
 }
 

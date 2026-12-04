@@ -862,6 +862,7 @@ canvas {
   div.touch-only { display: block; }
 }
 
-.how-to-box .how-line { margin: 0 0 4px; }
+// style.css の「750px以下は p を 1.1rem」に負けて、スマホ・小さめのタブレットだけ文字が大きくなっていたので、箱の大きさ（12px）にそろえる
+.how-to-box .how-line { font-size: inherit; margin: 0 0 4px; }
 .how-to-box .how-line .key { margin-right: 4px; }
 .how-to-box .how-note { margin: 6px 0 0; font-size: 11px; color: #777; }

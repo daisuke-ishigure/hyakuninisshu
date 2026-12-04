@@ -39,6 +39,8 @@ const DIFFICULTIES = {
 
 const DANGO_COLORS = ['color-pink', 'color-white', 'color-green'];
 const CLEAR_TARGET = 5; // このお団子の数を完成させたら大花火クリア演出
+const FALL_SPEED_UP = 1.2; // 札の落ちる速さの倍率（DIFFICULTIES の fallMin/fallMax をこの値で割る）
+const CARD_COUNT_UP = 1.2; // 同時に落ちている札の枚数の倍率（平均。laneCount にこの値を掛けた枚数になる）
 const KUSHI_SPEED = 16;   // 串の移動速度(px/フレーム)
 const ALIGN_RANGE  = 60;  // 「今狙っている札」をハイライト・突き上げで狙える範囲(px)
 
@@ -122,6 +124,9 @@ const state = {
   tiltVelocity: 0,
   tiltTarget: 0,
   orientationEnabled: false,
+  score: 0,     // 得点
+  combo: 0,     // 今のコンボ数（続けて正解した枚数）
+  maxCombo: 0,  // このゲームでの最高コンボ
 };
 
 let targetedCard = null; // 現在、串と横位置が合っている落下中の札
@@ -418,6 +423,7 @@ function startGame() {
   poemRevealEl.classList.add('hidden');
 
   state.dangoCount    = 0;
+  resetScore();
   state.running       = true;
   state.cooldownUntil = 0;
   state.moveLeft      = false;
@@ -432,11 +438,12 @@ function startGame() {
 
   lastCorrectLane = null;
 
-  const laneCount = DIFFICULTIES[state.difficulty].laneCount;
+  spawnGeneration++;
+  lastSpawnAt = performance.now();
+  pendingSpawns = 0;
+  const firstCount = getTargetCardCount();
   const gap = DIFFICULTIES[state.difficulty].spawnGap;
-  for (let i = 0; i < laneCount; i++) {
-    setTimeout(() => spawnCard(), i * gap * 0.6);
-  }
+  for (let i = 0; i < firstCount; i++) scheduleSpawn(i * gap * 0.6);
 
   state.pixiApp.ticker.remove(gameLoop);
   state.pixiApp.ticker.add(gameLoop);
@@ -451,6 +458,23 @@ function gameLoop(delta) {
   if (!state.running) return;
   moveKushi(delta);
   checkAlignment();
+  keepCardsFlowing();
+}
+
+// 札が途切れないようにする（ゲームループから毎コマ呼ぶ）。
+// 補充は「札が1枚なくなったとき」なので、札がそろって落ちている間は新しい札が出ず、
+// 間が空いて退屈になることがあった。最後に札が出てから SPAWN_MAX_GAP 秒たっても
+// 次の札が出ていなければ、上から1枚出す。ただし同時に落ちている札が
+// laneCount + 1 枚（getTargetCardCount の最大と同じ）に達しているときは出さない。
+const SPAWN_MAX_GAP = { easy: 5, normal: 2.8, hard: 2.2 }; // 秒
+let lastSpawnAt = 0;
+function keepCardsFlowing() {
+  if (pendingSpawns > 0) return;
+  if (performance.now() - lastSpawnAt < SPAWN_MAX_GAP[state.difficulty] * 1000) return;
+  const falling = state.cards.filter(c => c.state === 'falling').length;
+  if (falling >= DIFFICULTIES[state.difficulty].laneCount + 1) return;
+  lastSpawnAt = performance.now(); // 出すまでの間に何度も予約しないよう、ここで更新しておく
+  scheduleSpawn(0);
 }
 
 // ============================================================
@@ -464,6 +488,7 @@ function pickNextPoem() {
   state.targetIndex = 0;
   updateOdaiUI();
   updateKushiHeight();
+  ensureCorrectCard();
 }
 
 function updateOdaiUI() {
@@ -536,7 +561,7 @@ function setupPetals() {
 // ============================================================
 function getFallDuration() {
   const d = DIFFICULTIES[state.difficulty];
-  return d.fallMin + Math.random() * (d.fallMax - d.fallMin);
+  return (d.fallMin + Math.random() * (d.fallMax - d.fallMin)) / FALL_SPEED_UP;
 }
 
 // ============================================================
@@ -553,10 +578,22 @@ function hasCorrectCardActive() {
 // ============================================================
 // 札の生成（上からふわふわ落下）
 // ============================================================
-// 札が落ちる位置の数。同時に落ちる札の枚数（laneCount）より1つ多くして、
-// 常に「空いている位置」が2つ以上あるようにする
+// 札が落ちる位置の数。同時に落ちる札は最大で laneCount + 1 枚（getTargetCardCount）なので、
+// それより1つ多くして、常に「空いている位置」が残るようにする
 function getPositionCount() {
-  return DIFFICULTIES[state.difficulty].laneCount + 1;
+  return DIFFICULTIES[state.difficulty].laneCount + 2;
+}
+
+// 同時に落ちている札の目標枚数。laneCount 枚か、1枚多い laneCount + 1 枚のどちらかを選び、
+// 時間で見た平均が laneCount × CARD_COUNT_UP 枚になるようにする
+// （やさしい 2.4枚・ふつう 3.6枚・つよい 4.8枚）。
+// 札が多い間は札がなくなるのも早く、1枚多い状態は短く終わるので、選ぶ確率は単純な
+// n × (倍率 − 1) では足りない。(n + 1) × (1 − 1 / 倍率) にすると時間平均がちょうど合う
+// （倍率 1.2 で 50%・67%・83%）
+function getTargetCardCount() {
+  const n = DIFFICULTIES[state.difficulty].laneCount;
+  const extraChance = Math.min(1, (n + 1) * (1 - 1 / CARD_COUNT_UP));
+  return n + (Math.random() < extraChance ? 1 : 0);
 }
 
 // 札を1枚降らせる。位置は、落下中の札が無い位置からランダムに選ぶ。
@@ -589,8 +626,10 @@ function spawnCard() {
   if (cardData.isCorrect && freeSlots.length > 1) {
     freeSlots = freeSlots.filter(i => i !== lastCorrectLane);
   }
+  if (freeSlots.length === 0) return; // 念のため：空いている位置がなければ出さない
   const slot = freeSlots[Math.floor(Math.random() * freeSlots.length)];
   if (cardData.isCorrect) lastCorrectLane = slot;
+  lastSpawnAt = performance.now();
 
   const cardHeight = getCardHeight(cardData.text);
 
@@ -654,10 +693,40 @@ function spawnCard() {
   state.cards.push(card);
 }
 
+// 札が1枚なくなるたびに呼ぶ。目標枚数（getTargetCardCount）に足りない分だけ、少しずつずらして出す。
+// 目標より多いときは出さずに減るのを待つので、枚数は平均で laneCount × CARD_COUNT_UP 枚になる
+let pendingSpawns = 0;   // 出す予定でまだ出ていない札の数
+let spawnGeneration = 0; // ゲームを始め直すたびに増やし、前のゲームの予約が新しいゲームに札を出さないようにする
 function replenishCard() {
   if (!state.running) return;
-  const delay = 250 + Math.random() * 350;
-  setTimeout(() => { if (state.running) spawnCard(); }, delay);
+  const active = state.cards.filter(c => c.state === 'falling').length + pendingSpawns;
+  const need = getTargetCardCount() - active;
+  for (let i = 0; i < need; i++) scheduleSpawn(250 + Math.random() * 350 + i * 700);
+  if (need <= 0) ensureCorrectCard(); // 枚数は足りていても、正解の札がなければ出す
+}
+
+// 次に刺す正解の札が画面になければ、すぐに出す。
+// 札は「1枚なくなったら補充」なので、これが無いと、ハズレの札が下まで落ちきるまで
+// （最大10秒ほど）正解の札が出てこず、待ち時間が退屈になっていた。
+// 刺したあと・間違えて団子が崩れたあと・次の歌に変わったとき・補充しないときに呼ぶ。
+function ensureCorrectCard() {
+  if (!state.running || !state.currentPoem) return;
+  if (state.targetIndex >= state.currentPoem.segments.length) return; // 歌が完成した直後（次の歌を待つ間）
+  if (hasCorrectCardActive()) return;
+  if (pendingSpawns > 0) return; // 出す予定の札がある：出すときに正解の札になる（spawnCard が判定する）
+  const falling = state.cards.filter(c => c.state === 'falling').length;
+  if (falling >= getPositionCount()) return; // 空いている位置がない：次に札がなくなったときの補充で出す
+  scheduleSpawn(150 + Math.random() * 200);
+}
+
+function scheduleSpawn(delay) {
+  const gen = spawnGeneration;
+  pendingSpawns++;
+  setTimeout(() => {
+    if (gen !== spawnGeneration) return;
+    pendingSpawns--;
+    if (state.running) spawnCard();
+  }, delay);
 }
 
 // ============================================================
@@ -675,6 +744,104 @@ function checkAlignment() {
   if (targetedCard) targetedCard.el.classList.remove('aligned');
   targetedCard = closest;
   if (targetedCard) targetedCard.el.classList.add('aligned');
+}
+
+// ============================================================
+// 得点とコンボ
+// ------------------------------------------------------------
+// 正解の札を刺すたびにコンボが1つ増え、刺した札の点数が上がっていく。
+// 違う札を刺すとコンボは0に戻る（札を見送るだけなら切れない）。
+// 1枚の点数：1コンボ目 100点、そこから1つごとに +50点、最高 500点（9コンボ目から）
+// ============================================================
+const SCORE_BASE = 100;
+const SCORE_COMBO_STEP = 50;
+const SCORE_MAX = 500;
+
+function isEnPage() { return document.documentElement.lang === 'en'; }
+
+function getStabPoints(combo) {
+  return Math.min(SCORE_MAX, SCORE_BASE + SCORE_COMBO_STEP * (combo - 1));
+}
+
+function updateScoreUI() {
+  document.getElementById('score-value').textContent = state.score.toLocaleString();
+  const badge = document.getElementById('combo-badge');
+  if (state.combo >= 2) {
+    badge.textContent = isEnPage() ? state.combo + ' combo' : state.combo + 'コンボ';
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+// 正解の札を刺したときに呼ぶ。cx, cy は刺した札の中心（#game-section 内の座標）
+function addStabScore(cx, cy) {
+  state.combo++;
+  if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+  const points = getStabPoints(state.combo);
+  state.score += points;
+  updateScoreUI();
+  showScorePop(cx, cy, points, state.combo);
+  if (state.combo >= 2) {
+    gsap.fromTo('#combo-badge', { scale: 1.45 }, { scale: 1, duration: 0.35, ease: 'back.out(3)' });
+  }
+}
+
+function breakCombo() {
+  state.combo = 0;
+  updateScoreUI();
+}
+
+// 刺した場所に「+150 / 2コンボ！」を浮かび上がらせる。コンボが続くほど少し大きく出す
+function showScorePop(cx, cy, points, combo) {
+  const el = document.createElement('div');
+  el.className = 'score-pop';
+  const pointsEl = document.createElement('div');
+  pointsEl.className = 'pop-points';
+  pointsEl.textContent = '+' + points;
+  el.appendChild(pointsEl);
+  if (combo >= 2) {
+    const comboEl = document.createElement('div');
+    comboEl.className = 'pop-combo';
+    comboEl.textContent = isEnPage() ? combo + ' combo!' : combo + 'コンボ！';
+    el.appendChild(comboEl);
+  }
+  getGameSection().appendChild(el);
+
+  const w = getGameWidth();
+  const x = Math.max(60, Math.min(w - 60, cx)); // 画面の端で文字が切れないように
+  // 札は画面の上のほうで刺すこともあるので、お題・得点の表示より下に出す（上に浮いて画面外へ消えないように）
+  const odaiBottom = document.getElementById('odai-area').getBoundingClientRect().bottom
+    - getGameSection().getBoundingClientRect().top;
+  const y = Math.max(odaiBottom + 90, Math.min(getGameHeight() - 60, cy));
+  const scale = 1 + Math.min(combo - 1, 8) * 0.07;
+  gsap.set(el, { left: x, top: y, xPercent: -50, yPercent: -50, scale: scale * 0.5, opacity: 0 });
+  gsap.to(el, { scale, opacity: 1, duration: 0.2, ease: 'back.out(2.5)' });
+  gsap.to(el, { y: -70, duration: 1.0, ease: 'power1.out' });
+  gsap.to(el, { opacity: 0, duration: 0.35, delay: 0.7, onComplete: () => el.remove() });
+}
+
+function resetScore() {
+  state.score = 0;
+  state.combo = 0;
+  state.maxCombo = 0;
+  updateScoreUI();
+  const finalEl = document.getElementById('final-score');
+  gsap.killTweensOf(finalEl);
+  gsap.set(finalEl, { opacity: 0 });
+}
+
+// クリア時に得点と最高コンボを出す
+function showFinalScore() {
+  const el = document.getElementById('final-score');
+  const score = state.score.toLocaleString();
+  if (isEnPage()) {
+    el.textContent = 'Score ' + score + (state.maxCombo >= 2 ? ' / Best combo ' + state.maxCombo : '');
+  } else {
+    el.textContent = '得点 ' + score + (state.maxCombo >= 2 ? '　最高 ' + state.maxCombo + 'コンボ' : '');
+  }
+  gsap.killTweensOf(el);
+  gsap.fromTo(el, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.9, ease: 'power2.out' });
 }
 
 // ============================================================
@@ -710,6 +877,7 @@ function onCorrectTap(card, slot) {
   const cx = card.slotCenterX;
   const cy = gsap.getProperty(card.el, 'y') + card.height / 2;
   spawnSmokePuff(cx, cy);
+  addStabScore(cx, cy);
 
   const dangoRect = document.getElementById('dango-area').getBoundingClientRect();
   const sectionRect = getGameSection().getBoundingClientRect();
@@ -733,6 +901,7 @@ function onCorrectTap(card, slot) {
   addDangoBall();
   state.targetIndex++;
   updateOdaiUI();
+  ensureCorrectCard();
 
   if (state.targetIndex >= state.currentPoem.segments.length) {
     setTimeout(() => completeDango(), 650);
@@ -760,8 +929,10 @@ function onWrongTap(card, slot) {
   });
 
   scatterDango();
+  breakCombo();
   state.targetIndex = 0;
   updateOdaiUI();
+  ensureCorrectCard();
 }
 
 // ============================================================
@@ -888,12 +1059,14 @@ function triggerClear() {
     setTimeout(() => spawnFirework(w * xr, h * yr, 1.6 + Math.random() * 1.2), delay);
   });
 
+  showFinalScore();
   const msg = document.getElementById('clear-msg');
   gsap.killTweensOf(msg);
   gsap.fromTo(msg, { opacity: 0 }, { opacity: 1, duration: 0.8, delay: 0.3, ease: 'power2.out' });
 
   setTimeout(() => {
     gsap.to(msg, { opacity: 0, duration: 0.5 });
+    gsap.to('#final-score', { opacity: 0, duration: 0.5 });
     clearDangoStack();
     document.getElementById('game-section').classList.add('hidden');
     document.body.classList.remove('game-active');
