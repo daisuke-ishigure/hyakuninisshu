@@ -3,8 +3,8 @@
    ロボットとの対戦。お題の取り札（下の句の札）が奥から一瞬だけ現れるので、それを覚え、
    落ちてくる「決まり字の札」の中から、その歌の上の句の決まり字を弓矢で射抜く。
    - プレイヤーの弓は左下、ロボットの弓は右下。先に正しい札を射抜いた方がその札を取る。
-   - 命は3機ずつ。違う札に矢が当たると射た側が、相手に先に札を取られると取られた側が1機失う。
-     先に3機失った方の負け。
+   - 命は4機ずつ。違う札に矢が当たると射た側が、相手に先に札を取られると取られた側が1機失う。
+     先に4機失った方の負け。
    - 矢はねらった向きにまっすぐ飛ぶ。飛んでいる間も札は落ちるので、少し先をねらう。
    - どちらも札を速く落とせる（どちらかが押している間、すべての札が速く落ちる）。
      相手の矢が飛んでいる間に速くすると、ねらいを外させることができる。ロボットも使ってくる。
@@ -57,7 +57,7 @@ const CPU_LEVELS = {
   hard:   { react: [1.0, 1.8], mistake: 0.08, aimError: 0.8, retry: [0.5, 0.9], fastChance: 0.55, pathCheck: true },
 };
 
-const LIVES = 3;            // 命の数
+const LIVES = 4;            // 命の数
 const FALL_SPEED_UP = 1.2;  // 札の落ちる速さの倍率（fallMin/fallMax をこの値で割る）
 const CARD_COUNT_UP = 1.2;  // 同時に落ちている札の枚数の倍率（平均）
 const ARROW_SPEED = 1100;   // 矢の速さ(px/秒)。飛んでいる間も札は落ちるので、遠い札ほど少し下をねらう
@@ -326,7 +326,7 @@ function showTiltFallbackNotice() {
   if (!state.running) return;
   const w = getGameWidth();
   showHitPop(w / 2, getGameHeight() * 0.55,
-    isEnPage() ? 'Tap to aim' : 'タップでねらいます', 'you', true);
+    isEnPage() ? 'Tap to aim!' : 'タップでねらいます！', 'you', true);
 }
 
 // 毎フレーム：弓を傾きの向きへなめらかに近づける
@@ -549,17 +549,19 @@ function updateAimGuide() {
   guide.style.height = (len === 'full' ? Math.hypot(getGameWidth(), getGameHeight()) : len) + 'px';
 }
 
-// 命の表示（桜の花びら。残りは色つき、失った分は薄い灰色の輪郭だけ）
-const PETAL_SVG = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 27C6.2 26 3.2 21.5 2.4 15.5 1.7 10 2.6 5 5.4 2.6 6.6 1.6 7.9 1.5 8.8 2.3L10 4.2 11.2 2.3C12.1 1.5 13.4 1.6 14.6 2.6 17.4 5 18.3 10 17.6 15.5 16.8 21.5 13.8 26 10 27Z"/><path class="vein" d="M10 25.5C9.8 19 9.9 12 10 6.5"/></svg>';
+// 命の表示（あなたはパンダ、ロボットはロボットの絵文字を、残りの命の数だけ並べる）
+const LIFE_EMOJI = { you: '🐼', cpu: '🤖' };
 function updateLivesUI() {
   ['you', 'cpu'].forEach(who => {
     const el = document.getElementById('lives-' + who);
     const n = state[who].lives;
     el.innerHTML = '';
-    for (let i = 0; i < LIVES; i++) {
+    el.setAttribute('aria-label', (isEnPage() ? 'Lives: ' : '残りの命 ') + n);
+    for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
-      s.className = 'life' + (i < n ? '' : ' lost');
-      s.innerHTML = PETAL_SVG;
+      s.className = 'life';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = LIFE_EMOJI[who];
       el.appendChild(s);
     }
   });
@@ -747,11 +749,21 @@ function onCorrectHit(who, card, arrow) {
 function loseLife(who) {
   const s = state[who];
   s.lives = Math.max(0, s.lives - 1);
-  updateLivesUI();
-  // 弓と命の表示をゆらす
+  // 弓をゆらし、失った命の絵文字（右端）をふくらませて上へ飛ばしてから消す
   gsap.fromTo('#bow-area-' + who, { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-  const lostEl = document.querySelectorAll('#lives-' + who + ' .life')[s.lives];
-  if (lostEl) gsap.fromTo(lostEl, { scale: 1.8 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' });
+  const lifeEls = document.querySelectorAll('#lives-' + who + ' .life');
+  const lostEl = lifeEls[lifeEls.length - 1];
+  if (lostEl) {
+    gsap.to(lostEl, {
+      keyframes: [
+        { scale: 1.8, duration: 0.15, ease: 'power2.out' },
+        { y: -24, rotation: 25, scale: 1.2, opacity: 0, duration: 0.4, ease: 'power1.in' },
+      ],
+      onComplete: updateLivesUI,
+    });
+  } else {
+    updateLivesUI();
+  }
   return s.lives <= 0;
 }
 
@@ -1281,8 +1293,8 @@ let lastWinner = null;
 // 負け：ロボットをあと1機まで追い込んでいれば「惜敗」、それ以外は「また来たれ」。
 function getOutcomeWord(winner) {
   const en = isEnPage();
-  if (winner === 'you') return isKaichu(winner) ? (en ? 'Kaichū' : '皆中') : (en ? 'Well done' : 'お見事');
-  return state.cpu.lives <= 1 ? (en ? 'So close' : '惜敗') : (en ? 'Come again' : 'また来たれ');
+  if (winner === 'you') return isKaichu(winner) ? (en ? 'Kaichū!' : '皆中！') : (en ? 'Well done!' : 'お見事！');
+  return state.cpu.lives <= 1 ? (en ? 'So close!' : '惜敗！') : (en ? 'Come again!' : 'また来たれ！');
 }
 let endTimer = 0; // 決着の演出のあと、スタート画面へ戻すタイマー
 
@@ -1317,6 +1329,87 @@ function resetBows() {
     gsap.killTweensOf(el);
     gsap.set(el, { x: 0, y: 0, scale: 1, opacity: 1 });
   });
+}
+
+// 皆中のときだけ出す、喜ぶ猫と「皆中」（karuta-taisen.html の #medetashi-overlay と同じ見た目・動き。
+// 画面全体に重ねて4秒でふわっと出て消える。css/kimariji-yumiya.css の #kaichu-overlay）
+const KAICHU_CAT_SRC = 'img/dango_win.webp';
+new Image().src = KAICHU_CAT_SRC; // 皆中の瞬間に絵の読み込み待ちにならないよう、先に読んでおく
+function showKaichuCat() {
+  const old = document.getElementById('kaichu-overlay');
+  if (old) old.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'kaichu-overlay';
+  const img = document.createElement('img');
+  img.src = KAICHU_CAT_SRC;
+  img.width = 367;
+  img.height = 550;
+  img.alt = isEnPage() ? 'Happy cat character' : '喜ぶ猫キャラ';
+  const word = document.createElement('span');
+  word.textContent = getOutcomeWord('you');
+  overlay.append(img, word);
+  document.body.appendChild(overlay);
+  overlay.addEventListener('animationend', () => overlay.remove());
+  sakuraBurst();
+}
+
+// 皆中の猫と一緒に、画面の中央から桜の花びらをはじけ飛ばす（karuta-taisen.html の勝利の桜吹雪と同じ）。
+// ゲーム画面のキャンバスとは別に、画面全体に重ねる透明なキャンバスを最初の1回だけ作る。猫より手前に描く。
+let sakuraApp = null;
+function getSakuraApp() {
+  if (sakuraApp) return sakuraApp;
+  try {
+    sakuraApp = new PIXI.Application({
+      width: window.innerWidth, height: window.innerHeight,
+      backgroundAlpha: 0, antialias: true,
+      resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true,
+    });
+    Object.assign(sakuraApp.view.style, { position: 'fixed', top: '0', left: '0', zIndex: '10000', pointerEvents: 'none' });
+    document.body.appendChild(sakuraApp.view);
+    window.addEventListener('resize', () => { if (sakuraApp) sakuraApp.renderer.resize(window.innerWidth, window.innerHeight); });
+  } catch (e) { sakuraApp = null; }
+  return sakuraApp;
+}
+
+function sakuraBurst() {
+  const app = getSakuraApp();
+  if (!app) return;
+  const ox = window.innerWidth * 0.5, oy = window.innerHeight * 0.5, count = 80;
+  const SAKURA = [0xFFB7C5, 0xFFD0DA, 0xFF8FAB, 0xFFC0CB, 0xFF69B4, 0xFFE4E8, 0xDE5B8A, 0xFFCDD5, 0xF4A7B9, 0xFF4D79];
+  const petals = [];
+  for (let i = 0; i < count; i++) {
+    const g = new PIXI.Graphics();
+    const c = SAKURA[Math.floor(Math.random() * SAKURA.length)];
+    const s = 0.9 + Math.random() * 1.1;
+    const pw = 12 * s, ph = 19 * s;
+    g.beginFill(c, 0.82 + Math.random() * 0.18);
+    g.moveTo(0, ph / 2);
+    g.bezierCurveTo(pw / 2, ph / 4, pw / 2, -ph / 8, 1.8, -ph / 2 + 3.5);
+    g.quadraticCurveTo(0, -ph / 2 - 2, -1.8, -ph / 2 + 3.5);
+    g.bezierCurveTo(-pw / 2, -ph / 8, -pw / 2, ph / 4, 0, ph / 2);
+    g.endFill();
+    g.beginFill(0xFFFFFF, 0.18);
+    g.drawEllipse(pw * 0.08, -ph * 0.05, pw * 0.18, ph * 0.32);
+    g.endFill();
+    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+    const speed = 5 + Math.random() * 14;
+    g.vx = Math.cos(angle) * speed; g.vy = Math.sin(angle) * speed;
+    g.gravity = 0.22; g.flutter = 0.7 + Math.random() * 1.3;
+    g.fp = Math.random() * Math.PI * 2; g.rotSpeed = (Math.random() - 0.5) * 0.13;
+    g.x = ox; g.y = oy; g.rotation = Math.random() * Math.PI * 2; g.alpha = 1;
+    app.stage.addChild(g); petals.push(g);
+  }
+  let f = 0;
+  const tick = () => {
+    f++;
+    petals.forEach(p => {
+      p.x += p.vx + Math.sin(f * 0.12 + p.fp) * p.flutter;
+      p.y += p.vy; p.vy += p.gravity; p.vx *= 0.98;
+      p.alpha -= 0.011; p.rotation += p.rotSpeed;
+    });
+    if (f >= 130) { app.ticker.remove(tick); petals.forEach(p => { app.stage.removeChild(p); p.destroy(); }); }
+  };
+  app.ticker.add(tick);
 }
 
 function endGame(winner) {
@@ -1364,7 +1457,13 @@ function endGame(winner) {
   msg.classList.toggle('kaichu', kaichu);
   msg.classList.toggle('lose', winner !== 'you');
   gsap.killTweensOf(msg);
-  gsap.fromTo(msg, { opacity: 0, scale: kaichu ? 0.6 : 1 }, { opacity: 1, scale: 1, duration: 0.8, delay: 0.3, ease: kaichu ? 'back.out(2)' : 'power2.out' });
+  if (kaichu) {
+    // 皆中のときは、karuta-taisen.html の勝利と同じく喜ぶ猫と「皆中」を出す（真ん中の文字は重なるので出さない）
+    gsap.set(msg, { opacity: 0 });
+    showKaichuCat();
+  } else {
+    gsap.fromTo(msg, { opacity: 0, scale: 1 }, { opacity: 1, scale: 1, duration: 0.8, delay: 0.3, ease: 'power2.out' });
+  }
 
   clearTimeout(endTimer);
   endTimer = setTimeout(() => {
