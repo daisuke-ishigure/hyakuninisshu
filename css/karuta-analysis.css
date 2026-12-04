@@ -218,9 +218,12 @@
   font-size: 0.8rem;
 }
 
+/* .ka-list：だんごゲーム（kaminoku／shimonoku／jokotoba-dango）のクリア後の「今回の歌」一覧も、
+   同じ表の見た目を使う（js/*-dango.js の renderResults が <div class="ka-list"><table> を作る） */
 /* ===== 表（css/list.css の table と同じ） =====
    見出しの帯（.ka-head）は暗い色、本文（.ka-body）は明るい色（#fffdf8）。表の中の文字は濃い色 */
-.ka-overlay table {
+.ka-overlay table,
+.ka-list table {
   color: #333;
   border-collapse: collapse;
   border: 1px solid #ddd6be;
@@ -230,16 +233,19 @@
 }
 
 @media (max-width: 760px) {
-  .ka-overlay table {
+  .ka-overlay table,
+  .ka-list table {
     font-size: 1rem;
   }
 }
 
-.ka-overlay table td {
+.ka-overlay table td,
+.ka-list table td {
   border: 1px solid #ddd6be;
 }
 
-.ka-overlay table td:nth-child(1) {
+.ka-overlay table td:nth-child(1),
+.ka-list table td:nth-child(1) {
   text-align: center;
   width: 56px;
   min-width: 48px;
@@ -250,7 +256,8 @@
   background-color: #f0e8d8 !important;
 }
 
-.ka-overlay table td:nth-child(1) .num-badge {
+.ka-overlay table td:nth-child(1) .num-badge,
+.ka-list table td:nth-child(1) .num-badge {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -267,7 +274,8 @@
   transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
 }
 
-.ka-overlay table td:nth-child(1) .num-badge::after {
+.ka-overlay table td:nth-child(1) .num-badge::after,
+.ka-list table td:nth-child(1) .num-badge::after {
   content: attr(data-tooltip);
   position: absolute;
   left: 50%;
@@ -285,46 +293,54 @@
   z-index: 9999;
 }
 
-.ka-overlay table td:nth-child(1):hover {
+.ka-overlay table td:nth-child(1):hover,
+.ka-list table td:nth-child(1):hover {
   position: relative;
   z-index: 100;
 }
 
-.ka-overlay table td:nth-child(1) .num-badge:hover {
+.ka-overlay table td:nth-child(1) .num-badge:hover,
+.ka-list table td:nth-child(1) .num-badge:hover {
   background: #b82343;
   color: #fff;
   border-color: #b82343;
   transform: scale(1.12);
 }
 
-.ka-overlay table td:nth-child(1) .num-badge:hover::after {
+.ka-overlay table td:nth-child(1) .num-badge:hover::after,
+.ka-list table td:nth-child(1) .num-badge:hover::after {
   opacity: 1;
 }
 
 @media (max-width: 960px) {
-  .ka-overlay table td:nth-child(1) {
+  .ka-overlay table td:nth-child(1),
+  .ka-list table td:nth-child(1) {
     width: 44px;
   }
 }
 
-.ka-overlay table td:nth-child(2) {
+.ka-overlay table td:nth-child(2),
+.ka-list table td:nth-child(2) {
   padding: 1.5% 1.5% 0.75%;
   width: 90%;
   border-right: none;
 }
 
 @media (max-width: 960px) {
-  .ka-overlay table td:nth-child(2) {
+  .ka-overlay table td:nth-child(2),
+  .ka-list table td:nth-child(2) {
     padding: 8% 1.5% 2%;
   }
 }
 
-.ka-overlay table td:nth-child(2) rt {
+.ka-overlay table td:nth-child(2) rt,
+.ka-list table td:nth-child(2) rt {
   font-size: 0.5em;
   letter-spacing: 0;
 }
 
-.ka-overlay table th {
+.ka-overlay table th,
+.ka-list table th {
   border: 1px solid #ddd6be;
   background: #ede6cc;
   color: #333;
@@ -336,17 +352,20 @@
 }
 
 /* 上の句と下の句の間の改行：画面幅960px未満だけ改行し、それ以上では1行で表示 */
-.ka-overlay .waka-br {
+.ka-overlay .waka-br,
+.ka-list .waka-br {
   display: none;
 }
 
 @media (max-width: 959px) {
-  .ka-overlay .waka-br {
+  .ka-overlay .waka-br,
+  .ka-list .waka-br {
     display: inline;
   }
 }
 
-.ka-overlay .waka-game-links {
+.ka-overlay .waka-game-links,
+.ka-list .waka-game-links {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -355,7 +374,8 @@
 }
 
 /* 歌人名（style.css の .small と同じ見た目。3D版のページには style.css が無いのでここで決める） */
-.ka-overlay .waka-game-links .small {
+.ka-overlay .waka-game-links .small,
+.ka-list .waka-game-links .small {
   display: block;
   text-align: right;
   padding-top: 0;
@@ -367,19 +387,22 @@
   font-size: 0.8em;
 }
 
-.ka-overlay .kimariji-label {
+.ka-overlay .kimariji-label,
+.ka-list .kimariji-label {
   display: none;
   font-size: 0.85em;
   color: #b82343;
   white-space: nowrap;
 }
 
-.ka-overlay td.is-open .kimariji-label {
+.ka-overlay td.is-open .kimariji-label,
+.ka-list td.is-open .kimariji-label {
   display: inline;
 }
 
 /* 現代語訳（list.html・list_en.html の <style> と同じ） */
-.ka-overlay .modern-text {
+.ka-overlay .modern-text,
+.ka-list .modern-text {
   display: block;
   font-size: 0.85em;
   color: #7a6655;
@@ -389,7 +412,8 @@
   padding-top: 4px;
 }
 
-.ka-overlay .modern-toggle {
+.ka-overlay .modern-toggle,
+.ka-list .modern-toggle {
   position: absolute;
   top: 4px;
   right: 6px;
@@ -400,12 +424,14 @@
   white-space: nowrap;
 }
 
-.ka-overlay td[data-has-modern]:hover {
+.ka-overlay td[data-has-modern]:hover,
+.ka-list td[data-has-modern]:hover {
   background-color: #f0e8d8 !important;
 }
 
 /* 英語版の行（list_en.html の <style> と同じ） */
-.ka-overlay .romaji-text {
+.ka-overlay .romaji-text,
+.ka-list .romaji-text {
   display: block;
   font-size: 0.82em;
   color: #666;
@@ -413,7 +439,8 @@
   font-style: italic;
 }
 
-.ka-overlay .kanji-text {
+.ka-overlay .kanji-text,
+.ka-list .kanji-text {
   font-weight: normal;
 }
 

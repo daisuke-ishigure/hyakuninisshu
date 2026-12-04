@@ -127,6 +127,7 @@ const state = {
   score: 0,     // 得点
   combo: 0,     // 今のコンボ数（続けて正解した枚数）
   maxCombo: 0,  // このゲームでの最高コンボ
+  completedPoems: [], // このゲームで完成させた歌（クリア後の一覧に出す）
 };
 
 let targetedCard = null; // 現在、串と横位置が合っている落下中の札
@@ -213,6 +214,56 @@ async function init() {
 }
 
 // ============================================================
+// 札を速く落とす（早送り）
+// ------------------------------------------------------------
+// PC：↓キーを押している間だけ速くなる。
+// スマホ・タブレット：下にスワイプして、指を画面に置いている間だけ速くなる（指を離すと元に戻る）。
+// 落ちている札の落下アニメーションの速さ（timeScale）を上げ、次の札を出すまでの間隔も同じだけ縮める。
+// ============================================================
+const FAST_FALL_RATE = 3;      // 速くしたときの倍率
+const SWIPE_DOWN_MIN = 40;     // 下スワイプとみなす縦の移動量(px)
+let fastByKey = false;
+let fastByTouch = false;
+
+function getFallRate() { return (fastByKey || fastByTouch) ? FAST_FALL_RATE : 1; }
+
+function updateFastFall() {
+  const rate = getFallRate();
+  for (const card of state.cards) {
+    if (card.state === 'falling' && card.fallTween) {
+      gsap.to(card.fallTween, { timeScale: rate, duration: 0.2, overwrite: true });
+    }
+  }
+  let badge = document.getElementById('fast-badge');
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.id = 'fast-badge';
+    badge.className = 'hidden';
+    badge.textContent = isEnPage() ? '▼▼ Fast' : '▼▼ 高速';
+    document.getElementById('score-line').appendChild(badge);
+  }
+  badge.classList.toggle('hidden', rate === 1);
+}
+
+function setFastByKey(on) {
+  if (fastByKey === on) return;
+  fastByKey = on;
+  updateFastFall();
+}
+
+function setFastByTouch(on) {
+  if (fastByTouch === on) return;
+  fastByTouch = on;
+  updateFastFall();
+}
+
+function resetFastFall() {
+  fastByKey = false;
+  fastByTouch = false;
+  updateFastFall();
+}
+
+// ============================================================
 // 串の左右移動・入力処理
 // ============================================================
 function setupInput() {
@@ -220,21 +271,41 @@ function setupInput() {
     if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') state.moveLeft  = true;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.moveRight = true;
     if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') { e.preventDefault(); tryStab(); }
+    if (e.key === 'ArrowDown' && state.running) { e.preventDefault(); setFastByKey(true); }
   });
   document.addEventListener('keyup', e => {
     if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') state.moveLeft  = false;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.moveRight = false;
+    if (e.key === 'ArrowDown') setFastByKey(false);
   });
+  // 別のウィンドウに移ると keyup が届かないことがあるので、そのときは戻す
+  window.addEventListener('blur', () => setFastByKey(false));
 
   const section = document.getElementById('game-section');
   let touchX = 0;
   let touchMoved = false;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchVertical = false; // この指の動きを上下のスワイプ（早送りの切り替え）として扱っている
+  section.addEventListener('touchcancel', () => setFastByTouch(false));
   section.addEventListener('touchstart', e => {
     touchX = e.touches[0].clientX;
     touchMoved = false;
+    touchStartX = touchX;
+    touchStartY = e.touches[0].clientY;
+    touchVertical = false;
   }, { passive: true });
   section.addEventListener('touchmove', e => {
     if (!state.running) return;
+    // 縦に大きく動かしたら上下のスワイプ：下なら速く、上なら元の速さ。その指では串を動かさない
+    const totalDx = e.touches[0].clientX - touchStartX;
+    const totalDy = e.touches[0].clientY - touchStartY;
+    if (!touchVertical && Math.abs(totalDy) >= SWIPE_DOWN_MIN && Math.abs(totalDy) > Math.abs(totalDx) * 1.5) {
+      touchVertical = true;
+      touchMoved = true;
+      setFastByTouch(totalDy > 0);
+    }
+    if (touchVertical) return;
     const dx = e.touches[0].clientX - touchX;
     if (Math.abs(dx) > 4) touchMoved = true;
     touchX = e.touches[0].clientX;
@@ -245,6 +316,7 @@ function setupInput() {
   // タップのたびに unlockSounds() を呼び、iOS で止まった音の再生（AudioContext）を戻す
   section.addEventListener('touchend', () => {
     unlockSounds();
+    setFastByTouch(false); // 指を離したら元の速さに戻す
     if (!touchMoved) tryStab();
   });
 
@@ -424,6 +496,8 @@ function startGame() {
 
   state.dangoCount    = 0;
   resetScore();
+  resetFastFall();
+  state.completedPoems = [];
   state.running       = true;
   state.cooldownUntil = 0;
   state.moveLeft      = false;
@@ -470,7 +544,7 @@ const SPAWN_MAX_GAP = { easy: 5, normal: 2.8, hard: 2.2 }; // 秒
 let lastSpawnAt = 0;
 function keepCardsFlowing() {
   if (pendingSpawns > 0) return;
-  if (performance.now() - lastSpawnAt < SPAWN_MAX_GAP[state.difficulty] * 1000) return;
+  if (performance.now() - lastSpawnAt < SPAWN_MAX_GAP[state.difficulty] * 1000 / getFallRate()) return;
   const falling = state.cards.filter(c => c.state === 'falling').length;
   if (falling >= DIFFICULTIES[state.difficulty].laneCount + 1) return;
   lastSpawnAt = performance.now(); // 出すまでの間に何度も予約しないよう、ここで更新しておく
@@ -673,6 +747,7 @@ function spawnCard() {
       }
     },
   });
+  fallTween.timeScale(getFallRate());
 
   const swingTween = gsap.to(el, {
     rotation: -swingDir * swingAmp,
@@ -722,6 +797,7 @@ function ensureCorrectCard() {
 function scheduleSpawn(delay) {
   const gen = spawnGeneration;
   pendingSpawns++;
+  delay /= getFallRate();
   setTimeout(() => {
     if (gen !== spawnGeneration) return;
     pendingSpawns--;
@@ -781,10 +857,40 @@ function addStabScore(cx, cy) {
   const points = getStabPoints(state.combo);
   state.score += points;
   updateScoreUI();
+  // 刺したのは何個目の団子か（state.targetIndex はこの後で1つ進む）
+  playStabSound(state.targetIndex, state.currentPoem.segments.length);
   showScorePop(cx, cy, points, state.combo);
+  if (state.combo % COMBO_MILESTONE === 0) showComboMilestone(state.combo);
   if (state.combo >= 2) {
     gsap.fromTo('#combo-badge', { scale: 1.45 }, { scale: 1, duration: 0.35, ease: 'back.out(3)' });
   }
+}
+
+// 5コンボごとの大きな演出（「お見事！」＋花火）
+const COMBO_MILESTONE = 5;
+function showComboMilestone(combo) {
+  const words = isEnPage() ? ['Excellent!', 'Superb!', 'Masterful!'] : ['お見事！', 'あっぱれ！', '名人芸！'];
+  const text = words[Math.min(words.length, combo / COMBO_MILESTONE) - 1];
+  const el = document.createElement('div');
+  el.className = 'combo-milestone';
+  const textEl = document.createElement('div');
+  textEl.className = 'milestone-text';
+  textEl.textContent = text;
+  const countEl = document.createElement('div');
+  countEl.className = 'milestone-count';
+  countEl.textContent = isEnPage() ? combo + ' combo' : combo + 'コンボ';
+  el.appendChild(textEl);
+  el.appendChild(countEl);
+  getGameSection().appendChild(el);
+
+  playSound('hanabi');
+  const w = getGameWidth();
+  const h = getGameHeight();
+  spawnFirework(w * 0.28, h * 0.4, 1.0);
+  setTimeout(() => spawnFirework(w * 0.72, h * 0.4, 1.0), 220);
+
+  gsap.fromTo(el, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2.2)' });
+  gsap.to(el, { opacity: 0, y: -30, duration: 0.5, delay: 1.1, onComplete: () => el.remove() });
 }
 
 function breakCombo() {
@@ -872,7 +978,6 @@ function handleCardCatch(card, slot) {
 // ============================================================
 function onCorrectTap(card, slot) {
   card.el.classList.add('correct-flash');
-  playStabSound();
 
   const cx = card.slotCenterX;
   const cy = gsap.getProperty(card.el, 'y') + card.height / 2;
@@ -913,6 +1018,7 @@ function onCorrectTap(card, slot) {
 // ============================================================
 function onWrongTap(card, slot) {
   card.el.classList.add('wrong-flash');
+  playMissSound();
   state.cooldownUntil = Date.now() + 600;
 
   gsap.to(card.el, {
@@ -1015,6 +1121,7 @@ function completeDango() {
 
   showPoemReveal(state.currentPoem);
 
+  state.completedPoems.push(state.currentPoem);
   state.dangoCount++;
 
   if (state.dangoCount >= CLEAR_TARGET) {
@@ -1032,6 +1139,96 @@ function completeDango() {
       },
     });
   }, 1000);
+}
+
+// ============================================================
+// クリア後の「今回の歌」一覧
+// ------------------------------------------------------------
+// このゲームで完成させた歌（お題は団子が完成するまで変わらないので、登場した歌と同じ）を、
+// 得点と一緒にスタート画面の上に出す。
+// 表は対戦ゲームの「振り返り」（js/karuta-analysis.js）と同じ list.html の表：
+//   1行は js/list-rows.js（英語は js/list-rows_en.js）の buildPoemRowHTML で作り、データは js/hyakunin.json。
+//   歌番号を押すと解説ページが新しいタブで開き、和歌を押すと現代語訳（と決まり字）が開閉する。
+//   見た目は css/karuta-analysis.css の .ka-list。
+// ============================================================
+const HYAKUNIN_JSON = 'js/hyakunin.json?20261112-01';
+let hyakuninPromise = null;
+function loadHyakunin() {
+  if (!hyakuninPromise) {
+    hyakuninPromise = fetch(HYAKUNIN_JSON)
+      .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(data => {
+        const byNum = {};
+        Object.keys(data).forEach(k => { byNum[String(data[k].number)] = data[k]; });
+        return byNum;
+      });
+    hyakuninPromise.catch(() => { hyakuninPromise = null; }); // 失敗したら次のクリアで読み直す
+  }
+  return hyakuninPromise;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+const RESULT_TEXT = {
+  ja: {
+    title: '今回の歌', again: 'もう一度あそぶ', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
+    hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳と決まり字が表示されます。',
+    error: '歌の一覧を読み込めませんでした。',
+  },
+  en: {
+    title: 'Poems in this game', again: 'Play again', th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
+    hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation and kimariji.',
+    error: 'Could not load the list of poems.',
+  },
+};
+
+function renderResults() {
+  const box = document.getElementById('result-box');
+  if (!box || state.completedPoems.length === 0) return;
+  const en = isEnPage();
+  const T = en ? RESULT_TEXT.en : RESULT_TEXT.ja;
+  const nums = state.completedPoems.map(p => String(p.id));
+
+  const diffBtn = document.querySelector('.diff-btn[data-diff="' + state.difficulty + '"]');
+  const diffText = diffBtn ? diffBtn.textContent.trim() : '';
+  const score = state.score.toLocaleString();
+  const summary = en
+    ? 'Score ' + score + (state.maxCombo >= 2 ? ' / Best combo ' + state.maxCombo : '') + (diffText ? ' (' + diffText + ')' : '')
+    : '得点 ' + score + (state.maxCombo >= 2 ? '　最高 ' + state.maxCombo + 'コンボ' : '') + (diffText ? '（' + diffText + '）' : '');
+
+  box.innerHTML =
+    '<h2 class="result-title">' + T.title + '</h2>'
+    + '<p class="result-summary">' + escapeHtml(summary) + '</p>'
+    + '<p class="result-note">' + T.hint + '</p>'
+    + '<div class="ka-list"></div>'
+    + '<button type="button" class="action-btn result-again">' + T.again + '</button>';
+  box.querySelector('.result-again').addEventListener('click', () => document.getElementById('start-btn').click());
+  box.classList.remove('hidden');
+
+  const list = box.querySelector('.ka-list');
+  loadHyakunin().then(poems => {
+    if (!list.isConnected) return;
+    const rows = nums.filter(n => poems[n]).map(n => buildPoemRowHTML(poems[n])).join(''); // eslint-disable-line no-undef
+    list.innerHTML = '<table><thead><tr><th scope="col">' + T.th[0] + '</th><th scope="col">' + T.th[1] + '</th></tr></thead>'
+      + '<tbody>' + rows + '</tbody></table>';
+    // 解説ページは、この結果を残したまま新しいタブで開く
+    list.querySelectorAll('a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+    // 和歌を押すと現代語訳を開閉（list.html と同じ。開いている間だけ決まり字を見せる）
+    list.addEventListener('click', e => {
+      const td = e.target.closest('td[data-has-modern]');
+      if (!td) return;
+      const el = td.querySelector('.modern-text');
+      const toggle = td.querySelector('.modern-toggle');
+      const isOpen = el.style.display !== 'none';
+      el.style.display = isOpen ? 'none' : 'block';
+      toggle.textContent = isOpen ? T.open : T.shut;
+      td.classList.toggle('is-open', !isOpen);
+    });
+  }).catch(() => {
+    if (list.isConnected) list.innerHTML = '<p class="result-note">' + T.error + '</p>';
+  });
 }
 
 // ============================================================
@@ -1071,6 +1268,8 @@ function triggerClear() {
     document.getElementById('game-section').classList.add('hidden');
     document.body.classList.remove('game-active');
     document.getElementById('start-section').classList.remove('hidden');
+    renderResults();
+    window.scrollTo(0, 0);
   }, 4200);
 }
 
@@ -1196,6 +1395,8 @@ const SOUND_FILES = {
   stab:  { src: 'sound/kozutsumi.mp3',     volume: 0.4 },
   clear: { src: 'sound/hyoushigi.mp3',     volume: 0.5 },
   poem:  { src: 'sound/wadaiko_kaka.mp3',  volume: 0.5 },
+  miss:  { src: 'sound/miss.mp3',          volume: 0.5 },  // 違う札を刺したとき
+  hanabi:{ src: 'sound/hanabi.mp3',        volume: 0.35 }, // 5コンボごとの演出
 };
 const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
@@ -1233,13 +1434,15 @@ function unlockSounds() {
   }
 }
 
-function playSound(key) {
+// rate は再生速度。1より大きいほど音が高くなる（コンボの音に使う）
+function playSound(key, rate = 1) {
   const { src, volume } = SOUND_FILES[key];
   const buffer = soundBuffers[key];
   if (audioCtx && buffer) {
     if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
     const source = audioCtx.createBufferSource();
     source.buffer = buffer;
+    source.playbackRate.value = rate;
     const gain = audioCtx.createGain();
     gain.gain.value = volume;
     source.connect(gain);
@@ -1250,10 +1453,19 @@ function playSound(key) {
   // Web Audio が使えない／まだ読み込み中のとき。毎回新しい <audio> で鳴らす
   const audio = new Audio(src);
   audio.volume = volume;
+  if (rate !== 1) { audio.preservesPitch = false; audio.playbackRate = rate; }
   audio.play().catch(() => {});
 }
 
-function playStabSound() { playSound('stab'); }
+// 刺す音の高さは「その串の何個目の団子か」で決める。1個目がいちばん低く、最後の団子がいちばん高い。
+// 団子2個：ド→ソ　団子3個：ド→ミ→ソ（1串ごとに同じ節になり、リズムが取りやすい）
+const STAB_SCALES = { 2: [0, 7], 3: [0, 4, 7] }; // 半音の数
+function playStabSound(index = 0, count = 3) {
+  const scale = STAB_SCALES[count] || STAB_SCALES[3];
+  const semitone = scale[Math.min(index, scale.length - 1)];
+  playSound('stab', Math.pow(2, semitone / 12));
+}
+function playMissSound() { playSound('miss'); }
 function playClearSound() { playSound('clear'); }
 function playPoemRevealSound() { playSound('poem'); }
 

@@ -294,7 +294,8 @@ canvas {
   justify-content: center;
 }
 
-.diff-btn {
+.diff-btn,
+.mode-btn {
   padding: 8px 16px;
   margin: 0 5px;
   background: #ecf0f1;
@@ -306,13 +307,15 @@ canvas {
   transition: all 0.3s;
 }
 
-.diff-btn.selected {
+.diff-btn.selected,
+.mode-btn.selected {
   background: #d4699a;
   color: white;
   border-color: #d4699a;
 }
 
-.diff-btn:hover:not(.selected) {
+.diff-btn:hover:not(.selected),
+.mode-btn:hover:not(.selected) {
   transform: translateY(-2px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
@@ -339,6 +342,49 @@ canvas {
 
 .hidden {
   display: none !important;
+}
+
+/* ============================================================
+   クリア後の「今回の歌」一覧（スタート画面の上）
+   ============================================================ */
+#result-box {
+  margin: 0 0 18px;
+  padding: 14px 12px 16px;
+  background: #fff;
+  border: 2px solid #d9a8b8;
+  border-radius: 10px;
+  text-align: center;
+}
+
+#result-box .result-title {
+  margin: 0 0 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: "Noto Serif JP", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #7a2645;
+}
+
+#result-box .result-summary {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #a8577a;
+}
+
+#result-box .ka-list {
+  margin: 0 0 14px;
+  text-align: left;
+}
+
+#result-box .result-note {
+  margin: 0 0 10px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #888;
 }
 
 /* ============================================================
@@ -373,6 +419,52 @@ canvas {
   padding: 6px 22px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
   white-space: nowrap;
+}
+
+/* お題を取り札で出すとき（kaminoku-dango.html の「取り札」。見た目は css/karuta.css の .karuta_card と同じ） */
+#odai-fuda {
+  width: 90px;
+  aspect-ratio: 0.7;
+  margin: 0 auto;
+  padding: 0.2em 0.3em 0;
+  border: 3px solid #007e5e;
+  background: #fff url(../img/huda_karuta.webp);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#odai-fuda p {
+  margin: 0;
+  font-family: "Noto Serif JP", serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.4em; /* js/kaminoku-dango.js の FUDA_LETTER_SPACING と同じ値にする */
+  color: #222;
+  white-space: nowrap;
+  /* #odai-area の text-align: center を受け継ぐと短い行が上下中央に寄るので、どの行も上からそろえる */
+  text-align: start;
+}
+
+@media (min-width: 601px) {
+  #odai-fuda {
+    width: 106px;
+  }
+  #odai-fuda p {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 1001px) {
+  #odai-fuda {
+    width: 124px;
+  }
+  #odai-fuda p {
+    font-size: 22px;
+  }
 }
 
 /* 進捗ドット（次に刺すべき番号を示す） */
@@ -449,6 +541,15 @@ canvas {
   padding: 0 8px;
 }
 
+/* 札を速く落としている間の表示（得点の横） */
+#fast-badge {
+  font-size: 12px;
+  color: #fff;
+  background: #5a7fb8;
+  border-radius: 999px;
+  padding: 0 8px;
+}
+
 /* 刺した場所に浮かぶ「+150 / 2コンボ！」 */
 .score-pop {
   position: absolute;
@@ -469,6 +570,35 @@ canvas {
 .score-pop .pop-combo {
   font-size: 14px;
   color: #7a2645;
+}
+
+/* 5コンボごとの「お見事！」 */
+.combo-milestone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 30%;
+  width: fit-content;
+  margin: 0 auto;
+  z-index: 47;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+  font-family: "Noto Serif JP", serif;
+  font-weight: 700;
+}
+
+.combo-milestone .milestone-text {
+  font-size: min(2.6rem, 10vw);
+  color: #d4699a;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 20px rgba(255, 200, 220, 1), 0 0 8px rgba(255, 160, 190, 0.9), 2px 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.combo-milestone .milestone-count {
+  font-size: 1rem;
+  color: #7a2645;
+  text-shadow: 0 0 6px #fff, 0 0 10px #fff;
 }
 
 /* クリア時の得点 */
