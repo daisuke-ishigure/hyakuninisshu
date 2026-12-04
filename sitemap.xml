@@ -3641,6 +3641,13 @@
   </url>
 
   <url>
+    <loc>https://hyakuninisshu.com/kimariji-yumiya.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
     <loc>https://hyakuninisshu.com/makurakotoba-game.html</loc>
     <lastmod>2026-10-12</lastmod>
     <changefreq>monthly</changefreq>
@@ -5650,6 +5657,13 @@
   <url>
     <loc>https://hyakuninisshu.com/shimonoku-dango_en.html</loc>
     <lastmod>2026-10-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://hyakuninisshu.com/kimariji-yumiya_en.html</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
