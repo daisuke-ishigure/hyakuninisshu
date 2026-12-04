@@ -1,0 +1,1538 @@
+/* ============================================================
+   決まり字弓矢 - kimariji-yumiya.js
+   ロボットとの対戦。お題の取り札（下の句の札）が奥から一瞬だけ現れるので、それを覚え、
+   落ちてくる「決まり字の札」の中から、その歌の上の句の決まり字を弓矢で射抜く。
+   - プレイヤーの弓は左下、ロボットの弓は右下。先に正しい札を射抜いた方がその札を取る。
+   - 命は3機ずつ。違う札に矢が当たると射た側が、相手に先に札を取られると取られた側が1機失う。
+     先に3機失った方の負け。
+   - 矢はねらった向きにまっすぐ飛ぶ。飛んでいる間も札は落ちるので、少し先をねらう。
+   - どちらも札を速く落とせる（どちらかが押している間、すべての札が速く落ちる）。
+     相手の矢が飛んでいる間に速くすると、ねらいを外させることができる。ロボットも使ってくる。
+   - 難易度が上がると、ロボットが強くなり、出だしが同じまぎらわしい決まり字の札が混ざる。
+   - 1本も外さずに勝つと「皆中（かいちゅう）」。
+   落ちる札・早送り・取り札の出し方・クリア後の一覧・花火・効果音は
+   だんごゲーム（js/kaminoku-dango.js）のしくみを流用している。見た目の土台は css/dango-jokotoba.css、
+   このゲームだけの見た目（弓・矢・命など）は css/kimariji-yumiya.css。
+   PixiJS 7 + GSAP 3 を使用
+   ============================================================ */
+
+// ============================================================
+// ビューポート高さの実測同期（iOS Safari の dvh のずれ対策。だんごゲームと同じ）
+// ============================================================
+function syncViewportHeight() {
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty('--vh100', h + 'px');
+}
+syncViewportHeight();
+window.addEventListener('resize', syncViewportHeight);
+window.addEventListener('orientationchange', syncViewportHeight);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncViewportHeight);
+  window.visualViewport.addEventListener('scroll', syncViewportHeight);
+}
+
+// ============================================================
+// 定数
+// ============================================================
+let CARD_WIDTH = 56;
+
+// laneCount：同時に落ちる札のおよその枚数。similar：まぎらわしい札（出だしが同じ決まり字）を混ぜる割合
+// guide：プレイヤーのねらいの補助線の長さ（px。'full' は画面の端まで、0 は出さない）
+const DIFFICULTIES = {
+  easy:   { laneCount: 2, fallMax: 15, fallMin: 12, similar: 0,    guide: 'full' },
+  normal: { laneCount: 3, fallMax: 13, fallMin: 10, similar: 0.45, guide: 140 },
+  hard:   { laneCount: 4, fallMax: 11, fallMin: 8,  similar: 0.8,  guide: 0 },
+};
+
+// ロボットの強さ（難易度別）
+//   react：取り札が出きってから射るまでの秒数（この範囲でランダム）
+//   mistake：その歌で、違う札（まぎらわしい札を選びやすい）をねらってしまう確率
+//   aimError：ねらいのぶれ（度。±この範囲）
+//   retry：外したあと、次に射るまでの秒数
+//   fastChance：早送りを使う積極さ（0〜1）
+//   pathCheck：矢の通り道にほかの札があるときは射るのを待つ
+const CPU_LEVELS = {
+  easy:   { react: [3.0, 4.5], mistake: 0.30, aimError: 4.0, retry: [1.2, 2.0], fastChance: 0.15, pathCheck: false },
+  normal: { react: [1.8, 3.0], mistake: 0.18, aimError: 2.0, retry: [0.8, 1.4], fastChance: 0.35, pathCheck: true },
+  hard:   { react: [1.0, 1.8], mistake: 0.08, aimError: 0.8, retry: [0.5, 0.9], fastChance: 0.55, pathCheck: true },
+};
+
+const LIVES = 3;            // 命の数
+const FALL_SPEED_UP = 1.2;  // 札の落ちる速さの倍率（fallMin/fallMax をこの値で割る）
+const CARD_COUNT_UP = 1.2;  // 同時に落ちている札の枚数の倍率（平均）
+const ARROW_SPEED = 1100;   // 矢の速さ(px/秒)。飛んでいる間も札は落ちるので、遠い札ほど少し下をねらう
+const RELOAD_MS = 350;      // 次の矢を射られるまでの時間
+const WRONG_LOCK_MS = 600;  // 違う札を射たあと、射られない時間
+const AIM_LIMIT = 80;       // ねらえる角度（真上から左右に何度まで）
+const AIM_KEY_SPEED = 2.4;  // ← → キーでねらいを動かす速さ(度/フレーム)
+
+// 短冊のフォントサイズ・縦の余白（css/dango-jokotoba.css の .card / .card-text と対応）
+const CARD_FONT_TABLE = { pc: 22, base: 17, mobile: 15 };
+const CARD_CHROME_TABLE = { pc: 30, base: 26, mobile: 20 };
+
+function getSizeTier() {
+  if (window.innerWidth > 1000) return 'pc';
+  if (window.innerWidth > 600) return 'base';
+  return 'mobile';
+}
+
+function getCardHeight(text) {
+  const tier = getSizeTier();
+  const textHeight = [...text].length * CARD_FONT_TABLE[tier] * 1.3;
+  return Math.max(CARD_WIDTH, Math.ceil(textHeight + CARD_CHROME_TABLE[tier]));
+}
+
+function initCardSize() {
+  if (window.innerWidth > 1000) CARD_WIDTH = 70;
+  else if (window.innerWidth > 600) CARD_WIDTH = 56;
+  else CARD_WIDTH = 44;
+}
+
+function getGameSection() { return document.getElementById('game-section'); }
+function getGameWidth()   { return getGameSection().clientWidth; }
+function getGameHeight()  { return getGameSection().clientHeight; }
+
+function getGameArea() {
+  const w = Math.min(900, getGameWidth());
+  return { left: (getGameWidth() - w) / 2, width: w };
+}
+
+function isEnPage() { return document.documentElement.lang === 'en'; }
+function rand(min, max) { return min + Math.random() * (max - min); }
+
+// ============================================================
+// ゲーム状態
+// ============================================================
+let allPoems = [];
+let gameInitialized = false;
+
+function makeShooter() {
+  return { lives: LIVES, taken: 0, shots: 0, hits: 0, lockedUntil: 0, aimAngle: 0 };
+}
+
+const state = {
+  difficulty: 'normal',
+  cards: [],
+  poemQueue: [],
+  currentPoem: null,
+  awaiting: false,      // 札が取られてから次の歌が出るまでの間（どちらも射られない）
+  running: false,
+  pixiApp: null,
+  aimLeft: false,
+  aimRight: false,
+  arrows: [],
+  you: makeShooter(),
+  cpu: makeShooter(),
+  completedPoems: [],   // { poem, by: 'you' | 'cpu' }
+};
+
+// ロボットの考え
+const cpuBrain = {
+  nextShotAt: 0,     // この時刻（performance.now）になったら射る
+  mistake: false,    // この歌で、違う札をねらってしまうか
+  fastFrom: 0,       // この時刻から
+  fastUntil: 0,      // この時刻まで早送りを押している
+  nextFastCheck: 0,  // 次に早送りを使うか考える時刻
+};
+
+let lastCorrectLane = null;
+
+// ============================================================
+// 難易度設定
+// ============================================================
+function setDifficulty(diff) {
+  state.difficulty = diff;
+  document.querySelectorAll('.diff-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.diff === diff);
+  });
+}
+
+// ============================================================
+// 取り札のお題（だんごゲームの取り札モードと同じ）
+// ------------------------------------------------------------
+// 歌が変わるたびに、取り札が奥から手前へゆらゆらと飛んできて中央に大きく出て、すっと消える。
+// プレイヤーは札を覚えて遊ぶ。右上の「札を表示」でもう一度見られる。
+// ============================================================
+const FUDA_LETTER_SPACING = 0.4; // em。css/dango-jokotoba.css の #odai-fuda p の letter-spacing と同じ値にする
+const FUDA_REF_CHARS = 5;
+const FUDA_MIN_SCALE = 0.88;
+// 6文字以上の行は、平体と字間つめで5文字の行と同じ長さにそろえる
+function fudaHtml(torihuda) {
+  const L = FUDA_LETTER_SPACING;
+  const ref = FUDA_REF_CHARS;
+  return torihuda.split(/<br\s*\/?>/i).map(part => {
+    const text = part.replace(/<[^>]+>/g, '');
+    const n = [...text].length;
+    if (n <= ref) return text;
+    const target = ref + (ref - 1) * L;
+    const natural = n + (n - 1) * L;
+    const k = Math.min(1, Math.max(FUDA_MIN_SCALE, target / natural));
+    const ls = (target / k - n) / (n - 1);
+    return '<span style="display:inline-block;white-space:nowrap;letter-spacing:' + ls.toFixed(3) + 'em;'
+      + 'height:' + (ref * (1 + L)).toFixed(3) + 'em;transform:scaleY(' + k.toFixed(3) + ');transform-origin:top">'
+      + text + '</span>';
+  }).join('<br>');
+}
+
+const FUDA_SHOW_SECONDS = { easy: 2.6, normal: 1.8, hard: 1.2 };
+const FUDA_START = 0.3; // 取り札が飛んでき始めるまでの秒数
+const FUDA_FLY = 0.9;   // 奥から手前まで来る秒数
+let fudaTimeline = null;
+
+function hideFudaPrompt() {
+  const el = document.getElementById('odai-fuda');
+  if (!el) return;
+  if (fudaTimeline) { fudaTimeline.kill(); fudaTimeline = null; }
+  el.classList.add('hidden');
+}
+
+function showFudaPrompt(poem, again = false) {
+  const el = document.getElementById('odai-fuda');
+  if (!el || !poem || !poem.torifuda) return;
+  let stage = document.getElementById('fuda-stage');
+  if (!stage) {
+    stage = document.createElement('div');
+    stage.id = 'fuda-stage';
+    getGameSection().appendChild(stage);
+    stage.appendChild(el);
+  }
+  hideFudaPrompt();
+  el.innerHTML = '<p>' + fudaHtml(poem.torifuda) + '</p>';
+  el.classList.remove('hidden');
+  const hold = FUDA_SHOW_SECONDS[state.difficulty] || FUDA_SHOW_SECONDS.normal;
+  const start = again ? 0 : FUDA_START;
+  const fly = again ? 0.6 : FUDA_FLY;
+  fudaTimeline = gsap.timeline()
+    .set(el, { transformPerspective: 900, z: -1400, scale: 1.5, opacity: 0,
+               rotationX: 30, rotationY: -55, rotationZ: -6, filter: 'blur(0px)' })
+    .to(el, { z: 0, opacity: 1, duration: fly, ease: 'power3.out' }, start)
+    .to(el, {
+      keyframes: {
+        rotationY: [-55, 24, -11, 4, 0],
+        rotationX: [30, -8, 3, 0],
+        rotationZ: [-6, 3, -1, 0],
+        easeEach: 'sine.inOut',
+      },
+      duration: fly + 0.5,
+      ease: 'none',
+    }, start)
+    .call(() => playSound('fuda'), null, start)
+    .to(el, { scale: 1.65, opacity: 0, filter: 'blur(4px)', duration: 0.45, ease: 'power1.in' }, start + fly + hold)
+    .add(() => {
+      el.classList.add('hidden');
+      gsap.set(el, { clearProps: 'filter' });
+      fudaTimeline = null;
+    });
+}
+
+// ゲーム画面の中のボタンは、押しても矢を射る操作にならないよう、イベントを外へ伝えない
+function setupFudaShowButton() {
+  const btn = document.getElementById('fuda-show-btn');
+  if (!btn) return;
+  ['touchstart', 'touchmove', 'touchend'].forEach(type => btn.addEventListener(type, e => e.stopPropagation(), { passive: true }));
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  btn.addEventListener('mousemove', e => e.stopPropagation());
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    unlockSounds();
+    if (state.running && state.currentPoem) showFudaPrompt(state.currentPoem, true);
+  });
+}
+
+// ============================================================
+// 起動
+// ============================================================
+async function init() {
+  initCardSize();
+
+  const [rawPoems, hyakunin] = await Promise.all([
+    fetch('js/kaminoku.json?20261024-03').then(r => r.json()),
+    loadHyakunin(),
+  ]);
+  allPoems = rawPoems
+    .map(poem => {
+      const h = hyakunin[String(poem.id)];
+      if (!h || !h.kimariji || !h.torihuda) return null;
+      return {
+        id: poem.id,
+        poet: poem.poet,
+        phrases: poem.phrases,
+        kimariji: h.kimariji,   // 落ちてくる札の文字（ひらがな）
+        torifuda: h.torihuda,   // お題の取り札「わかころも<br>てはつゆに<br>ぬれつつ」
+      };
+    })
+    .filter(Boolean);
+
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
+  });
+
+  document.getElementById('start-btn').addEventListener('click', () => {
+    unlockSounds();
+    startGame();
+  });
+
+  setupInput();
+  setupFudaShowButton();
+}
+
+// ============================================================
+// 札を速く落とす（早送り）
+// プレイヤー：PC は ↓キー、スマホ・タブレットは下にスワイプして指を置いている間。
+// ロボット：cpuBrain.fastUntil まで。どちらかが押している間、すべての札が速く落ちる。
+// ============================================================
+const FAST_FALL_RATE = 3;
+const SWIPE_DOWN_MIN = 40;
+let fastByKey = false;
+let fastByTouch = false;
+let fastShown = 1; // 札に反映している今の倍率
+
+function isCpuFast() {
+  const now = performance.now();
+  return state.running && now >= cpuBrain.fastFrom && now < cpuBrain.fastUntil;
+}
+function getFallRate() { return (fastByKey || fastByTouch || isCpuFast()) ? FAST_FALL_RATE : 1; }
+
+function updateFastFall() {
+  const rate = getFallRate();
+  fastShown = rate;
+  for (const card of state.cards) {
+    if (card.state === 'falling' && card.fallTween) {
+      gsap.to(card.fallTween, { timeScale: rate, duration: 0.2, overwrite: true });
+    }
+  }
+  const youFast = fastByKey || fastByTouch;
+  const cpuFast = isCpuFast();
+  const badge = document.getElementById('fast-badge');
+  badge.classList.toggle('hidden', rate === 1);
+  badge.textContent = (isEnPage() ? '▼▼ Fast' : '▼▼ 高速')
+    + (cpuFast && !youFast ? (isEnPage() ? ' (Robot)' : '（ロボット）') : '');
+  document.getElementById('bow-area-you').classList.toggle('pressing-fast', youFast);
+  document.getElementById('bow-area-cpu').classList.toggle('pressing-fast', cpuFast);
+}
+
+function setFastByKey(on) { if (fastByKey !== on) { fastByKey = on; updateFastFall(); } }
+function setFastByTouch(on) { if (fastByTouch !== on) { fastByTouch = on; updateFastFall(); } }
+function resetFastFall() { fastByKey = false; fastByTouch = false; cpuBrain.fastFrom = cpuBrain.fastUntil = 0; updateFastFall(); }
+
+// ============================================================
+// 入力：ねらう・射る（プレイヤー）
+// ------------------------------------------------------------
+// PC：マウスの方向をねらい、クリックで射る。← → キーでねらいを動かし、Space／↑／Enter で射る。
+// スマホ・タブレット：射たい所をタップ（指でなぞってから離してもよい）すると、その方向へ射る。
+// ============================================================
+let lastTouchAt = 0;
+
+function toSectionPoint(clientX, clientY) {
+  const r = getGameSection().getBoundingClientRect();
+  return { x: clientX - r.left, y: clientY - r.top };
+}
+
+function setupInput() {
+  document.addEventListener('keydown', e => {
+    if (!state.running) return;
+    if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') state.aimLeft  = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.aimRight = true;
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) shoot('you'); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setFastByKey(true); }
+  });
+  document.addEventListener('keyup', e => {
+    if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') state.aimLeft  = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.aimRight = false;
+    if (e.key === 'ArrowDown') setFastByKey(false);
+  });
+  window.addEventListener('blur', () => { setFastByKey(false); state.aimLeft = state.aimRight = false; });
+
+  const section = document.getElementById('game-section');
+
+  // マウス：動かした方向をねらい、クリックで射る（タッチのあとに来る click は無視する）
+  section.addEventListener('mousemove', e => {
+    if (!state.running || Date.now() - lastTouchAt < 800) return;
+    const p = toSectionPoint(e.clientX, e.clientY);
+    aimAt('you', p.x, p.y);
+  });
+  section.addEventListener('click', e => {
+    unlockSounds();
+    if (!state.running || Date.now() - lastTouchAt < 800) return;
+    const p = toSectionPoint(e.clientX, e.clientY);
+    aimAt('you', p.x, p.y);
+    shoot('you');
+  });
+
+  // タッチ
+  let touchStartX = 0, touchStartY = 0, touchLastX = 0, touchLastY = 0;
+  let touchVertical = false; // 下スワイプ（早送り）として扱っている指
+  section.addEventListener('touchstart', e => {
+    lastTouchAt = Date.now();
+    const t = e.touches[0];
+    touchStartX = touchLastX = t.clientX;
+    touchStartY = touchLastY = t.clientY;
+    touchVertical = false;
+    if (state.running) {
+      const p = toSectionPoint(t.clientX, t.clientY);
+      aimAt('you', p.x, p.y);
+    }
+  }, { passive: true });
+  section.addEventListener('touchmove', e => {
+    lastTouchAt = Date.now();
+    if (!state.running) return;
+    const t = e.touches[0];
+    touchLastX = t.clientX;
+    touchLastY = t.clientY;
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (!touchVertical && Math.abs(dy) >= SWIPE_DOWN_MIN && Math.abs(dy) > Math.abs(dx) * 1.5) {
+      touchVertical = true;
+      setFastByTouch(dy > 0);
+    }
+    if (touchVertical) return;
+    const p = toSectionPoint(t.clientX, t.clientY);
+    aimAt('you', p.x, p.y);
+  }, { passive: true });
+  section.addEventListener('touchend', () => {
+    lastTouchAt = Date.now();
+    unlockSounds();
+    setFastByTouch(false);
+    if (!state.running || touchVertical) return;
+    const p = toSectionPoint(touchLastX, touchLastY);
+    aimAt('you', p.x, p.y);
+    shoot('you');
+  });
+  section.addEventListener('touchcancel', () => setFastByTouch(false));
+}
+
+// ============================================================
+// 弓（who：'you' はプレイヤー（左下）、'cpu' はロボット（右下））
+// ============================================================
+// 弓の握り（矢が出る点）の位置（#game-section 内の座標）
+function getBowPivot(who) {
+  const pivot = document.getElementById('bow-pivot-' + who);
+  const r = pivot.getBoundingClientRect();
+  const s = getGameSection().getBoundingClientRect();
+  return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top };
+}
+
+function angleTo(who, x, y) {
+  const p = getBowPivot(who);
+  return Math.atan2(x - p.x, -(y - p.y)) * 180 / Math.PI;
+}
+
+function aimAt(who, x, y) {
+  const p = getBowPivot(who);
+  if (y - p.y > -10) return; // 弓より下はねらわない
+  setAim(who, angleTo(who, x, y));
+}
+
+function setAim(who, angle) {
+  state[who].aimAngle = Math.max(-AIM_LIMIT, Math.min(AIM_LIMIT, angle));
+  gsap.set('#bow-' + who, { rotation: state[who].aimAngle });
+}
+
+function canShoot(who) {
+  return state.running && !state.awaiting && state[who].lives > 0 && Date.now() >= state[who].lockedUntil;
+}
+
+function updateBowReady() {
+  ['you', 'cpu'].forEach(who => {
+    document.getElementById('bow-' + who).classList.toggle('drawn', canShoot(who));
+  });
+}
+
+// ねらいの補助線（やさしい：画面の端まで、ふつう：短く、つよい：なし）
+function updateAimGuide() {
+  const guide = document.getElementById('aim-guide');
+  const len = DIFFICULTIES[state.difficulty].guide;
+  if (!len) { guide.style.display = 'none'; return; }
+  guide.style.display = '';
+  guide.style.height = (len === 'full' ? Math.hypot(getGameWidth(), getGameHeight()) : len) + 'px';
+}
+
+// 命の表示（桜の花びら。残りは色つき、失った分は薄い灰色の輪郭だけ）
+const PETAL_SVG = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 27C6.2 26 3.2 21.5 2.4 15.5 1.7 10 2.6 5 5.4 2.6 6.6 1.6 7.9 1.5 8.8 2.3L10 4.2 11.2 2.3C12.1 1.5 13.4 1.6 14.6 2.6 17.4 5 18.3 10 17.6 15.5 16.8 21.5 13.8 26 10 27Z"/><path class="vein" d="M10 25.5C9.8 19 9.9 12 10 6.5"/></svg>';
+function updateLivesUI() {
+  ['you', 'cpu'].forEach(who => {
+    const el = document.getElementById('lives-' + who);
+    const n = state[who].lives;
+    el.innerHTML = '';
+    for (let i = 0; i < LIVES; i++) {
+      const s = document.createElement('span');
+      s.className = 'life' + (i < n ? '' : ' lost');
+      s.innerHTML = PETAL_SVG;
+      el.appendChild(s);
+    }
+  });
+}
+
+function updateTakenUI() {
+  document.getElementById('taken-you').textContent = state.you.taken;
+  document.getElementById('taken-cpu').textContent = state.cpu.taken;
+}
+
+// ============================================================
+// 矢
+// ============================================================
+function shoot(who) {
+  if (!canShoot(who)) return false;
+  const s = state[who];
+  s.lockedUntil = Date.now() + RELOAD_MS;
+  s.shots++;
+  updateBowReady();
+  setTimeout(updateBowReady, RELOAD_MS + 20);
+  playShootSound(who === 'cpu' ? 0.7 : 1);
+
+  const p = getBowPivot(who);
+  const rad = s.aimAngle * Math.PI / 180;
+  const el = document.createElement('div');
+  el.className = 'arrow arrow-' + who;
+  getGameSection().appendChild(el);
+  const arrow = {
+    who, el,
+    x: p.x, y: p.y,
+    vx: Math.sin(rad) * ARROW_SPEED,
+    vy: -Math.cos(rad) * ARROW_SPEED,
+    angle: s.aimAngle,
+    flying: true,
+  };
+  gsap.set(el, { x: arrow.x, y: arrow.y, xPercent: -50, rotation: arrow.angle, transformOrigin: '50% 0%' });
+  state.arrows.push(arrow);
+  gsap.fromTo('#bow-body-' + who, { y: 6 }, { y: 0, duration: 0.25, ease: 'back.out(3)' });
+
+  if (who === 'you') cpuReactToPlayerShot();
+  return true;
+}
+
+// 毎フレーム：矢を進め、札に当たったか調べる
+function moveArrows(dt) {
+  const w = getGameWidth();
+  for (const arrow of state.arrows) {
+    if (!arrow.flying) continue;
+    // 1フレームで札を飛び越さないよう、細かく区切って調べる
+    const steps = Math.max(1, Math.ceil(ARROW_SPEED * dt / 12));
+    for (let i = 0; i < steps && arrow.flying; i++) {
+      arrow.x += arrow.vx * dt / steps;
+      arrow.y += arrow.vy * dt / steps;
+      const card = findCardAt(arrow.x, arrow.y);
+      if (card) onArrowHit(arrow, card);
+    }
+    if (!state.running) return;
+    if (!arrow.flying) continue;
+    gsap.set(arrow.el, { x: arrow.x, y: arrow.y });
+    if (arrow.y < -80 || arrow.x < -80 || arrow.x > w + 80) {
+      arrow.flying = false; // 何にも当たらず画面の外へ（命は減らないが、皆中ではなくなる）
+      arrow.el.remove();
+    }
+  }
+  state.arrows = state.arrows.filter(a => a.flying || a.stuck);
+}
+
+function cardRect(card, ahead = 0) {
+  const x = gsap.getProperty(card.el, 'x');
+  const y = gsap.getProperty(card.el, 'y') + getCardSpeed(card) * ahead;
+  return { x, y, w: CARD_WIDTH, h: card.height };
+}
+
+function findCardAt(x, y) {
+  const m = 3;
+  for (const card of state.cards) {
+    if (card.state !== 'falling') continue;
+    const r = cardRect(card);
+    if (r.y + r.h < 0) continue; // まだ画面の上に隠れている札には当たらない
+    if (x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m) return card;
+  }
+  return null;
+}
+
+function onArrowHit(arrow, card) {
+  arrow.flying = false;
+  arrow.stuck = true;
+  card.state = 'resolved';
+  card.fallTween.kill();
+  if (card.swingTween) card.swingTween.kill();
+
+  // 矢を札に刺したまま一緒に動かすため、札の中へ移す（札の左上からの位置に直す）
+  const cx = gsap.getProperty(card.el, 'x');
+  const cy = gsap.getProperty(card.el, 'y');
+  const rot = gsap.getProperty(card.el, 'rotation');
+  card.el.appendChild(arrow.el);
+  gsap.set(arrow.el, { x: arrow.x - cx, y: arrow.y - cy, rotation: arrow.angle - rot });
+
+  const correct = state.currentPoem && !state.awaiting && card.poemId === state.currentPoem.id;
+  shakeScreen(arrow, correct);
+  if (correct) {
+    onCorrectHit(arrow.who, card, arrow);
+  } else {
+    onWrongHit(arrow.who, card, arrow);
+  }
+}
+
+// 矢が刺さった衝撃で画面を揺らす。最初のひと揺れは矢の飛んできた向きへ押し込み、だんだん小さくなる。
+// 自分の矢は大きく、ロボットの矢は小さめ。正しい札を射抜いたときはさらに強く。
+// 「視差効果を減らす」設定の端末では揺らさない。
+const SHAKE_POWER = { you: { hit: 9, miss: 6 }, cpu: { hit: 5, miss: 3 } };
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+function shakeScreen(arrow, correct) {
+  if (reduceMotion && reduceMotion.matches) return;
+  const power = SHAKE_POWER[arrow.who][correct ? 'hit' : 'miss'];
+  const rad = arrow.angle * Math.PI / 180;
+  const dx = Math.sin(rad), dy = -Math.cos(rad);
+  const frames = [{ x: dx * power, y: dy * power }];
+  for (let i = 1, p = power * 0.7; i < 6; i++, p *= 0.6) {
+    const a = Math.random() * Math.PI * 2;
+    frames.push({ x: Math.cos(a) * p, y: Math.sin(a) * p });
+  }
+  frames.push({ x: 0, y: 0 });
+  const el = getGameSection();
+  gsap.killTweensOf(el, 'x,y');
+  gsap.to(el, {
+    keyframes: frames.map(f => ({ ...f, duration: 0.045, ease: 'sine.out' })),
+    onComplete: () => gsap.set(el, { clearProps: 'transform' }),
+  });
+}
+
+// ============================================================
+// 正解 — 札を射抜いた
+// ============================================================
+function onCorrectHit(who, card, arrow) {
+  card.el.classList.add(who === 'you' ? 'correct-flash' : 'cpu-flash');
+  const hitX = arrow.x;
+  const hitY = arrow.y;
+  spawnSmokePuff(hitX, hitY);
+  playSound(who === 'you' ? 'hit' : 'cpuHit');
+  showHitPop(hitX, hitY, who === 'you'
+    ? (isEnPage() ? 'Got it!' : '取った！')
+    : (isEnPage() ? 'Robot got it!' : 'ロボットが取った！'), who);
+
+  state[who].taken++;
+  state[who].hits++;
+  updateTakenUI();
+  state.awaiting = true;
+  updateBowReady();
+  state.completedPoems.push({ poem: state.currentPoem, by: who });
+  hideFudaPrompt();
+
+  gsap.to(card.el, { scale: 1.25, duration: 0.18, ease: 'power2.out' });
+  gsap.to(card.el, {
+    opacity: 0, y: '-=30', duration: 0.5, delay: 0.45, ease: 'power1.in',
+    onComplete: () => {
+      card.el.remove();
+      state.cards = state.cards.filter(c => c !== card);
+      state.arrows = state.arrows.filter(a => a !== arrow);
+    },
+  });
+
+  // 先に取られた側は1機失う（待っているだけでは勝てないように）
+  const loser = who === 'you' ? 'cpu' : 'you';
+  const dead = loseLife(loser);
+  showBowPop(loser, isEnPage() ? 'Taken! −1 life!' : '取られた！ 1機失った！');
+
+  const poem = state.currentPoem;
+  setTimeout(() => {
+    if (who === 'you') spawnFirework(hitX, hitY, 1.1 + Math.random() * 0.6);
+    showPoemReveal(poem, who);
+  }, 250);
+
+  if (dead) {
+    endGame(who);
+    return;
+  }
+  setTimeout(() => {
+    if (!state.running) return;
+    pickNextPoem();
+  }, 1600);
+}
+
+// 1機失う。命がなくなったら true を返す
+function loseLife(who) {
+  const s = state[who];
+  s.lives = Math.max(0, s.lives - 1);
+  updateLivesUI();
+  // 弓と命の表示をゆらす
+  gsap.fromTo('#bow-area-' + who, { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
+  const lostEl = document.querySelectorAll('#lives-' + who + ' .life')[s.lives];
+  if (lostEl) gsap.fromTo(lostEl, { scale: 1.8 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' });
+  return s.lives <= 0;
+}
+
+// 弓の上に「取られた！」などを浮かべる
+function showBowPop(who, text) {
+  const r = document.getElementById('bow-area-' + who).getBoundingClientRect();
+  const s = getGameSection().getBoundingClientRect();
+  showHitPop(r.left + r.width / 2 - s.left, r.top - s.top - 30, text, who, true);
+}
+
+// ============================================================
+// 不正解 — 違う札を射た：射た側が1機失う
+// ============================================================
+function onWrongHit(who, card, arrow) {
+  card.el.classList.add('wrong-flash');
+  playSound('miss');
+  const s = state[who];
+  s.lockedUntil = Date.now() + WRONG_LOCK_MS;
+  const dead = loseLife(who);
+  updateBowReady();
+  setTimeout(updateBowReady, WRONG_LOCK_MS + 20);
+  showHitPop(arrow.x, arrow.y, isEnPage() ? '−1 life!' : '1機失った！', who, true);
+
+  gsap.to(card.el, {
+    y: '+=40',
+    opacity: 0,
+    rotation: '+=' + ((Math.random() < 0.5 ? -1 : 1) * 40),
+    duration: 0.5,
+    ease: 'power1.in',
+    onComplete: () => {
+      card.el.remove();
+      state.cards = state.cards.filter(c => c !== card);
+      state.arrows = state.arrows.filter(a => a !== arrow);
+      replenishCard();
+    },
+  });
+
+  if (dead) {
+    endGame(who === 'you' ? 'cpu' : 'you');
+    return;
+  }
+  ensureCorrectCard();
+}
+
+// 射抜いた場所に「取った！」「1機失った」などを浮かべる
+function showHitPop(cx, cy, text, who, bad = false) {
+  const el = document.createElement('div');
+  el.className = 'score-pop hit-pop hit-pop-' + who + (bad ? ' bad' : '');
+  el.textContent = text;
+  getGameSection().appendChild(el);
+  // 文字が画面の左右からはみ出さないよう、文字幅の半分＋余白だけ内側に寄せる
+  const w = getGameWidth();
+  const half = el.offsetWidth / 2 + 8;
+  const x = Math.max(half, Math.min(w - half, cx));
+  const odaiBottom = document.getElementById('odai-area').getBoundingClientRect().bottom
+    - getGameSection().getBoundingClientRect().top;
+  const y = Math.max(odaiBottom + 60, Math.min(getGameHeight() - 120, cy));
+  gsap.set(el, { left: x, top: y, xPercent: -50, yPercent: -50, scale: 0.5, opacity: 0 });
+  gsap.to(el, { scale: 1, opacity: 1, duration: 0.2, ease: 'back.out(2.5)' });
+  gsap.to(el, { y: -60, duration: 1.0, ease: 'power1.out' });
+  gsap.to(el, { opacity: 0, duration: 0.35, delay: 0.8, onComplete: () => el.remove() });
+}
+
+// ============================================================
+// ロボット
+// ============================================================
+function cpuLevel() { return CPU_LEVELS[state.difficulty]; }
+
+// 新しい歌が出たとき：取り札が出きってから、反応の時間だけ待って射る
+function cpuOnNewPoem() {
+  const L = cpuLevel();
+  cpuBrain.mistake = Math.random() < L.mistake;
+  cpuBrain.nextShotAt = performance.now() + (FUDA_START + FUDA_FLY + rand(L.react[0], L.react[1])) * 1000;
+}
+
+// 札の落ちる速さ(px/秒)。今の早送りの倍率を含む
+function getCardSpeed(card) {
+  if (!card.fallTween) return 0;
+  const startY = -card.height - 20;
+  return (card.fallTween.vars.y - startY) / card.fallTween.duration() * card.fallTween.timeScale();
+}
+
+// ねらう札が、矢の届くころにいる位置（札の中心）
+function predictHitPoint(who, card) {
+  const p = getBowPivot(who);
+  const speed = getCardSpeed(card);
+  const cx = gsap.getProperty(card.el, 'x') + CARD_WIDTH / 2;
+  const y0 = gsap.getProperty(card.el, 'y') + card.height / 2;
+  let py = y0;
+  let t = 0;
+  for (let i = 0; i < 3; i++) {
+    t = Math.hypot(cx - p.x, py - p.y) / ARROW_SPEED;
+    py = y0 + speed * t;
+  }
+  return { x: cx, y: py, t };
+}
+
+// 矢の通り道に、ねらう札よりも手前でほかの札があるか
+function isPathBlocked(who, target, hit) {
+  const p = getBowPivot(who);
+  const dist = Math.hypot(hit.x - p.x, hit.y - p.y);
+  const steps = Math.ceil(dist / 15);
+  for (let i = 1; i < steps; i++) {
+    const k = i / steps;
+    const x = p.x + (hit.x - p.x) * k;
+    const y = p.y + (hit.y - p.y) * k;
+    const t = hit.t * k;
+    for (const card of state.cards) {
+      if (card === target || card.state !== 'falling') continue;
+      const r = cardRect(card, t);
+      if (x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y - 6 && y <= r.y + r.h + 6) return true;
+    }
+  }
+  return false;
+}
+
+// ロボットがねらえる札（画面に見えていて、弓から離れている札）
+function cpuVisibleCards() {
+  const h = getGameHeight();
+  return state.cards.filter(c => {
+    if (c.state !== 'falling') return false;
+    const y = gsap.getProperty(c.el, 'y');
+    return y > 10 && y + c.height < h * 0.72;
+  });
+}
+
+function cpuThink(now) {
+  const L = cpuLevel();
+
+  // 早送り：たまに自分から押す（自分の矢が飛んでいる間は、ねらいが狂うので押さない）
+  if (now >= cpuBrain.nextFastCheck) {
+    cpuBrain.nextFastCheck = now + 1000;
+    const ownFlying = state.arrows.some(a => a.flying && a.who === 'cpu');
+    if (!ownFlying && !isCpuFast() && Math.random() < L.fastChance * 0.15) {
+      cpuBrain.fastFrom = now;
+      cpuBrain.fastUntil = now + rand(600, 1200);
+    }
+  }
+
+  if (!canShoot('cpu') || now < cpuBrain.nextShotAt) return;
+  if (state.arrows.some(a => a.flying && a.who === 'cpu')) return;
+
+  const visible = cpuVisibleCards();
+  let target = null;
+  if (cpuBrain.mistake) {
+    // 間違える：まぎらわしい札（出だしが同じ決まり字）があればそれを、なければほかの札をねらう
+    const decoys = visible.filter(c => c.poemId !== state.currentPoem.id);
+    if (decoys.length) {
+      decoys.sort((a, b) => commonPrefixLength(b.text, state.currentPoem.kimariji) - commonPrefixLength(a.text, state.currentPoem.kimariji));
+      target = decoys[0];
+    }
+  }
+  if (!target) target = visible.find(c => c.poemId === state.currentPoem.id) || null;
+  if (!target) { cpuBrain.nextShotAt = now + 200; return; }
+
+  const hit = predictHitPoint('cpu', target);
+  if (L.pathCheck && isPathBlocked('cpu', target, hit)) { cpuBrain.nextShotAt = now + 200; return; }
+
+  setAim('cpu', angleTo('cpu', hit.x, hit.y) + rand(-L.aimError, L.aimError));
+  if (shoot('cpu')) {
+    if (cpuBrain.mistake && target.poemId !== state.currentPoem.id) cpuBrain.mistake = false;
+    cpuBrain.nextShotAt = now + rand(L.retry[0], L.retry[1]) * 1000;
+  }
+}
+
+// プレイヤーが射た直後に、ロボットが早送りでねらいを狂わせにくることがある
+function cpuReactToPlayerShot() {
+  const L = cpuLevel();
+  if (isCpuFast() || Math.random() >= L.fastChance * 0.6) return;
+  if (state.arrows.some(a => a.flying && a.who === 'cpu')) return;
+  const now = performance.now();
+  // 矢が飛び出して少ししてから押す（射る前のねらいには影響させず、飛んでいる間に速さを変える）
+  cpuBrain.fastFrom = now + rand(120, 220);
+  cpuBrain.fastUntil = cpuBrain.fastFrom + rand(400, 800);
+}
+
+// ============================================================
+// ゲーム開始 / リスタート
+// ============================================================
+function startGame() {
+  clearTimeout(endTimer);
+  window.scrollTo(0, 0);
+  syncViewportHeight();
+
+  document.getElementById('start-section').classList.add('hidden');
+  document.getElementById('game-section').classList.remove('hidden');
+  document.body.classList.add('game-active');
+
+  initCardSize();
+
+  if (!gameInitialized) {
+    setupPixi();
+    setupPetals();
+    gameInitialized = true;
+  }
+
+  for (const card of state.cards) {
+    if (card.fallTween) card.fallTween.kill();
+    gsap.killTweensOf(card.el);
+    card.el.remove();
+  }
+  state.cards = [];
+  for (const arrow of state.arrows) arrow.el.remove();
+  state.arrows = [];
+
+  const poemRevealEl = document.getElementById('poem-reveal');
+  gsap.killTweensOf(poemRevealEl);
+  poemRevealEl.classList.add('hidden');
+  const finalEl = document.getElementById('final-score');
+  gsap.killTweensOf(finalEl);
+  gsap.set(finalEl, { opacity: 0 });
+
+  state.you = makeShooter();
+  state.cpu = makeShooter();
+  state.completedPoems = [];
+  state.running = true;
+  state.awaiting = false;
+  state.aimLeft = state.aimRight = false;
+  state.poemQueue = shuffle([...allPoems]);
+  cpuBrain.nextFastCheck = performance.now() + 3000;
+  cpuBrain.fastFrom = 0;
+  resetFastFall();
+  updateLivesUI();
+  updateTakenUI();
+  setAim('you', 15);
+  setAim('cpu', -15);
+  updateAimGuide();
+
+  pickNextPoem();
+  lastCorrectLane = null;
+
+  spawnGeneration++;
+  lastSpawnAt = performance.now();
+  pendingSpawns = 0;
+  const firstCount = getTargetCardCount();
+  for (let i = 0; i < firstCount; i++) scheduleSpawn(i * 1000);
+
+  state.pixiApp.ticker.remove(gameLoop);
+  state.pixiApp.ticker.add(gameLoop);
+}
+
+function gameLoop(delta) {
+  if (!state.running) return;
+  const now = performance.now();
+  const dt = state.pixiApp.ticker.deltaMS / 1000;
+  if (state.aimLeft !== state.aimRight) setAim('you', state.you.aimAngle + (state.aimRight ? 1 : -1) * AIM_KEY_SPEED * delta);
+  // ロボットの早送りは、押し始め（fastFrom）と終わり（fastUntil）が来たら札の速さに反映する
+  if (getFallRate() !== fastShown) updateFastFall();
+  moveArrows(Math.min(dt, 0.05));
+  if (!state.running) return;
+  cpuThink(now);
+  keepCardsFlowing();
+}
+
+// 札が途切れないようにする（だんごゲームと同じ）
+const SPAWN_MAX_GAP = { easy: 4, normal: 2.8, hard: 2.2 };
+let lastSpawnAt = 0;
+function keepCardsFlowing() {
+  if (pendingSpawns > 0) return;
+  if (performance.now() - lastSpawnAt < SPAWN_MAX_GAP[state.difficulty] * 1000 / getFallRate()) return;
+  const falling = state.cards.filter(c => c.state === 'falling').length;
+  if (falling >= DIFFICULTIES[state.difficulty].laneCount + 1) return;
+  lastSpawnAt = performance.now();
+  scheduleSpawn(0);
+}
+
+// ============================================================
+// 次のお題（歌）
+// ============================================================
+function pickNextPoem() {
+  if (state.poemQueue.length === 0) state.poemQueue = shuffle([...allPoems]);
+  state.currentPoem = state.poemQueue.shift();
+  state.awaiting = false;
+  updateOdaiUI();
+  updateBowReady();
+  showFudaPrompt(state.currentPoem);
+  cpuOnNewPoem();
+  ensureCorrectCard();
+}
+
+function updateOdaiUI() {
+  const hintEl = document.getElementById('hint-text');
+  const poem = state.currentPoem;
+  if (poem && state.difficulty === 'easy' && !state.awaiting) {
+    hintEl.textContent = isEnPage() ? 'Hint: "' + poem.kimariji[0] + '"' : 'ヒント：「' + poem.kimariji[0] + '」';
+    hintEl.classList.remove('hidden');
+  } else {
+    hintEl.classList.add('hidden');
+  }
+}
+
+// ============================================================
+// PixiJS（煙・花火を描く透明なキャンバス）と花びら
+// ============================================================
+function setupPixi() {
+  const section = getGameSection();
+  const app = new PIXI.Application({
+    width: section.clientWidth,
+    height: section.clientHeight,
+    backgroundAlpha: 0,
+    resizeTo: section,
+    antialias: true,
+    resolution: Math.min(devicePixelRatio, 2),
+    autoDensity: true,
+  });
+  document.getElementById('petal-field').insertAdjacentElement('afterend', app.view);
+  state.pixiApp = app;
+}
+
+function setupPetals() {
+  const field = document.getElementById('petal-field');
+  for (let i = 0; i < 26; i++) {
+    const petal = document.createElement('span');
+    petal.className = 'petal';
+    const size = 8 + Math.random() * 10;
+    petal.style.cssText =
+      `left:${Math.random() * 100}%;` +
+      `width:${size}px;height:${size * 0.8}px;` +
+      `--drift:${(Math.random() - 0.5) * 120}px;` +
+      `animation-duration:${9 + Math.random() * 8}s;` +
+      `animation-delay:${-(Math.random() * 12)}s;`;
+    field.appendChild(petal);
+  }
+}
+
+// ============================================================
+// 札（決まり字）を降らせる
+// ============================================================
+function getFallDuration() {
+  const d = DIFFICULTIES[state.difficulty];
+  return (d.fallMin + Math.random() * (d.fallMax - d.fallMin)) / FALL_SPEED_UP;
+}
+
+function hasCorrectCardActive() {
+  if (!state.currentPoem || state.awaiting) return true;
+  return state.cards.some(c => c.state === 'falling' && c.poemId === state.currentPoem.id);
+}
+
+function getPositionCount() { return DIFFICULTIES[state.difficulty].laneCount + 2; }
+
+function getTargetCardCount() {
+  const n = DIFFICULTIES[state.difficulty].laneCount;
+  const extraChance = Math.min(1, (n + 1) * (1 - 1 / CARD_COUNT_UP));
+  return n + (Math.random() < extraChance ? 1 : 0);
+}
+
+// 2つの決まり字の出だしが何文字同じか
+function commonPrefixLength(a, b) {
+  const x = [...a], y = [...b];
+  let i = 0;
+  while (i < x.length && i < y.length && x[i] === y[i]) i++;
+  return i;
+}
+
+// ハズレの札にする歌を選ぶ。難易度の similar の割合で、今の歌と出だしが同じ決まり字
+// （「あさぼらけう」に対する「あさぼらけあ」など。同じ文字数が多いほど選ばれやすい）を選ぶ
+function pickDecoyPoem() {
+  const cur = state.currentPoem;
+  const onScreen = new Set(state.cards.filter(c => c.state === 'falling').map(c => c.poemId));
+  const pool = allPoems.filter(p => p.id !== cur.id && !onScreen.has(p.id));
+  if (pool.length === 0) return null;
+  if (Math.random() < DIFFICULTIES[state.difficulty].similar) {
+    const similar = pool
+      .map(p => ({ p, n: commonPrefixLength(p.kimariji, cur.kimariji) }))
+      .filter(o => o.n >= 1);
+    if (similar.length) {
+      const total = similar.reduce((s, o) => s + o.n * o.n, 0);
+      let r = Math.random() * total;
+      for (const o of similar) { r -= o.n * o.n; if (r <= 0) return o.p; }
+      return similar[similar.length - 1].p;
+    }
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function spawnCard() {
+  if (!state.running || !state.currentPoem) return;
+
+  const positionCount = getPositionCount();
+  let poem;
+  let isCorrect = false;
+  if (!hasCorrectCardActive()) {
+    poem = state.currentPoem;
+    isCorrect = true;
+  } else {
+    poem = pickDecoyPoem();
+    if (!poem) return;
+  }
+
+  const occupied = new Set(state.cards.filter(c => c.state === 'falling').map(c => c.slot));
+  let freeSlots = [];
+  for (let i = 0; i < positionCount; i++) if (!occupied.has(i)) freeSlots.push(i);
+  if (isCorrect && freeSlots.length > 1) freeSlots = freeSlots.filter(i => i !== lastCorrectLane);
+  if (freeSlots.length === 0) return;
+  const slot = freeSlots[Math.floor(Math.random() * freeSlots.length)];
+  if (isCorrect) lastCorrectLane = slot;
+  lastSpawnAt = performance.now();
+
+  const text = poem.kimariji;
+  const cardHeight = getCardHeight(text);
+  const ga = getGameArea();
+  const slotCenterX = ga.left + (ga.width / positionCount) * (slot + 0.5);
+
+  const el = document.createElement('div');
+  el.className = 'card';
+  const textEl = document.createElement('div');
+  textEl.className = 'card-text';
+  textEl.textContent = text;
+  el.appendChild(textEl);
+  document.getElementById('card-area').appendChild(el);
+  el.style.height = cardHeight + 'px';
+
+  const swingAmp = 4 + Math.random() * 3;
+  const swingDir = Math.random() < 0.5 ? 1 : -1;
+  gsap.set(el, { x: slotCenterX - CARD_WIDTH / 2, y: -cardHeight - 20, opacity: 0, rotation: swingDir * swingAmp * 0.5 });
+  gsap.to(el, { opacity: 1, duration: 0.4, delay: 0.1 });
+
+  const fallTween = gsap.to(el, {
+    y: getGameHeight() + cardHeight,
+    duration: getFallDuration(),
+    ease: 'none',
+    delay: 0.15,
+    onComplete: () => {
+      const card = state.cards.find(c => c.el === el);
+      if (card && card.state === 'falling') {
+        card.el.remove();
+        state.cards = state.cards.filter(c => c !== card);
+        replenishCard();
+      }
+    },
+  });
+  fallTween.timeScale(getFallRate());
+
+  const swingTween = gsap.to(el, {
+    rotation: -swingDir * swingAmp,
+    duration: 1.6 + Math.random() * 1.0,
+    ease: 'sine.inOut',
+    yoyo: true,
+    repeat: -1,
+  });
+
+  state.cards.push({ slot, el, fallTween, swingTween, state: 'falling', text, poemId: poem.id, height: cardHeight });
+}
+
+let pendingSpawns = 0;
+let spawnGeneration = 0;
+function replenishCard() {
+  if (!state.running) return;
+  const active = state.cards.filter(c => c.state === 'falling').length + pendingSpawns;
+  const need = getTargetCardCount() - active;
+  for (let i = 0; i < need; i++) scheduleSpawn(250 + Math.random() * 350 + i * 700);
+  if (need <= 0) ensureCorrectCard();
+}
+
+// 正解の札が画面になければ、すぐに出す
+function ensureCorrectCard() {
+  if (!state.running || !state.currentPoem) return;
+  if (hasCorrectCardActive()) return;
+  if (pendingSpawns > 0) return;
+  const falling = state.cards.filter(c => c.state === 'falling').length;
+  if (falling >= getPositionCount()) return;
+  scheduleSpawn(150 + Math.random() * 200);
+}
+
+function scheduleSpawn(delay) {
+  const gen = spawnGeneration;
+  pendingSpawns++;
+  delay /= getFallRate();
+  setTimeout(() => {
+    if (gen !== spawnGeneration) return;
+    pendingSpawns--;
+    if (state.running) spawnCard();
+  }, delay);
+}
+
+// ============================================================
+// 射抜いた歌の全文を一瞬表示（右の列が決まり字）
+// ============================================================
+function showPoemReveal(poem, who) {
+  if (!poem || !poem.phrases) return;
+  playSound('poem');
+  const el = document.getElementById('poem-reveal');
+  const label = isEnPage() ? 'Kimariji: ' : '決まり字　';
+  document.getElementById('poem-reveal-text').innerHTML =
+    '<span class="reveal-kimariji">' + escapeHtml(label + poem.kimariji) + '</span><br>'
+    + poem.phrases.map(escapeHtml).join('<br>');
+  document.getElementById('poem-reveal-poet').textContent = poem.poet;
+  document.getElementById('poem-reveal-paper').classList.toggle('by-cpu', who === 'cpu');
+  gsap.killTweensOf(el);
+  el.classList.remove('hidden');
+  gsap.set(el, { opacity: 0 });
+  gsap.to(el, {
+    opacity: 1, duration: 0.25,
+    onComplete: () => {
+      gsap.to(el, { opacity: 0, duration: 0.4, delay: 0.9, onComplete: () => el.classList.add('hidden') });
+    },
+  });
+}
+
+// ============================================================
+// 勝ち負けの判定と結果
+// ============================================================
+function isKaichu(winner) {
+  return winner === 'you' && state.you.shots > 0 && state.you.shots === state.you.hits;
+}
+
+function getAccuracyText() {
+  const s = state.you;
+  const pct = s.shots ? Math.round(s.hits / s.shots * 100) : 0;
+  return isEnPage()
+    ? 'Your hits ' + s.hits + '/' + s.shots + ' (' + pct + '%)'
+    : '命中 ' + s.hits + '/' + s.shots + '射（' + pct + '%）';
+}
+
+function getTakenText() {
+  return isEnPage()
+    ? 'You ' + state.you.taken + ' – Robot ' + state.cpu.taken + ' cards'
+    : 'あなた ' + state.you.taken + '枚・ロボット ' + state.cpu.taken + '枚';
+}
+
+let lastWinner = null;
+
+// 決着の言葉（やさしく励ます言い方）。
+// 勝ち：1本も外さなければ「皆中」、それ以外は「お見事」。
+// 負け：ロボットをあと1機まで追い込んでいれば「惜敗」、それ以外は「また来たれ」。
+function getOutcomeWord(winner) {
+  const en = isEnPage();
+  if (winner === 'you') return isKaichu(winner) ? (en ? 'Kaichū' : '皆中') : (en ? 'Well done' : 'お見事');
+  return state.cpu.lives <= 1 ? (en ? 'So close' : '惜敗') : (en ? 'Come again' : 'また来たれ');
+}
+let endTimer = 0; // 決着の演出のあと、スタート画面へ戻すタイマー
+
+function endGame(winner) {
+  state.running = false;
+  lastWinner = winner;
+  const kaichu = isKaichu(winner);
+  resetFastFall();
+  hideFudaPrompt();
+  playSound(winner === 'you' ? (kaichu ? 'kaichu' : 'clear') : 'lose');
+  for (const card of state.cards) {
+    if (card.fallTween) card.fallTween.kill();
+    gsap.killTweensOf(card.el);
+    gsap.to(card.el, { opacity: 0, duration: 0.4 });
+  }
+  for (const arrow of state.arrows) gsap.to(arrow.el, { opacity: 0, duration: 0.4 });
+  updateBowReady();
+
+  if (winner === 'you') {
+    const w = getGameWidth();
+    const h = getGameHeight();
+    const bursts = [
+      { xr: 0.5,  yr: 0.5,  delay: 0    },
+      { xr: 0.25, yr: 0.35, delay: 350  },
+      { xr: 0.75, yr: 0.35, delay: 650  },
+      { xr: 0.35, yr: 0.62, delay: 1000 },
+      { xr: 0.65, yr: 0.62, delay: 1300 },
+    ];
+    if (kaichu) {
+      bursts.push({ xr: 0.15, yr: 0.55, delay: 1600 }, { xr: 0.85, yr: 0.55, delay: 1850 },
+                  { xr: 0.5,  yr: 0.25, delay: 2100 }, { xr: 0.5,  yr: 0.7,  delay: 2400 });
+    }
+    bursts.forEach(({ xr, yr, delay }) => {
+      setTimeout(() => spawnFirework(w * xr, h * yr, 1.6 + Math.random() * 1.2), delay);
+    });
+  }
+
+  const finalEl = document.getElementById('final-score');
+  finalEl.textContent = getTakenText();
+  gsap.killTweensOf(finalEl);
+  gsap.fromTo(finalEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.9, ease: 'power2.out' });
+
+  const msg = document.getElementById('clear-msg');
+  msg.textContent = getOutcomeWord(winner);
+  msg.classList.toggle('kaichu', kaichu);
+  msg.classList.toggle('lose', winner !== 'you');
+  gsap.killTweensOf(msg);
+  gsap.fromTo(msg, { opacity: 0, scale: kaichu ? 0.6 : 1 }, { opacity: 1, scale: 1, duration: 0.8, delay: 0.3, ease: kaichu ? 'back.out(2)' : 'power2.out' });
+
+  clearTimeout(endTimer);
+  endTimer = setTimeout(() => {
+    gsap.to(msg, { opacity: 0, duration: 0.5 });
+    gsap.to(finalEl, { opacity: 0, duration: 0.5 });
+    for (const arrow of state.arrows) arrow.el.remove();
+    state.arrows = [];
+    document.getElementById('game-section').classList.add('hidden');
+    document.body.classList.remove('game-active');
+    document.getElementById('start-section').classList.remove('hidden');
+    renderResults();
+    window.scrollTo(0, 0);
+  }, kaichu ? 5000 : 4200);
+}
+
+// ============================================================
+// クリア後の「今回の歌」一覧（だんごゲームと同じ list.html の表。js/list-rows.js の buildPoemRowHTML）
+// 行の番号の横に、どちらが取った札かを付ける
+// ============================================================
+const HYAKUNIN_JSON = 'js/hyakunin.json?20261112-01';
+let hyakuninPromise = null;
+function loadHyakunin() {
+  if (!hyakuninPromise) {
+    hyakuninPromise = fetch(HYAKUNIN_JSON)
+      .then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(data => {
+        const byNum = {};
+        Object.keys(data).forEach(k => { byNum[String(data[k].number)] = data[k]; });
+        return byNum;
+      });
+    hyakuninPromise.catch(() => { hyakuninPromise = null; });
+  }
+  return hyakuninPromise;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+const RESULT_TEXT = {
+  ja: {
+    win: '勝ち', lose: '負け', title: '今回の歌', again: 'もう一度あそぶ', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
+    hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳と決まり字が表示されます。',
+    error: '歌の一覧を読み込めませんでした。', kaichu: '皆中', byYou: 'あなた', byCpu: 'ロボット',
+  },
+  en: {
+    win: 'You win', lose: 'You lose', title: 'Poems in this game', again: 'Play again', th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
+    hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation and kimariji.',
+    error: 'Could not load the list of poems.', kaichu: 'Kaichū (every arrow hit)', byYou: 'You', byCpu: 'Robot',
+  },
+};
+
+function renderResults() {
+  const box = document.getElementById('result-box');
+  if (!box) return;
+  const en = isEnPage();
+  const T = en ? RESULT_TEXT.en : RESULT_TEXT.ja;
+  const taken = state.completedPoems;
+
+  const diffBtn = document.querySelector('.diff-btn[data-diff="' + state.difficulty + '"]');
+  const diffText = diffBtn ? diffBtn.textContent.trim() : '';
+  const summary = getTakenText() + (en ? ' / ' : '　') + getAccuracyText()
+    + (diffText ? (en ? ' (' + diffText + ')' : '（' + diffText + '）') : '');
+  const win = lastWinner === 'you';
+
+  box.innerHTML =
+    '<h2 class="result-title"><span class="result-outcome ' + (win ? 'win' : 'lose') + '">' + getOutcomeWord(lastWinner)
+    + '<small class="result-outcome-sub">' + (win ? T.win : T.lose) + '</small></span>'
+    + '</h2>'
+    + '<p class="result-summary">' + escapeHtml(summary) + '</p>'
+    + (taken.length ? '<h3 class="result-subtitle">' + T.title + '</h3><p class="result-note">' + T.hint + '</p><div class="ka-list"></div>' : '')
+    + '<button type="button" class="action-btn result-again">' + T.again + '</button>';
+  box.querySelector('.result-again').addEventListener('click', () => document.getElementById('start-btn').click());
+  box.classList.remove('hidden');
+  if (!taken.length) return;
+
+  const list = box.querySelector('.ka-list');
+  loadHyakunin().then(poems => {
+    if (!list.isConnected) return;
+    const rows = taken.filter(t => poems[String(t.poem.id)]).map(t => {
+      const html = buildPoemRowHTML(poems[String(t.poem.id)]); // eslint-disable-line no-undef
+      // 行の最初のセル（歌番号）の後ろに、取った方の印を入れる
+      const mark = '<span class="taken-by taken-by-' + t.by + '">' + (t.by === 'you' ? T.byYou : T.byCpu) + '</span>';
+      return html.replace(/<\/td>/, mark + '</td>');
+    }).join('');
+    list.innerHTML = '<table><thead><tr><th scope="col">' + T.th[0] + '</th><th scope="col">' + T.th[1] + '</th></tr></thead>'
+      + '<tbody>' + rows + '</tbody></table>';
+    list.querySelectorAll('a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+    list.addEventListener('click', e => {
+      const td = e.target.closest('td[data-has-modern]');
+      if (!td) return;
+      const el = td.querySelector('.modern-text');
+      const toggle = td.querySelector('.modern-toggle');
+      const isOpen = el.style.display !== 'none';
+      el.style.display = isOpen ? 'none' : 'block';
+      toggle.textContent = isOpen ? T.open : T.shut;
+      td.classList.toggle('is-open', !isOpen);
+    });
+  }).catch(() => {
+    if (list.isConnected) list.innerHTML = '<p class="result-note">' + T.error + '</p>';
+  });
+}
+
+// ============================================================
+// エフェクト — 射抜いたときの煙、花火（だんごゲームと同じ）
+// ============================================================
+function spawnSmokePuff(cx, cy) {
+  const app = state.pixiApp;
+  if (!app) return;
+  const particles = [];
+  const palette = [0xffb6c1, 0xffffff, 0x9bc97e, 0xffe6b8, 0xd9b8ff];
+  for (let i = 0; i < 26; i++) {
+    const gfx = new PIXI.Graphics();
+    const color = palette[Math.floor(Math.random() * palette.length)];
+    const r = 3 + Math.random() * 6;
+    gfx.beginFill(color, 0.75 + Math.random() * 0.2);
+    gfx.drawCircle(0, 0, r);
+    gfx.endFill();
+    gfx.x = cx + (Math.random() - 0.5) * 10;
+    gfx.y = cy + (Math.random() - 0.5) * 10;
+    app.stage.addChild(gfx);
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 0.6 + Math.random() * 2.2;
+    particles.push({
+      gfx, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.6,
+      life: 1.0, decay: 0.012 + Math.random() * 0.012, grow: 0.06 + Math.random() * 0.08,
+    });
+  }
+  const tick = () => {
+    let anyAlive = false;
+    for (const p of particles) {
+      if (p.life <= 0) continue;
+      p.life -= p.decay;
+      p.vy += 0.01; p.vx *= 0.98;
+      p.gfx.x += p.vx; p.gfx.y += p.vy;
+      p.gfx.scale.set(1 + (1 - p.life) * p.grow * 4);
+      p.gfx.alpha = Math.max(0, p.life);
+      if (p.life > 0) anyAlive = true;
+    }
+    if (!anyAlive) {
+      app.ticker.remove(tick);
+      particles.forEach(p => { if (p.gfx.parent) app.stage.removeChild(p.gfx); });
+    }
+  };
+  app.ticker.add(tick);
+}
+
+function spawnFirework(cx, cy, scale) {
+  const app = state.pixiApp;
+  if (!app) return;
+  const particles = [];
+  const count = Math.floor(30 + scale * 40);
+  const maxSpeed = 2.4 + scale * 4.2;
+  const palettes = [
+    [0xff9fbb, 0xffe0e8, 0xffffff],
+    [0x9bc97e, 0xd4f0c0, 0xffffff],
+    [0xffe6b8, 0xfff3d6, 0xffffff],
+    [0xd9b8ff, 0xf0e0ff, 0xffffff],
+  ];
+  const palette = palettes[Math.floor(Math.random() * palettes.length)];
+
+  const flash = new PIXI.Graphics();
+  flash.beginFill(0xffffff, 0.85);
+  flash.drawCircle(0, 0, Math.max(8, 16 * scale));
+  flash.endFill();
+  flash.x = cx; flash.y = cy;
+  app.stage.addChild(flash);
+  gsap.to(flash, { alpha: 0, duration: 0.22, onComplete: () => { if (flash.parent) app.stage.removeChild(flash); } });
+
+  for (let i = 0; i < count; i++) {
+    const gfx = new PIXI.Graphics();
+    const color = palette[Math.floor(Math.random() * palette.length)];
+    const r = Math.max(1, (1.2 + Math.random() * 1.6) * Math.min(scale * 0.7, 1.6));
+    gfx.beginFill(color, 0.95);
+    gfx.drawCircle(0, 0, r);
+    gfx.endFill();
+    gfx.x = cx + (Math.random() - 0.5) * 6;
+    gfx.y = cy + (Math.random() - 0.5) * 6;
+    app.stage.addChild(gfx);
+    const angle = Math.random() * Math.PI * 2;
+    const speed = (0.35 + Math.random() * 0.9) * maxSpeed;
+    particles.push({ gfx, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1.0, decay: 0.0045 + Math.random() * 0.007 });
+  }
+  const tick = () => {
+    let anyAlive = false;
+    for (const p of particles) {
+      if (p.life <= 0) continue;
+      p.life -= p.decay;
+      p.vy += 0.05; p.vx *= 0.994;
+      p.gfx.x += p.vx; p.gfx.y += p.vy;
+      p.gfx.alpha = Math.max(0, p.life * p.life);
+      if (p.life > 0) anyAlive = true;
+    }
+    if (!anyAlive) {
+      app.ticker.remove(tick);
+      particles.forEach(p => { if (p.gfx.parent) app.stage.removeChild(p.gfx); });
+    }
+  };
+  app.ticker.add(tick);
+}
+
+// ============================================================
+// サウンド（Web Audio。使えないブラウザだけ <audio>。だんごゲームと同じしくみ）
+// ============================================================
+const SOUND_FILES = {
+  hit:    { src: 'sound/kozutsumi.mp3',       volume: 0.45 }, // プレイヤーが正しい札を射抜いたとき
+  cpuHit: { src: 'sound/wadaiko_kaka.mp3',    volume: 0.35 }, // ロボットが正しい札を射抜いたとき
+  poem:   { src: 'sound/wadaiko_kaka.mp3',    volume: 0.5 },  // 歌の全文を出すとき
+  miss:   { src: 'sound/miss.mp3',            volume: 0.5 },  // 違う札を射たとき
+  fuda:   { src: 'sound/appear.mp3',          volume: 0.4 },  // 取り札が奥から現れるとき
+  clear:  { src: 'sound/hyoushigi.mp3',       volume: 0.5 },  // 勝ち
+  kaichu: { src: 'sound/hanabi_renzoku.mp3',  volume: 0.45 }, // 皆中で勝ち
+  lose:   { src: 'sound/defeat.mp3',          volume: 0.5 },  // 負け
+};
+const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let audioUnlocked = false;
+const soundBuffers = {};
+
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 未対応 */ }
+
+function loadSounds() {
+  if (!AudioCtxClass) return;
+  try { audioCtx = new AudioCtxClass(); } catch (e) { audioCtx = null; return; }
+  Object.entries(SOUND_FILES).forEach(([key, { src }]) => {
+    fetch(src)
+      .then(res => res.arrayBuffer())
+      .then(data => new Promise((resolve, reject) => audioCtx.decodeAudioData(data, resolve, reject)))
+      .then(buffer => { soundBuffers[key] = buffer; })
+      .catch(() => { /* 読み込めなかった音は <audio> で鳴らす */ });
+  });
+}
+loadSounds();
+
+function unlockSounds() {
+  if (!audioCtx) return;
+  if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+  if (!audioUnlocked) {
+    const silent = audioCtx.createBufferSource();
+    silent.buffer = audioCtx.createBuffer(1, 1, 22050);
+    silent.connect(audioCtx.destination);
+    silent.start(0);
+    audioUnlocked = true;
+  }
+}
+
+function playSound(key, rate = 1) {
+  const { src, volume } = SOUND_FILES[key];
+  const buffer = soundBuffers[key];
+  if (audioCtx && buffer) {
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    const source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    const gain = audioCtx.createGain();
+    gain.gain.value = volume;
+    source.connect(gain);
+    gain.connect(audioCtx.destination);
+    source.start(0);
+    return;
+  }
+  const audio = new Audio(src);
+  audio.volume = volume;
+  audio.play().catch(() => {});
+}
+
+// 矢を放つ「ヒュッ」という音。音のファイルはないので、雑音を高い音から低い音へ絞って作る
+let shootNoise = null;
+function playShootSound(volume = 1) {
+  if (!audioCtx) return;
+  if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+  if (!shootNoise) {
+    const len = Math.floor(audioCtx.sampleRate * 0.3);
+    shootNoise = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = shootNoise.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t = audioCtx.currentTime;
+  const src = audioCtx.createBufferSource();
+  src.buffer = shootNoise;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 2.5;
+  filter.frequency.setValueAtTime(3200, t);
+  filter.frequency.exponentialRampToValueAtTime(700, t + 0.25);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.5 * volume, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  src.start(t);
+  src.stop(t + 0.3);
+}
+
+// ============================================================
+// ユーティリティ
+// ============================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+init();

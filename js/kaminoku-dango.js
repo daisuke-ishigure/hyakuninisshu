@@ -1537,7 +1537,7 @@ const SOUND_FILES = {
   poem:  { src: 'sound/wadaiko_kaka.mp3',  volume: 0.5 },
   miss:  { src: 'sound/miss.mp3',          volume: 0.5 },  // 違う札を刺したとき
   hanabi:{ src: 'sound/hanabi.mp3',        volume: 0.35 }, // 5コンボごとの演出
-  fuda:  { src: 'sound/shakeen.mp3',       volume: 0.4 },  // 取り札が奥から現れるとき（取り札モード）。キラッと光るような音
+  fuda:  { src: 'sound/appear.mp3',        volume: 0.4 },  // 取り札が奥から現れるとき（取り札モード）
 };
 const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
