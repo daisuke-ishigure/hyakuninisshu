@@ -115,7 +115,7 @@
     href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
-  <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-11">
+  <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261204-01">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
@@ -163,7 +163,7 @@
             <li>棒を左右に動かし、歌の順番どおりに正しい句を刺すと団子になります。</li>
             <li>間違った句を刺すと、刺さっている団子は消えてしまいます。</li>
             <li>5本の串を完成させるとゲームクリアです。</li>
-            <li>「取り札」を選ぶと、お題が下の句の文字ではなく、かるたの取り札（下の句をひらがなで書いた札）で表示されます。</li>
+            <li>「取り札」を選ぶと、お題が下の句の文字ではなく、かるたの取り札（下の句をひらがなで書いた札）で表示されます。取り札は歌が変わるときに一瞬だけ出て消えるので、覚えてから上の句を刺してください。</li>
             <li>「やさしい」モードでは、次に刺す句の一文字目がヒントとして表示されます。</li>
           </ul>
 
@@ -216,6 +216,8 @@
         <div id="score-line"><span id="score-label">得点</span><span id="score-value">0</span><span id="combo-badge" class="hidden"></span></div>
         <div id="hint-text" class="hidden"></div>
       </div>
+      <!-- 取り札モードで、札をもう一度見るボタン（js が取り札モードのときだけ出す） -->
+      <button type="button" id="fuda-show-btn" class="hidden">札を表示</button>
       <!-- 落下する札エリア -->
       <div id="card-area"></div>
       <!-- 串だんご -->
@@ -258,7 +260,7 @@
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
   <script src="js/list-rows.js?20261127-03"></script>
-  <script src="js/kaminoku-dango.js?20261204-14"></script>
+  <script src="js/kaminoku-dango.js?20261204-20"></script>
 </body>
 
 </html>

@@ -211,6 +211,77 @@ function fudaHtml(torihuda) {
   }).join('<br>');
 }
 
+// ------------------------------------------------------------
+// 取り札のお題は出しっぱなしにせず（落ちてくる札が見えなくなるので）、歌が変わるたびに
+// 画面の奥から手前へ飛んできて中央に大きく出て、すっと消える。プレイヤーは札を覚えて遊ぶ。
+// 札（#odai-fuda）は最初に出すときに #fuda-stage（ゲーム画面全体に重ねた透明な台）へ移す。
+// ------------------------------------------------------------
+const FUDA_SHOW_SECONDS = { easy: 2.6, normal: 1.8, hard: 1.2 }; // 札が止まって見えている時間（難易度別）
+let fudaTimeline = null;
+
+function hideFudaPrompt() {
+  const el = document.getElementById('odai-fuda');
+  if (!el) return;
+  if (fudaTimeline) { fudaTimeline.kill(); fudaTimeline = null; }
+  el.classList.add('hidden');
+}
+
+// again：「札を表示」ボタンで見直すとき（待たずにすぐ出す）
+function showFudaPrompt(poem, again = false) {
+  const el = document.getElementById('odai-fuda');
+  if (!el || !poem || !poem.torifuda) return;
+  let stage = document.getElementById('fuda-stage');
+  if (!stage) {
+    stage = document.createElement('div');
+    stage.id = 'fuda-stage';
+    getGameSection().appendChild(stage);
+    stage.appendChild(el);
+  }
+  hideFudaPrompt();
+  el.innerHTML = '<p>' + fudaHtml(poem.torifuda) + '</p>';
+  el.classList.remove('hidden');
+  const hold = FUDA_SHOW_SECONDS[state.difficulty] || FUDA_SHOW_SECONDS.normal;
+  // 完成した歌の全文（#poem-reveal）が消えるのを少し待ってから、奥から飛んでくる
+  const start = again ? 0 : 0.3;
+  const fly = again ? 0.6 : 0.9; // 奥から手前まで来る時間
+  fudaTimeline = gsap.timeline()
+    .set(el, { transformPerspective: 900, z: -1400, scale: 1.5, opacity: 0,
+               rotationX: 30, rotationY: -55, rotationZ: -6, filter: 'blur(0px)' })
+    .to(el, { z: 0, opacity: 1, duration: fly, ease: 'power3.out' }, start)
+    // 飛んでくる間、縦・横・奥行きの軸でゆらゆらと揺れて、だんだん正面で止まる
+    .to(el, {
+      keyframes: {
+        rotationY: [-55, 24, -11, 4, 0],
+        rotationX: [30, -8, 3, 0],
+        rotationZ: [-6, 3, -1, 0],
+        easeEach: 'sine.inOut',
+      },
+      duration: fly + 0.5,
+      ease: 'none',
+    }, start)
+    .call(playFudaSound, null, start)
+    .to(el, { scale: 1.65, opacity: 0, filter: 'blur(4px)', duration: 0.45, ease: 'power1.in' }, start + fly + hold)
+    .add(() => {
+      el.classList.add('hidden');
+      gsap.set(el, { clearProps: 'filter' });
+      fudaTimeline = null;
+    });
+}
+
+// 右上の「札を表示」ボタン：札を忘れたときに、今の歌の取り札をもう一度出す。
+// ボタンはゲーム画面（#game-section）の中にあるので、押しても刺す・串を動かす操作にならないよう、イベントを外へ伝えない。
+function setupFudaShowButton() {
+  const btn = document.getElementById('fuda-show-btn');
+  if (!btn) return;
+  ['touchstart', 'touchmove', 'touchend'].forEach(type => btn.addEventListener(type, e => e.stopPropagation(), { passive: true }));
+  btn.addEventListener('mousedown', e => e.preventDefault()); // フォーカスを取らない（Space／Enter で刺す操作がボタンに取られないように）
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    unlockSounds();
+    if (state.running && state.currentPoem) showFudaPrompt(state.currentPoem, true);
+  });
+}
+
 function setOdaiMode(mode) {
   state.odaiMode = mode === 'fuda' ? 'fuda' : 'normal';
   document.querySelectorAll('.mode-btn').forEach(b => {
@@ -266,6 +337,7 @@ async function init() {
   });
 
   setupInput();
+  setupFudaShowButton();
 }
 
 // ============================================================
@@ -616,6 +688,7 @@ function pickNextPoem() {
   state.currentPoem = state.poemQueue.shift();
   state.targetIndex = 0;
   updateOdaiUI();
+  if (state.odaiMode === 'fuda') showFudaPrompt(state.currentPoem);
   updateKushiHeight();
   ensureCorrectCard();
 }
@@ -629,10 +702,10 @@ function updateOdaiUI() {
   const showFuda = !!(odaiFuda && poem && state.odaiMode === 'fuda' && poem.torifuda);
   odaiText.textContent = poem ? poem.target : '';
   odaiText.classList.toggle('hidden', showFuda);
-  if (odaiFuda) {
-    odaiFuda.innerHTML = showFuda ? '<p>' + fudaHtml(poem.torifuda) + '</p>' : '';
-    odaiFuda.classList.toggle('hidden', !showFuda);
-  }
+  // 取り札そのものは歌が変わったときだけ showFudaPrompt で出す（刺すたびに出し直さない）
+  if (odaiFuda && !showFuda) hideFudaPrompt();
+  const showBtn = document.getElementById('fuda-show-btn');
+  if (showBtn) showBtn.classList.toggle('hidden', !showFuda);
   odaiLabel.textContent = showFuda ? (isEnPage() ? 'Prompt (Torifuda)' : 'お題（取り札）') : odaiLabel.dataset.normal;
 
   const dotsWrap = document.getElementById('progress-dots');
@@ -1464,6 +1537,7 @@ const SOUND_FILES = {
   poem:  { src: 'sound/wadaiko_kaka.mp3',  volume: 0.5 },
   miss:  { src: 'sound/miss.mp3',          volume: 0.5 },  // 違う札を刺したとき
   hanabi:{ src: 'sound/hanabi.mp3',        volume: 0.35 }, // 5コンボごとの演出
+  fuda:  { src: 'sound/shakeen.mp3',       volume: 0.4 },  // 取り札が奥から現れるとき（取り札モード）。キラッと光るような音
 };
 const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
@@ -1535,6 +1609,7 @@ function playStabSound(index = 0, count = 3) {
 function playMissSound() { playSound('miss'); }
 function playClearSound() { playSound('clear'); }
 function playPoemRevealSound() { playSound('poem'); }
+function playFudaSound() { playSound('fuda'); } // 取り札が奥から現れるとき
 
 // ============================================================
 // ユーティリティ

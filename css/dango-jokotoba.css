@@ -421,7 +421,19 @@ canvas {
   white-space: nowrap;
 }
 
-/* お題を取り札で出すとき（kaminoku-dango.html の「取り札」。見た目は css/karuta.css の .karuta_card と同じ） */
+/* お題を取り札で出すとき（kaminoku-dango.html の「取り札」。見た目は css/karuta.css の .karuta_card と同じ）。
+   歌が変わるたびに、js が #fuda-stage（ゲーム画面全体に重ねた台）の中央へ奥から飛ばして出し、すっと消す */
+#fuda-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 12%;
+  pointer-events: none;
+}
+
 #odai-fuda {
   width: 90px;
   aspect-ratio: 0.7;
@@ -429,7 +441,7 @@ canvas {
   padding: 0.2em 0.3em 0;
   border: 3px solid #007e5e;
   background: #fff url(../img/huda_karuta.webp);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   writing-mode: vertical-rl;
   display: flex;
   align-items: center;
@@ -465,6 +477,34 @@ canvas {
   #odai-fuda p {
     font-size: 22px;
   }
+}
+
+/* 取り札モードの「札を表示」ボタン（ゲーム画面の右上） */
+#fuda-show-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 50;
+  pointer-events: auto;
+  padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid #007e5e;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  color: #007e5e;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#fuda-show-btn:hover {
+  background: #e8f4ef;
+}
+
+#fuda-show-btn:active {
+  transform: scale(0.95);
 }
 
 /* 進捗ドット（次に刺すべき番号を示す） */
