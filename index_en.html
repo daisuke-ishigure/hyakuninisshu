@@ -1260,6 +1260,29 @@
       .hub-link__badge { animation: none; }
     }
 
+    /* パネルの下の「〜をすべて見る」（Play Games → introduction-app_en.html）。index.html と同じ */
+    .hub-more {
+      margin: 10px 0 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--home-line);
+      text-align: right;
+      font-size: 0.8rem;
+    }
+
+    .hub-more a {
+      color: var(--home-beni);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .hub-more a::after {
+      content: " →";
+    }
+
+    .hub-more a:hover {
+      text-decoration: underline;
+    }
+
     .hub-link__desc {
       display: block;
       font-size: 0.72rem;
@@ -1692,6 +1715,7 @@
           <li><a href="bingo_en.html"><span class="hub-link__title">Bingo</span><span class="hub-link__desc">Bingo that doubles as memorization practice</span></a></li>
           <li><a href="omikuji_en.html"><span class="hub-link__title">Hyakunin Isshu Fortune</span><span class="hub-link__desc">Draw a poem to tell your fortune for the day</span></a></li>
         </ul>
+        <p class="hub-more"><a href="introduction-app_en.html">See all Hyakunin Isshu games</a></p>
       </section>
 
       <section class="hub-panel" id="gihou" aria-labelledby="gihou-title">
