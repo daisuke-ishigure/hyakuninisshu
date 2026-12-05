@@ -3,6 +3,7 @@
    karuta-taisen-3d.html（3D版のロボット対戦）が、終了画面の「振り返り」ボタンから呼ぶ。
 
    使い方：KarutaAnalysis.open({ lang: 'ja' | 'en', groups: [{ kind, title, nums }], difficulty })
+     recommend：true ならリード文のあとに「決まり字弓矢」のおすすめを続ける（その言語の TEXT に recommend があるときだけ）
      difficulty：ロボット対戦の強さ 'easy'／'normal'／'hard'／'master'（見出しの横にバッジで出す。オンライン対戦では渡さない）
      kind：'took'（取った札）／'lost'（取られた札）／'left'（場に残った札）／'empty'（空札）。見出しの色と数え方に使う
      nums：歌番号の配列（並べたい順）
@@ -26,6 +27,8 @@
     ja: {
       title: '今回の札一覧', close: '閉じる', loading: '読み込み中…', none: 'なし', error: '読み込めませんでした。通信状態を確かめて、もう一度お試しください。',
       hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳と決まり字が表示されます。',
+      // open({ recommend: true }) のときだけ、リード文のあとに続ける（karuta-taisen.html・karuta-taisen_en.html）
+      recommend: '決まり字を覚えるなら<a href="/kimariji-yumiya.html" target="_blank" rel="noopener">「決まり字弓矢 ロボットと対戦」</a>がおすすめです。',
       count: (n, kind) => `${n}${kind === 'empty' ? '首' : '枚'}`,
       th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
       mode: { easy: 'やさしい', normal: 'ふつう', hard: 'つよい', master: '鬼' }, modeLabel: 'ロボットの強さ：',
@@ -33,6 +36,7 @@
     en: {
       title: 'List of Cards in This Game', close: 'Close', loading: 'Loading…', none: 'None', error: 'Could not load the data. Please check your connection and try again.',
       hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation and kimariji.',
+      recommend: ' To memorize the kimariji, try <a href="/kimariji-yumiya_en.html" target="_blank" rel="noopener">"Kimariji Yumiya: vs. Robot"</a>!',
       count: (n, kind) => kind === 'empty' ? `${n} poem${n === 1 ? '' : 's'}` : `${n} card${n === 1 ? '' : 's'}`,
       th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
       mode: { easy: 'Easy', normal: 'Normal', hard: 'Hard', master: 'Oni' }, modeLabel: 'Robot level: ',
@@ -131,7 +135,7 @@
     return `<span class="karuta-mode" data-level="${level}" role="img" aria-label="${T.modeLabel}${T.mode[level]}"><span class="karuta-mode-icon">👾</span> ${T.mode[level]}</span>`;
   }
 
-  function open({ lang = 'ja', groups = [], difficulty = null } = {}) {
+  function open({ lang = 'ja', groups = [], difficulty = null, recommend = false } = {}) {
     const T = TEXT[lang] || TEXT.ja;
     loadCss();
     loadFonts();
@@ -157,7 +161,7 @@
     Promise.all([loadPoems(), loadRows(lang)]).then(([poems]) => {
       if (!root.isConnected) return;
       const build = window.buildPoemRowHTML || buildPoemRowHTML;            // eslint-disable-line no-undef
-      body.innerHTML = `<p class="ka-hint">${esc(T.hint)}</p>` + groups.map(g => {
+      body.innerHTML = `<p class="ka-hint">${esc(T.hint)}${recommend && T.recommend ? T.recommend : ''}</p>` + groups.map(g => {
         const nums = (g.nums || []).map(String).filter(n => poems[n]);
         return `<section class="ka-group" data-kind="${esc(g.kind || '')}">` +
           `<div class="ka-group-title">${esc(g.title)}<span class="ka-count">${esc(T.count(nums.length, g.kind))}</span></div>` +

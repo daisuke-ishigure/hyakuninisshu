@@ -985,7 +985,7 @@
     </div>
   </header>
 <script src="../js/back-to-top.js?20261122-01"></script>
-<script src="../js/karuta-analysis.js?20261127-03"></script>
+<script src="../js/karuta-analysis.js?20261205-02"></script>
 <script src="../js/karuta-flame.js?20261129-01"></script>
 <script src="../js/karuta-hear.js?20261125-03"></script>
 <script src="../js/karuta-share.js?20261127-09"></script>
@@ -1809,7 +1809,7 @@
     }
     if (window.KarutaAnalysis && window.KarutaAnalysis.decorate) window.KarutaAnalysis.decorate(document.getElementById('analysis_button'));   // 枠を回る光
     document.getElementById('analysis_button').onclick = () => {
-      if (analysisGroups && window.KarutaAnalysis) window.KarutaAnalysis.open({ lang: 'ja', groups: analysisGroups, difficulty: isCpuMode ? cpuDifficulty : null });
+      if (analysisGroups && window.KarutaAnalysis) window.KarutaAnalysis.open({ lang: 'ja', groups: analysisGroups, difficulty: isCpuMode ? cpuDifficulty : null, recommend: true });
     };
 
     function canUse3d() {
