@@ -97,23 +97,6 @@
   margin: 0 14px 14px;
 }
 
-/* ルール説明のルビ（<ruby>皆中<rt>かいちゅう</rt></ruby>）。ふりがなの方が漢字より幅が広いと、
-   ブラウザが「皆　中」と漢字を引き離してしまうので、ふりがなを漢字の真上に浮かせて置き、左右にはみ出させる */
-.rules-list ruby {
-  position: relative;
-}
-
-.rules-list rt {
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  transform: translateX(-50%);
-  margin-bottom: -0.45em;
-  font-size: 0.55em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
 /* 早送り中の表示（得点の下） */
 #fast-badge {
   display: inline-block;
@@ -317,16 +300,10 @@
 }
 
 /* ============================================================
-   勝ち負け：1本も外さずに勝てば「皆中」
+   決着：勝てば喜ぶ猫、負ければ悲しむ猫と決着の言葉
+   （karuta-taisen.html の #medetashi-overlay / #oshii-overlay と同じ見た目・動き。js の showEndCat）
    ============================================================ */
-#clear-msg.kaichu {
-  color: #c8961e;
-  font-size: min(3.6rem, 13dvh);
-  text-shadow: 0 0 26px rgba(255, 230, 160, 1), 0 0 10px rgba(255, 200, 90, 0.9), 2px 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-/* 皆中のときの喜ぶ猫と「皆中」（karuta-taisen.html の #medetashi-overlay と同じ見た目・動き） */
-#kaichu-overlay {
+.end-overlay {
   position: fixed;
   inset: 0;
   display: flex;
@@ -335,16 +312,16 @@
   justify-content: center;
   pointer-events: none;
   z-index: 9999;
-  animation: kaichu-fade 4s ease forwards;
+  animation: end-overlay-fade 4s ease forwards;
 }
 
-#kaichu-overlay img {
+.end-overlay img {
   display: block;
   width: clamp(120px, 40vw, 200px);
   height: auto;
 }
 
-#kaichu-overlay span {
+.end-overlay span {
   font-family: "Noto Serif JP", serif;
   font-weight: 700;
   font-size: clamp(60px, 15vw, 80px);
@@ -357,21 +334,23 @@
   letter-spacing: 0.15em;
 }
 
-@keyframes kaichu-fade {
+.end-overlay.end-lose span { color: #2c5f8a; }
+
+@keyframes end-overlay-fade {
   0%   { opacity: 0; }
   15%  { opacity: 1; }
   70%  { opacity: 1; }
   100% { opacity: 0; }
 }
 
-/* スマホ（縦向き）の日本語では、猫の右に「皆中」を縦書きで並べる（karuta-taisen.html と同じ）。英語は横書きのまま */
+/* スマホ（縦向き）の日本語では、猫の右に決着の言葉を縦書きで並べる（karuta-taisen.html と同じ）。英語は横書きのまま */
 @media (max-width: 767px) and (orientation: portrait) {
-  html:not([lang="en"]) #kaichu-overlay {
+  html:not([lang="en"]) .end-overlay {
     flex-direction: row;
     gap: 6px;
   }
 
-  html:not([lang="en"]) #kaichu-overlay span {
+  html:not([lang="en"]) .end-overlay span {
     writing-mode: vertical-rl;
     text-orientation: upright;
     letter-spacing: 0.08em;

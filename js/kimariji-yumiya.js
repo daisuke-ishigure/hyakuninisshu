@@ -9,7 +9,7 @@
    - どちらも札を速く落とせる（どちらかが押している間、すべての札が速く落ちる）。
      相手の矢が飛んでいる間に速くすると、ねらいを外させることができる。ロボットも使ってくる。
    - 難易度が上がると、ロボットが強くなり、出だしが同じまぎらわしい決まり字の札が混ざる。
-   - 1本も外さずに勝つと「皆中（かいちゅう）」。
+   - 1本も外さずに勝つと「百発百中」。決着すると、勝てば喜ぶ猫、負ければ悲しむ猫が出る（karuta-taisen.html と同じ）。
    落ちる札・早送り・取り札の出し方・クリア後の一覧・花火・効果音は
    だんごゲーム（js/kaminoku-dango.js）のしくみを流用している。見た目の土台は css/dango-jokotoba.css、
    このゲームだけの見た目（弓・矢・命など）は css/kimariji-yumiya.css。
@@ -593,7 +593,7 @@ function moveArrows(dt) {
     if (!arrow.flying) continue;
     gsap.set(arrow.el, { x: arrow.x, y: arrow.y });
     if (arrow.y < -80 || arrow.x < -80 || arrow.x > w + 80) {
-      arrow.flying = false; // 何にも当たらず画面の外へ（命は減らないが、皆中ではなくなる）
+      arrow.flying = false; // 何にも当たらず画面の外へ（命は減らないが、百発百中ではなくなる）
       arrow.el.remove();
     }
   }
@@ -1250,7 +1250,8 @@ function showPoemReveal(poem, who) {
 // ============================================================
 // 勝ち負けの判定と結果
 // ============================================================
-function isKaichu(winner) {
+// 1本も外さずに勝った（百発百中）
+function isPerfect(winner) {
   return winner === 'you' && state.you.shots > 0 && state.you.shots === state.you.hits;
 }
 
@@ -1273,11 +1274,11 @@ function getTakenText() {
 let lastWinner = null;
 
 // 決着の言葉（やさしく励ます言い方）。
-// 勝ち：1本も外さなければ「皆中」、それ以外は「お見事」。
+// 勝ち：1本も外さなければ「百発百中」、それ以外は「お見事」。
 // 負け：ロボットをあと1機まで追い込んでいれば「惜敗」、それ以外は「また来たれ」。
 function getOutcomeWord(winner) {
   const en = isEnPage();
-  if (winner === 'you') return isKaichu(winner) ? (en ? 'Kaichū!' : '皆中！') : (en ? 'Well done!' : 'お見事！');
+  if (winner === 'you') return isPerfect(winner) ? (en ? 'Perfect aim!' : '百発百中！') : (en ? 'Well done!' : 'お見事！');
   return state.cpu.lives <= 1 ? (en ? 'So close!' : '惜敗！') : (en ? 'Come again!' : 'また来たれ！');
 }
 let endTimer = 0;
@@ -1321,48 +1322,142 @@ function resetBows() {
   });
 }
 
-// 皆中のときだけ出す、喜ぶ猫と「皆中」（karuta-taisen.html の #medetashi-overlay と同じ見た目・動き。
-// 画面全体に重ねて4秒でふわっと出て消える。css/kimariji-yumiya.css の #kaichu-overlay）
-const KAICHU_CAT_SRC = 'img/dango_win.webp';
-new Image().src = KAICHU_CAT_SRC; // 皆中の瞬間に絵の読み込み待ちにならないよう、先に読んでおく
-function showKaichuCat() {
-  const old = document.getElementById('kaichu-overlay');
-  if (old) old.remove();
+// 決着したら、karuta-taisen.html と同じく猫と決着の言葉を画面全体に重ねて出す（4秒でふわっと出て消える）。
+// 勝ち：喜ぶ猫と桜吹雪。負け：悲しむ猫と、画面を暗くして降る雨と水たまりの波紋。css/kimariji-yumiya.css の .end-overlay
+const END_CAT = {
+  win:  { src: 'img/dango_win.webp',  ja: '喜ぶ猫キャラ',   en: 'Happy cat character' },
+  lose: { src: 'img/dango_lose.webp', ja: '悲しむ猫キャラ', en: 'Sad cat character' },
+};
+Object.values(END_CAT).forEach(c => { new Image().src = c.src; }); // 決着の瞬間に絵の読み込み待ちにならないよう、先に読んでおく
+function showEndCat(winner) {
+  const kind = winner === 'you' ? 'win' : 'lose';
+  document.querySelectorAll('.end-overlay').forEach(el => el.remove());
   const overlay = document.createElement('div');
-  overlay.id = 'kaichu-overlay';
+  overlay.className = 'end-overlay end-' + kind;
   const img = document.createElement('img');
-  img.src = KAICHU_CAT_SRC;
+  img.src = END_CAT[kind].src;
   img.width = 367;
   img.height = 550;
-  img.alt = isEnPage() ? 'Happy cat character' : '喜ぶ猫キャラ';
+  img.alt = END_CAT[kind][isEnPage() ? 'en' : 'ja'];
   const word = document.createElement('span');
-  setOutcomeText(word, getOutcomeWord('you'));
+  setOutcomeText(word, getOutcomeWord(winner));
   overlay.append(img, word);
   document.body.appendChild(overlay);
   overlay.addEventListener('animationend', () => overlay.remove());
-  sakuraBurst();
+  if (kind === 'win') sakuraBurst(); else rainEffect();
 }
 
-// 皆中の猫と一緒に、画面の中央から桜の花びらをはじけ飛ばす（karuta-taisen.html の勝利の桜吹雪と同じ）。
-// ゲーム画面のキャンバスとは別に、画面全体に重ねる透明なキャンバスを最初の1回だけ作る。猫より手前に描く。
+// 桜吹雪・雨を描く、画面全体に重ねる透明なキャンバス（ゲーム画面のキャンバスとは別。最初の1回だけ作る）。
+// 桜吹雪は猫より手前、雨（暗い幕）は猫より奥に描くので、使うたびに重なり順を変える。
 let sakuraApp = null;
-function getSakuraApp() {
-  if (sakuraApp) return sakuraApp;
-  try {
-    sakuraApp = new PIXI.Application({
-      width: window.innerWidth, height: window.innerHeight,
-      backgroundAlpha: 0, antialias: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true,
-    });
-    Object.assign(sakuraApp.view.style, { position: 'fixed', top: '0', left: '0', zIndex: '10000', pointerEvents: 'none' });
-    document.body.appendChild(sakuraApp.view);
-    window.addEventListener('resize', () => { if (sakuraApp) sakuraApp.renderer.resize(window.innerWidth, window.innerHeight); });
-  } catch (e) { sakuraApp = null; }
+function getSakuraApp(front = true) {
+  if (!sakuraApp) {
+    try {
+      sakuraApp = new PIXI.Application({
+        width: window.innerWidth, height: window.innerHeight,
+        backgroundAlpha: 0, antialias: true,
+        resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true,
+      });
+      Object.assign(sakuraApp.view.style, { position: 'fixed', top: '0', left: '0', pointerEvents: 'none' });
+      document.body.appendChild(sakuraApp.view);
+      window.addEventListener('resize', () => { if (sakuraApp) sakuraApp.renderer.resize(window.innerWidth, window.innerHeight); });
+    } catch (e) { sakuraApp = null; return null; }
+  }
+  sakuraApp.view.style.zIndex = front ? '10000' : '9998';
   return sakuraApp;
 }
 
+// 負けたとき：画面を暗くし、斜めに雨を降らせ、下半分に水たまりの波紋を広げる（karuta-taisen.html の負けの演出と同じ）
+function rainEffect() {
+  const app = getSakuraApp(false);
+  if (!app) return;
+  const SW = window.innerWidth, SH = window.innerHeight;
+  const F_FADEIN = 36, F_HOLD = 264, F_FADEOUT = 300;
+  const container = new PIXI.Container();
+  app.stage.addChild(container);
+  const overlayG = new PIXI.Graphics();
+  const rainG = new PIXI.Graphics();
+  const rippleG = new PIXI.Graphics();
+  container.addChild(overlayG, rainG, rippleG);
+
+  const drops = Array.from({ length: 120 }, () => ({
+    x: Math.random() * SW * 1.4 - SW * 0.2,
+    y: Math.random() * SH,
+    speed: 10 + Math.random() * 10,
+    len: 12 + Math.random() * 20,
+    slant: 0.05 + Math.random() * 0.08,
+    alpha: 0.18 + Math.random() * 0.42,
+  }));
+  const ripples = [];
+  const PUDDLE_TOP = SH * 0.55;
+  let nextSpawn = 0;
+  const spawnRipple = () => ripples.push({
+    x: SW * 0.02 + Math.random() * SW * 0.96,
+    y: PUDDLE_TOP + Math.random() * (SH - PUDDLE_TOP) * 0.9,
+    r: 0,
+    maxR: 15 + Math.random() * 55,
+    alpha: 0.55 + Math.random() * 0.38,
+    scaleY: 0.18 + Math.random() * 0.2,
+  });
+
+  let f = 0;
+  const tick = () => {
+    f++;
+    const master = f <= F_FADEIN ? f / F_FADEIN : f <= F_HOLD ? 1 : f <= F_FADEOUT ? 1 - (f - F_HOLD) / (F_FADEOUT - F_HOLD) : 0;
+    overlayG.clear();
+    overlayG.beginFill(0x060818, 0.58 * master);
+    overlayG.drawRect(0, 0, SW, SH);
+    overlayG.endFill();
+
+    if (f >= F_FADEIN && f < F_HOLD && f >= nextSpawn) {
+      const n = 2 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < n; k++) spawnRipple();
+      nextSpawn = f + 2 + Math.floor(Math.random() * 4);
+    }
+
+    rainG.clear();
+    drops.forEach(d => {
+      d.y += d.speed;
+      d.x += d.speed * d.slant;
+      if (d.y > SH + d.len) {
+        d.x = Math.random() * SW * 1.4 - SW * 0.2;
+        d.y = -d.len - Math.random() * 60;
+      }
+      rainG.lineStyle(1, 0x7a9ab8, d.alpha * master);
+      rainG.moveTo(d.x, d.y);
+      rainG.lineTo(d.x + d.len * d.slant, d.y + d.len);
+    });
+    rainG.lineStyle(0);
+
+    rippleG.clear();
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += (rp.maxR - rp.r) * 0.07 + 0.55;
+      rp.alpha *= 0.962;
+      if (rp.alpha < 0.02) { ripples.splice(i, 1); continue; }
+      const a = rp.alpha * master;
+      const ry = rp.r * rp.scaleY;
+      rippleG.lineStyle(1.5, 0x7ab4cc, a);
+      rippleG.drawEllipse(rp.x, rp.y, rp.r, ry);
+      if (rp.r > 14) {
+        rippleG.lineStyle(0.9, 0x9ccce0, a * 0.42);
+        rippleG.drawEllipse(rp.x, rp.y, rp.r * 0.5, ry * 0.5);
+      }
+    }
+    rippleG.lineStyle(0);
+
+    if (f >= F_FADEOUT) {
+      app.ticker.remove(tick);
+      app.stage.removeChild(container);
+      container.destroy({ children: true });
+    }
+  };
+  app.ticker.add(tick);
+}
+
+// 勝ったとき：画面の中央から桜の花びらをはじけ飛ばす（karuta-taisen.html の勝利の桜吹雪と同じ）
 function sakuraBurst() {
-  const app = getSakuraApp();
+  const app = getSakuraApp(true);
   if (!app) return;
   const ox = window.innerWidth * 0.5, oy = window.innerHeight * 0.5, count = 80;
   const SAKURA = [0xFFB7C5, 0xFFD0DA, 0xFF8FAB, 0xFFC0CB, 0xFF69B4, 0xFFE4E8, 0xDE5B8A, 0xFFCDD5, 0xF4A7B9, 0xFF4D79];
@@ -1405,10 +1500,10 @@ function sakuraBurst() {
 function endGame(winner) {
   state.running = false;
   lastWinner = winner;
-  const kaichu = isKaichu(winner);
+  const perfect = isPerfect(winner);
   resetFastFall();
   hideFudaPrompt();
-  playSound(winner === 'you' ? (kaichu ? 'kaichu' : 'clear') : 'lose');
+  playSound(winner === 'you' ? (perfect ? 'perfect' : 'clear') : 'lose');
   for (const card of state.cards) {
     if (card.fallTween) card.fallTween.kill();
     gsap.killTweensOf(card.el);
@@ -1428,7 +1523,7 @@ function endGame(winner) {
       { xr: 0.35, yr: 0.62, delay: 1000 },
       { xr: 0.65, yr: 0.62, delay: 1300 },
     ];
-    if (kaichu) {
+    if (perfect) {
       bursts.push({ xr: 0.15, yr: 0.55, delay: 1600 }, { xr: 0.85, yr: 0.55, delay: 1850 },
                   { xr: 0.5,  yr: 0.25, delay: 2100 }, { xr: 0.5,  yr: 0.7,  delay: 2400 });
     }
@@ -1444,16 +1539,10 @@ function endGame(winner) {
 
   const msg = document.getElementById('clear-msg');
   setOutcomeText(msg, getOutcomeWord(winner));
-  msg.classList.toggle('kaichu', kaichu);
-  msg.classList.toggle('lose', winner !== 'you');
   gsap.killTweensOf(msg);
-  if (kaichu) {
-    // 皆中のときは、karuta-taisen.html の勝利と同じく喜ぶ猫と「皆中」を出す（真ん中の文字は重なるので出さない）
-    gsap.set(msg, { opacity: 0 });
-    showKaichuCat();
-  } else {
-    gsap.fromTo(msg, { opacity: 0, scale: 1 }, { opacity: 1, scale: 1, duration: 0.8, delay: 0.3, ease: 'power2.out' });
-  }
+  // 決着の言葉は猫と一緒に出す（真ん中の文字は重なるので出さない）
+  gsap.set(msg, { opacity: 0 });
+  showEndCat(winner);
 
   clearTimeout(endTimer);
   endTimer = setTimeout(() => {
@@ -1467,7 +1556,7 @@ function endGame(winner) {
     document.getElementById('start-section').classList.remove('hidden');
     renderResults();
     window.scrollTo(0, 0);
-  }, kaichu ? 5000 : 4200);
+  }, 5000);
 }
 
 // ============================================================
@@ -1498,12 +1587,12 @@ const RESULT_TEXT = {
   ja: {
     title: '今回の歌', again: 'もう一度あそぶ', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
     hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳と決まり字が表示されます。',
-    error: '歌の一覧を読み込めませんでした。', kaichu: '皆中', byYou: 'あなた', byCpu: 'ロボット',
+    error: '歌の一覧を読み込めませんでした。', byYou: 'あなた', byCpu: 'ロボット',
   },
   en: {
     title: 'Poems in this game', again: 'Play again', th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
     hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation and kimariji.',
-    error: 'Could not load the list of poems.', kaichu: 'Kaichū (every arrow hit)', byYou: 'You', byCpu: 'Robot',
+    error: 'Could not load the list of poems.', byYou: 'You', byCpu: 'Robot',
   },
 };
 
@@ -1666,7 +1755,7 @@ const SOUND_FILES = {
   miss:   { src: 'sound/miss.mp3',            volume: 0.5 },  // 違う札を射たとき
   fuda:   { src: 'sound/appear.mp3',          volume: 0.4 },  // 取り札が奥から現れるとき
   clear:  { src: 'sound/hyoushigi.mp3',       volume: 0.5 },  // 勝ち
-  kaichu: { src: 'sound/hanabi_renzoku.mp3',  volume: 0.45 }, // 皆中で勝ち
+  perfect: { src: 'sound/hanabi_renzoku.mp3', volume: 0.45 }, // 百発百中で勝ち
   lose:   { src: 'sound/defeat.mp3',          volume: 0.5 },  // 負け
 };
 const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
