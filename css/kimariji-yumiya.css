@@ -44,14 +44,74 @@
 }
 
 /* 開始画面の「ねらい方（傾き／タッチ）」は、スマホ・タブレットだけに出す */
-.aim-section {
+
+/* 開始画面：「はじめる」の上のひとこと説明 */
+.start-lead {
+  margin: 14px 0 10px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #7a2645;
+}
+
+/* 詳しいルールと操作の折りたたみ（「はじめる」の下） */
+.rules-details {
+  margin-top: 22px;
+  border: 1px solid #e6cfd6;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.rules-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #b82343;
+  user-select: none;
+}
+
+.rules-details > summary::-webkit-details-marker {
   display: none;
 }
 
-@media (hover: none) and (pointer: coarse) {
-  .aim-section {
-    display: block;
-  }
+.rules-details > summary::after {
+  content: "▼";
+  font-size: 0.7em;
+  color: #c9a0ad;
+  transition: transform 0.2s;
+}
+
+.rules-details[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.rules-details > .rules-list,
+.rules-details > .how-to-box {
+  margin: 0 14px 14px;
+}
+
+/* ルール説明のルビ（<ruby>皆中<rt>かいちゅう</rt></ruby>）。ふりがなの方が漢字より幅が広いと、
+   ブラウザが「皆　中」と漢字を引き離してしまうので、ふりがなを漢字の真上に浮かせて置き、左右にはみ出させる */
+.rules-list ruby {
+  position: relative;
+}
+
+.rules-list rt {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  margin-bottom: -0.45em;
+  font-size: 0.55em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 /* 早送り中の表示（得点の下） */
@@ -316,6 +376,11 @@
     text-orientation: upright;
     letter-spacing: 0.08em;
   }
+}
+
+/* 縦書きの「！」を1文字分の真ん中に置く（js の setOutcomeText） */
+.v-bang {
+  text-combine-upright: all;
 }
 
 #clear-msg.lose {

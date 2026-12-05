@@ -242,16 +242,13 @@ function setupFudaShowButton() {
 // ============================================================
 // 傾きでねらう（スマホ・タブレット）
 // ------------------------------------------------------------
-// 端末を左右に傾けると弓の向きが変わり、画面のどこをタップしても今の向きで射る。
-// 開始画面の「ねらい方」で「タッチ」（タップした所へ射る）に切り替えられる（端末に保存）。
+// スマホ・タブレットのねらいは傾きだけ。端末を左右に傾けると弓の向きが変わり、画面のどこをタップしても今の向きで射る。
 // iPhone/iPad は「はじめる」を押したときに傾きセンサーの許可を求める。
-// 許可されなかったときや、傾きが取れない端末では、自動でタッチのねらい方に戻る。
+// 許可されなかったときや、傾きが取れない端末では、遊べなくならないよう、タップした所へ射るねらい方に自動で切り替わる。
 // ============================================================
-const AIM_MODE_KEY = 'kimariji-yumiya-aim';
 const TILT_GAIN = 2;        // 端末の傾き1度で、弓を何度回すか（40度傾けると端の80度）
 const TILT_SMOOTH = 12;     // 弓が傾きに追いつく速さ（大きいほどすばやく、小さいほどなめらか）
 const TILT_WAIT_MS = 1500;  // 傾きが届くのをこの時間待ち、来なければタッチに戻す
-let aimMode = 'tilt';       // 'tilt' | 'touch'（スマホ・タブレットのみ）
 let tiltReady = false;      // 傾きが実際に届いている
 let tiltTarget = null;      // 傾きから決めた弓の向き（度）
 let tiltListening = false;
@@ -261,23 +258,9 @@ function isTouchDevice() {
   return window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 }
 
-// 傾きでねらっているか（タッチ端末で「傾き」を選び、傾きが届いている）
+// 傾きでねらっているか（タッチ端末で、傾きが届いている）
 function isTiltAiming() {
-  return aimMode === 'tilt' && tiltReady && isTouchDevice();
-}
-
-function setAimMode(mode) {
-  aimMode = mode === 'touch' ? 'touch' : 'tilt';
-  try { localStorage.setItem(AIM_MODE_KEY, aimMode); } catch (e) {}
-  document.querySelectorAll('.aim-btn').forEach(b => b.classList.toggle('selected', b.dataset.aim === aimMode));
-  document.querySelectorAll('.how-aim').forEach(el => el.classList.toggle('hidden', el.dataset.aim !== aimMode));
-}
-
-function setupAimMode() {
-  let saved = null;
-  try { saved = localStorage.getItem(AIM_MODE_KEY); } catch (e) {}
-  setAimMode(saved || 'tilt');
-  document.querySelectorAll('.aim-btn').forEach(btn => btn.addEventListener('click', () => setAimMode(btn.dataset.aim)));
+  return tiltReady && isTouchDevice();
 }
 
 // 画面の向きに合わせて「左右の傾き」（右に傾けるとプラス）を取り出す
@@ -302,7 +285,7 @@ function onDeviceOrientation(e) {
 
 // 「はじめる」を押したときに呼ぶ（iPhone/iPad の許可ダイアログは、押した直後にしか出せない）
 function startTiltIfNeeded() {
-  if (aimMode !== 'tilt' || !isTouchDevice() || !window.DeviceOrientationEvent) return;
+  if (!isTouchDevice() || !window.DeviceOrientationEvent) return;
   const listen = () => {
     if (!tiltListening) {
       window.addEventListener('deviceorientation', onDeviceOrientation);
@@ -370,7 +353,6 @@ async function init() {
     startGame();
   });
 
-  setupAimMode();
   setupInput();
   setupFudaShowButton();
 }
@@ -417,8 +399,10 @@ function resetFastFall() { fastByKey = false; fastByTouch = false; cpuBrain.fast
 // ============================================================
 // 入力：ねらう・射る（プレイヤー）
 // ------------------------------------------------------------
-// PC：マウスの方向をねらい、クリックで射る。← → キーでねらいを動かし、Space／↑／Enter で射る。
-// スマホ・タブレット：射たい所をタップ（指でなぞってから離してもよい）すると、その方向へ射る。
+// PC：← → キーでねらい、Space／↑／Enter またはクリックで射る（マウスではねらわない）。
+//     ↓ を押している間は札が速く落ちる。
+// スマホ・タブレット：傾けてねらい、タップで射る。下にスワイプして指を置いている間は札が速く落ちる。
+//     （傾きが取れない端末では、タップした所へ射る）
 // ============================================================
 let lastTouchAt = 0;
 
@@ -430,35 +414,28 @@ function toSectionPoint(clientX, clientY) {
 function setupInput() {
   document.addEventListener('keydown', e => {
     if (!state.running) return;
-    if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') state.aimLeft  = true;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.aimRight = true;
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); state.aimLeft  = true; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); state.aimRight = true; }
     if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) shoot('you'); }
     if (e.key === 'ArrowDown') { e.preventDefault(); setFastByKey(true); }
   });
   document.addEventListener('keyup', e => {
-    if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') state.aimLeft  = false;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.aimRight = false;
+    if (e.key === 'ArrowLeft')  state.aimLeft  = false;
+    if (e.key === 'ArrowRight') state.aimRight = false;
     if (e.key === 'ArrowDown') setFastByKey(false);
   });
   window.addEventListener('blur', () => { setFastByKey(false); state.aimLeft = state.aimRight = false; });
 
   const section = document.getElementById('game-section');
 
-  // マウス：動かした方向をねらい、クリックで射る（タッチのあとに来る click は無視する）
-  section.addEventListener('mousemove', e => {
-    if (!state.running || Date.now() - lastTouchAt < 800) return;
-    const p = toSectionPoint(e.clientX, e.clientY);
-    aimAt('you', p.x, p.y);
-  });
-  section.addEventListener('click', e => {
+  // マウス：クリックで今の向きへ射る（マウスではねらわない）。タッチのあとに来る click は無視する
+  section.addEventListener('click', () => {
     unlockSounds();
     if (!state.running || Date.now() - lastTouchAt < 800) return;
-    const p = toSectionPoint(e.clientX, e.clientY);
-    aimAt('you', p.x, p.y);
     shoot('you');
   });
 
-  // タッチ
+  // タッチ：タップで射る。下にスワイプしたら早送り（そのときは射ない）
   let touchStartX = 0, touchStartY = 0, touchLastX = 0, touchLastY = 0;
   let touchVertical = false; // 下スワイプ（早送り）として扱っている指
   section.addEventListener('touchstart', e => {
@@ -467,10 +444,6 @@ function setupInput() {
     touchStartX = touchLastX = t.clientX;
     touchStartY = touchLastY = t.clientY;
     touchVertical = false;
-    if (state.running && !isTiltAiming()) {
-      const p = toSectionPoint(t.clientX, t.clientY);
-      aimAt('you', p.x, p.y);
-    }
   }, { passive: true });
   section.addEventListener('touchmove', e => {
     lastTouchAt = Date.now();
@@ -480,20 +453,18 @@ function setupInput() {
     touchLastY = t.clientY;
     const dx = t.clientX - touchStartX;
     const dy = t.clientY - touchStartY;
-    if (!touchVertical && Math.abs(dy) >= SWIPE_DOWN_MIN && Math.abs(dy) > Math.abs(dx) * 1.5) {
+    if (touchVertical) return;
+    if (Math.abs(dy) >= SWIPE_DOWN_MIN && Math.abs(dy) > Math.abs(dx) * 1.5) {
       touchVertical = true;
       setFastByTouch(dy > 0);
     }
-    if (touchVertical || isTiltAiming()) return;
-    const p = toSectionPoint(t.clientX, t.clientY);
-    aimAt('you', p.x, p.y);
   }, { passive: true });
   section.addEventListener('touchend', () => {
     lastTouchAt = Date.now();
     unlockSounds();
     setFastByTouch(false);
     if (!state.running || touchVertical) return;
-    // 傾きでねらっているときは、どこをタップしても今の弓の向きで射る
+    // 傾きでねらっているときは、どこをタップしても今の弓の向きで射る（傾きが取れない端末だけ、タップした所へ）
     if (!isTiltAiming()) {
       const p = toSectionPoint(touchLastX, touchLastY);
       aimAt('you', p.x, p.y);
@@ -861,23 +832,24 @@ function predictHitPoint(who, card) {
   return { x: cx, y: py, t };
 }
 
-// 矢の通り道に、ねらう札よりも手前でほかの札があるか
-function isPathBlocked(who, target, hit) {
+// 矢の通り道で、ねらう札よりも手前にある札の枚数
+function countBlockers(who, target, hit) {
   const p = getBowPivot(who);
   const dist = Math.hypot(hit.x - p.x, hit.y - p.y);
   const steps = Math.ceil(dist / 15);
+  const found = new Set();
   for (let i = 1; i < steps; i++) {
     const k = i / steps;
     const x = p.x + (hit.x - p.x) * k;
     const y = p.y + (hit.y - p.y) * k;
     const t = hit.t * k;
     for (const card of state.cards) {
-      if (card === target || card.state !== 'falling') continue;
+      if (card === target || card.state !== 'falling' || found.has(card)) continue;
       const r = cardRect(card, t);
-      if (x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y - 6 && y <= r.y + r.h + 6) return true;
+      if (x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y - 6 && y <= r.y + r.h + 6) found.add(card);
     }
   }
-  return false;
+  return found.size;
 }
 
 // ロボットがねらえる札（画面に見えていて、弓から離れている札）
@@ -920,7 +892,7 @@ function cpuThink(now) {
   if (!target) { cpuBrain.nextShotAt = now + 200; return; }
 
   const hit = predictHitPoint('cpu', target);
-  if (L.pathCheck && isPathBlocked('cpu', target, hit)) { cpuBrain.nextShotAt = now + 200; return; }
+  if (L.pathCheck && countBlockers('cpu', target, hit) > 0) { cpuBrain.nextShotAt = now + 200; return; }
 
   setAim('cpu', angleTo('cpu', hit.x, hit.y) + rand(-L.aimError, L.aimError));
   if (shoot('cpu')) {
@@ -943,8 +915,18 @@ function cpuReactToPlayerShot() {
 // ============================================================
 // ゲーム開始 / リスタート
 // ============================================================
+// ピンチでの拡大縮小は、ゲーム中だけ止める（スタート画面・結果・ルールは拡大して読めるように）。
+// HTML の viewport には user-scalable=no を書かず、ゲームの開始と終了で切り替える。
+const VIEWPORT_NORMAL = 'width=device-width, initial-scale=1.0';
+const VIEWPORT_GAME = 'width=device-width, initial-scale=1.0, user-scalable=no';
+function setGameViewport(inGame) {
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute('content', inGame ? VIEWPORT_GAME : VIEWPORT_NORMAL);
+}
+
 function startGame() {
   clearTimeout(endTimer);
+  setGameViewport(true);
   window.scrollTo(0, 0);
   syncViewportHeight();
 
@@ -1280,10 +1262,12 @@ function getAccuracyText() {
     : '命中 ' + s.hits + '/' + s.shots + '射（' + pct + '%）';
 }
 
+// 取った枚数（名前の前に、命と同じ絵文字：あなたはパンダ、ロボットはロボット）
 function getTakenText() {
+  const you = LIFE_EMOJI.you, cpu = LIFE_EMOJI.cpu;
   return isEnPage()
-    ? 'You ' + state.you.taken + ' – Robot ' + state.cpu.taken + ' cards'
-    : 'あなた ' + state.you.taken + '枚・ロボット ' + state.cpu.taken + '枚';
+    ? you + ' You ' + state.you.taken + ' – ' + cpu + ' Robot ' + state.cpu.taken + ' cards'
+    : you + ' あなた ' + state.you.taken + '枚・' + cpu + ' ロボット ' + state.cpu.taken + '枚';
 }
 
 let lastWinner = null;
@@ -1296,7 +1280,13 @@ function getOutcomeWord(winner) {
   if (winner === 'you') return isKaichu(winner) ? (en ? 'Kaichū!' : '皆中！') : (en ? 'Well done!' : 'お見事！');
   return state.cpu.lives <= 1 ? (en ? 'So close!' : '惜敗！') : (en ? 'Come again!' : 'また来たれ！');
 }
-let endTimer = 0; // 決着の演出のあと、スタート画面へ戻すタイマー
+let endTimer = 0;
+
+// 決着の言葉を要素に入れる。縦書きだと全角の「！」がフォントの都合で左に寄って見えるので、
+// 「！」だけ縦中横（.v-bang）にして1文字分の真ん中に置く。横書きでは見た目は変わらない。
+function setOutcomeText(el, text) {
+  el.innerHTML = escapeHtml(text).replace(/！$/, '<span class="v-bang">！</span>');
+} // 決着の演出のあと、スタート画面へ戻すタイマー
 
 // 決着したら、負けた方の弓がはじけ飛ぶ（あなたが勝てばロボットの弓が右上へ、負ければあなたの弓が左上へ）。
 // 一瞬ふくらんで震えたあと、くるくる回りながら高く跳ね上がり、画面の下へ落ちていく。次の試合の開始時に元へ戻す（resetBows）。
@@ -1311,7 +1301,7 @@ function flyAwayBow(loser) {
     .to(el, { scale: 1.3, duration: 0.08, ease: 'power2.out' })
     .to(el, { keyframes: { x: [-5, 5, -3, 3, 0] }, duration: 0.18, ease: 'none' })
     .call(() => {
-      playShootSound(1.4);
+      playShootSound(1);
       shakeScreen({ who: 'you', angle: dir * 35 }, true);
     })
     // 放物線：x は一定の速さで外側へ、y は高く跳ね上がってから画面の下へ落ちる
@@ -1346,7 +1336,7 @@ function showKaichuCat() {
   img.height = 550;
   img.alt = isEnPage() ? 'Happy cat character' : '喜ぶ猫キャラ';
   const word = document.createElement('span');
-  word.textContent = getOutcomeWord('you');
+  setOutcomeText(word, getOutcomeWord('you'));
   overlay.append(img, word);
   document.body.appendChild(overlay);
   overlay.addEventListener('animationend', () => overlay.remove());
@@ -1453,7 +1443,7 @@ function endGame(winner) {
   gsap.fromTo(finalEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.9, ease: 'power2.out' });
 
   const msg = document.getElementById('clear-msg');
-  msg.textContent = getOutcomeWord(winner);
+  setOutcomeText(msg, getOutcomeWord(winner));
   msg.classList.toggle('kaichu', kaichu);
   msg.classList.toggle('lose', winner !== 'you');
   gsap.killTweensOf(msg);
@@ -1473,6 +1463,7 @@ function endGame(winner) {
     state.arrows = [];
     document.getElementById('game-section').classList.add('hidden');
     document.body.classList.remove('game-active');
+    setGameViewport(false);
     document.getElementById('start-section').classList.remove('hidden');
     renderResults();
     window.scrollTo(0, 0);
@@ -1730,34 +1721,69 @@ function playSound(key, rate = 1) {
   audio.play().catch(() => {});
 }
 
-// 矢を放つ「ヒュッ」という音。音のファイルはないので、雑音を高い音から低い音へ絞って作る
+// 矢を放つ音。音のファイルはないので作る：
+//   ・弦の「ビン」：低い音が一瞬鳴って下がる
+//   ・矢の「ヒュッ」：雑音を高い音から低い音へ絞る
+// 最後にコンプレッサー（リミッター）を通して、大きくしても音が割れないようにする。
 let shootNoise = null;
+let shootLimiter = null;
+const SHOOT_VOLUME = 3.2;  // 「ヒュッ」の大きさ（リミッターで頭を抑えるので、1 を超えても割れない）
+const TWANG_VOLUME = 1.0;  // 弦の「ビン」の大きさ
+function getShootLimiter() {
+  if (shootLimiter) return shootLimiter;
+  shootLimiter = audioCtx.createDynamicsCompressor();
+  shootLimiter.threshold.value = -6;
+  shootLimiter.knee.value = 4;
+  shootLimiter.ratio.value = 12;
+  shootLimiter.attack.value = 0.002;
+  shootLimiter.release.value = 0.12;
+  shootLimiter.connect(audioCtx.destination);
+  return shootLimiter;
+}
+
 function playShootSound(volume = 1) {
   if (!audioCtx) return;
   if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
   if (!shootNoise) {
-    const len = Math.floor(audioCtx.sampleRate * 0.3);
+    const len = Math.floor(audioCtx.sampleRate * 0.35);
     shootNoise = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
     const d = shootNoise.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   }
+  const out = getShootLimiter();
   const t = audioCtx.currentTime;
+
+  // 矢の「ヒュッ」
   const src = audioCtx.createBufferSource();
   src.buffer = shootNoise;
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.Q.value = 2.5;
-  filter.frequency.setValueAtTime(3200, t);
-  filter.frequency.exponentialRampToValueAtTime(700, t + 0.25);
+  filter.Q.value = 1.4;
+  filter.frequency.setValueAtTime(3400, t);
+  filter.frequency.exponentialRampToValueAtTime(650, t + 0.3);
   const gain = audioCtx.createGain();
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.5 * volume, t + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+  gain.gain.exponentialRampToValueAtTime(SHOOT_VOLUME * volume, t + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
   src.connect(filter);
   filter.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(out);
   src.start(t);
-  src.stop(t + 0.3);
+  src.stop(t + 0.35);
+
+  // 弦の「ビン」
+  const osc = audioCtx.createOscillator();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(190, t);
+  osc.frequency.exponentialRampToValueAtTime(95, t + 0.12);
+  const og = audioCtx.createGain();
+  og.gain.setValueAtTime(0.0001, t);
+  og.gain.exponentialRampToValueAtTime(TWANG_VOLUME * volume, t + 0.005);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  osc.connect(og);
+  og.connect(out);
+  osc.start(t);
+  osc.stop(t + 0.16);
 }
 
 // ============================================================
