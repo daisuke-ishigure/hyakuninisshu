@@ -39,6 +39,7 @@ const state = {
   combo: 0,
   difficulty: 'normal',
   colorFilter: '全部',
+  kimarijiFilter: '全部', // 決まり字の字数（'1'〜'6'）
   playerX: 0,
   moveLeft: false,
   moveRight: false,
@@ -89,11 +90,32 @@ function getGameArea() {
 }
 
 // ============================================================
-// 色フィルター適用後の歌リストを返す
+// 色・決まり字のフィルター適用後の歌リストを返す
 // ============================================================
+function matchColor(p, color) { return color === '全部' || p.color === color; }
+function matchKimariji(p, len) { return len === '全部' || String(p.kimariji_head.length) === len; }
+
 function getFilteredPoems() {
-  if (state.colorFilter === '全部') return allValidPoems;
-  return allValidPoems.filter(p => p.color === state.colorFilter);
+  return allValidPoems.filter(p => matchColor(p, state.colorFilter) && matchKimariji(p, state.kimarijiFilter));
+}
+
+// 五色・決まり字のプルダウンの首数を、もう片方の選択に合わせて書き換える（0首の項目は選べなくする）
+function updateFilterCounts() {
+  const colorSel = document.getElementById('color-select');
+  const kimaSel = document.getElementById('kimariji-select');
+  if (!colorSel || !kimaSel) return;
+  const en = document.documentElement.lang === 'en';
+  const label = (opt, n) => {
+    if (!opt.dataset.label) opt.dataset.label = opt.textContent.replace(/\s*[（(][^（(]*[）)]\s*$/, '');
+    opt.textContent = opt.dataset.label + (en ? ' (' + n + (n === 1 ? ' poem)' : ' poems)') : '（' + n + '首）');
+    opt.disabled = n === 0;
+  };
+  for (const opt of colorSel.options) {
+    label(opt, allValidPoems.filter(p => matchColor(p, opt.value) && matchKimariji(p, kimaSel.value)).length);
+  }
+  for (const opt of kimaSel.options) {
+    label(opt, allValidPoems.filter(p => matchColor(p, colorSel.value) && matchKimariji(p, opt.value)).length);
+  }
 }
 
 // ============================================================
@@ -125,6 +147,12 @@ async function init() {
   state.poemPool = shuffle([...allValidPoems]);
 
   setupInput();
+
+  ['color-select', 'kimariji-select'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) sel.addEventListener('change', updateFilterCounts);
+  });
+  updateFilterCounts();
 
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
@@ -178,6 +206,9 @@ function startGame() {
 
   CARD_COUNT          = DIFFICULTIES[state.difficulty].cardCount;
   state.colorFilter   = document.getElementById('color-select').value;
+  const kimaSel = document.getElementById('kimariji-select');
+  state.kimarijiFilter = kimaSel ? kimaSel.value : '全部';
+  if (getFilteredPoems().length === 0) { state.colorFilter = state.kimarijiFilter = '全部'; }
   state.score         = 0;
   state.combo         = 0;
   state.shownCards    = [];
@@ -438,7 +469,7 @@ function spawnCard(slot) {
   el.className = 'card';
   const textEl = document.createElement('div');
   textEl.className = 'card-text';
-  textEl.textContent = htmlToPlainText(poem.shimo_no_ku);
+  textEl.innerHTML = fudaTextHtml(poem.shimo_no_ku);
   el.appendChild(textEl);
   document.getElementById('card-area').appendChild(el);
 
@@ -1140,6 +1171,21 @@ function htmlToPlainText(html) {
     .replace(/<[^>]+>/g, '')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     .trim();
+}
+
+// 取り札の文字（karuta-taisen.html の _processCardHtml と同じ）：行ごとに分け、6文字以上の行は
+// 字間を詰めて、5文字の行（字間0.5em＝7.5字分）と同じ長さにそろえる
+function fudaTextHtml(html) {
+  return htmlToPlainText(html).split(/\n/).map(line => {
+    const text = escapeFudaText(line.trim());
+    const n = line.trim().length;
+    if (n > 5) return '<span style="letter-spacing:' + (5 / n * 1.5 - 1).toFixed(3) + 'em">' + text + '</span>';
+    return text;
+  }).join('<br>');
+}
+
+function escapeFudaText(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function shuffle(arr) {

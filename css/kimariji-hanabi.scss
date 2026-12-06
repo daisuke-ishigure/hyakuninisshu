@@ -565,16 +565,18 @@ canvas {
 }
 
 /* 縦書きテキスト */
+/* 札の文字は karuta-taisen.html の札（css/karuta.css の .karuta_card p）と同じ書き方：
+   明朝の太字・字間0.5em。6文字以上の行は js（fudaTextHtml）が字間を詰めて5文字の行と同じ長さにそろえる */
 .card-text {
   writing-mode: vertical-rl;
   text-orientation: mixed;
-  font-family: "Noto Serif JP", serif;
+  font-family: "noto-serif-japanese", serif;
   font-size: 18px;
   font-weight: 700;
   color: #1a0f05;
-  line-height: 1.35;
-  letter-spacing: 0.04em;
-  white-space: pre-wrap;
+  line-height: 1.6;
+  letter-spacing: 0.5em;
+  white-space: normal;
   text-align: left;
   height: 100%;
   display: flex;
@@ -599,7 +601,7 @@ canvas {
   }
   .card-text {
     font-size: 24px;
-    line-height: 1.32;
+    line-height: 1.6;
   }
 
   #start-section {
@@ -801,8 +803,9 @@ canvas {
     height: 144px;
   }
   .card-text {
-    font-size: 18px;
-    line-height: 1.35;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
   }
   #player {
     width: 100px;

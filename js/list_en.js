@@ -63,6 +63,18 @@ if (prebuiltTable) {
 // The theme filter buttons (.theme-filter-btn) are only used on pages that have them (currently list_en.html)
 let activeColorFilter = null;
 let activeThemeFilter = null;
+// Kimariji length filter ("1"–"6", .kimariji-filter-btn; only on list_en.html).
+// The length is counted from the kana of the row's kimariji label, e.g. "あきの (akino)" → 3
+let activeKimarijiFilter = null;
+
+function getRowKimarijiLength(row) {
+  const label = row.querySelector(".kimariji-label");
+  if (!label) return 0;
+  const hidden = label.querySelector(".visually-hidden");
+  const text = label.textContent.slice(hidden ? hidden.textContent.length : 0).trim();
+  const kana = text.match(/^[ぁ-ゖ]+/);
+  return kana ? kana[0].length : 0;
+}
 
 // Show only rows that match the color filter, the theme filter and the search text
 function applyFilters(table) {
@@ -71,10 +83,11 @@ function applyFilters(table) {
   rows.forEach((row) => {
     const colorOk = !activeColorFilter || row.dataset.color === activeColorFilter;
     const themeOk = !activeThemeFilter || row.dataset.theme === activeThemeFilter;
+    const kimarijiOk = !activeKimarijiFilter || String(getRowKimarijiLength(row)) === activeKimarijiFilter;
     // Visible text plus data-search (kana, romaji, source) and data-hiragana (modern-kana reading)
     const haystack = (row.textContent + " " + (row.dataset.search || "") + " " + (row.dataset.hiragana || "")).toLowerCase();
     const textOk = !searchValue || haystack.includes(searchValue);
-    row.style.display = colorOk && themeOk && textOk ? "" : "none";
+    row.style.display = colorOk && themeOk && kimarijiOk && textOk ? "" : "none";
   });
   updateBadgeWave(table);
 }
@@ -98,6 +111,7 @@ function initSortButtons(table) {
   const btnKana   = document.getElementById("sortByKana");
   const colorFilterBtns = document.querySelectorAll(".color-filter-btn");
   const themeFilterBtns = document.querySelectorAll(".theme-filter-btn");
+  const kimarijiFilterBtns = document.querySelectorAll(".kimariji-filter-btn");
   // The top page (index_en.html) has no sort buttons (it shows only 5 poems; search and sorting happen on list_en.html)
   if (!btnNumber || !btnColor || !btnKana) return;
 
@@ -121,8 +135,10 @@ function initSortButtons(table) {
     setActiveSort(btnNumber);
     activeColorFilter = null;
     activeThemeFilter = null;
+    activeKimarijiFilter = null;
     colorFilterBtns.forEach((b) => b.classList.remove("active"));
     themeFilterBtns.forEach((b) => b.classList.remove("active"));
+    kimarijiFilterBtns.forEach((b) => b.classList.remove("active"));
     applyFilters(table);
   });
 
@@ -171,6 +187,27 @@ function initSortButtons(table) {
         themeFilterBtns.forEach((b) => b.classList.remove("active"));
         activeThemeFilter = theme;
         btn.classList.add("active");
+      }
+      applyFilters(table);
+    });
+  });
+
+  // Kimariji length filter buttons (toggle, same behavior as the color filter)
+  kimarijiFilterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const len = btn.dataset.kimarijiLen;
+      if (activeKimarijiFilter === len) {
+        activeKimarijiFilter = null;
+        btn.classList.remove("active");
+        // Back to number order when the kimariji filter is cleared (unlike "By number", keeps the color/theme filters)
+        sortRows((a, b) => parseInt(a.dataset.number) - parseInt(b.dataset.number));
+        setActiveSort(btnNumber);
+      } else {
+        kimarijiFilterBtns.forEach((b) => b.classList.remove("active"));
+        activeKimarijiFilter = len;
+        btn.classList.add("active");
+        // Filtering by kimariji switches to kana order, so cards with the same opening sit side by side
+        btnKana.click();
       }
       applyFilters(table);
     });

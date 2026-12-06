@@ -5,7 +5,8 @@
    - プレイヤーの弓は左下、ロボットの弓は右下。先に正しい札を射抜いた方がその札を取る。
    - 命は4機ずつ。違う札に矢が当たると射た側が、相手に先に札を取られると取られた側が1機失う。
      先に4機失った方の負け。
-   - 矢はねらった向きにまっすぐ飛ぶ。飛んでいる間も札は落ちるので、少し先をねらう。
+   - 矢はねらった向きに飛ぶ。飛んでいる間も札は落ちるので、少し先をねらう。
+     プレイヤーの矢は、飛んでいる間に ← → キー（スマホ・タブレットは傾き）で左右に曲げられる。
    - どちらも札を速く落とせる（どちらかが押している間、すべての札が速く落ちる）。
      相手の矢が飛んでいる間に速くすると、ねらいを外させることができる。ロボットも使ってくる。
    - 難易度が上がると、ロボットが強くなり、出だしが同じまぎらわしい決まり字の札が混ざる。
@@ -65,6 +66,9 @@ const RELOAD_MS = 350;      // 次の矢を射られるまでの時間
 const WRONG_LOCK_MS = 600;  // 違う札を射たあと、射られない時間
 const AIM_LIMIT = 80;       // ねらえる角度（真上から左右に何度まで）
 const AIM_KEY_SPEED = 2.4;  // ← → キーでねらいを動かす速さ(度/フレーム)
+const ARROW_CURVE_RATE = 160;  // プレイヤーの矢が曲がるいちばん速い速さ(度/秒)。← → キーはこの速さ
+const TILT_CURVE_FULL = 30;    // 傾き：射たときの弓の向きからこの角度(度。弓の向き)ずれると、いちばん強く曲がる
+const ARROW_ANGLE_LIMIT = 110; // 曲げられるのは真上から左右にこの角度まで（下向きには戻らない）
 
 // 短冊のフォントサイズ・縦の余白（css/dango-jokotoba.css の .card / .card-text と対応）
 const CARD_FONT_TABLE = { pc: 22, base: 17, mobile: 15 };
@@ -104,6 +108,7 @@ function rand(min, max) { return min + Math.random() * (max - min); }
 // ゲーム状態
 // ============================================================
 let allPoems = [];
+let activePoems = []; // 「出す札」でチェックした札だけ（startGame で決める）
 let gameInitialized = false;
 
 function makeShooter() {
@@ -339,9 +344,11 @@ async function init() {
         phrases: poem.phrases,
         kimariji: h.kimariji,   // 落ちてくる札の文字（ひらがな）
         torifuda: h.torihuda,   // お題の取り札「わかころも<br>てはつゆに<br>ぬれつつ」
+        sound: (h.yomi || '').replace(/[\s　]/g, ''), // 読みの音（「出す札」の分類用。44番は「おう…」）
       };
     })
     .filter(Boolean);
+  classifyPoems();
 
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
@@ -355,6 +362,29 @@ async function init() {
 
   setupInput();
   setupFudaShowButton();
+  setupCurveButtons();
+}
+
+// ============================================================
+// 出す札（「決まり字」のプルダウン：全部・一字決まり〜六字決まり・友札）
+// ------------------------------------------------------------
+// ○字決まり：決まり字（hyakunin.json の kimariji）が○字の札。
+// 友札：出だし二字以上（音）が同じ歌がほかにある札（「あさぼらけあ」「あさぼらけう」など）。
+// 選んだ札だけが、お題にもハズレの札にも出る。
+// ============================================================
+function classifyPoems() {
+  for (const p of allPoems) {
+    p.group = String(p.kimariji.length);
+    p.tomo = allPoems.some(o => o !== p && o.sound.slice(0, 2) === p.sound.slice(0, 2));
+  }
+}
+
+function getSelectedPoems() {
+  const sel = document.getElementById('kimariji-select');
+  const v = sel ? sel.value : '全部';
+  if (v === 'tomo') return allPoems.filter(p => p.tomo);
+  if (v === '全部') return allPoems;
+  return allPoems.filter(p => p.group === v);
 }
 
 // ============================================================
@@ -566,6 +596,7 @@ function shoot(who) {
     vx: Math.sin(rad) * ARROW_SPEED,
     vy: -Math.cos(rad) * ARROW_SPEED,
     angle: s.aimAngle,
+    launchAngle: s.aimAngle, // 射たときの弓の向き（傾きで曲げるときの基準）
     flying: true,
   };
   gsap.set(el, { x: arrow.x, y: arrow.y, xPercent: -50, rotation: arrow.angle, transformOrigin: '50% 0%' });
@@ -576,14 +607,53 @@ function shoot(who) {
   return true;
 }
 
+// 射た矢を曲げるか（スタート画面の「射た矢を曲げる」。この端末に覚えておく）
+const CURVE_KEY = 'kimariji_yumiya_curve';
+let curveEnabled = true;
+
+function setCurveEnabled(on, store) {
+  curveEnabled = on;
+  document.querySelectorAll('.curve-btn').forEach(b => {
+    b.classList.toggle('selected', (b.dataset.curve === 'on') === on);
+  });
+  if (store) { try { localStorage.setItem(CURVE_KEY, on ? 'on' : 'off'); } catch (e) { } }
+}
+
+function setupCurveButtons() {
+  document.querySelectorAll('.curve-btn').forEach(btn => {
+    btn.addEventListener('click', () => setCurveEnabled(btn.dataset.curve === 'on', true));
+  });
+  try { if (localStorage.getItem(CURVE_KEY) === 'off') setCurveEnabled(false, false); } catch (e) { }
+}
+
+// プレイヤーの矢を曲げる速さ（度/秒。右へ曲がるとプラス）
+// PC：← → キーを押している間、一定の速さで。
+// スマホ・タブレット：射たときの弓の向きより傾けた分だけ（そのままの傾きなら、まっすぐ飛ぶ）。
+function getArrowCurve(arrow) {
+  if (arrow.who !== 'you' || !curveEnabled) return 0;
+  if (isTiltAiming() && tiltTarget != null) {
+    const r = (tiltTarget - arrow.launchAngle) / TILT_CURVE_FULL;
+    return Math.max(-1, Math.min(1, r)) * ARROW_CURVE_RATE;
+  }
+  if (state.aimLeft !== state.aimRight) return (state.aimRight ? 1 : -1) * ARROW_CURVE_RATE;
+  return 0;
+}
+
 // 毎フレーム：矢を進め、札に当たったか調べる
 function moveArrows(dt) {
   const w = getGameWidth();
   for (const arrow of state.arrows) {
     if (!arrow.flying) continue;
+    const curve = getArrowCurve(arrow);
     // 1フレームで札を飛び越さないよう、細かく区切って調べる
     const steps = Math.max(1, Math.ceil(ARROW_SPEED * dt / 12));
     for (let i = 0; i < steps && arrow.flying; i++) {
+      if (curve) {
+        arrow.angle = Math.max(-ARROW_ANGLE_LIMIT, Math.min(ARROW_ANGLE_LIMIT, arrow.angle + curve * dt / steps));
+        const rad = arrow.angle * Math.PI / 180;
+        arrow.vx = Math.sin(rad) * ARROW_SPEED;
+        arrow.vy = -Math.cos(rad) * ARROW_SPEED;
+      }
       arrow.x += arrow.vx * dt / steps;
       arrow.y += arrow.vy * dt / steps;
       const card = findCardAt(arrow.x, arrow.y);
@@ -591,7 +661,7 @@ function moveArrows(dt) {
     }
     if (!state.running) return;
     if (!arrow.flying) continue;
-    gsap.set(arrow.el, { x: arrow.x, y: arrow.y });
+    gsap.set(arrow.el, curve ? { x: arrow.x, y: arrow.y, rotation: arrow.angle } : { x: arrow.x, y: arrow.y });
     if (arrow.y < -80 || arrow.x < -80 || arrow.x > w + 80) {
       arrow.flying = false; // 何にも当たらず画面の外へ（命は減らないが、百発百中ではなくなる）
       arrow.el.remove();
@@ -964,7 +1034,9 @@ function startGame() {
   state.running = true;
   state.awaiting = false;
   state.aimLeft = state.aimRight = false;
-  state.poemQueue = shuffle([...allPoems]);
+  activePoems = getSelectedPoems();
+  if (activePoems.length === 0) activePoems = allPoems;
+  state.poemQueue = shuffle([...activePoems]);
   cpuBrain.nextFastCheck = performance.now() + 3000;
   cpuBrain.fastFrom = 0;
   resetFastFall();
@@ -1018,7 +1090,7 @@ function keepCardsFlowing() {
 // 次のお題（歌）
 // ============================================================
 function pickNextPoem() {
-  if (state.poemQueue.length === 0) state.poemQueue = shuffle([...allPoems]);
+  if (state.poemQueue.length === 0) state.poemQueue = shuffle([...activePoems]);
   state.currentPoem = state.poemQueue.shift();
   state.awaiting = false;
   updateOdaiUI();
@@ -1107,7 +1179,7 @@ function commonPrefixLength(a, b) {
 function pickDecoyPoem() {
   const cur = state.currentPoem;
   const onScreen = new Set(state.cards.filter(c => c.state === 'falling').map(c => c.poemId));
-  const pool = allPoems.filter(p => p.id !== cur.id && !onScreen.has(p.id));
+  const pool = activePoems.filter(p => p.id !== cur.id && !onScreen.has(p.id));
   if (pool.length === 0) return null;
   if (Math.random() < DIFFICULTIES[state.difficulty].similar) {
     const similar = pool

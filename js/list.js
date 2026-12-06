@@ -63,6 +63,19 @@ if (prebuiltTable) {
 // テーマ（部立て）の絞り込みボタン（.theme-filter-btn）は、置いてあるページ（現在は list.html）でだけ使われる
 let activeColorFilter = null;
 let activeThemeFilter = null;
+// 決まり字の字数（"1"〜"6"）の絞り込み（.kimariji-filter-btn。list.html だけ）。字数は行の決まり字（.kimariji-label）から数える
+let activeKimarijiFilter = null;
+
+function matchKimarijiFilter(row) {
+  return !activeKimarijiFilter || String(getRowKimarijiLength(row)) === activeKimarijiFilter;
+}
+
+function getRowKimarijiLength(row) {
+  const label = row.querySelector(".kimariji-label");
+  if (!label) return 0;
+  const hidden = label.querySelector(".visually-hidden");
+  return label.textContent.length - (hidden ? hidden.textContent.length : 0);
+}
 
 // 色・テーマ・検索語をすべて満たす行だけを表示する
 function applyFilters(table) {
@@ -71,10 +84,11 @@ function applyFilters(table) {
   rows.forEach((row) => {
     const colorOk = !activeColorFilter || row.dataset.color === activeColorFilter;
     const themeOk = !activeThemeFilter || row.dataset.theme === activeThemeFilter;
+    const kimarijiOk = matchKimarijiFilter(row);
     // 画面の文字（ルビ込み）に加え、data-search（仮名・漢字の歌と歌人名）・data-hiragana（現代仮名の読み）も対象にする
     const haystack = (row.textContent + " " + (row.dataset.search || "") + " " + (row.dataset.hiragana || "")).toLowerCase();
     const textOk = !searchValue || haystack.includes(searchValue);
-    row.style.display = colorOk && themeOk && textOk ? "" : "none";
+    row.style.display = colorOk && themeOk && kimarijiOk && textOk ? "" : "none";
   });
   updateBadgeWave(table);
 }
@@ -97,6 +111,7 @@ function initSortButtons(table) {
   const btnKana   = document.getElementById("sortByKana");
   const colorFilterBtns = document.querySelectorAll(".color-filter-btn");
   const themeFilterBtns = document.querySelectorAll(".theme-filter-btn");
+  const kimarijiFilterBtns = document.querySelectorAll(".kimariji-filter-btn");
   // トップページ（index.html）には並べ替えボタンがない（5首だけ載せ、検索・並べ替えは list.html で行う）
   if (!btnNumber || !btnColor || !btnKana) return;
 
@@ -120,11 +135,13 @@ function initSortButtons(table) {
     sortRows((a, b) => parseInt(a.dataset.number) - parseInt(b.dataset.number));
     setActiveSort(btnNumber);
 
-    // カラー・テーマのフィルターを解除
+    // カラー・テーマ・決まり字のフィルターを解除
     activeColorFilter = null;
     activeThemeFilter = null;
+    activeKimarijiFilter = null;
     colorFilterBtns.forEach((b) => b.classList.remove("active"));
     themeFilterBtns.forEach((b) => b.classList.remove("active"));
+    kimarijiFilterBtns.forEach((b) => b.classList.remove("active"));
     applyFilters(table);
   });
 
@@ -181,6 +198,29 @@ function initSortButtons(table) {
         themeFilterBtns.forEach((b) => b.classList.remove("active"));
         activeThemeFilter = theme;
         btn.classList.add("active");
+      }
+
+      applyFilters(table);
+    });
+  });
+
+  // 決まり字の字数フィルターボタン（toggle式・カラーフィルターと同じ動き）
+  kimarijiFilterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const len = btn.dataset.kimarijiLen;
+
+      if (activeKimarijiFilter === len) {
+        activeKimarijiFilter = null;
+        btn.classList.remove("active");
+        // 決まり字の絞り込みを外したら番号順に戻す（「番号順」ボタンと違い、色・テーマの絞り込みはそのまま）
+        sortRows((a, b) => parseInt(a.dataset.number) - parseInt(b.dataset.number));
+        setActiveSort(btnNumber);
+      } else {
+        kimarijiFilterBtns.forEach((b) => b.classList.remove("active"));
+        activeKimarijiFilter = len;
+        btn.classList.add("active");
+        // 決まり字で絞り込んだら、あいうえお順に並べる（同じ出だしの札が隣り合って見比べやすい）
+        btnKana.click();
       }
 
       applyFilters(table);

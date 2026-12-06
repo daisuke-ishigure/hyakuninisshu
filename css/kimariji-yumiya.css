@@ -45,6 +45,40 @@
 
 /* 開始画面の「ねらい方（傾き／タッチ）」は、スマホ・タブレットだけに出す */
 
+/* 開始画面：「射た矢を曲げる」の見出しは、パソコン（← → キー）とスマホ・タブレット（傾き）で出し分ける。
+   操作説明（css/dango-jokotoba.css の .how-pc／.how-touch）と同じく「タッチ操作の端末か」で切り替える */
+.curve-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .curve-pc {
+    display: none;
+  }
+  .curve-touch {
+    display: inline;
+  }
+}
+
+/* 開始画面：「決まり字」のプルダウン（css/kimariji-hanabi.css の .color-select と同じ見た目） */
+.color-select {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 240px;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-family: "Noto Sans JP", sans-serif;
+  color: #333;
+  background: #fff;
+  border: 2px solid #bdc3c7;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-appearance: auto;
+     -moz-appearance: auto;
+          appearance: auto;
+}
+
 /* 開始画面：「はじめる」の上のひとこと説明 */
 .start-lead {
   margin: 14px 0 10px;

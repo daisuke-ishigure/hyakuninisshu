@@ -878,6 +878,15 @@
       .theme-filter-btn {
         padding: 5px 10px;
       }
+      .kimariji-filter-btn {
+        padding: 5px 8px;
+      }
+    }
+    /* 決まり字の字数フィルターの見出し（Kimariji:） */
+    .kimariji-filter-label {
+      align-self: center;
+      font-size: 0.85em;
+      color: #555;
     }
 </style>
   <!-- Cloudflare Web Analytics -->
@@ -917,6 +926,7 @@
         <ul class="em-usage-list">
           <li>Search by poet name or any part of a poem (romaji works too).</li>
           <li>Sort the poems by number, by the colors of the <em>Goshiki Hyakunin Isshu</em> (Five-Color Hyakunin Isshu), or in kana (Japanese syllabary) order.</li>
+          <li>Filter by theme, or by the length of the kimariji (the opening sounds that identify a poem in karuta), from 1 to 6 syllables. Filtering by kimariji sorts the poems in kana order; clearing it returns to number order.</li>
         </ul>
         
         <input type="text" id="searchInput" aria-label="Search poems and poets" placeholder="Search by poem, poet, or romaji…" autofocus>
@@ -939,6 +949,14 @@
           <button class="sort-btn theme-filter-btn" data-theme="travel">Travel</button>
           <button class="sort-btn theme-filter-btn" data-theme="farewell">Parting</button>
           <button class="sort-btn theme-filter-btn" data-theme="misc">Misc.</button>
+          <span class="sort-divider sort-break"></span>
+          <span class="kimariji-filter-label">Kimariji:</span>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="1">1 syllable</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="2">2 syllables</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="3">3 syllables</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="4">4 syllables</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="5">5 syllables</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="6">6 syllables</button>
         </div>
       </div>
 
@@ -1091,7 +1109,7 @@
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="../js/list-rows_en.js?20261206-04"></script>
-  <script src="../js/list_en.js?20261206-02"></script>
+  <script src="../js/list_en.js?20261206-04"></script>
   <script src="../js/move_script.js?20260729"></script>
 
 </body>

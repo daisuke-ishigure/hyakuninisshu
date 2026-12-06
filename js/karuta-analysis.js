@@ -36,7 +36,7 @@
     en: {
       title: 'List of Cards in This Game', close: 'Close', loading: 'Loading…', none: 'None', error: 'Could not load the data. Please check your connection and try again.',
       hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation.',
-      recommend: ' Learning the kimariji helps you take cards faster. To memorize them, try the games <a href="/kimariji-yumiya_en.html" target="_blank" rel="noopener">"Kimariji Yumiya"</a> and <a href="/kimariji-hanabi_en.html" target="_blank" rel="noopener">"Kimariji Fireworks"</a>!',
+      recommend: ' To memorize the kimariji, we recommend the games <a href="/kimariji-yumiya_en.html" target="_blank" rel="noopener">"Kimariji Yumiya"</a> and <a href="/kimariji-hanabi_en.html" target="_blank" rel="noopener">"Kimariji Fireworks"</a>.',
       count: (n, kind) => kind === 'empty' ? `${n} poem${n === 1 ? '' : 's'}` : `${n} card${n === 1 ? '' : 's'}`,
       th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
       mode: { easy: 'Easy', normal: 'Normal', hard: 'Hard', master: 'Oni' }, modeLabel: 'Robot level: ',

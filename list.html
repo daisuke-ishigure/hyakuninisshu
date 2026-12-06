@@ -226,6 +226,9 @@
       .theme-filter-btn {
         padding: 5px 10px;
       }
+      .kimariji-filter-btn {
+        padding: 5px 8px;
+      }
     }
     /* 幅の狭いスマホ（〜359px）でもテーマ8つがなるべく1行に収まるように */
     @media (max-width: 359px) {
@@ -958,7 +961,7 @@
         <p>百人一首を一覧で紹介します。全100首の歌・歌人名を確認でき、決まり字は作者名の左に表示され、和歌をクリックすると現代語訳が表示されます。歌番号からは、それぞれの和歌の詳しい解説をご覧いただけます。</p>
         <ul class="em-usage-list">
           <li>歌人名や和歌の一部から検索できます。</li>
-          <li>歌番号・五色百人一首の色・歌人名・部立て（歌のテーマ）で並べ替え・絞り込みができます。</li>
+          <li>歌番号・五色百人一首の色・歌人名・部立て（歌のテーマ）・決まり字の字数（一字決まり〜六字決まり。絞り込むとあいうえお順に並びます）で並べ替え・絞り込みができます。</li>
           <li>和歌は「漢字」「よみ（読むときの音のひらがな）」「ふだ（かるたの札の書き方）」の3通りに切り替えて表示できます。</li>
         </ul>
 
@@ -982,6 +985,13 @@
           <button class="sort-btn theme-filter-btn" data-theme="travel">旅</button>
           <button class="sort-btn theme-filter-btn" data-theme="farewell">別離</button>
           <button class="sort-btn theme-filter-btn" data-theme="misc">雑</button>
+          <span class="sort-divider sort-break"></span>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="1">一字決まり</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="2">二字決まり</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="3">三字決まり</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="4">四字決まり</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="5">五字決まり</button>
+          <button class="sort-btn kimariji-filter-btn" data-kimariji-len="6">六字決まり</button>
         </div>
         <!-- 和歌の表示：漢字（ルビ付き）／よみ（読むときの音の全文ひらがな）／ふだ（かるたの札と同じ、昔のかなづかいの全文ひらがな）。js/list-rows.js が3つとも行に入れている -->
         <div id="kana-buttons" role="group" aria-label="和歌の表示">
@@ -1140,7 +1150,7 @@
   <!-- フッターここまで -->
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="../js/list-rows.js?20261206-04"></script>
-  <script src="../js/list.js?20261206-02"></script>
+  <script src="../js/list.js?20261206-07"></script>
   <script>
     // 和歌の表示の切り替え（漢字／よみ／ふだ）。選んだ表示は、この端末に覚えておく
     (() => {
