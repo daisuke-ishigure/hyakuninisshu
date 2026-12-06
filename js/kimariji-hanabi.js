@@ -194,6 +194,7 @@ async function init() {
 // ゲーム開始 / リスタート
 // ============================================================
 function startGame() {
+  stopEndingSounds(); // 前のゲームの雷・連続花火の音が残っていたら止める
   // ゲームオーバー後の表示をリセット
   document.getElementById('game-result').classList.add('hidden');
   document.getElementById('start-btn').classList.remove('hidden');
@@ -285,16 +286,17 @@ function triggerGameOver() {
   state.pixiApp.ticker.remove(gameLoop);
   hideChoiceButtons();
 
-  const thunder = new Audio('sound/kaminari.mp3');
-  thunder.volume = 0.7;
-  thunder.play().catch(() => {});
+  const thunder = playEndingSound('sound/kaminari.mp3', 0.7);
 
-  // 雨・雷演出が終わる頃にフェードアウトして停止
+  // 雨・雷演出が終わる頃にフェードアウトして停止。
+  // iPhone・iPad は audio.volume を変えられない（常に 1 のまま）ので、音量ではなく回数で止める。
+  // 以前は「音量が下がったら止める」だったため iOS では止まらず、雷の音（約2分）が次のゲームまで鳴り続けていた。
   setTimeout(() => {
+    let steps = 0;
     const fadeOut = setInterval(() => {
-      if (thunder.volume > 0.05) {
-        thunder.volume = Math.max(0, thunder.volume - 0.05);
-      } else {
+      steps++;
+      try { thunder.volume = Math.max(0, 0.7 - steps * 0.05); } catch (e) { /* 変えられない環境は無視 */ }
+      if (steps >= 14) {
         thunder.pause();
         clearInterval(fadeOut);
       }
@@ -342,9 +344,7 @@ function triggerGameOver() {
 function triggerClear() {
   hideChoiceButtons();
 
-  const renzoku = new Audio('sound/hanabi_renzoku.mp3');
-  renzoku.volume = 0.8;
-  renzoku.play().catch(() => {});
+  playEndingSound('sound/hanabi_renzoku.mp3', 0.8);
 
   const w = getGameWidth();
   const h = getGameHeight();
@@ -1029,6 +1029,22 @@ function renderShownCardsFuda(section) {
 
 // サウンド — 花火
 // ============================================================
+// ゲームオーバー・クリアの音。次のゲームを始めたときに鳴り残りを止められるよう覚えておく
+const endingSounds = [];
+function playEndingSound(src, volume) {
+  const audio = new Audio(src);
+  audio.volume = volume;
+  audio.play().catch(() => {});
+  endingSounds.push(audio);
+  return audio;
+}
+function stopEndingSounds() {
+  while (endingSounds.length) {
+    const a = endingSounds.pop();
+    a.pause();
+  }
+}
+
 function playHanabiSound() {
   const audio = new Audio('sound/hanabi.mp3');
   audio.volume = 0.55;
