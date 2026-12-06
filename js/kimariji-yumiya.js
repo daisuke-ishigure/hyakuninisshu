@@ -268,17 +268,36 @@ function isTiltAiming() {
   return tiltReady && isTouchDevice();
 }
 
-// 画面の向きに合わせて「左右の傾き」（右に傾けるとプラス）を取り出す
+// 「左右の傾き」（右に傾けるとプラス。度）を取り出す
+// ------------------------------------------------------------
+// 以前は screen.orientation.angle（画面の向き）で γ と β を使い分けていたが、タブレットによっては
+// この角度が実際の向きと90度ずれて届き、縦持ちで右・横持ちで左に振り切れていた。また横持ちで画面を
+// 立て気味にすると β が ±180 に飛んでいた。
+// そこで、β・γ から「上向き」（重力の逆）を端末の座標で求め、画面と同じ平面の中で上がどちらを向いて
+// いるかの角度（ハンドルを回すような傾き）を使う。どの向きで持っていても、時計回りに回すと増える。
+// 「まっすぐ」の向きは、ゲーム開始時と画面を回したときの持ち方を、近い90度の向きにそろえて決める
+// （画面の向きの報告には頼らない）。
+let tiltNeutral = null; // まっすぐのときの角度（0・±90・180 のどれか）。null なら次の値で決める
+const TILT_FLAT_MAG = 0.5; // 端末をこれより寝かせると（約30度未満）、傾きを弱めに受け取る（平置きでは向きが定まらないため）
+
+function resetTiltNeutral() { tiltNeutral = null; }
+window.addEventListener('orientationchange', resetTiltNeutral);
+window.addEventListener('resize', resetTiltNeutral);
+
 function getRollFromOrientation(e) {
   if (e.gamma == null || e.beta == null) return null;
-  const angle = (screen.orientation && typeof screen.orientation.angle === 'number')
-    ? screen.orientation.angle : (window.orientation || 0);
-  switch (((angle % 360) + 360) % 360) {
-    case 90:  return e.beta;
-    case 270: return -e.beta;
-    case 180: return -e.gamma;
-    default:  return e.gamma;
-  }
+  const b = e.beta * Math.PI / 180;
+  const g = e.gamma * Math.PI / 180;
+  // 端末の座標（x：右、y：上）での「上向き」の成分（回転 Z-X'-Y'' から）
+  const ux = -Math.sin(g) * Math.cos(b);
+  const uy = Math.sin(b);
+  const mag = Math.hypot(ux, uy); // 0：平置き、1：画面がまっすぐ立っている
+  if (mag < 0.08) return 0;       // ほぼ平置き：向きが定まらないので、まっすぐ扱い
+  const phi = Math.atan2(-ux, uy) * 180 / Math.PI;
+  if (tiltNeutral == null) tiltNeutral = Math.round(phi / 90) * 90;
+  let roll = phi - tiltNeutral;
+  roll = ((roll + 540) % 360) - 180;
+  return roll * Math.min(1, mag / TILT_FLAT_MAG);
 }
 
 function onDeviceOrientation(e) {
@@ -291,6 +310,7 @@ function onDeviceOrientation(e) {
 // 「はじめる」を押したときに呼ぶ（iPhone/iPad の許可ダイアログは、押した直後にしか出せない）
 function startTiltIfNeeded() {
   if (!isTouchDevice() || !window.DeviceOrientationEvent) return;
+  resetTiltNeutral(); // 今の持ち方を「まっすぐ」にする
   const listen = () => {
     if (!tiltListening) {
       window.addEventListener('deviceorientation', onDeviceOrientation);
