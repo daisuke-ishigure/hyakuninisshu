@@ -172,15 +172,30 @@ table {
   }
 }
 
-/* 決まり字（現代語訳を開いたときだけ、作者名の行の左端＝セルの左下に出す。js/list.js が td に .is-open を付ける） */
+/* 決まり字（いつも作者名の行の左端＝セルの左下に、カプセル形の枠に入れて出す。和歌を押して開くのは現代語訳だけ） */
 .kimariji-label {
-  display: none;
+  display: inline-block;
+  padding: 1px 10px;
+  border: 1px solid #e8aab8;
+  border-radius: 999px;
+  background: #fff;
   font-size: 0.85em;
+  line-height: 1.6;
   color: #b82343;
   white-space: nowrap;
 }
-td.is-open .kimariji-label {
-  display: inline;
+
+/* 読み上げソフトにだけ読ませる文字（決まり字の「決まり字：」） */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 .game-badge {
   display: inline-block;

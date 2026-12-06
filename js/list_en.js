@@ -23,7 +23,6 @@ function initTable(table) {
     const isOpen = el.style.display !== "none";
     el.style.display = isOpen ? "none" : "block";
     toggle.textContent = isOpen ? "▼ translation" : "▲ close";
-    // Show the kimariji (.kimariji-label) only while open
     td.classList.toggle("is-open", !isOpen);
   });
 

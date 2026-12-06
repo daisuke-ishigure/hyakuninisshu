@@ -3,7 +3,7 @@
    karuta-taisen-3d.html（3D版のロボット対戦）が、終了画面の「振り返り」ボタンから呼ぶ。
 
    使い方：KarutaAnalysis.open({ lang: 'ja' | 'en', groups: [{ kind, title, nums }], difficulty })
-     recommend：true ならリード文のあとに「決まり字弓矢」のおすすめを続ける（その言語の TEXT に recommend があるときだけ）
+     recommend：true ならリード文のあとに決まり字ゲーム（決まり字弓矢・決まり字花火）のおすすめを続ける（その言語の TEXT に recommend があるときだけ）
      difficulty：ロボット対戦の強さ 'easy'／'normal'／'hard'／'master'（見出しの横にバッジで出す。オンライン対戦では渡さない）
      kind：'took'（取った札）／'lost'（取られた札）／'left'（場に残った札）／'empty'（空札）。見出しの色と数え方に使う
      nums：歌番号の配列（並べたい順）
@@ -14,29 +14,29 @@
 (() => {
   'use strict';
   const FILES = {
-    css: '/css/karuta-analysis.css?20261126-01',
+    css: '/css/karuta-analysis.css?20261206-05',
     // list.html・list_en.html が表の字に使っている書体（style.css の @import と、ページの Google Fonts）。
     // style.css を読み込んでいないページ（3D版）では、同じものをここで読み込む
     fonts: ['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap',
       'https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap'],
-    rows: '/js/list-rows.js?20261127-03',
-    rowsEn: '/js/list-rows_en.js?20261112-01',
+    rows: '/js/list-rows.js?20261206-04',
+    rowsEn: '/js/list-rows_en.js?20261206-04',
     json: '/js/hyakunin.json?20261112-01',
   };
   const TEXT = {
     ja: {
       title: '今回の札一覧', close: '閉じる', loading: '読み込み中…', none: 'なし', error: '読み込めませんでした。通信状態を確かめて、もう一度お試しください。',
-      hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳と決まり字が表示されます。',
-      // open({ recommend: true }) のときだけ、リード文のあとに続ける（karuta-taisen.html・karuta-taisen_en.html）
-      recommend: '決まり字を覚えるなら<a href="/kimariji-yumiya.html" target="_blank" rel="noopener">「決まり字弓矢 ロボットと対戦」</a>がおすすめです。',
+      hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳が表示されます。',
+      // open({ recommend: true }) のときだけ、リード文のあとに続ける（karuta-taisen.html・karuta-taisen_en.html と、そこに埋め込まれた 3D 版）
+      recommend: '決まり字を覚えるときは<a href="/kimariji-yumiya.html" target="_blank" rel="noopener">「決まり字弓矢」</a>、<a href="/kimariji-hanabi.html" target="_blank" rel="noopener">「決まり字花火」</a>のゲームがおすすめです。',
       count: (n, kind) => `${n}${kind === 'empty' ? '首' : '枚'}`,
       th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
       mode: { easy: 'やさしい', normal: 'ふつう', hard: 'つよい', master: '鬼' }, modeLabel: 'ロボットの強さ：',
     },
     en: {
       title: 'List of Cards in This Game', close: 'Close', loading: 'Loading…', none: 'None', error: 'Could not load the data. Please check your connection and try again.',
-      hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation and kimariji.',
-      recommend: ' To memorize the kimariji, try <a href="/kimariji-yumiya_en.html" target="_blank" rel="noopener">"Kimariji Yumiya: vs. Robot"</a>!',
+      hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation.',
+      recommend: ' Learning the kimariji helps you take cards faster. To memorize them, try the games <a href="/kimariji-yumiya_en.html" target="_blank" rel="noopener">"Kimariji Yumiya"</a> and <a href="/kimariji-hanabi_en.html" target="_blank" rel="noopener">"Kimariji Fireworks"</a>!',
       count: (n, kind) => kind === 'empty' ? `${n} poem${n === 1 ? '' : 's'}` : `${n} card${n === 1 ? '' : 's'}`,
       th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
       mode: { easy: 'Easy', normal: 'Normal', hard: 'Hard', master: 'Oni' }, modeLabel: 'Robot level: ',
@@ -172,7 +172,7 @@
       }).join('');
       // 解説ページはゲームの画面を残したまま、新しいタブで開く
       body.querySelectorAll('a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
-      // 和歌を押すと現代語訳を開閉（list.html と同じ。開いている間だけ決まり字を見せる）
+      // 和歌を押すと現代語訳を開閉（list.html と同じ。決まり字はいつも見せている）
       body.addEventListener('click', e => {
         const td = e.target.closest('td[data-has-modern]');
         if (!td || e.target.closest('.waka-game-links')) return;

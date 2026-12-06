@@ -165,9 +165,10 @@ function buildPoemRowHTML(poem) {
   // Kimariji and poet name (the commentary/game buttons that used to sit here were removed, same as js/list-rows.js)
   const gameLinksHTML =
     '<div class="waka-game-links">' +
-    // Kimariji: shown only while the translation is open, at the left end of the poet line (= bottom-left of the cell; .kimariji-label in list.css)
+    // Kimariji: always shown at the left end of the poet line (= bottom-left of the cell) in a capsule, without the "Kimariji:" label
+    // (.kimariji-label in list.css). title (on hover) and screen-reader text still say what it is
     (poem.kimariji
-      ? `<span class="kimariji-label">Kimariji: ${escapeHTMLText(poem.kimariji)} (${escapeHTMLText(hiraganaToRomaji(poem.kimariji))})</span>`
+      ? `<span class="kimariji-label" title="Kimariji"><span class="visually-hidden">Kimariji: </span>${escapeHTMLText(poem.kimariji)} (${escapeHTMLText(hiraganaToRomaji(poem.kimariji))})</span>`
       : "") +
     `<span class="small">${poetName}（${poetNameEN || dates}）</span>` +
     "</div>";

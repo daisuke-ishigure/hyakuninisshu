@@ -1330,7 +1330,8 @@ $('analysis').addEventListener('click', () => {
     { kind: 'left', title: TXT.anLeft, nums: [...game.field].filter(n => !game.takes[n]).sort((a, b) => a - b) },
   ];
   if (KARAFUDA) groups.push({ kind: 'empty', title: TXT.anEmpty, nums: read.filter(n => !game.field.has(n)) });
-  window.KarutaAnalysis.open({ lang: EN ? 'en' : 'ja', groups, difficulty: game.difficulty });
+  // karuta-taisen.html・karuta-taisen_en.html に埋め込まれたときは、リード文のあとに決まり字ゲームのおすすめを続ける
+  window.KarutaAnalysis.open({ lang: EN ? 'en' : 'ja', groups, difficulty: game.difficulty, recommend: EMBED });
 });
 window.addEventListener('resize', () => { if (renderer) fitCamera(); });
 // 最初に画面に触れたときに音を解錠する（埋め込み時は、このページ内での操作がまだ無いまま始まるため）

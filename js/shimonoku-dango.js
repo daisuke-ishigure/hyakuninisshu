@@ -1174,12 +1174,12 @@ function escapeHtml(s) {
 const RESULT_TEXT = {
   ja: {
     title: '今回の歌', again: 'もう一度あそぶ', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
-    hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳と決まり字が表示されます。',
+    hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳が表示されます。',
     error: '歌の一覧を読み込めませんでした。',
   },
   en: {
     title: 'Poems in this game', again: 'Play again', th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
-    hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation and kimariji.',
+    hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation.',
     error: 'Could not load the list of poems.',
   },
 };

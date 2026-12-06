@@ -23,7 +23,6 @@ function initTable(table) {
     const isOpen = el.style.display !== "none";
     el.style.display = isOpen ? "none" : "block";
     toggle.textContent = isOpen ? "▼ 現代語訳" : "▲ 閉じる";
-    // 開いている間だけ決まり字（.kimariji-label）を見せる
     td.classList.toggle("is-open", !isOpen);
   });
 

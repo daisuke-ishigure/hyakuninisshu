@@ -57,8 +57,9 @@ function buildPoemRowHTML(poem) {
   // 決まり字と歌人名・生没年（以前はここに解説ページ・各ゲームへのボタンも並べていたが、削除した）
   const gameLinksHTML =
     '<div class="waka-game-links">' +
-    // 決まり字：現代語訳を開いたときだけ、作者名の行の左端（セルの左下）に出す（list.css の .kimariji-label）
-    (poem.kimariji ? '<span class="kimariji-label">決まり字：' + escapeHTMLText(poem.kimariji) + "</span>" : "") +
+    // 決まり字：いつも作者名の行の左端（セルの左下）に、「決まり字：」の文字なしでカプセル形の枠に入れて出す（list.css の .kimariji-label）。
+    // 何の文字か分かるよう、title（マウスを乗せると出る）と読み上げ用の文字で「決まり字」と伝える
+    (poem.kimariji ? '<span class="kimariji-label" title="決まり字"><span class="visually-hidden">決まり字：</span>' + escapeHTMLText(poem.kimariji) + "</span>" : "") +
     '<span class="small">' + poem.name + (poem.date ? "（" + poem.date + "）" : "") + "</span>" +
     "</div>";
 

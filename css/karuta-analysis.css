@@ -387,17 +387,31 @@
   font-size: 0.8em;
 }
 
+/* 決まり字はいつも作者名の行の左端（セルの左下）に、カプセル形の枠に入れて出す（list.css と同じ） */
 .ka-overlay .kimariji-label,
 .ka-list .kimariji-label {
-  display: none;
+  display: inline-block;
+  padding: 1px 10px;
+  border: 1px solid #e8aab8;
+  border-radius: 999px;
+  background: #fff;
   font-size: 0.85em;
+  line-height: 1.6;
   color: #b82343;
   white-space: nowrap;
 }
 
-.ka-overlay td.is-open .kimariji-label,
-.ka-list td.is-open .kimariji-label {
-  display: inline;
+.ka-overlay .visually-hidden,
+.ka-list .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* 現代語訳（list.html・list_en.html の <style> と同じ） */
