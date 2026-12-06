@@ -4,6 +4,21 @@
    ============================================================ */
 
 // ============================================================
+// ビューポート高さの実測同期（iOS Safari の dvh のずれ対策。決まり字弓矢・だんごゲームと同じ）
+// ============================================================
+function syncViewportHeight() {
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty('--vh100', h + 'px');
+}
+syncViewportHeight();
+window.addEventListener('resize', syncViewportHeight);
+window.addEventListener('orientationchange', syncViewportHeight);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncViewportHeight);
+  window.visualViewport.addEventListener('scroll', syncViewportHeight);
+}
+
+// ============================================================
 // 定数
 // ============================================================
 let   CARD_COUNT   = 3;
@@ -183,6 +198,9 @@ function startGame() {
   document.getElementById('game-result').classList.add('hidden');
   document.getElementById('start-btn').classList.remove('hidden');
   document.getElementById('retry-btn').classList.add('hidden');
+  // スクロール位置が残ったまま始めると、ゲーム画面が上にずれて下に畳が見えるので、一番上に戻してから固定する
+  window.scrollTo(0, 0);
+  syncViewportHeight();
   document.getElementById('start-section').classList.add('hidden');
   document.getElementById('game-section').classList.remove('hidden');
   document.body.classList.add('game-active');

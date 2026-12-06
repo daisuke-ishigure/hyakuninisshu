@@ -5,6 +5,8 @@
 :root {
   --header-h: 60px;
   --footer-h: 60px;
+  /* 実際の画面の高さ（js の syncViewportHeight が visualViewport の高さを入れる。決まり字弓矢と同じ） */
+  --vh100: 100dvh;
 }
 
 @media screen and (max-width: 1000px) {
@@ -41,12 +43,20 @@ body {
 /* ============================================================
    ゲーム中：ヘッダー・フッター非表示・ゲームエリア全画面化
    ============================================================ */
+/* 「はじめる」はページを少しスクロールした所にあるので、そのまま始めるとスクロール位置が残り、
+   ゲーム画面が上にずれて下に畳（背景）が見え、画面が狭くなっていた。決まり字弓矢と同じく、
+   開始時に一番上へ戻し（js）、ゲーム中は body を画面に固定し、高さは実際の画面の高さ（--vh100）にする */
+body.game-active {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
 body.game-active header,
 body.game-active footer {
   display: none;
 }
 body.game-active #game-section {
-  height: 100dvh;
+  height: var(--vh100);
 }
 
 /* ============================================================
