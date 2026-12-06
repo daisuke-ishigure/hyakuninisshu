@@ -603,6 +603,12 @@ canvas {
   overflow: hidden;
 }
 
+/* 行全体を1つの要素にまとめ、長い行（字間を詰めた span）が別の flex アイテムに分かれて崩れないようにする */
+.card-lines {
+  display: block;
+  white-space: nowrap;
+}
+
 .card.targeted {
   border-color: #c2435d;
   border-width: 7px;

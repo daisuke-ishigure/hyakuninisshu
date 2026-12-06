@@ -1313,16 +1313,17 @@ main.main_about-main {
   justify-items: normal;
 }
 
-/* 札の文字は、札の幅（--mcw。js が入れる）に合わせて小さくする */
+/* 札の文字は、札の幅（--mcw。js が入れる）に合わせる。スマホ（札が130px以下）では今までどおり小さくし、
+   タブレットで札が130pxより大きくなったときは、札に比例して大きくする（130px のときの大きさから同じ割合で） */
 @media (hover: none) and (pointer: coarse) {
   #pc_enemy_field[data-card-mode="0"] .karuta_card p,
   #pc_my_field[data-card-mode="0"] .karuta_card p {
-    font-size: min(24px, calc(var(--mcw, 130px) * 0.2)) !important;
+    font-size: max(min(24px, calc(var(--mcw, 130px) * 0.2)), calc(var(--mcw, 130px) * 0.1846)) !important;
   }
 
   #pc_enemy_field[data-card-mode="1"] .karuta_card p,
   #pc_my_field[data-card-mode="1"] .karuta_card p {
-    font-size: min(19px, calc(var(--mcw, 130px) * 0.2)) !important;
+    font-size: max(min(19px, calc(var(--mcw, 130px) * 0.2)), calc(var(--mcw, 130px) * 0.1462)) !important;
   }
 
   /* 中央の帯の案内も1行に収める（2行になると盤面が下へずれるため） */

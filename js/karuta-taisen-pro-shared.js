@@ -1019,17 +1019,25 @@
       });
     }
 
-    // スマホの札の幅。両陣・中央の帯が、上の表示の下から画面の下端までに収まる、いちばん大きい幅
+    // スマホ・タブレットの札の幅。両陣・中央の帯が、上の表示の下から画面の下端までに収まる、いちばん大きい幅。
+    // 以前は 130px で止めていたため、タブレットでは札のまわりに大きな余白が残っていた。今は画面いっぱいまで大きくする
+    // （MOBILE_CARD_MAX は、とても大きな画面で札が大きくなりすぎないための上限）。
+    // 横向きでは盤（#karuta_container）に左右の余白と最大幅があるので（css の @media (orientation: landscape)）、それも差し引く
+    const MOBILE_CARD_MAX = 320;
     function _mobileCardWidth(cols, rows) {
       const cardGap = 3;
-      const viewW = document.documentElement.clientWidth;
+      const container = document.getElementById('karuta_container');
+      const ccs = container ? getComputedStyle(container) : null;
+      const padX = ccs ? (parseFloat(ccs.paddingLeft) || 0) + (parseFloat(ccs.paddingRight) || 0) : 0;
+      const maxW = ccs && ccs.maxWidth.endsWith('px') ? parseFloat(ccs.maxWidth) : Infinity;
+      const viewW = Math.min(document.documentElement.clientWidth, maxW) - padX;
       const ptH = _mobileViewHeight();
       const nav = document.querySelector('.sp-appbar');
       // 上の表示 61px ＋ 中央の帯 40px ＋ 陣の余白と枠 14px×2 ＋ 下のすき間 8px ＋ 画面下のナビ（ゲーム中は隠すので 0）
       const usedH = 61 + 40 + 28 + 8 + (nav ? nav.offsetHeight : 0);
       const byWidth = Math.floor((viewW - 14 - (cols - 1) * cardGap) / cols);
       const byHeight = Math.floor(0.7 * (ptH - usedH - (rows - 1) * cardGap * 2) / (rows * 2));
-      return Math.max(30, Math.min(byWidth, byHeight, 130));
+      return Math.max(30, Math.min(byWidth, byHeight, MOBILE_CARD_MAX));
     }
 
     // モバイルフィールドのグリッドテンプレートと幅を更新

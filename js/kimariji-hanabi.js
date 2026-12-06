@@ -1233,12 +1233,12 @@ function htmlToPlainText(html) {
 // 取り札の文字（karuta-taisen.html の _processCardHtml と同じ）：行ごとに分け、6文字以上の行は
 // 字間を詰めて、5文字の行（字間0.5em＝7.5字分）と同じ長さにそろえる
 function fudaTextHtml(html) {
-  return htmlToPlainText(html).split(/\n/).map(line => {
+  return '<span class="card-lines">' + htmlToPlainText(html).split(/\n/).map(line => {
     const text = escapeFudaText(line.trim());
     const n = line.trim().length;
     if (n > 5) return '<span style="letter-spacing:' + (5 / n * 1.5 - 1).toFixed(3) + 'em">' + text + '</span>';
     return text;
-  }).join('<br>');
+  }).join('<br>') + '</span>';
 }
 
 function escapeFudaText(s) {
