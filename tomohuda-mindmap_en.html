@@ -199,7 +199,7 @@
 
   // 決まり字のローマ字（js/kimariji.json の type_kimariji_gendai を流用。手打ち変換はしない）
   let numToRomaji = {};
-  fetch('../js/kimariji.json?20261028-01').then(r => r.json()).then(list => {
+  fetch('../js/kimariji.json?20261206-01').then(r => r.json()).then(list => {
     list.forEach(s => { if (s.id && s.type_kimariji_gendai) numToRomaji[s.id] = s.type_kimariji_gendai; });
     // 初回描画がこの fetch より先に終わっている場合に備えてラベルを描き直す
     g.selectAll('.label').text(labelOf);

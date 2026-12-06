@@ -2,7 +2,7 @@
    決まり字弓矢（js/kimariji-yumiya.js）・決まり字花火（js/kimariji-hanabi.js）・
    対戦ゲームの振り返り（js/karuta-analysis.js：karuta-taisen.html・karuta-taisen_en.html・karuta-taisen-3d.html）が使う。
 
-   札の表は取り札（左下に決まり字）、押すと裏返して上の句・下の句（ふりがな付き）。もう一度押すと戻る。
+   札の表は取り札（左下に決まり字）、押すと裏返して上の句・下の句（札が小さいので、ふりがなは出さない）。もう一度押すと戻る。
    取り札の文字は karuta-taisen.html の札と同じく、6文字以上の行は字間を詰めて5文字の行と同じ長さにそろえる。
 
    使い方：
@@ -72,7 +72,7 @@
         if (!back.clientWidth || back.dataset.fitW === String(back.clientWidth)) return;
         back.dataset.fitW = String(back.clientWidth);
         const uta = back.querySelector('.res-fuda-uta');
-        let size = 15;
+        let size = 18;
         uta.style.fontSize = size + 'px';
         while (size > 8 && (uta.scrollWidth > back.clientWidth - 8 || uta.scrollHeight > back.clientHeight - 8)) {
           size -= 0.5;

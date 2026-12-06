@@ -1387,7 +1387,7 @@ let poems = {
         "date": "972年～994年",
         "source": "後拾遺集 恋",
         "theme": "love",
-        "first": "明けぬれば<br><ruby>暮<rt>く</rt></ruby>るるものとは<br><ruby>知<rt>し</rt></ruby>りながら",
+        "first": "<ruby>明<rt>あ</rt></ruby>けぬれば<br><ruby>暮<rt>く</rt></ruby>るるものとは<br><ruby>知<rt>し</rt></ruby>りながら",
         "second": "な<ruby>ほ<rt>お</rt></ruby>うらめしき<br><ruby>朝<rt>あさ</rt></ruby>ぼらけかな",
         "torihuda": "なほうらめ<br>しきあさほ<br>らけかな",
         "eng": "ALTHOUGH I know the gentle night Will surely follow morn, Yet, when I'm wakened by the sun, Turn over, stretch and yawn— How I detest the dawn!",

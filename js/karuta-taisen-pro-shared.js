@@ -233,8 +233,8 @@
       try {
         const [resKaruta, resKimariji, resHyakunin] = await Promise.all([
           fetch("../js/karuta.json?v=" + Date.now()),
-          fetch("../js/kimariji.json?20261028-01" + Date.now()),
-          fetch("../js/hyakunin.json?20261112-01" + Date.now())
+          fetch("../js/kimariji.json?20261206-01" + Date.now()),
+          fetch("../js/hyakunin.json?20261206-01" + Date.now())
         ]);
         jsonData = await resKaruta.json();
         kimarijiData = await resKimariji.json();

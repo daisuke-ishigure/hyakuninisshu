@@ -898,7 +898,7 @@
   "52": {
     "number": "52",
     "forConsole": "明けぬれば 暮るるものとは 知りながら なほうらめしき 朝ぼらけかな\n藤原道信朝臣",
-    "first": "明けぬれば<br><ruby>暮<rt>く</rt></ruby>るるものとは<br><ruby>知<rt>し</rt></ruby>りながら",
+    "first": "<ruby>明<rt>あ</rt></ruby>けぬれば<br><ruby>暮<rt>く</rt></ruby>るるものとは<br><ruby>知<rt>し</rt></ruby>りながら",
     "second": "な<ruby>ほ<rt>お</rt></ruby>うらめしき<br><ruby>朝<rt>あさ</rt></ruby>ぼらけかな",
     "kimariji": "あけ",
     "color": "橙",

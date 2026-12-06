@@ -139,14 +139,14 @@
   display: block;
   font-family: "Noto Serif JP", serif;
   font-weight: 700;
-  line-height: 1.75;
+  line-height: 1.6;
   white-space: nowrap;
   text-align: left;
 }
 
+/* 札の裏ではルビ（ふりがな）を出さない（ルビの分だけ行が太くなり、札に収めると文字が小さくなるため） */
 .res-fuda-uta rt {
-  font-size: 0.5em;
-  letter-spacing: 0;
+  display: none;
 }
 
 /* 札の下に添える文字（取った方・正解かどうか） */

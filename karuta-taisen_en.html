@@ -927,7 +927,7 @@
     </div>
   </header>
 <script src="../js/back-to-top.js?20261122-01"></script>
-<script src="../js/karuta-analysis.js?20261206-07"></script>
+<script src="../js/karuta-analysis.js?20261206-22"></script>
 <script src="../js/karuta-flame.js?20261129-01"></script>
 <script src="../js/karuta-hear.js?20261125-03"></script>
 <script src="../js/karuta-share.js?20261127-09"></script>
@@ -1525,7 +1525,7 @@
       try {
         const [res1, res2] = await Promise.all([
           fetch("../js/karuta.json?v02=" + Date.now()),
-          fetch("../js/kimariji.json?20261028-01")
+          fetch("../js/kimariji.json?20261206-01")
         ]);
         jsonData = await res1.json();
         kimarijiData = await res2.json();

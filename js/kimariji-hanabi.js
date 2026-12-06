@@ -141,7 +141,7 @@ function setChoiceMode(mode) {
 async function init() {
   initCardSize();
 
-  const res = await fetch('js/kimariji.json?20261028-01');
+  const res = await fetch('js/kimariji.json?20261206-01');
   const all = await res.json();
   allValidPoems = all.filter(p => /^[ぁ-ん]+$/.test(p.kimariji_head));
   state.poemPool = shuffle([...allValidPoems]);
@@ -959,7 +959,7 @@ function renderShownCardsTable() {
 
 // 「一覧｜札」の「札」：表と同じ札（出題順に10枚まで）を取り札の形で並べる。札の下に正解かどうか。
 // 札の裏の上の句・下の句（漢字・ふりがな）は hyakunin.json から取る（js/fuda-cards.js）
-const HYAKUNIN_JSON = 'js/hyakunin.json?20261112-01';
+const HYAKUNIN_JSON = 'js/hyakunin.json?20261206-01';
 let hyakuninPromise = null;
 function loadHyakunin() {
   if (!hyakuninPromise) {

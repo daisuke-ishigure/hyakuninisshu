@@ -1655,7 +1655,7 @@ function endGame(winner) {
 // クリア後の「今回の歌」一覧（だんごゲームと同じ list.html の表。js/list-rows.js の buildPoemRowHTML）
 // 行の番号の横に、どちらが取った札かを付ける
 // ============================================================
-const HYAKUNIN_JSON = 'js/hyakunin.json?20261112-01';
+const HYAKUNIN_JSON = 'js/hyakunin.json?20261206-01';
 let hyakuninPromise = null;
 function loadHyakunin() {
   if (!hyakuninPromise) {

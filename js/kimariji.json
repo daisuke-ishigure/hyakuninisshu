@@ -919,7 +919,7 @@
     },
     {
         "id": 52,
-        "kami_no_ku": "明けぬれば<br><ruby>暮<rt>く</rt></ruby>るるものとは<br><ruby>知<rt>し</rt></ruby>りながら",
+        "kami_no_ku": "<ruby>明<rt>あ</rt></ruby>けぬれば<br><ruby>暮<rt>く</rt></ruby>るるものとは<br><ruby>知<rt>し</rt></ruby>りながら",
         "kami_no_ku_kana": "<span class='red'>あけ</span>ぬれば<br>くるるものとは<br>しりながら",
         "shimo_no_ku": "なほうらめ<br>しきあさほ<br>らけかな",
         "shimo_no_ku_kana": "<span class='red'>なほう</span>らめ<br>しきあさほ<br>らけかな",
