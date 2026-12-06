@@ -98,7 +98,9 @@
   <!-- 3D表示の札の文字（karuta-taisen-3d.html と同じ書体） -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="../css/karuta-taisen-pro-shared.css?20261206-01">
+  <link rel="stylesheet" href="../css/karuta-taisen-pro-shared.css?20261206-02">
+  <link rel="stylesheet" href="/css/karuta-analysis.css?20261206-05" data-karuta-analysis="1">
+  <link rel="stylesheet" href="../css/fuda-cards.css?20261206-02" data-fuda-cards="1">
   <style>
     #medetashi-overlay span {
       font-family: "Noto Serif JP", serif;
@@ -452,7 +454,11 @@
         <div style="font-size:14px; font-weight:bold; color:#B82343; margin-bottom:8px; text-align:center;">
           ロボットに取られた札
         </div>
-        <div id="missed_cards_list"></div>
+        <!-- 一覧（list.html と同じ表）と札（取り札。押すと裏返して上の句・下の句）の切り替え（js/fuda-cards.js。ボタンは js が入れる） -->
+        <div id="missed_cards_toggle"></div>
+        <p id="missed_cards_hint" class="missed-cards-hint"></p>
+        <div id="missed_cards_table" class="ka-list" data-fuda-view="list"></div>
+        <div id="missed_cards_fuda" class="res-fuda-grid" data-fuda-view="fuda"></div>
       </div>
       <!-- ランキングエリア -->
       <div id="ranking_section" style="display:none; margin-top:18px; border-top:2px solid #e0c860; padding-top:16px;">
@@ -572,7 +578,9 @@
   </script>
   <script src="../js/karuta-analysis.js?20261206-22"></script>
   <script src="../js/karuta-share.js?20261127-09"></script>
-  <script src="../js/karuta-taisen-pro-shared.js?20261206-21"></script>
+  <script src="../js/list-rows.js?20261206-04"></script>
+  <script src="../js/fuda-cards.js?20261206-02"></script>
+  <script src="../js/karuta-taisen-pro-shared.js?20261206-23"></script>
   <script type="module" src="../js/karuta-taisen-pro-3d.js?20261123-04"></script>
   <script type="module" src="../js/karuta-taisen-pro-module.js?20261022-01"></script>
 </body>

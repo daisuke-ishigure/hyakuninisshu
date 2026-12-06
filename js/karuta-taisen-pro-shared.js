@@ -343,7 +343,8 @@
       ['result_container', 'missed_cards_section', 'ranking_section', 'ranking_view_btn', 'win_recorded_notice', 'ranking_login_note'].forEach(id => {
         const el = document.getElementById(id); if (el) el.style.display = 'none';
       });
-      document.getElementById('missed_cards_list').innerHTML = '';
+      document.getElementById('missed_cards_fuda').innerHTML = '';
+      document.getElementById('missed_cards_table').innerHTML = '';
       document.getElementById('status_text').style.color = '';
       lastGameWon = null;
       window.scrollTo(0, 0); // 結果画面を下までスクロールしていても、盤面の一番上から始める
@@ -2244,121 +2245,54 @@
     }
 
     // ── 取られた札の一覧を結果画面に表示 ────────────────────────────
-    // フォントサイズを縮小して枠内に収める（二分探索でリフロー回数を削減）・同期版（戻り値あり）
-    function calcFitSize(textEl, faceEl, startPx, minPx) {
-      const maxW = faceEl.clientWidth - 10;
-      const maxH = faceEl.clientHeight - 10;
-      let lo = minPx, hi = startPx, best = minPx;
-      while (hi - lo > 0.5) {
-        const mid = (lo + hi) / 2;
-        textEl.style.fontSize = mid + 'px';
-        if (textEl.scrollWidth <= maxW && textEl.scrollHeight <= maxH) {
-          best = mid; lo = mid + 0.5;
-        } else {
-          hi = mid - 0.5;
-        }
-      }
-      textEl.style.fontSize = best + 'px';
-      return best;
-    }
-
-    function fitTextToFace(textEl, faceEl, startPx, minPx) {
-      requestAnimationFrame(() => { calcFitSize(textEl, faceEl, startPx, minPx); });
-    }
+    // 結果画面の「取られた札」：一覧（list.html と同じ表。js/list-rows.js）と札（取り札。押すと裏返して上の句・下の句。js/fuda-cards.js）を
+    // 切り替えて見せる。決まり字弓矢・決まり字花火・karuta-taisen.html の振り返りと同じ見せ方
+    const MISSED_TEXT = {
+      ja: { hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳が表示されます。', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる' },
+      en: { hint: "Tap a poem number to open that poem's page in a new tab. Tap a poem to show its translation.", th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close' },
+    };
 
     function showMissedCards(takenCardsMap, winnerId) {
       const missed = Object.entries(takenCardsMap).filter(([, taker]) => taker !== winnerId);
       const section = document.getElementById('missed_cards_section');
-      const list = document.getElementById('missed_cards_list');
-      if (!missed.length) { section.style.display = 'none'; return; }
+      const grid = document.getElementById('missed_cards_fuda');
+      const table = document.getElementById('missed_cards_table');
+      if (!missed.length || !hyakuninData) { section.style.display = 'none'; return; }
 
-      list.innerHTML = '';
-      missed.forEach(([num]) => {
-        const song = Object.values(jsonData).find(s => String(s.number) === String(num));
-        if (!song) return;
+      const lang = document.documentElement.lang === 'en' ? 'en' : 'ja';
+      const T = MISSED_TEXT[lang];
+      const poems = missed.map(([num]) => hyakuninData[String(num)]).filter(Boolean);
 
-        const spaceToBreak = s => (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/ /g, '<br>');
-
-        const wrapper = document.createElement('div');
-        wrapper.className = 'missed-card-wrapper karuta_card';
-
-        const inner = document.createElement('div');
-        inner.className = 'missed-card-inner';
-
-        const front = document.createElement('div');
-        front.className = 'missed-card-front';
-        const frontP = document.createElement('p');
-        frontP.innerHTML = song.torihuda;
-        front.appendChild(frontP);
-        const kj = _getKimariji(num);
-        if (kj) {
-          const kjBadge = document.createElement('span');
-          kjBadge.className = 'kimariji-badge';
-          kjBadge.textContent = kj;
-          front.appendChild(kjBadge);
-        }
-
-        const back = document.createElement('div');
-        back.className = 'missed-card-back';
-
-        const hyakunin = hyakuninData ? hyakuninData[String(num)] : null;
-        const backContent = document.createElement('div');
-        backContent.className = 'missed-back-content';
-
-        if (hyakunin) {
-          const utaP = document.createElement('p');
-          utaP.className = 'missed-back-uta';
-          // hyakunin.json の first/second は <ruby>・<br> を含む HTML なのでエスケープせずそのまま使う
-          utaP.innerHTML = (hyakunin.first || '') + '<br>' + (hyakunin.second || '');
-          backContent.appendChild(utaP);
-        } else {
-          backContent.innerHTML = spaceToBreak(song.uta);
-        }
-        back.appendChild(backContent);
-
-        inner.appendChild(front);
-        inner.appendChild(back);
-        wrapper.appendChild(inner);
-
-        wrapper.addEventListener('click', () => wrapper.classList.toggle('flipped'));
-        wrapper.addEventListener('touchstart', (e) => {
-          e.preventDefault();
-          wrapper.classList.toggle('flipped');
-        }, { passive: false });
-
-        list.appendChild(wrapper);
-      });
-      section.style.display = 'block';
-
-      // レイアウト確定後にフォントを縮小
-      requestAnimationFrame(() => {
-        const wrappers = list.querySelectorAll('.missed-card-wrapper');
-
-        // ① 表面の文字は CSS の大きさのまま。札の枠からはみ出す札があるときだけ（21番「いてつるかな」の6文字の行など）
-        //    全部の札の文字を同じだけ小さくして、全カードで同じ文字サイズのまま枠に収める
-        const fronts = Array.from(wrappers, w => w.querySelector('.missed-card-front'));
-        const fits = front => {
-          const p = front.querySelector('p');
-          // 文字は上下中央にそろうので、左下の決まり字に重ならないよう、その高さの分を上下両方で空ける
-          const badge = front.querySelector('.kimariji-badge');
-          const room = front.clientHeight - 2 * (badge ? badge.offsetHeight + 6 : 6);
-          return p.scrollHeight <= room && p.scrollWidth <= front.clientWidth - 10;
-        };
-        if (fronts.length) {
-          let size = parseFloat(getComputedStyle(fronts[0].querySelector('p')).fontSize);
-          while (size > 10 && !fronts.every(fits)) {
-            size -= 1;
-            fronts.forEach(f => f.querySelector('p').style.setProperty('font-size', size + 'px', 'important'));
-          }
-        }
-
-        // ③ 裏面は各カード個別にフィット
-        wrappers.forEach(wrapper => {
-          const back = wrapper.querySelector('.missed-card-back');
-          const bc = back.querySelector('.missed-back-content');
-          if (bc) fitTextToFace(bc, back, 20, 8);
+      // 札
+      grid.innerHTML = window.FudaCards
+        ? poems.map(h => window.FudaCards.cardHTML(h, { kimariji: _getKimariji(h.number) || h.kimariji, lang })).join('')
+        : '';
+      // 一覧
+      table.innerHTML = typeof buildPoemRowHTML === 'function'
+        ? '<table><thead><tr><th scope="col">' + T.th[0] + '</th><th scope="col">' + T.th[1] + '</th></tr></thead><tbody>'
+          + poems.map(h => buildPoemRowHTML(h)).join('') + '</tbody></table>' // eslint-disable-line no-undef
+        : '';
+      table.querySelectorAll('a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+      if (!table.dataset.bound) {
+        table.dataset.bound = '1';
+        // 和歌を押すと現代語訳を開閉（list.html と同じ）
+        table.addEventListener('click', e => {
+          const td = e.target.closest('td[data-has-modern]');
+          if (!td || e.target.closest('.waka-game-links')) return;
+          const el = td.querySelector('.modern-text'), toggle = td.querySelector('.modern-toggle');
+          const isOpen = el.style.display !== 'none';
+          el.style.display = isOpen ? 'none' : 'block';
+          toggle.textContent = isOpen ? T.open : T.shut;
+          td.classList.toggle('is-open', !isOpen);
         });
-      });
+      }
+
+      section.style.display = 'block';
+      if (window.FudaCards) {
+        document.getElementById('missed_cards_toggle').innerHTML = window.FudaCards.toggleHTML(lang);
+        const hint = document.getElementById('missed_cards_hint');
+        window.FudaCards.setup(section, { onChange: view => { hint.textContent = view === 'fuda' ? window.FudaCards.hint(lang) : T.hint; } }).refresh();
+      }
     }
 
     function scheduleEndGame() {
