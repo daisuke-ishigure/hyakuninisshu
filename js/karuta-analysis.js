@@ -22,6 +22,9 @@
     rows: '/js/list-rows.js?20261206-04',
     rowsEn: '/js/list-rows_en.js?20261206-04',
     json: '/js/hyakunin.json?20261112-01',
+    // 「一覧｜札」の切り替えの「札」（取り札。押すと裏返して上の句・下の句）。決まり字弓矢・決まり字花火と同じもの
+    fudaJs: '/js/fuda-cards.js?20261206-01',
+    fudaCss: '/css/fuda-cards.css?20261206-01',
   };
   const TEXT = {
     ja: {
@@ -43,7 +46,7 @@
     },
   };
 
-  let poemsPromise = null, rowsPromise = null, fontsLoaded = false;
+  let poemsPromise = null, rowsPromise = null, fudaPromise = null, fontsLoaded = false;
   function loadCss() {
     if (document.querySelector('link[data-karuta-analysis]')) return;
     const l = document.createElement('link');
@@ -125,6 +128,25 @@
     }
     return rowsPromise;
   }
+  // 札の表示（js/fuda-cards.js と css/fuda-cards.css）。初めて開いたときに読み込む
+  function loadFuda() {
+    if (!document.querySelector('link[data-fuda-cards]')) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = FILES.fudaCss; l.dataset.fudaCards = '1';
+      document.head.appendChild(l);
+    }
+    if (window.FudaCards) return Promise.resolve();
+    if (!fudaPromise) {
+      fudaPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = FILES.fudaJs;
+        s.onload = resolve; s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      fudaPromise.catch(() => { fudaPromise = null; });
+    }
+    return fudaPromise;
+  }
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   /* ロボット対戦の強さのバッジ（HTML の文字列）。対戦中の画面・結果画面でも使う。強さが無い・知らない値なら空文字 */
@@ -158,18 +180,23 @@
     root.addEventListener('click', e => { if (e.target === root) close(); });   // 外側（暗いところ）を押しても閉じる
     root.querySelector('.ka-close').focus({ preventScroll: true });
 
-    Promise.all([loadPoems(), loadRows(lang)]).then(([poems]) => {
+    Promise.all([loadPoems(), loadRows(lang), loadFuda()]).then(([poems]) => {
       if (!root.isConnected) return;
       const build = window.buildPoemRowHTML || buildPoemRowHTML;            // eslint-disable-line no-undef
-      body.innerHTML = `<p class="ka-hint">${esc(T.hint)}${recommend && T.recommend ? T.recommend : ''}</p>` + groups.map(g => {
+      const Fuda = window.FudaCards;
+      // 一覧（list.html と同じ表）と札（取り札。押すと裏返して上の句・下の句）を切り替えられる。説明文も表示に合わせて出し分ける
+      body.innerHTML = Fuda.toggleHTML(lang) +
+        `<p class="ka-hint"><span data-fuda-view="list">${esc(T.hint)}</span><span data-fuda-view="fuda">${esc(Fuda.hint(lang))}</span>${recommend && T.recommend ? T.recommend : ''}</p>` + groups.map(g => {
         const nums = (g.nums || []).map(String).filter(n => poems[n]);
         return `<section class="ka-group" data-kind="${esc(g.kind || '')}">` +
           `<div class="ka-group-title">${esc(g.title)}<span class="ka-count">${esc(T.count(nums.length, g.kind))}</span></div>` +
           (nums.length
-            ? `<table><thead><tr><th scope="col">${esc(T.th[0])}</th><th scope="col">${esc(T.th[1])}</th></tr></thead><tbody>${nums.map(n => build(poems[n])).join('')}</tbody></table>`
+            ? `<table data-fuda-view="list"><thead><tr><th scope="col">${esc(T.th[0])}</th><th scope="col">${esc(T.th[1])}</th></tr></thead><tbody>${nums.map(n => build(poems[n])).join('')}</tbody></table>` +
+              `<div class="res-fuda-grid" data-fuda-view="fuda">${nums.map(n => Fuda.cardHTML(poems[n], { lang })).join('')}</div>`
             : `<p class="ka-none">${esc(T.none)}</p>`) +
           `</section>`;
       }).join('');
+      Fuda.setup(body);
       // 解説ページはゲームの画面を残したまま、新しいタブで開く
       body.querySelectorAll('a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
       // 和歌を押すと現代語訳を開閉（list.html と同じ。決まり字はいつも見せている）

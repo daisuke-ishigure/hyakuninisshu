@@ -1,0 +1,183 @@
+/* 札の表示（ゲーム終了後の「一覧／札」の切り替えの「札」）。動きは js/fuda-cards.js。
+   決まり字弓矢・決まり字花火・対戦ゲームの振り返り（js/karuta-analysis.js）が使う */
+
+/* 「一覧｜札」の切り替えボタン */
+.fuda-view-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+
+.fuda-view-btn {
+  margin: 0;
+  padding: 5px 18px;
+  background: #ecf0f1;
+  border: 2px solid #bdc3c7;
+  border-radius: 8px;
+  color: #333;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.fuda-view-btn.selected {
+  background: #d4699a;
+  border-color: #d4699a;
+  color: #fff;
+}
+
+/* 選んでいない方の表示（一覧または札）は隠す */
+.fuda-view-hidden {
+  display: none !important;
+}
+
+
+/* 札の表示：取り札（左下に決まり字）。押すと裏返して上の句・下の句（karuta-taisen-pro.html の結果の札と同じ形） */
+.res-fuda-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 128px);
+  justify-content: center;
+  gap: 12px 10px;
+  margin: 0 0 14px;
+  padding: 10px;
+  background: #f0ebe0;
+  border-radius: 8px;
+}
+
+.res-fuda-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.res-fuda {
+  display: block;
+  width: 128px;
+  aspect-ratio: 0.7;
+  padding: 0;
+  border: none;
+  background: none;
+  perspective: 600px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.res-fuda-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+}
+
+.res-fuda.flipped .res-fuda-inner {
+  transform: rotateY(180deg);
+}
+
+/* 表・裏の面。縦書きは外枠ではなく面にかける（外枠を縦書きにすると、ブラウザによって大きさの計算がずれるため） */
+.res-fuda-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  writing-mode: vertical-rl;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 2px solid #c8a84b;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  color: #1a0f05;
+}
+
+/* 表：取り札（karuta-taisen.html の札と同じく、明朝の太字・字間0.5em） */
+.res-fuda-front {
+  padding: 0 0 14px;
+  background: #fdf8e8;
+}
+
+.res-fuda-text {
+  font-family: "noto-serif-japanese", serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.5em;
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* 左下の決まり字 */
+.res-fuda-kimariji {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  writing-mode: horizontal-tb;
+  font-family: "Noto Serif JP", serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #c0392b;
+}
+
+/* 裏：上の句・下の句（文字の大きさは js の fitFudaBacks が札に収まるよう縮める） */
+.res-fuda-back {
+  transform: rotateY(180deg);
+  padding: 4px;
+  background: #f0e8cc;
+  border-color: #a07830;
+}
+
+.res-fuda-uta {
+  display: block;
+  font-family: "Noto Serif JP", serif;
+  font-weight: 700;
+  line-height: 1.75;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.res-fuda-uta rt {
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+
+/* 札の下に添える文字（取った方・正解かどうか） */
+.res-fuda-note {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #666;
+}
+
+.res-fuda-note.fuda-note-you { color: #b03a6b; }
+.res-fuda-note.fuda-note-cpu { color: #2f5f9e; }
+.res-fuda-note.fuda-note-ok { color: #2e8b57; }
+.res-fuda-note.fuda-note-ng { color: #c0392b; }
+
+/* スマホ：2枚ずつ並べ、札を大きくする（裏の上の句・下の句も読める大きさに）。
+   幅の狭い画面では札の幅が縮むので、取り札の字も札の幅に合わせて縮める（128px の札で 19px） */
+@media (max-width: 480px) {
+  .res-fuda-grid {
+    grid-template-columns: repeat(2, minmax(0, 128px));
+    gap: 12px 10px;
+    padding: 10px 6px;
+  }
+
+  .res-fuda {
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .res-fuda-text {
+    font-size: 19px;
+    font-size: min(19px, 14.8cqw);
+  }
+}

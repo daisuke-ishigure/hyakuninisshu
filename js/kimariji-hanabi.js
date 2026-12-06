@@ -952,7 +952,46 @@ function renderShownCardsTable() {
     tbody.appendChild(tr);
   });
 
-  document.getElementById('shown-cards-section').classList.remove('hidden');
+  const section = document.getElementById('shown-cards-section');
+  section.classList.remove('hidden');
+  renderShownCardsFuda(section);
+}
+
+// 「一覧｜札」の「札」：表と同じ札（出題順に10枚まで）を取り札の形で並べる。札の下に正解かどうか。
+// 札の裏の上の句・下の句（漢字・ふりがな）は hyakunin.json から取る（js/fuda-cards.js）
+const HYAKUNIN_JSON = 'js/hyakunin.json?20261112-01';
+let hyakuninPromise = null;
+function loadHyakunin() {
+  if (!hyakuninPromise) {
+    hyakuninPromise = fetch(HYAKUNIN_JSON).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    hyakuninPromise.catch(() => { hyakuninPromise = null; });
+  }
+  return hyakuninPromise;
+}
+
+function renderShownCardsFuda(section) {
+  const en = document.documentElement.lang === 'en';
+  const lang = en ? 'en' : 'ja';
+  const toggle = document.getElementById('shown-cards-toggle');
+  const grid = document.getElementById('shown-cards-fuda');
+  const hint = document.getElementById('shown-cards-fuda-hint');
+  if (!toggle || !grid || !window.FudaCards) return;
+  toggle.innerHTML = FudaCards.toggleHTML(lang);
+  hint.textContent = FudaCards.hint(lang);
+  grid.innerHTML = '';
+  const fuda = FudaCards.setup(section);
+  const entries = state.shownCards.slice(0, 10);
+  loadHyakunin().then(poems => {
+    grid.innerHTML = entries.filter(e => poems[String(e.poem.id)]).map(({ poem, result }) => FudaCards.cardHTML(poems[String(poem.id)], {
+      kimariji: poem.kimariji_head,
+      note: result === 'correct' ? (en ? '○ Correct' : '○ 正解') : (en ? '× Missed' : '× 不正解'),
+      noteClass: result === 'correct' ? 'fuda-note-ok' : 'fuda-note-ng',
+      lang,
+    })).join('');
+    fuda.refresh();
+  }).catch(() => {
+    grid.innerHTML = '<p class="shown-cards-fuda-hint">' + (en ? 'Could not load the cards.' : '札を読み込めませんでした。') + '</p>';
+  });
 }
 
 // サウンド — 花火

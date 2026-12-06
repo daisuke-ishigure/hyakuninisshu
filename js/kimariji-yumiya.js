@@ -1706,15 +1706,28 @@ function renderResults() {
     // 見出しは「お見事」「惜敗」などの言葉だけ（勝ち・負けは言葉で分かるので書かない）
     '<h2 class="result-title"><span class="result-outcome ' + (win ? 'win' : 'lose') + '">' + getOutcomeWord(lastWinner) + '</span></h2>'
     + '<p class="result-summary">' + summary + '</p>'
-    + (taken.length ? '<h3 class="result-subtitle">' + T.title + '</h3><p class="result-note">' + T.hint + '</p><div class="ka-list"></div>' : '')
+    + (taken.length
+      ? '<h3 class="result-subtitle">' + T.title + '</h3>'
+        // 一覧（list.html と同じ表）と札（取り札。押すと裏返して上の句・下の句）の切り替え（js/fuda-cards.js）
+        + FudaCards.toggleHTML(en ? 'en' : 'ja')
+        + '<p class="result-note"></p><div class="ka-list" data-fuda-view="list"></div><div class="res-fuda-grid" data-fuda-view="fuda"></div>'
+      : '')
     + '<button type="button" class="action-btn result-again">' + T.again + '</button>';
   box.querySelector('.result-again').addEventListener('click', () => document.getElementById('start-btn').click());
   box.classList.remove('hidden');
   if (!taken.length) return;
 
   const list = box.querySelector('.ka-list');
+  const grid = box.querySelector('.res-fuda-grid');
+  const note = box.querySelector('.result-note');
+  const fuda = FudaCards.setup(box, { onChange: view => { note.textContent = view === 'fuda' ? FudaCards.hint(en ? 'en' : 'ja') : T.hint; } });
+
   loadHyakunin().then(poems => {
     if (!list.isConnected) return;
+    grid.innerHTML = taken.filter(t => poems[String(t.poem.id)]).map(t => FudaCards.cardHTML(poems[String(t.poem.id)], {
+      kimariji: t.poem.kimariji, note: t.by === 'you' ? T.byYou : T.byCpu, noteClass: 'fuda-note-' + t.by, lang: en ? 'en' : 'ja',
+    })).join('');
+    fuda.refresh();
     const rows = taken.filter(t => poems[String(t.poem.id)]).map(t => {
       const html = buildPoemRowHTML(poems[String(t.poem.id)]); // eslint-disable-line no-undef
       // 行の最初のセル（歌番号）の後ろに、取った方の印を入れる

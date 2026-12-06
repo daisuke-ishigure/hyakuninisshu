@@ -112,7 +112,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
-  <link rel="stylesheet" href="css/kimariji-hanabi.css?20261206-01">
+  <link rel="stylesheet" href="css/kimariji-hanabi.css?20261206-02">
+  <link rel="stylesheet" href="css/fuda-cards.css?20261206-01">
   <style>
     #gameover-msg, #clear-msg {                                                     
       writing-mode: horizontal-tb;
@@ -234,7 +235,9 @@
           <div id="shown-cards-section" class="hidden">
             <p class="shown-cards-heading">Card Results</p>
             <p id="result-summary"></p>
-            <div class="shown-cards-table-wrap">
+            <!-- 一覧（表）と札（取り札。押すと裏返して上の句・下の句）の切り替え（js/fuda-cards.js。ボタンは js が入れる） -->
+            <div id="shown-cards-toggle"></div>
+            <div class="shown-cards-table-wrap" data-fuda-view="list">
               <table class="shown-cards-table">
                 <thead>
                   <tr>
@@ -248,6 +251,8 @@
                 <tbody id="shown-cards-tbody"></tbody>
               </table>
             </div>
+            <p id="shown-cards-fuda-hint" class="shown-cards-fuda-hint" data-fuda-view="fuda"></p>
+            <div id="shown-cards-fuda" class="res-fuda-grid" data-fuda-view="fuda"></div>
           </div>
 
         </div>
@@ -299,6 +304,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
-  <script src="js/kimariji-hanabi.js?20261206-02"></script>
+  <script src="js/fuda-cards.js?20261206-01"></script>
+  <script src="js/kimariji-hanabi.js?20261206-03"></script>
 </body>
 </html>

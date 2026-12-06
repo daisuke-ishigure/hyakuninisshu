@@ -348,6 +348,15 @@ canvas {
   color: #c0392b;
 }
 
+/* 札の表示の説明文（「一覧｜札」の「札」のとき） */
+.shown-cards-fuda-hint {
+  margin: 0 0 8px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #888;
+  text-align: center;
+}
+
 #result-summary {
   font-size: 14px;
   font-weight: bold;
