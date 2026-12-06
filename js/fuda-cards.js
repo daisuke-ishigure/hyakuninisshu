@@ -13,10 +13,13 @@
        root の中の data-fuda-view="list" の要素を一覧、data-fuda-view="fuda" の要素を札として出し分ける。
        onChange(view) は表示が変わるたび（最初も）に呼ぶ（説明文の書き換えなど）。戻り値の refresh() は、
        中身を入れ直したあとに呼ぶ（今の表示に合わせ直し、札の裏の文字の大きさをそろえる）
-   一覧と札のどちらを選んだかは、この端末に覚えておき、3つのゲームで共通にする（localStorage の fuda_view） */
+       defaultView：まだ選んだことがないときの表示（'list' か 'fuda'。省略時 'fuda'）
+       storageKey：選んだ表示を覚えておく localStorage のキー（省略時 fuda_view_v2）
+   最初は札で見せる。一覧と札のどちらを選んだかは、この端末に覚えておき、すべてのゲームで共通にする（localStorage の fuda_view_v2） */
 (() => {
   'use strict';
-  const KEY = 'fuda_view';
+  // 最初は札。以前は一覧が最初で fuda_view に「一覧」が残っている端末もあるので、キーを変えて全員いったん札から始める
+  const KEY = 'fuda_view_v2';
   const TEXT = {
     ja: {
       label: '表示の切り替え', list: '一覧', fuda: '札',
@@ -33,11 +36,14 @@
   const T = lang => TEXT[lang || pageLang()] || TEXT.ja;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  function getView() {
-    try { return localStorage.getItem(KEY) === 'fuda' ? 'fuda' : 'list'; } catch (e) { return 'list'; }
+  function getView(key, def) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === 'fuda' || v === 'list' ? v : def;
+    } catch (e) { return def; }
   }
-  function saveView(view) {
-    try { localStorage.setItem(KEY, view); } catch (e) { /* 保存できなくても表示は切り替える */ }
+  function saveView(key, view) {
+    try { localStorage.setItem(key, view); } catch (e) { /* 保存できなくても表示は切り替える */ }
   }
 
   function toggleHTML(lang) {
@@ -82,18 +88,20 @@
     });
   }
 
-  function setup(root, { onChange } = {}) {
+  function setup(root, { onChange, defaultView = 'fuda', storageKey = KEY } = {}) {
     // 同じ要素に2回目以降に呼ばれたとき（結果画面を出し直したとき）は、クリックの受け付けを重ねて付けない
     // （重ねると、札を1回押しただけで2回裏返って元に戻ってしまう）
     if (root._fudaCards) {
       root._fudaCards.onChange = onChange;
+      root._fudaCards.key = storageKey;
+      root._fudaCards.def = defaultView;
       root._fudaCards.apply();
       return root._fudaCards.api;
     }
-    const ctl = { onChange };
-    let view = getView();
+    const ctl = { onChange, key: storageKey, def: defaultView };
+    let view = getView(ctl.key, ctl.def);
     const apply = () => {
-      view = getView();
+      view = getView(ctl.key, ctl.def);
       root.querySelectorAll('.fuda-view-btn').forEach(b => {
         const on = b.dataset.view === view;
         b.classList.toggle('selected', on);
@@ -110,7 +118,7 @@
       const btn = e.target.closest('.fuda-view-btn');
       if (btn && root.contains(btn)) {
         view = btn.dataset.view;
-        saveView(view);
+        saveView(ctl.key, view);
         apply();
         return;
       }

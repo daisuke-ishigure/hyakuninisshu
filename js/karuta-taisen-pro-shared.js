@@ -2299,7 +2299,9 @@
       if (window.FudaCards) {
         document.getElementById('missed_cards_toggle').innerHTML = window.FudaCards.toggleHTML(lang);
         const hint = document.getElementById('missed_cards_hint');
-        window.FudaCards.setup(section, { onChange: view => { hint.textContent = view === 'fuda' ? window.FudaCards.hint(lang) : T.hint; } }).refresh();
+        window.FudaCards.setup(section, {
+          onChange: view => { hint.textContent = view === 'fuda' ? window.FudaCards.hint(lang) : T.hint; },
+        }).refresh();
       }
     }
 
