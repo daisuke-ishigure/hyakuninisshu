@@ -213,6 +213,7 @@ function startGame() {
     setupStars();
     gameInitialized = true;
   }
+  fitPixiToSection(); // 結果画面にいる間に描画領域が 0×0 に縮んでいても、ここで画面いっぱいに戻す
 
   // 前回のカードを全削除
   for (const card of state.cards) {
@@ -409,6 +410,19 @@ function setupPixi() {
   const starField = document.getElementById('star-field');
   starField.insertAdjacentElement('afterend', app.view);
   state.pixiApp = app;
+  // resizeTo はウィンドウの resize でしか合わせ直さない。結果画面（ゲーム画面は非表示で大きさ0）のときに
+  // スマホのアドレスバーの出入りなどで resize が起きると描画領域が 0×0 になり、次のゲームで花火が全く出なかった。
+  // ゲーム画面の大きさが変わったら（表示に戻ったときも含む）合わせ直す。
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => fitPixiToSection()).observe(section);
+  }
+}
+
+function fitPixiToSection() {
+  const app = state.pixiApp;
+  const section = getGameSection();
+  if (!app || !section.clientWidth || !section.clientHeight) return;
+  if (app.screen.width !== section.clientWidth || app.screen.height !== section.clientHeight) app.resize();
 }
 
 // ============================================================
@@ -553,10 +567,11 @@ function checkAlignment() {
 // 台座ロック（タップ or ↑ キー）→ 選択肢を表示
 // ============================================================
 function tryLockCard() {
-  if (!state.running || state.timerActive) return;
-  if (Date.now() < state.cooldownUntil) return;
-  if (!state.targetCard || state.targetCard.state !== 'falling') return;
+  if (!state.running || state.timerActive) return false;
+  if (Date.now() < state.cooldownUntil) return false;
+  if (!state.targetCard || state.targetCard.state !== 'falling') return false;
   showChoiceButtons(state.targetCard);
+  return true;
 }
 
 // ============================================================
@@ -1127,19 +1142,38 @@ function setupInput() {
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.moveRight = false;
   });
 
-  // 台座タップでロック
+  // マウスは台座クリックでロック
   const playerEl = document.getElementById('player');
-  playerEl.addEventListener('touchend', e => { e.preventDefault(); tryLockCard(); });
   playerEl.addEventListener('click', () => tryLockCard());
 
+  // タッチはゲーム画面のどこをタップしてもロック（指でなぞって台座を動かしたときは除く）
+  const TAP_MOVE_MAX = 12; // これ以上指が動いたらドラッグとみなす（px）
   let touchX = 0;
+  let tapStartX = 0, tapStartY = 0, tapMoved = false, tapMulti = false;
   document.addEventListener('touchstart', e => {
     touchX = e.touches[0].clientX;
+    tapMulti = e.touches.length > 1;
+    if (e.touches.length === 1) {
+      tapStartX = e.touches[0].clientX;
+      tapStartY = e.touches[0].clientY;
+      tapMoved = false;
+    }
   }, { passive: true });
+
+  document.addEventListener('touchend', e => {
+    if (!state.running || tapMoved || tapMulti || e.touches.length > 0) return;
+    const t = e.target;
+    if (!(t instanceof Element) || !t.closest('#game-section')) return;
+    if (t.closest('#choices-wrap, button, a')) return; // 選択肢などのボタンはそれぞれの処理に任せる
+    // ロックしたときだけ既定動作を止め、あとから来る click が新しく出た選択肢を押さないようにする
+    if (tryLockCard()) e.preventDefault();
+  }, { passive: false });
 
   document.addEventListener('touchmove', e => {
     // 傾き操作が有効でも、指のドラッグで動かせるようにする
     // （ジャイロのないタブレットなどで傾きの値が届かず、動かせなくなるため）
+    const p0 = e.touches[0];
+    if (Math.hypot(p0.clientX - tapStartX, p0.clientY - tapStartY) > TAP_MOVE_MAX) tapMoved = true;
     if (!state.running) return;
     const dx = e.touches[0].clientX - touchX;
     touchX = e.touches[0].clientX;
@@ -1231,14 +1265,37 @@ function htmlToPlainText(html) {
 }
 
 // 取り札の文字（karuta-taisen.html の _processCardHtml と同じ）：行ごとに分け、6文字以上の行は
-// 字間を詰めて、5文字の行（字間0.5em＝7.5字分）と同じ長さにそろえる
+// 字間を詰めて、5文字の行（字間0.5em＝7.5字分）と同じ長さにそろえる。
+// 札は必ず3行にする。kimariji.json の下の句は 8番だけ「よをうちやまと／ひとはいふなり」の2行なので、
+// 3行でないときは取り札（hyakunin.json の torihuda）と同じく 5字・5字・残り に分け直す。
+const FUDA_LINE_EM = 7.5;      // 5文字×(1+字間0.5em)
+const FUDA_MIN_SPACING = 0.08; // これ以上は字間を詰めず、平体（縦につぶす）で長さを合わせる
+function fudaLines(html) {
+  let lines = htmlToPlainText(html).split(/\n/).map(s => s.trim()).filter(Boolean);
+  if (lines.length !== 3) {
+    const all = Array.from(lines.join(''));
+    lines = [all.slice(0, 5), all.slice(5, 10), all.slice(10)].map(a => a.join(''));
+  }
+  return lines;
+}
+
+function fudaLineHtml(line) {
+  const text = escapeFudaText(line);
+  const n = Array.from(line).length;
+  if (n <= 5) return text;
+  const spacing = FUDA_LINE_EM / n - 1;
+  if (spacing >= FUDA_MIN_SPACING) {
+    return '<span style="letter-spacing:' + spacing.toFixed(3) + 'em">' + text + '</span>';
+  }
+  // 字間を詰めきっても長いときは平体をかける（縮めたぶん下の余白を負のマージンで消し、他の行と同じ高さにする）
+  const len = n * (1 + FUDA_MIN_SPACING);
+  const k = FUDA_LINE_EM / len;
+  return '<span style="display:inline-block;letter-spacing:' + FUDA_MIN_SPACING + 'em;transform:scaleY(' + k.toFixed(3) +
+    ');transform-origin:top;margin-bottom:' + (-(len - FUDA_LINE_EM)).toFixed(3) + 'em">' + text + '</span>';
+}
+
 function fudaTextHtml(html) {
-  return '<span class="card-lines">' + htmlToPlainText(html).split(/\n/).map(line => {
-    const text = escapeFudaText(line.trim());
-    const n = line.trim().length;
-    if (n > 5) return '<span style="letter-spacing:' + (5 / n * 1.5 - 1).toFixed(3) + 'em">' + text + '</span>';
-    return text;
-  }).join('<br>') + '</span>';
+  return '<span class="card-lines">' + fudaLines(html).map(fudaLineHtml).join('<br>') + '</span>';
 }
 
 function escapeFudaText(s) {
