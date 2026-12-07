@@ -8,6 +8,7 @@
    使い方：
      FudaCards.cardHTML(poem, { kimariji, note, noteClass, lang })  … 札1枚分の HTML。poem は hyakunin.json の1首分
        note：札の下に添える短い文字（「あなた」「○ 正解」など。無くてもよい）、noteClass：その文字の色（fuda-note-you など）
+       link：裏返したときだけ札の下部に、その歌の解説ページ（N.html／N_en.html）を新しいタブで開く「解説を見る」ボタンを出す（省略時 true。false で出さない）
      FudaCards.toggleHTML(lang)  … 「一覧｜札」の切り替えボタンの HTML
      FudaCards.setup(root, { onChange })  … root の中の切り替えボタン・札の裏返しを動くようにする。
        root の中の data-fuda-view="list" の要素を一覧、data-fuda-view="fuda" の要素を札として出し分ける。
@@ -23,13 +24,15 @@
   const TEXT = {
     ja: {
       label: '表示の切り替え', list: '一覧', fuda: '札',
-      hint: '札を押すと、上の句と下の句が表示されます。もう一度押すと取り札に戻ります。',
+      hint: '札を押すと、上の句と下の句が表示されます。もう一度押すと取り札に戻ります。裏返した札の「解説を見る」を押すと、その歌の解説ページが新しいタブで開きます。',
       card: n => n + '番の札（押すと上の句と下の句を表示）',
+      link: '解説を見る', linkLabel: n => n + '番の歌の解説ページを開く（新しいタブ）',
     },
     en: {
       label: 'View', list: 'List', fuda: 'Cards',
-      hint: 'Tap a card to see the upper and lower verses. Tap again to turn it back.',
+      hint: 'Tap a card to see the upper and lower verses. Tap again to turn it back. On a turned card, tap "Learn more" to open that poem\'s page in a new tab.',
       card: n => 'Card for poem ' + n + ' (tap to show the full poem)',
+      link: 'Learn more', linkLabel: n => 'Open the page for poem ' + n + ' (new tab)',
     },
   };
   const pageLang = () => (document.documentElement.lang === 'en' ? 'en' : 'ja');
@@ -54,19 +57,24 @@
       + '</div>';
   }
 
-  function cardHTML(poem, { kimariji = '', note = '', noteClass = '', lang } = {}) {
+  function cardHTML(poem, { kimariji = '', note = '', noteClass = '', lang, link = true } = {}) {
     const lines = String(poem.torihuda || '').split(/<br\s*\/?>/i).map(s => s.replace(/<[^>]+>/g, '').trim());
     const front = lines.map(s => (s.length > 5
       ? '<span style="letter-spacing:' + (5 / s.length * 1.5 - 1).toFixed(3) + 'em">' + esc(s) + '</span>'
       : esc(s))).join('<br>');
+    const t = T(lang), en = (lang || pageLang()) === 'en';
     return '<div class="res-fuda-item">'
-      + '<button type="button" class="res-fuda" aria-pressed="false" aria-label="' + esc(T(lang).card(poem.number)) + '">'
+      + (link ? '<span class="res-fuda-card">' : '')
+      + '<button type="button" class="res-fuda" aria-pressed="false" aria-label="' + esc(t.card(poem.number)) + '">'
       + '<span class="res-fuda-inner">'
       + '<span class="res-fuda-face res-fuda-front"><span class="res-fuda-text">' + front + '</span>'
       + '<span class="res-fuda-kimariji">' + esc(kimariji || poem.kimariji || '') + '</span></span>'
       // hyakunin.json の first/second は <ruby>・<br> を含む HTML なのでそのまま使う
       + '<span class="res-fuda-face res-fuda-back"><span class="res-fuda-uta">' + (poem.first || '') + '<br>' + (poem.second || '') + '</span></span>'
       + '</span></button>'
+      // 解説ページへのボタン。札（button）の中に a は入れられないので、札に重ねて置き、裏返したときだけ見せる（css/fuda-cards.css）
+      + (link ? '<a class="res-fuda-link" href="/' + encodeURIComponent(poem.number) + (en ? '_en' : '') + '.html" target="_blank" rel="noopener"'
+        + ' aria-label="' + esc(t.linkLabel(poem.number)) + '">' + esc(t.link) + '</a></span>' : '')
       + (note ? '<span class="res-fuda-note ' + esc(noteClass) + '">' + esc(note) + '</span>' : '')
       + '</div>';
   }
@@ -80,7 +88,11 @@
         const uta = back.querySelector('.res-fuda-uta');
         let size = 18;
         uta.style.fontSize = size + 'px';
-        while (size > 8 && (uta.scrollWidth > back.clientWidth - 8 || uta.scrollHeight > back.clientHeight - 8)) {
+        // 枠の内側（padding を除いた分）に収める。解説ページへのボタンがある札は、下の padding がボタンの分だけ広い
+        const cs = getComputedStyle(back);
+        const w = back.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const h = back.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        while (size > 8 && (uta.scrollWidth > w || uta.scrollHeight > h)) {
           size -= 0.5;
           uta.style.fontSize = size + 'px';
         }

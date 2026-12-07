@@ -95,9 +95,9 @@
   <!-- 3D表示の札の文字（karuta-taisen-3d.html と同じ書体） -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="../css/karuta-taisen-pro-shared.css?20261206-03">
+  <link rel="stylesheet" href="../css/karuta-taisen-pro-shared.css?20261208-01">
   <link rel="stylesheet" href="/css/karuta-analysis.css?20261206-05" data-karuta-analysis="1">
-  <link rel="stylesheet" href="../css/fuda-cards.css?20261206-02" data-fuda-cards="1">
+  <link rel="stylesheet" href="../css/fuda-cards.css?20261208-02" data-fuda-cards="1">
   <style>
     #medetashi-overlay span {
       font-family: "Noto Serif JP", serif;
@@ -472,16 +472,12 @@
       <div id="result_text" style="font-weight:bold;"></div>
       <!-- 結果を X に投稿する（js/karuta-share.js） -->
       <button type="button" class="btn-share-x" id="share_x_button"></button>
-      <!-- 取られた札の一覧 -->
+      <!-- 今回の札：取った札・取られた札・場に残った札（js/karuta-taisen-pro-shared.js の showMissedCards が #missed_cards_groups に入れる） -->
       <div id="missed_cards_section" style="display:none; margin-top:18px; text-align:left;">
-        <div style="font-size:14px; font-weight:bold; color:#B82343; margin-bottom:8px; text-align:center;">
-          Cards taken by Robot
-        </div>
         <!-- 一覧（list.html と同じ表）と札（取り札。押すと裏返して上の句・下の句）の切り替え（js/fuda-cards.js。ボタンは js が入れる） -->
         <div id="missed_cards_toggle"></div>
         <p id="missed_cards_hint" class="missed-cards-hint"></p>
-        <div id="missed_cards_table" class="ka-list" data-fuda-view="list"></div>
-        <div id="missed_cards_fuda" class="res-fuda-grid" data-fuda-view="fuda"></div>
+        <div id="missed_cards_groups"></div>
       </div>
       <!-- ランキングエリア -->
       <div id="ranking_section" style="display:none; margin-top:18px; border-top:2px solid #e0c860; padding-top:16px;">
@@ -599,11 +595,11 @@
       rankingLoadErrorHtml: msg => `<div style="color:#e74c3c;text-align:center;padding:16px;">Failed to load ${msg}<br><small style="color:#aaa;">Check the browser console (F12) for errors</small></div>`,
     };
   </script>
-  <script src="../js/karuta-analysis.js?20261207-02"></script>
+  <script src="../js/karuta-analysis.js?20261208-02"></script>
   <script src="../js/karuta-share.js?20261127-09"></script>
   <script src="../js/list-rows_en.js?20261206-04"></script>
-  <script src="../js/fuda-cards.js?20261207-02"></script>
-  <script src="../js/karuta-taisen-pro-shared.js?20261207-02"></script>
+  <script src="../js/fuda-cards.js?20261208-02"></script>
+  <script src="../js/karuta-taisen-pro-shared.js?20261208-01"></script>
   <script type="module" src="../js/karuta-taisen-pro-3d.js?20261123-04"></script>
   <script type="module" src="../js/karuta-taisen-pro-module.js?20261022-01"></script>
 </body>

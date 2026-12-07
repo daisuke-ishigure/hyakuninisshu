@@ -149,6 +149,51 @@
   display: none;
 }
 
+/* 解説ページへのボタン（cardHTML の link。決まり字弓矢・決まり字花火・対戦ゲームの振り返り・karuta-taisen-pro）。札に重ね、裏返したときだけ札の下部に出す */
+.res-fuda-card {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+/* ボタンの分だけ、裏の上の句・下の句を上に寄せる */
+.res-fuda-card .res-fuda-back {
+  padding-bottom: 30px;
+}
+
+.res-fuda-link {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 3px 10px;
+  background: #a07830;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s, visibility 0s 0.15s;
+}
+
+/* 裏返しが終わるころに出す */
+.res-fuda.flipped + .res-fuda-link {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s 0.3s, visibility 0s 0.3s;
+}
+
+.res-fuda-link:hover,
+.res-fuda-link:focus-visible {
+  background: #7a5a1e;
+  color: #fff;
+}
+
 /* 札の下に添える文字（取った方・正解かどうか） */
 .res-fuda-note {
   font-size: 11px;

@@ -343,8 +343,7 @@
       ['result_container', 'missed_cards_section', 'ranking_section', 'ranking_view_btn', 'win_recorded_notice', 'ranking_login_note'].forEach(id => {
         const el = document.getElementById(id); if (el) el.style.display = 'none';
       });
-      document.getElementById('missed_cards_fuda').innerHTML = '';
-      document.getElementById('missed_cards_table').innerHTML = '';
+      document.getElementById('missed_cards_groups').innerHTML = '';
       document.getElementById('status_text').style.color = '';
       lastGameWon = null;
       window.scrollTo(0, 0); // 結果画面を下までスクロールしていても、盤面の一番上から始める
@@ -2252,39 +2251,60 @@
       updateCardIndicator();
     }
 
-    // ── 取られた札の一覧を結果画面に表示 ────────────────────────────
-    // 結果画面の「取られた札」：一覧（list.html と同じ表。js/list-rows.js）と札（取り札。押すと裏返して上の句・下の句。js/fuda-cards.js）を
-    // 切り替えて見せる。決まり字弓矢・決まり字花火・karuta-taisen.html の振り返りと同じ見せ方
+    // ── 今回の札（取った札・取られた札・場に残った札）を結果画面に表示 ──────────────
+    // 一覧（list.html と同じ表。js/list-rows.js）と札（取り札。押すと裏返して上の句・下の句。js/fuda-cards.js）を
+    // 切り替えて見せる。決まり字弓矢・決まり字花火・karuta-taisen.html の振り返りと同じ見せ方。分け方は振り返り（js/karuta-analysis.js）と同じ
     const MISSED_TEXT = {
-      ja: { hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳が表示されます。', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる' },
-      en: { hint: "Tap a poem number to open that poem's page in a new tab. Tap a poem to show its translation.", th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close' },
+      ja: {
+        hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳が表示されます。', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
+        none: 'なし', count: n => n + '枚',
+        group: { took: '自分が取った札', lost: '取られた札', left: '場に残った札' }, lostCpu: 'ロボットに取られた札',
+      },
+      en: {
+        hint: "Tap a poem number to open that poem's page in a new tab. Tap a poem to show its translation.", th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
+        none: 'None', count: n => n + (n === 1 ? ' card' : ' cards'),
+        group: { took: 'Cards You Took', lost: 'Cards Taken by Others', left: 'Cards Left on the Field' }, lostCpu: 'Cards Taken by Robot',
+      },
     };
+    const _escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    function showMissedCards(takenCardsMap, winnerId) {
-      const missed = Object.entries(takenCardsMap).filter(([, taker]) => taker !== winnerId);
+    function showMissedCards(takenCardsMap, myPlayerId) {
       const section = document.getElementById('missed_cards_section');
-      const grid = document.getElementById('missed_cards_fuda');
-      const table = document.getElementById('missed_cards_table');
-      if (!missed.length || !hyakuninData) { section.style.display = 'none'; return; }
+      const box = document.getElementById('missed_cards_groups');
+      if (!hyakuninData) { section.style.display = 'none'; return; }
 
       const lang = document.documentElement.lang === 'en' ? 'en' : 'ja';
       const T = MISSED_TEXT[lang];
-      const poems = missed.map(([num]) => hyakuninData[String(num)]).filter(Boolean);
+      // 取った札・取られた札は読まれた順、場に残った札は歌番号順
+      const order = playOrder.map(String);
+      const field = fieldCardSet.size ? fieldCardSet : new Set(selectedSongs.map(String));
+      const groups = [
+        { kind: 'took', title: T.group.took, nums: order.filter(n => takenCardsMap[n] === myPlayerId) },
+        { kind: 'lost', title: isCpuMode ? T.lostCpu : T.group.lost, nums: order.filter(n => takenCardsMap[n] && takenCardsMap[n] !== myPlayerId) },
+        { kind: 'left', title: T.group.left, nums: [...field].filter(n => !takenCardsMap[n]).sort((x, y) => x - y) },
+      ];
+      if (!groups.some(g => g.nums.length)) { section.style.display = 'none'; return; }
 
-      // 札
-      grid.innerHTML = window.FudaCards
-        ? poems.map(h => window.FudaCards.cardHTML(h, { kimariji: _getKimariji(h.number) || h.kimariji, lang })).join('')
-        : '';
-      // 一覧
-      table.innerHTML = typeof buildPoemRowHTML === 'function'
-        ? '<table><thead><tr><th scope="col">' + T.th[0] + '</th><th scope="col">' + T.th[1] + '</th></tr></thead><tbody>'
-          + poems.map(h => buildPoemRowHTML(h)).join('') + '</tbody></table>' // eslint-disable-line no-undef
-        : '';
-      table.querySelectorAll('a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
-      if (!table.dataset.bound) {
-        table.dataset.bound = '1';
+      const hasFuda = !!window.FudaCards, hasRows = typeof buildPoemRowHTML === 'function';
+      box.innerHTML = groups.map(g => {
+        const poems = g.nums.map(n => hyakuninData[n]).filter(Boolean);
+        return '<section class="missed-group" data-kind="' + g.kind + '">'
+          + '<div class="missed-group-title">' + _escHtml(g.title) + '<span class="missed-group-count">' + _escHtml(T.count(poems.length)) + '</span></div>'
+          + (poems.length
+            // 一覧
+            ? (hasRows ? '<div class="ka-list" data-fuda-view="list"><table><thead><tr><th scope="col">' + T.th[0] + '</th><th scope="col">' + T.th[1] + '</th></tr></thead><tbody>'
+              + poems.map(h => buildPoemRowHTML(h)).join('') + '</tbody></table></div>' : '') // eslint-disable-line no-undef
+            // 札
+            + (hasFuda ? '<div class="res-fuda-grid" data-fuda-view="fuda">'
+              + poems.map(h => window.FudaCards.cardHTML(h, { kimariji: _getKimariji(h.number) || h.kimariji, lang })).join('') + '</div>' : '')
+            : '<p class="missed-group-none">' + _escHtml(T.none) + '</p>')
+          + '</section>';
+      }).join('');
+      box.querySelectorAll('.ka-list a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+      if (!box.dataset.bound) {
+        box.dataset.bound = '1';
         // 和歌を押すと現代語訳を開閉（list.html と同じ）
-        table.addEventListener('click', e => {
+        box.addEventListener('click', e => {
           const td = e.target.closest('td[data-has-modern]');
           if (!td || e.target.closest('.waka-game-links')) return;
           const el = td.querySelector('.modern-text'), toggle = td.querySelector('.modern-toggle');
