@@ -8,7 +8,7 @@
    使い方：
      FudaCards.cardHTML(poem, { kimariji, note, noteClass, lang })  … 札1枚分の HTML。poem は hyakunin.json の1首分
        note：札の下に添える短い文字（「あなた」「○ 正解」など。無くてもよい）、noteClass：その文字の色（fuda-note-you など）
-       link：裏返したときだけ札の下部に、その歌の解説ページ（N.html／N_en.html）を新しいタブで開く「解説を見る」ボタンを出す（省略時 true。false で出さない）
+       link：裏返したときだけ札の下部に、その歌の解説ページ（N.html／N_en.html）を新しいタブで開く「どんな歌？」ボタンを出す（省略時 true。false で出さない）
      FudaCards.toggleHTML(lang)  … 「一覧｜札」の切り替えボタンの HTML
      FudaCards.setup(root, { onChange })  … root の中の切り替えボタン・札の裏返しを動くようにする。
        root の中の data-fuda-view="list" の要素を一覧、data-fuda-view="fuda" の要素を札として出し分ける。
@@ -24,9 +24,9 @@
   const TEXT = {
     ja: {
       label: '表示の切り替え', list: '一覧', fuda: '札',
-      hint: '札を押すと、上の句と下の句が表示されます。もう一度押すと取り札に戻ります。裏返した札の「解説を見る」を押すと、その歌の解説ページが新しいタブで開きます。',
+      hint: '札を押すと、上の句と下の句が表示されます。もう一度押すと取り札に戻ります。裏返した札の「どんな歌？」を押すと、その歌の解説ページが新しいタブで開きます。',
       card: n => n + '番の札（押すと上の句と下の句を表示）',
-      link: '解説を見る', linkLabel: n => n + '番の歌の解説ページを開く（新しいタブ）',
+      link: 'どんな歌？', linkLabel: n => n + '番の歌の解説ページを開く（新しいタブ）',
     },
     en: {
       label: 'View', list: 'List', fuda: 'Cards',
