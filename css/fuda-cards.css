@@ -154,6 +154,7 @@
   position: relative;
   display: block;
   width: 100%;
+  container-type: inline-size;
 }
 
 /* ボタンの分だけ、裏の上の句・下の句を上に寄せる */
@@ -186,6 +187,14 @@
   visibility: visible;
   opacity: 1;
   transition: opacity 0.2s 0.3s, visibility 0s 0.3s;
+}
+
+/* 札が狭いとき（スマホの小さい画面）は、英語版の長いボタン名（What's it about?）が札からはみ出さないよう少し詰める */
+@container (max-width: 124px) {
+  .res-fuda-link {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
 }
 
 .res-fuda-link:hover,

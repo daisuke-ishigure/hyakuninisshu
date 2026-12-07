@@ -30,9 +30,9 @@
     },
     en: {
       label: 'View', list: 'List', fuda: 'Cards',
-      hint: 'Tap a card to see the upper and lower verses. Tap again to turn it back. On a turned card, tap "Learn more" to open that poem\'s page in a new tab.',
+      hint: 'Tap a card to see the upper and lower verses. Tap again to turn it back. On a turned card, tap "What\'s it about?" to open that poem\'s page in a new tab.',
       card: n => 'Card for poem ' + n + ' (tap to show the full poem)',
-      link: 'Learn more', linkLabel: n => 'Open the page for poem ' + n + ' (new tab)',
+      link: 'What\'s it about?', linkLabel: n => 'Open the page for poem ' + n + ' (new tab)',
     },
   };
   const pageLang = () => (document.documentElement.lang === 'en' ? 'en' : 'ja');
