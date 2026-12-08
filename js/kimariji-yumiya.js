@@ -689,6 +689,32 @@ function moveArrows(dt) {
     }
   }
   state.arrows = state.arrows.filter(a => a.flying || a.stuck);
+  updateRevealSeeThrough();
+}
+
+// 射抜いた歌の表示（#poem-reveal）の後ろを矢が飛んでいる間は、表示を半透明にして矢を見えるようにする（css/kimariji-yumiya.css の .see-through）
+function updateRevealSeeThrough() {
+  const reveal = document.getElementById('poem-reveal');
+  const paper = document.getElementById('poem-reveal-paper');
+  if (!reveal || !paper) return;
+  let behind = false;
+  if (!reveal.classList.contains('hidden')) {
+    const pr = paper.getBoundingClientRect();
+    const sr = getGameSection().getBoundingClientRect();
+    const x0 = pr.left - sr.left, y0 = pr.top - sr.top, x1 = x0 + pr.width, y1 = y0 + pr.height;
+    behind = state.arrows.some(a => {
+      if (!a.flying) return false;
+      // 矢の先・真ん中・羽根の3点のどれかが表示の中にあれば、隠れているとみなす
+      const len = a.el.offsetHeight || 64;
+      const rad = a.angle * Math.PI / 180;
+      const dx = -Math.sin(rad) * len, dy = Math.cos(rad) * len;
+      return [0, 0.5, 1].some(k => {
+        const x = a.x + dx * k, y = a.y + dy * k;
+        return x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      });
+    });
+  }
+  paper.classList.toggle('see-through', behind);
 }
 
 function cardRect(card, ahead = 0) {

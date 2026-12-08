@@ -325,6 +325,15 @@
   font-size: 0.85em;
 }
 
+/* 射抜いた歌の表示の後ろを矢が飛んでいる間は半透明にして、矢を見えるようにする（js の updateRevealSeeThrough） */
+#poem-reveal-paper {
+  transition: opacity 0.15s;
+}
+
+#poem-reveal-paper.see-through {
+  opacity: 0.35;
+}
+
 #poem-reveal-paper.by-cpu {
   border-color: #8fb0dc;
 }
