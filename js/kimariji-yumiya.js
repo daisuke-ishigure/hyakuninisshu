@@ -662,6 +662,7 @@ function getArrowCurve(arrow) {
 // 毎フレーム：矢を進め、札に当たったか調べる
 function moveArrows(dt) {
   const w = getGameWidth();
+  const bows = getBowRects();
   for (const arrow of state.arrows) {
     if (!arrow.flying) continue;
     const curve = getArrowCurve(arrow);
@@ -676,7 +677,7 @@ function moveArrows(dt) {
       }
       arrow.x += arrow.vx * dt / steps;
       arrow.y += arrow.vy * dt / steps;
-      const card = findCardAt(arrow.x, arrow.y);
+      const card = findCardAt(arrow.x, arrow.y, bows);
       if (card) onArrowHit(arrow, card);
     }
     if (!state.running) return;
@@ -696,12 +697,27 @@ function cardRect(card, ahead = 0) {
   return { x, y, w: CARD_WIDTH, h: card.height };
 }
 
-function findCardAt(x, y) {
+// 弓（あなた・ロボットの両方）の枠の位置（#game-section 内の座標）。弓に重なっている札には矢が当たらないようにするのに使う
+function getBowRects() {
+  const s = getGameSection().getBoundingClientRect();
+  return ['you', 'cpu'].map(who => {
+    const r = document.getElementById('bow-area-' + who).getBoundingClientRect();
+    return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
+  });
+}
+
+// 札が弓の枠に重なっているか（r は cardRect の返す札の位置）
+function isOverBow(r, bows) {
+  return bows.some(b => r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y);
+}
+
+function findCardAt(x, y, bows = getBowRects()) {
   const m = 3;
   for (const card of state.cards) {
     if (card.state !== 'falling') continue;
     const r = cardRect(card);
     if (r.y + r.h < 0) continue; // まだ画面の上に隠れている札には当たらない
+    if (isOverBow(r, bows)) continue; // 弓に重なっている札には当たらない（矢はすり抜ける。射たとたんに目の前の札に刺さらないように）
     if (x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m) return card;
   }
   return null;
@@ -928,6 +944,7 @@ function countBlockers(who, target, hit) {
   const dist = Math.hypot(hit.x - p.x, hit.y - p.y);
   const steps = Math.ceil(dist / 15);
   const found = new Set();
+  const bows = getBowRects();
   for (let i = 1; i < steps; i++) {
     const k = i / steps;
     const x = p.x + (hit.x - p.x) * k;
@@ -936,6 +953,7 @@ function countBlockers(who, target, hit) {
     for (const card of state.cards) {
       if (card === target || card.state !== 'falling' || found.has(card)) continue;
       const r = cardRect(card, t);
+      if (isOverBow(r, bows)) continue; // 弓に重なっている札は矢がすり抜けるので、じゃまにならない
       if (x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y - 6 && y <= r.y + r.h + 6) found.add(card);
     }
   }
