@@ -1,0 +1,445 @@
+/* 取り札一覧（torihuda-list.html。js/torihuda-list.js）。札の表は css/fuda-face.css（karuta-taisen.html の札と同じ 312:438・Yuji Syuku） */
+
+.th-lead {
+  margin-bottom: 1em;
+  line-height: 1.8;
+}
+
+/* 決まり字・色の切り替えボタン */
+.th-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  margin-bottom: 1em;
+}
+
+.th-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em 0.6em;
+}
+
+.th-row-label {
+  min-width: 5em;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #555;
+}
+
+/* 英語は見出し（Five colors など）が長い */
+html[lang="en"] .th-row-label {
+  min-width: 6.5em;
+}
+
+.th-buttons {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* スマホ：ボタンを小さくして、見出しの横に並べる（札がすぐ見えるように） */
+@media (max-width: 520px) {
+  .th-controls {
+    gap: 0.5em;
+  }
+
+  .th-row {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.4em;
+  }
+
+  .th-row-label {
+    min-width: 3.6em;
+    padding-top: 5px;
+    font-size: 0.75rem;
+  }
+
+  .th-buttons {
+    gap: 0.5em 0.4em;
+  }
+
+  /* list.html のスマホと同じ詰め方 */
+  #th-theme button,
+  #th-five button {
+    padding: 5px 10px;
+  }
+
+  #th-len button {
+    padding: 5px 8px;
+  }
+}
+
+/* ボタン：list.html の並べ替え・絞り込みのボタン（css/list.css の .sort-btn）と同じ見た目 */
+.th-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 5px 14px;
+  border: 1px solid #c2b99a;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.th-buttons button.selected {
+  background: #b82343;
+  border-color: #b82343;
+  color: #fff;
+}
+
+/* 五色：list.html と同じく、ボタンの地をその色にし、選んだときは赤いふちにする */
+#th-five button[data-five="青"] { background: #e8f0fe; }
+#th-five button[data-five="ピンク"] { background: #fde8f3; }
+#th-five button[data-five="黄"] { background: #fefbe0; }
+#th-five button[data-five="緑"] { background: #e8f5e8; }
+#th-five button[data-five="橙"] { background: #fef0e0; }
+
+#th-five button.selected {
+  border-color: #b82343;
+  box-shadow: inset 0 0 0 1px #b82343;
+  color: #333;
+}
+
+/* ボタンの中の枚数（押したら何枚になるか） */
+.th-num {
+  font-size: 0.75em;
+  color: #8a7f62;
+}
+
+.th-num::before { content: "("; }
+.th-num::after { content: ")"; }
+
+.th-buttons button.selected .th-num {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+#th-five button.selected .th-num {
+  color: #8a7f62;
+}
+
+/* 並べ替えのボタンには枚数を出さない */
+#th-sort .th-num {
+  display: none;
+}
+
+/* どの札も当てはまらないとき */
+html[lang="en"] .th-grid.th-empty::after {
+  content: "No cards match.";
+}
+
+.th-grid.th-empty::after {
+  content: "当てはまる札はありません。";
+  grid-column: 1 / -1;
+  padding: 2em 0;
+  color: #777;
+  text-align: center;
+}
+
+.th-count {
+  margin-bottom: 0.6em;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #555;
+}
+
+/* 札を並べる。--th-scale は js が札の幅 ÷ 312 を入れる（裏を縮める） */
+.th-grid {
+  --th-scale: 0.45;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px 12px;
+}
+
+@media (max-width: 1000px) {
+  .th-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .th-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .th-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 8px;
+  }
+}
+
+.th-grid {
+  position: relative;
+}
+
+/* 札1枚（並べ替えの3D演出で回すので、中の札の表・裏も立体のまま見せる＝回転の途中で裏が見える） */
+.th-item,
+.th-ghost {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* 絞り込みで消える札の写し（js の animateChange が元の位置に置いて、倒しながら消す） */
+.th-ghost {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.th-ghost .th-link {
+  display: none;
+}
+
+.th-item[hidden] {
+  display: none;
+}
+
+/* 札（押すと裏返る） */
+.th-card {
+  display: block;
+  width: 100%;
+  aspect-ratio: 312 / 438;
+  padding: 0;
+  border: none;
+  background: none;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.th-card:focus-visible {
+  outline: 3px solid #b82343;
+  outline-offset: 3px;
+}
+
+.th-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.25, 1);
+}
+
+.th-card:hover .th-inner {
+  transform: translateY(-3px);
+}
+
+.th-card.flipped .th-inner {
+  transform: rotateY(180deg);
+}
+
+.th-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+/* 表の文字の色 */
+html body .th-grid .ff-face span.ff-ch {
+  color: #333;
+}
+
+/* 右下の上の句の決まり字（赤。karuta-taisen.html の振り返りの札と同じ色・書体）。312×438 の札の中の大きさで、
+   左下の歌番号の四角（js/fuda-face.js。768px 以上は小さい四角）と下をそろえ、字の大きさも四角の数字に合わせる。
+   英語ページは css/style.css が span の字を Noto Sans に変えるので、強い指定で !important にする */
+html body .th-grid .ff-face span.th-kima {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif !important;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #c0392b;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  html body .th-grid .ff-face span.th-kima {
+    font-size: 26px;
+  }
+}
+
+/* 「決まり字表示」：上の句の決まり字を札（312×438）の天地左右の真ん中に、半透明の赤で大きく重ねる。
+   字の大きさは js が字数で決める（style の font-size）。ふだんは隠し、.th-grid.th-show-kima のときだけ出す */
+html body .th-grid .ff-face span.th-kima-big {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  writing-mode: vertical-rl;
+  font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif !important;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: rgba(192, 57, 43, 0.78);
+  /* 下の取り札の字に埋もれないよう、白いふちどりをつける */
+  text-shadow: 0 0 2px #fff, 0 0 6px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+
+html body .th-grid.th-show-kima .ff-face span.th-kima-big {
+  opacity: 1;
+}
+
+/* 決まり字表示のあいだは、取り札の字を薄くして、重ねた決まり字を目立たせる */
+html body .th-grid .ff-face span.ff-ch {
+  transition: opacity 0.25s;
+}
+
+html body .th-grid.th-show-kima .ff-face span.ff-ch {
+  opacity: 0.35;
+}
+
+/* 左下の歌番号：札を小さく並べるので、karuta-taisen.html の札の四角を左下を起点に少し大きくして読みやすくする */
+html body .th-grid .ff-face span.ff-num {
+  transform: scale(1.35);
+  transform-origin: 0 100%;
+}
+
+/* 裏：312×438 で組んで --th-scale で縮める。表と同じ緑のふちに、読み札のような生成りの紙 */
+.th-back {
+  transform: rotateY(180deg);
+  background: #2e6a4c;
+}
+
+.th-back::before {
+  content: "";
+  position: absolute;
+  left: calc(15px * var(--th-scale));
+  top: calc(15px * var(--th-scale));
+  right: calc(15px * var(--th-scale));
+  bottom: calc(15px * var(--th-scale));
+  background: #f2e8d6;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.18);
+}
+
+/* 上の句・下の句・歌人名を入れる枠（312×438 の中で、下は「どんな歌？」の分をあける） */
+.th-back-in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 264px;
+  height: 336px;
+  transform: translate(calc(24px * var(--th-scale)), calc(26px * var(--th-scale))) scale(var(--th-scale));
+  transform-origin: 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;   /* 縦書きなので、行の頭（上）にそろえる。左右は真ん中 */
+  writing-mode: vertical-rl;
+}
+
+/* 文字の大きさは js（fitBacks）が枠に収まるよう決める */
+.th-uta {
+  flex: none;
+  display: block;
+  font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: #2a2118;
+  white-space: nowrap;
+  text-align: start;
+}
+
+.th-kami,
+.th-shimo,
+.th-name {
+  display: block;
+}
+
+.th-kami {
+  margin-block-end: 0.25em;
+}
+
+.th-kami,
+.th-shimo {
+  padding-inline-start: 1.5em;   /* 上の句・下の句とも一段下げた位置で上をそろえる */
+}
+
+/* 歌人名：歌より前（いちばん右の行）に、札の天地の真ん中に置く
+   （js の fitBacks が .th-uta の縦の長さを札の紙の上下に合わせる。その中で真ん中にそろえる） */
+.th-name {
+  margin-block-end: 0.5em;
+  font-size: 0.8em;
+  font-weight: 700;
+  text-align: center;
+  color: #6b4a2b;
+}
+
+/* 英語ページ：css/style.css が span の字を Noto Sans に !important で変える（html[lang=en]:not(…) span）ので、
+   札の裏の歌（明朝）は、それより強い指定で !important にする */
+html[lang] body .th-grid .th-uta span {
+  font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif !important;
+}
+
+/* 「どんな歌？」：札に重ね、裏返したときだけ札の下部に出す（札の button の中には a を入れられないため） */
+.th-link {
+  position: absolute;
+  left: 50%;
+  bottom: calc(34px * var(--th-scale));
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #2e6a4c;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s, visibility 0s 0.15s;
+}
+
+.th-card.flipped + .th-link {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s 0.4s, visibility 0s 0.4s;
+}
+
+.th-link:hover,
+.th-link:focus-visible {
+  background: #1f4a35;
+}
+
+@media (max-width: 520px) {
+  .th-link {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+
+  /* 英語のボタン名（What's it about?）は長いので、狭い札に収まるよう詰める */
+  html[lang="en"] .th-link {
+    padding: 2px 5px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-inner {
+    transition: none;
+  }
+}

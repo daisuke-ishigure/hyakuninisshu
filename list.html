@@ -236,6 +236,60 @@
         padding: 5px 7px;
       }
     }
+    /* .section の右上の「百人一首 一覧（取り札）」バッジ（torihuda-list.html へのリンク）。
+       karuta-taisen.html の「競技かるた対戦ゲームはこちら」と同じ見た目（色が流れるグラデーション） */
+    .section:has(> .torihuda-badge-wrap) {
+      position: relative;
+    }
+    .torihuda-badge-wrap {
+      position: absolute;
+      top: 1em;
+      right: 1em;
+    }
+    .torihuda-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #B82343, #e05c00, #7b1fa2, #B82343);
+      background-size: 300% 300%;
+      box-shadow: 0 2px 6px rgba(184, 35, 67, 0.35);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: bold;
+      letter-spacing: 0.03em;
+      line-height: 1.5;
+      white-space: nowrap;
+      animation: torihuda-grad-move 3s linear infinite;
+    }
+    .torihuda-badge:hover,
+    .torihuda-badge:focus-visible {
+      color: #fff;
+      filter: brightness(1.1);
+    }
+    @keyframes torihuda-grad-move {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .torihuda-badge {
+        animation: none;
+      }
+    }
+    /* スマホではパンくずと重なるので、パンくずの上の行に右寄せで置く */
+    @media (max-width: 480px) {
+      .torihuda-badge-wrap {
+        position: relative;
+        top: auto;
+        right: auto;
+        display: table;
+        margin: -0.3em 6px 0 auto;   /* 下の .breadcrumb とのすき間をできるだけ詰める */
+      }
+      .torihuda-badge {
+        vertical-align: top;          /* 行の下の余白（文字の下がり分）を出さない */
+        padding: 5px 12px;
+        font-size: 0.82rem;
+      }
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -949,6 +1003,7 @@
   <main class="main_about-main">
     <div class="table-main"></div>
     <div class="section">
+      <span class="torihuda-badge-wrap"><a class="torihuda-badge" href="torihuda-list.html">百人一首 一覧（取り札）</a></span>
       <nav>
         <ol class="breadcrumb">
           <li><a href="/">トップ</a></li>
