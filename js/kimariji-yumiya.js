@@ -10,6 +10,7 @@
    - どちらも札を速く落とせる（どちらかが押している間、すべての札が速く落ちる）。
      相手の矢が飛んでいる間に速くすると、ねらいを外させることができる。ロボットも使ってくる。
    - 難易度が上がると、ロボットが強くなり、出だしが同じまぎらわしい決まり字の札が混ざる。
+   - 上の句モード（スタート画面の「お題」）では、お題が上の句、落ちてくる札が取り札になる（odaiMode）。
    - 1本も外さずに勝つと「百発百中」。決着すると、勝てば喜ぶ猫、負ければ悲しむ猫が出る（karuta-taisen.html と同じ）。
    落ちる札・早送り・取り札の出し方・クリア後の一覧・花火・効果音は
    だんごゲーム（js/kaminoku-dango.js）のしくみを流用している。見た目の土台は css/dango-jokotoba.css、
@@ -109,6 +110,7 @@ function rand(min, max) { return min + Math.random() * (max - min); }
 // ============================================================
 let allPoems = [];
 let activePoems = []; // 「出す札」でチェックした札だけ（startGame で決める）
+let decoyPoems = [];  // ハズレの札にする歌（ふつうは activePoems。苦手札だけのときは100首全部）
 let gameInitialized = false;
 
 function makeShooter() {
@@ -158,26 +160,48 @@ function setDifficulty(diff) {
 // 歌が変わるたびに、取り札が奥から手前へゆらゆらと飛んできて中央に大きく出て、すっと消える。
 // プレイヤーは札を覚えて遊ぶ。右上の「札を表示」でもう一度見られる。
 // ============================================================
-const FUDA_LETTER_SPACING = 0.4; // em。css/dango-jokotoba.css の #odai-fuda p の letter-spacing と同じ値にする
-const FUDA_REF_CHARS = 5;
-const FUDA_MIN_SCALE = 0.88;
-// 6文字以上の行は、平体と字間つめで5文字の行と同じ長さにそろえる
-function fudaHtml(torihuda) {
-  const L = FUDA_LETTER_SPACING;
-  const ref = FUDA_REF_CHARS;
-  return torihuda.split(/<br\s*\/?>/i).map(part => {
-    const text = part.replace(/<[^>]+>/g, '');
-    const n = [...text].length;
-    if (n <= ref) return text;
-    const target = ref + (ref - 1) * L;
-    const natural = n + (n - 1) * L;
-    const k = Math.min(1, Math.max(FUDA_MIN_SCALE, target / natural));
-    const ls = (target / k - n) / (n - 1);
-    return '<span style="display:inline-block;white-space:nowrap;letter-spacing:' + ls.toFixed(3) + 'em;'
-      + 'height:' + (ref * (1 + L)).toFixed(3) + 'em;transform:scaleY(' + k.toFixed(3) + ');transform-origin:top">'
-      + text + '</span>';
-  }).join('<br>');
+// 取り札の表：karuta-taisen.html のゲーム中の札（3D版 js/karuta-taisen-3d.js の makeFaceTexture）と同じ寸法・計算で描く
+// （決まり字花火 js/kimariji-hanabi.js の cardFaceHtml と同じ。見た目は css/kimariji-yumiya.css の .kf-*）。
+// 312×438 の札の上に、緑のふち（15）・紙・3行の文字（右の行から。Yuji Syuku）・左下の歌番号の正方形を置き、札の幅に縮める。
+//   文字：1マス cell ＝（438 − ふち×2 − 26 − 歌番号の分）÷ 5、字の大きさ fs ＝ cell × 0.9。5文字の行は1マスずつ。
+//   6文字以上の行は平体（縦に 0.86 倍）をかけて字送りを詰め、1文字目の上端と最後の文字の下端を5文字の行とそろえる。
+//   歌番号：PC 表示（幅 768px 以上）は正方形を小さめにする（3D版と同じ）。
+const FACE = { w: 312, h: 438, m: 15 };
+const FACE_NUM = { sp: { size: 34, font: 22 }, pc: { size: 26, font: 15 }, gap: 5 };
+function faceHeight(width) { return Math.round(width * FACE.h / FACE.w); }
+
+function fudaFaceHtml(poem, width) {
+  const { w: cw, h: ch, m } = FACE;
+  const nb = FACE_NUM[window.innerWidth >= 768 ? 'pc' : 'sp'];
+  const cell = (ch - m * 2 - 26 - (nb.size + 4)) / 5, fs = cell * 0.9;
+  const colW = (cw - m * 2 - 16) / 3;
+  let lines = poem.toriLines;
+  if (lines.length !== 3) {
+    const all = Array.from(lines.join(''));
+    lines = [all.slice(0, 5), all.slice(5, 10), all.slice(10)].map(a => a.join(''));
+  }
+  let chars = '';
+  lines.forEach((line, li) => {
+    const x = cw - m - 8 - colW * (li + 0.5);                              // 右から左へ
+    const list = Array.from(line), n = list.length;
+    const flat = n > 5 ? 0.86 : 1;
+    const y0 = m + 13 + cell * 0.5 - fs * (1 - flat) / 2;                    // 1文字目の中心
+    const pitch = n > 5 ? (cell * 4 + fs * (1 - flat)) / (n - 1) : cell;
+    list.forEach((chr, ci) => {
+      chars += '<span class="kf-ch" style="left:' + x.toFixed(1) + 'px;top:' + (y0 + pitch * ci).toFixed(1) + 'px;font-size:' + fs.toFixed(1)
+        + 'px;transform:translate(-50%,-50%) scaleY(' + flat + ')">' + escapeHtml(chr) + '</span>';
+    });
+  });
+  // 歌番号（3けたの 100 は正方形に収まるよう字を縮める）
+  const num = String(poem.id);
+  const numFont = num.length > 2 ? nb.font * 0.74 : nb.font;
+  const box = '<span class="kf-num" style="left:' + (m + FACE_NUM.gap) + 'px;top:' + (ch - m - FACE_NUM.gap - nb.size) + 'px;width:' + nb.size
+    + 'px;height:' + nb.size + 'px;font-size:' + numFont.toFixed(1) + 'px">' + num + '</span>';
+  return '<div class="kf-face" style="transform:scale(' + (width / cw).toFixed(4) + ')"><div class="kf-paper"></div>' + chars + box + '</div>';
 }
+
+// お題の取り札の幅（px。高さは 312:438。css の #odai-fuda.face）
+const ODAI_FACE_WIDTH = { pc: 142, base: 122, mobile: 104 };   // 前（124 / 106 / 90）の約1.15倍
 
 const FUDA_SHOW_SECONDS = { easy: 2.6, normal: 1.8, hard: 1.2 };
 const FUDA_START = 0.3; // 取り札が飛んでき始めるまでの秒数
@@ -202,7 +226,22 @@ function showFudaPrompt(poem, again = false) {
     stage.appendChild(el);
   }
   hideFudaPrompt();
-  el.innerHTML = '<p>' + fudaHtml(poem.torifuda) + '</p>';
+  const num = String(poem.id);
+  // 上の句モードは、上の句（漢字・ふりがな付き。読み札のように）を出す（css の #odai-fuda.yomi。左下に歌番号の .odai-num）。
+  // ふつうは取り札（karuta-taisen.html の札と同じ。fudaFaceHtml。css の #odai-fuda.face）
+  const kami = isKamiMode() && poem.kaminoku;
+  el.classList.toggle('yomi', !!kami);
+  el.classList.toggle('face', !kami);
+  if (kami) {
+    el.style.width = el.style.height = '';
+    el.innerHTML = '<p>' + poem.kaminoku + '</p>'
+      + '<span class="odai-num' + (num.length > 2 ? ' num3' : '') + '">' + num + '</span>';
+  } else {
+    const w = ODAI_FACE_WIDTH[getSizeTier()];
+    el.style.width = w + 'px';
+    el.style.height = faceHeight(w) + 'px';
+    el.innerHTML = fudaFaceHtml(poem, w);
+  }
   el.classList.remove('hidden');
   const hold = FUDA_SHOW_SECONDS[state.difficulty] || FUDA_SHOW_SECONDS.normal;
   const start = again ? 0 : FUDA_START;
@@ -364,11 +403,18 @@ async function init() {
         phrases: poem.phrases,
         kimariji: h.kimariji,   // 落ちてくる札の文字（ひらがな）
         torifuda: h.torihuda,   // お題の取り札「わかころも<br>てはつゆに<br>ぬれつつ」
+        toriText: h.torihuda.replace(/<[^>]+>/g, ''), // 取り札の文字だけ（上の句モードのまぎらわしい札選び・ヒント用）
+        toriLines: h.torihuda.split(/<br\s*\/?>/i).map(t => t.replace(/<[^>]+>/g, '').trim()).filter(Boolean), // 取り札の3行（fudaFaceHtml）
+        kaminoku: h.first || '', // 上の句（漢字・ふりがな付き。上の句モードのお題）
         sound: (h.yomi || '').replace(/[\s　]/g, ''), // 読みの音（「出す札」の分類用。44番は「おう…」）
+        color: h.color,         // 五色百人一首の色（青・ピンク・黄・緑・橙。「出題する札」の分類用）
       };
     })
     .filter(Boolean);
   classifyPoems();
+  updateFilterCounts();
+  // 苦手札の数はゲームのたびに変わるので、プルダウンを開くときにも数え直す
+  document.getElementById('kimariji-select').addEventListener('focus', updateFilterCounts);
 
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
@@ -383,10 +429,59 @@ async function init() {
   setupInput();
   setupFudaShowButton();
   setupCurveButtons();
+  setupOdaiModeButtons();
 }
 
 // ============================================================
-// 出す札（「決まり字」のプルダウン：全部・一字決まり〜六字決まり・友札）
+// お題の出し方（スタート画面の「お題」。この端末に覚えておく）
+// ------------------------------------------------------------
+// 'tori'：取り札（下の句の札）を見て、落ちてくる決まり字の札を射る（もとからの遊び方）
+// 'kami'：上の句を見て、落ちてくる取り札を射る（本番のかるたと同じ向き。上の句モード）
+// ============================================================
+const ODAI_MODE_KEY = 'kimariji_yumiya_mode';
+let odaiMode = 'tori';
+const ODAI_LABEL = {
+  tori: { ja: 'お題（取り札）', en: 'Prompt (Torifuda)' },
+  kami: { ja: 'お題（上の句）', en: 'Prompt (Upper Verse)' },
+};
+// スタート画面の見出しの下の一文（.start-lead）。モードを切り替えると書き換える
+const START_LEAD = {
+  tori: { ja: 'ロボットより先に決まり字を射抜こう！', en: 'Shoot the kimariji before the robot does!' },
+  kami: { ja: 'ロボットより先に取り札を射抜こう！', en: 'Shoot the torifuda before the robot does!' },
+};
+
+function setOdaiMode(mode, store) {
+  odaiMode = mode === 'kami' ? 'kami' : 'tori';
+  document.querySelectorAll('.odai-mode-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.mode === odaiMode);
+  });
+  const lead = document.querySelector('.start-lead');
+  if (lead) lead.textContent = START_LEAD[odaiMode][isEnPage() ? 'en' : 'ja'];
+  if (store) { try { localStorage.setItem(ODAI_MODE_KEY, odaiMode); } catch (e) { } }
+}
+
+function setupOdaiModeButtons() {
+  document.querySelectorAll('.odai-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => setOdaiMode(btn.dataset.mode, true));
+  });
+  try { if (localStorage.getItem(ODAI_MODE_KEY) === 'kami') setOdaiMode('kami', false); } catch (e) { }
+}
+
+function isKamiMode() { return odaiMode === 'kami'; }
+
+// 落ちてくる札の文字（まぎらわしい札を選ぶときの比べ方にも使う）：ふつうは決まり字、上の句モードは取り札
+function cardKey(poem) { return isKamiMode() ? poem.toriText : poem.kimariji; }
+
+// 上の句モードの落ちてくる取り札の幅（px）。高さは karuta-taisen.html の札と同じ 312:438。
+// 札の列の幅より広いと隣と重なるので、列の幅に収める
+const TORI_CARD_WIDTH = { pc: 106, base: 88, mobile: 74 };   // 前（92 / 76 / 64）の約1.15倍（列の幅を超えるときは下の getToriCardWidth が縮める）
+function getToriCardWidth() {
+  const ga = getGameArea();
+  return Math.floor(Math.min(TORI_CARD_WIDTH[getSizeTier()], ga.width / getPositionCount() - 4));
+}
+
+// ============================================================
+// 出す札（「出題する札」のプルダウン：全部・一字決まり〜六字決まり・友札・札の範囲（歌番号の10首ずつ）・五色百人一首の色。どれか1つ）
 // ------------------------------------------------------------
 // ○字決まり：決まり字（hyakunin.json の kimariji）が○字の札。
 // 友札：出だし二字以上（音）が同じ歌がほかにある札（「あさぼらけあ」「あさぼらけう」など）。
@@ -399,12 +494,42 @@ function classifyPoems() {
   }
 }
 
+// あなたの苦手札（js/karuta-analysis.js の weakList。このブラウザの記録）の歌番号。「出題する札」の 'weak' に使う。
+// 記録はゲームのたびに変わるので、updateFilterCounts のたびに読み直す
+let weakSet = new Set();
+function refreshWeakSet() {
+  const KA = window.KarutaAnalysis;
+  weakSet = new Set(KA && KA.weakList ? KA.weakList().map(x => String(x.n)) : []);
+}
+
+function matchSet(p, v) {
+  if (v === 'weak') return weakSet.has(String(p.id));
+  if (v === 'tomo') return p.tomo;
+  if (v.startsWith('kima:')) return p.group === v.slice(5);
+  if (v.startsWith('color:')) return p.color === v.slice(6);
+  const m = /^range:(\d+)-(\d+)$/.exec(v);
+  if (m) return p.id >= Number(m[1]) && p.id <= Number(m[2]);
+  return true;                                       // '全部'
+}
+
 function getSelectedPoems() {
   const sel = document.getElementById('kimariji-select');
   const v = sel ? sel.value : '全部';
-  if (v === 'tomo') return allPoems.filter(p => p.tomo);
-  if (v === '全部') return allPoems;
-  return allPoems.filter(p => p.group === v);
+  return allPoems.filter(p => matchSet(p, v));
+}
+
+// プルダウンの首数を、実際のデータから数えて書き換える（0首の項目は選べなくする。決まり字花火の updateFilterCounts と同じ）
+function updateFilterCounts() {
+  const sel = document.getElementById('kimariji-select');
+  if (!sel) return;
+  refreshWeakSet();
+  const en = isEnPage();
+  for (const opt of sel.options) {
+    if (!opt.dataset.label) opt.dataset.label = opt.textContent.replace(/\s*[（(][^（(]*[）)]\s*$/, '');
+    const n = allPoems.filter(p => matchSet(p, opt.value)).length;
+    opt.textContent = opt.dataset.label + (en ? ' (' + n + (n === 1 ? ' poem)' : ' poems)') : '（' + n + '首）');
+    opt.disabled = n === 0;
+  }
 }
 
 // ============================================================
@@ -720,7 +845,7 @@ function updateRevealSeeThrough() {
 function cardRect(card, ahead = 0) {
   const x = gsap.getProperty(card.el, 'x');
   const y = gsap.getProperty(card.el, 'y') + getCardSpeed(card) * ahead;
-  return { x, y, w: CARD_WIDTH, h: card.height };
+  return { x, y, w: card.w || CARD_WIDTH, h: card.height };
 }
 
 // 弓（あなた・ロボットの両方）の枠の位置（#game-section 内の座標）。弓に重なっている札には矢が当たらないようにするのに使う
@@ -953,7 +1078,7 @@ function getCardSpeed(card) {
 function predictHitPoint(who, card) {
   const p = getBowPivot(who);
   const speed = getCardSpeed(card);
-  const cx = gsap.getProperty(card.el, 'x') + CARD_WIDTH / 2;
+  const cx = gsap.getProperty(card.el, 'x') + (card.w || CARD_WIDTH) / 2;
   const y0 = gsap.getProperty(card.el, 'y') + card.height / 2;
   let py = y0;
   let t = 0;
@@ -1018,7 +1143,7 @@ function cpuThink(now) {
     // 間違える：まぎらわしい札（出だしが同じ決まり字）があればそれを、なければほかの札をねらう
     const decoys = visible.filter(c => c.poemId !== state.currentPoem.id);
     if (decoys.length) {
-      decoys.sort((a, b) => commonPrefixLength(b.text, state.currentPoem.kimariji) - commonPrefixLength(a.text, state.currentPoem.kimariji));
+      decoys.sort((a, b) => commonPrefixLength(b.text, cardKey(state.currentPoem)) - commonPrefixLength(a.text, cardKey(state.currentPoem)));
       target = decoys[0];
     }
   }
@@ -1097,9 +1222,13 @@ function startGame() {
   state.completedPoems = [];
   state.running = true;
   state.awaiting = false;
+  document.getElementById('odai-label').textContent = ODAI_LABEL[odaiMode][isEnPage() ? 'en' : 'ja'];
   state.aimLeft = state.aimRight = false;
+  updateFilterCounts();   // 苦手札は前のゲームで変わっているので読み直す
   activePoems = getSelectedPoems();
   if (activePoems.length === 0) activePoems = allPoems;
+  // 苦手札だけのときは、ハズレの札は100首全部から選ぶ（苦手札が少なくても、正解の札ばかり落ちてこないように）
+  decoyPoems = document.getElementById('kimariji-select').value === 'weak' ? allPoems : activePoems;
   state.poemQueue = shuffle([...activePoems]);
   cpuBrain.nextFastCheck = performance.now() + 3000;
   cpuBrain.fastFrom = 0;
@@ -1168,7 +1297,8 @@ function updateOdaiUI() {
   const hintEl = document.getElementById('hint-text');
   const poem = state.currentPoem;
   if (poem && state.difficulty === 'easy' && !state.awaiting) {
-    hintEl.textContent = isEnPage() ? 'Hint: "' + poem.kimariji[0] + '"' : 'ヒント：「' + poem.kimariji[0] + '」';
+    const c = [...cardKey(poem)][0];   // 上の句モードは取り札の一文字目
+    hintEl.textContent = isEnPage() ? 'Hint: "' + c + '"' : 'ヒント：「' + c + '」';
     hintEl.classList.remove('hidden');
   } else {
     hintEl.classList.add('hidden');
@@ -1239,15 +1369,16 @@ function commonPrefixLength(a, b) {
 }
 
 // ハズレの札にする歌を選ぶ。難易度の similar の割合で、今の歌と出だしが同じ決まり字
-// （「あさぼらけう」に対する「あさぼらけあ」など。同じ文字数が多いほど選ばれやすい）を選ぶ
+// （「あさぼらけう」に対する「あさぼらけあ」など。同じ文字数が多いほど選ばれやすい）を選ぶ。
+// 上の句モードは、出だしが同じ取り札（「わかころもては…」に対する「わかころもてに…」など）
 function pickDecoyPoem() {
   const cur = state.currentPoem;
   const onScreen = new Set(state.cards.filter(c => c.state === 'falling').map(c => c.poemId));
-  const pool = activePoems.filter(p => p.id !== cur.id && !onScreen.has(p.id));
+  const pool = decoyPoems.filter(p => p.id !== cur.id && !onScreen.has(p.id));
   if (pool.length === 0) return null;
   if (Math.random() < DIFFICULTIES[state.difficulty].similar) {
     const similar = pool
-      .map(p => ({ p, n: commonPrefixLength(p.kimariji, cur.kimariji) }))
+      .map(p => ({ p, n: commonPrefixLength(cardKey(p), cardKey(cur)) }))
       .filter(o => o.n >= 1);
     if (similar.length) {
       const total = similar.reduce((s, o) => s + o.n * o.n, 0);
@@ -1282,23 +1413,32 @@ function spawnCard() {
   if (isCorrect) lastCorrectLane = slot;
   lastSpawnAt = performance.now();
 
-  const text = poem.kimariji;
-  const cardHeight = getCardHeight(text);
+  const text = cardKey(poem);
+  const kami = isKamiMode();
+  const cardWidth = kami ? getToriCardWidth() : CARD_WIDTH;
+  const cardHeight = kami ? faceHeight(cardWidth) : getCardHeight(text);
   const ga = getGameArea();
   const slotCenterX = ga.left + (ga.width / positionCount) * (slot + 0.5);
 
   const el = document.createElement('div');
-  el.className = 'card';
-  const textEl = document.createElement('div');
-  textEl.className = 'card-text';
-  textEl.textContent = text;
-  el.appendChild(textEl);
+  if (kami) {
+    // 上の句モード：取り札（karuta-taisen.html の札と同じ。fudaFaceHtml。css の .card.tori）
+    el.className = 'card tori';
+    el.innerHTML = fudaFaceHtml(poem, cardWidth);
+    el.style.width = cardWidth + 'px';
+  } else {
+    el.className = 'card';
+    const textEl = document.createElement('div');
+    textEl.className = 'card-text';
+    textEl.textContent = text;
+    el.appendChild(textEl);
+  }
   document.getElementById('card-area').appendChild(el);
   el.style.height = cardHeight + 'px';
 
   const swingAmp = 4 + Math.random() * 3;
   const swingDir = Math.random() < 0.5 ? 1 : -1;
-  gsap.set(el, { x: slotCenterX - CARD_WIDTH / 2, y: -cardHeight - 20, opacity: 0, rotation: swingDir * swingAmp * 0.5 });
+  gsap.set(el, { x: slotCenterX - cardWidth / 2, y: -cardHeight - 20, opacity: 0, rotation: swingDir * swingAmp * 0.5 });
   gsap.to(el, { opacity: 1, duration: 0.4, delay: 0.1 });
 
   const fallTween = gsap.to(el, {
@@ -1325,7 +1465,7 @@ function spawnCard() {
     repeat: -1,
   });
 
-  state.cards.push({ slot, el, fallTween, swingTween, state: 'falling', text, poemId: poem.id, height: cardHeight });
+  state.cards.push({ slot, el, fallTween, swingTween, state: 'falling', text, poemId: poem.id, w: cardWidth, height: cardHeight });
 }
 
 let pendingSpawns = 0;
@@ -1366,7 +1506,7 @@ function showPoemReveal(poem, who) {
   if (!poem || !poem.phrases) return;
   playSound('poem');
   const el = document.getElementById('poem-reveal');
-  const label = isEnPage() ? 'Kimariji: ' : '決まり字　';
+  const label = '決まり字　';   // 英語版も日本語で「決まり字」と出す（歌も日本語で出すため）
   document.getElementById('poem-reveal-text').innerHTML =
     '<span class="reveal-kimariji">' + escapeHtml(label + poem.kimariji) + '</span><br>'
     + poem.phrases.map(escapeHtml).join('<br>');
@@ -1636,6 +1776,15 @@ function sakuraBurst() {
 function endGame(winner) {
   state.running = false;
   lastWinner = winner;
+  // 苦手札の記録（このブラウザに保存。js/karuta-analysis.js の record。かるた対戦・決まり字花火と同じ記録）。
+  // あなたが射抜いた札は「取れた」、ロボットに取られた札は「取れなかった」
+  if (window.KarutaAnalysis && window.KarutaAnalysis.record) {
+    window.KarutaAnalysis.record({
+      took: state.completedPoems.filter(t => t.by === 'you').map(t => t.poem.id),
+      lost: state.completedPoems.filter(t => t.by === 'cpu').map(t => t.poem.id),
+    });
+    updateFilterCounts();   // 「出題する札」の「あなたの苦手札」の数を新しい記録に合わせる
+  }
   const perfect = isPerfect(winner);
   resetFastFall();
   hideFudaPrompt();
@@ -1721,12 +1870,12 @@ function escapeHtml(s) {
 
 const RESULT_TEXT = {
   ja: {
-    title: '今回の歌', again: 'もう一度あそぶ', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
+    title: '今回の歌', again: 'もう一度あそぶ', back: '設定画面に戻る', th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
     hint: '歌番号を押すと、その歌の解説ページが新しいタブで開きます。和歌を押すと、現代語訳が表示されます。',
     error: '歌の一覧を読み込めませんでした。', byYou: 'あなた', byCpu: 'ロボット',
   },
   en: {
-    title: 'Poems in this game', again: 'Play again', th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
+    title: 'Poems in this game', again: 'Play again', back: 'Back to settings', th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
     hint: 'Tap a poem number to open that poem\'s page in a new tab. Tap a poem to show its translation.',
     error: 'Could not load the list of poems.', byYou: 'You', byCpu: 'Robot',
   },
@@ -1745,31 +1894,49 @@ function renderResults() {
   const summary = escapeHtml(getTakenText()) + '<br>'
     + escapeHtml(getAccuracyText() + (diffText ? (en ? ' (' + diffText + ')' : '（' + diffText + '）') : ''));
   const win = lastWinner === 'you';
+  // あなたの苦手札（これまでの記録から。js/karuta-analysis.js）。今回の歌の下に出す
+  const KA = window.KarutaAnalysis;
+  const weakOn = !!(KA && KA.weakList && KA.weakText);
+  const showCards = taken.length > 0 || weakOn;
 
   box.innerHTML =
     // 見出しは「お見事」「惜敗」などの言葉だけ（勝ち・負けは言葉で分かるので書かない）
     '<h2 class="result-title"><span class="result-outcome ' + (win ? 'win' : 'lose') + '">' + getOutcomeWord(lastWinner) + '</span></h2>'
     + '<p class="result-summary">' + summary + '</p>'
-    + (taken.length
-      ? '<h3 class="result-subtitle">' + T.title + '</h3>'
-        // 一覧（list.html と同じ表）と札（取り札。押すと裏返して上の句・下の句）の切り替え（js/fuda-cards.js）
-        + FudaCards.toggleHTML(en ? 'en' : 'ja')
-        + '<p class="result-note"></p><div class="ka-list" data-fuda-view="list"></div><div class="res-fuda-grid" data-fuda-view="fuda"></div>'
-      : '')
-    + '<button type="button" class="action-btn result-again">' + T.again + '</button>';
+    + (taken.length ? '<h3 class="result-subtitle">' + T.title + '</h3>' : '')
+    // 一覧（list.html と同じ表）と札（取り札。押すと裏返して上の句・下の句）の切り替え（js/fuda-cards.js）
+    + (showCards ? FudaCards.toggleHTML(en ? 'en' : 'ja') + '<p class="result-note"></p>' : '')
+    + (taken.length ? '<div class="ka-list" data-fuda-view="list"></div><div class="res-fuda-grid" data-fuda-view="fuda"></div>' : '')
+    + (weakOn ? '<section class="weak-section"></section>' : '')
+    // 「もう一度あそぶ」（同じ設定ですぐ始める）と「設定画面に戻る」（結果を閉じて、設定画面の一番上へ）
+    + '<div class="result-actions">'
+    + '<button type="button" class="action-btn result-back">' + T.back + '</button>'
+    + '<button type="button" class="action-btn result-again">' + T.again + '</button>'
+    + '</div>';
   box.querySelector('.result-again').addEventListener('click', () => document.getElementById('start-btn').click());
+  box.querySelector('.result-back').addEventListener('click', () => {
+    box.classList.add('hidden');
+    document.getElementById('start-section').classList.remove('showing-result');
+    window.scrollTo(0, 0);
+  });
   box.classList.remove('hidden');
-  if (!taken.length) return;
+  // 結果を見せている間は、設定（難易度〜「はじめる」）を隠す（css の #start-section.showing-result）。「設定画面に戻る」で出す
+  document.getElementById('start-section').classList.add('showing-result');
+  if (!showCards) return;
 
-  const list = box.querySelector('.ka-list');
-  const grid = box.querySelector('.res-fuda-grid');
   const note = box.querySelector('.result-note');
   const fuda = FudaCards.setup(box, { onChange: view => { note.textContent = view === 'fuda' ? FudaCards.hint(en ? 'en' : 'ja') : T.hint; } });
+  if (weakOn) renderWeakSection(box.querySelector('.weak-section'), en, fuda);
+  if (!taken.length) return;
+
+  const list = box.querySelector(':scope > .ka-list');
+  const grid = box.querySelector(':scope > .res-fuda-grid');
 
   loadHyakunin().then(poems => {
     if (!list.isConnected) return;
     grid.innerHTML = taken.filter(t => poems[String(t.poem.id)]).map(t => FudaCards.cardHTML(poems[String(t.poem.id)], {
       kimariji: t.poem.kimariji, note: t.by === 'you' ? T.byYou : T.byCpu, noteClass: 'fuda-note-' + t.by, lang: en ? 'en' : 'ja',
+      number: true,   // 左下に正方形で囲んだ歌番号、決まり字は右下（karuta-taisen.html の振り返りの札と同じ）
     })).join('');
     fuda.refresh();
     const rows = taken.filter(t => poems[String(t.poem.id)]).map(t => {
@@ -1794,6 +1961,51 @@ function renderResults() {
   }).catch(() => {
     if (list.isConnected) list.innerHTML = '<p class="result-note">' + T.error + '</p>';
   });
+}
+
+// 結果の「あなたの苦手札」：これまでの記録（js/karuta-analysis.js の weakList）から、一覧（表）と札（下に最近の成績）を作る。
+// 「苦手札の記録を消す」は確かめてから消し、欄を「消しました」にする
+function renderWeakSection(sec, en, fuda) {
+  const KA = window.KarutaAnalysis;
+  const W = KA.weakText(en ? 'en' : 'ja');
+  const T = en ? RESULT_TEXT.en : RESULT_TEXT.ja;
+  const countText = n => en ? n + (n === 1 ? ' card' : ' cards') : n + '枚';
+  loadHyakunin().then(poems => {
+    if (!sec.isConnected) return;
+    const list = KA.weakList().filter(x => poems[String(x.n)]);
+    sec.innerHTML = '<h3 class="result-subtitle">' + escapeHtml(W.title) + '<span class="weak-count">' + countText(list.length) + '</span></h3>'
+      + '<p class="ka-weak-desc">' + escapeHtml(W.desc) + '</p>'
+      + (list.length
+        ? '<div class="ka-list" data-fuda-view="list"><table><thead><tr><th scope="col">' + T.th[0] + '</th><th scope="col">' + T.th[1] + '</th></tr></thead><tbody>'
+          + list.map(x => buildPoemRowHTML(poems[String(x.n)])).join('') + '</tbody></table></div>' // eslint-disable-line no-undef
+          + '<div class="res-fuda-grid" data-fuda-view="fuda">' + list.map(x => FudaCards.cardHTML(poems[String(x.n)], {
+            note: W.note(x.ok, x.recent), noteClass: 'fuda-note-ng', lang: en ? 'en' : 'ja', number: true,
+          })).join('') + '</div>'
+        : '<p class="weak-none">' + escapeHtml(W.none) + '</p>')
+      + (KA.hasWeakRecord() ? '<p class="ka-weak-clear-row"><button type="button" class="ka-weak-clear">' + escapeHtml(W.clear) + '</button></p>' : '');
+    sec.querySelectorAll('a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+    sec.addEventListener('click', e => {
+      if (e.target.closest('.ka-weak-clear')) {
+        if (!window.confirm(W.confirm)) return;
+        KA.clearWeak();
+        updateFilterCounts();   // 「あなたの苦手札」は0首になり、選べなくなる
+        sec.querySelectorAll('.ka-list, .res-fuda-grid, .weak-none, .ka-weak-clear-row').forEach(el => el.remove());
+        sec.querySelector('.weak-count').textContent = countText(0);
+        sec.insertAdjacentHTML('beforeend', '<p class="weak-none">' + escapeHtml(W.cleared) + '</p>');
+        return;
+      }
+      // 和歌を押すと現代語訳を開閉（今回の歌の一覧と同じ）
+      const td = e.target.closest('td[data-has-modern]');
+      if (!td) return;
+      const el = td.querySelector('.modern-text');
+      const toggle = td.querySelector('.modern-toggle');
+      const isOpen = el.style.display !== 'none';
+      el.style.display = isOpen ? 'none' : 'block';
+      toggle.textContent = isOpen ? T.open : T.shut;
+      td.classList.toggle('is-open', !isOpen);
+    });
+    fuda.refresh();
+  }).catch(() => { if (sec.isConnected) sec.remove(); });
 }
 
 // ============================================================

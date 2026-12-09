@@ -71,7 +71,9 @@ function sfxPlace() {
 }
 
 // ===== 札の絵柄 =====
-function makeFaceTexture(lines, kimariji, texW) {
+// 左下に正方形で囲んだ歌番号（karuta-taisen-3d.js の札と同じ #555）。決まり字を出すときは決まり字を右下へ
+const NUM_BOX = { size: 38, font: 26, gap: 5, color: '#555' };   // 札の画像（312×438）の中での大きさ
+function makeFaceTexture(lines, kimariji, number, texW) {
   const cw = 312, ch = 438;
   const K = texW / cw;
   const c = document.createElement('canvas'); c.width = Math.round(cw * K); c.height = Math.round(ch * K);
@@ -81,7 +83,8 @@ function makeFaceTexture(lines, kimariji, texW) {
   const m = 15;
   g.fillStyle = '#fbf9f3'; g.fillRect(m, m, cw - m * 2, ch - m * 2);        // 紙
   g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; g.strokeRect(m, m, cw - m * 2, ch - m * 2);
-  const pad = kimariji ? 40 : 0;                                           // 決まり字を左下に入れる分、文字を上につめる
+  // 決まり字・歌番号を下に入れる分、文字を上につめる（取り札の文字の下にはもともと 13 の余白があるので、四角は大きさ＋4 で足りる）
+  const pad = Math.max(kimariji ? 40 : 0, number ? NUM_BOX.size + 4 : 0);
   const cell = (ch - m * 2 - 26 - pad) / 5, fs = cell * 0.9;
   g.fillStyle = '#16130f'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = `${fs}px ${FONT}`;
@@ -97,9 +100,21 @@ function makeFaceTexture(lines, kimariji, texW) {
     });
   });
   if (kimariji) {
-    g.fillStyle = '#c0392b'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    // 歌番号があるときは右下、無いときは左下
+    g.fillStyle = '#c0392b'; g.textAlign = number ? 'right' : 'left'; g.textBaseline = 'alphabetic';
     g.font = `36px ${FONT}`;
-    g.fillText(kimariji, m + 8, ch - m - 9);
+    g.fillText(kimariji, number ? cw - m - 8 : m + 8, ch - m - 9);
+  }
+  if (number) {
+    const s = NUM_BOX.size, bx = m + NUM_BOX.gap, by = ch - m - NUM_BOX.gap - s, text = String(number);
+    g.strokeStyle = NUM_BOX.color; g.lineWidth = 2.2; g.strokeRect(bx, by, s, s);
+    g.fillStyle = NUM_BOX.color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const numFont = px => `700 ${px}px "Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif`;
+    g.font = numFont(NUM_BOX.font);
+    // 3けた（100）は四角に収まるよう字を縮める
+    const tw = g.measureText(text).width, room = s - 6;
+    if (tw > room) g.font = numFont(NUM_BOX.font * room / tw);
+    g.fillText(text, bx + s / 2, by + s / 2 + 1);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -207,13 +222,15 @@ function makeCard(el) {
   const lines = (p ? p.innerHTML : '').split(/<br\s*\/?>/i).map(s => s.replace(/<[^>]+>/g, '').trim());
   const badge = el.querySelector('.kimariji-badge');
   const kimariji = badge ? badge.textContent : '';
+  // 歌番号は、平面の札に入っているとき（設定の「歌番号を表示する」がオン）だけ描く
+  const number = el.querySelector('.card-num') ? String(el.dataset.number) : '';
   const r = el.getBoundingClientRect();
-  const faceMat = new THREE.MeshStandardMaterial({ map: makeFaceTexture(lines, kimariji, texWidthFor(r.width || 100)), roughness: 0.8 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: makeFaceTexture(lines, kimariji, number, texWidthFor(r.width || 100)), roughness: 0.8 });
   const mesh = new THREE.Mesh(boxGeo, [sideMat, sideMat, sideMat, sideMat, faceMat, backMat]);
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.visible = false;
   scene.add(mesh);
   return {
-    num: String(el.dataset.number), el, mesh, faceMat, lines, kimariji,
+    num: String(el.dataset.number), el, mesh, faceMat, lines, kimariji, number,
     state: 'deal', t0: 0, parent: null, baseRot: 0,
     x: 0, y: 0, z: 0, w: r.width || 100, h: r.height || 140, rz: 0, rx: 0, ry: 0,
     vx: 0, vy: 0, spin: 0, shake: 0, from: null, byMe: false, showTex: null, ownMats: null,
@@ -311,7 +328,7 @@ function updateTaken(c, dt, now) {
       // 大きく見せても文字がぼやけないよう、見せる大きさに合わせた細かい絵柄に差し替える
       const tw = texWidthFor(c.w * c.showS);
       if (tw > c.faceMat.map.image.width * 1.2) {
-        c.showTex = makeFaceTexture(c.lines, c.kimariji, tw);
+        c.showTex = makeFaceTexture(c.lines, c.kimariji, c.number, tw);
         c.showTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
         c.faceMat.map.dispose(); c.faceMat.map = c.showTex; c.showTex = null; c.faceMat.needsUpdate = true;
       }

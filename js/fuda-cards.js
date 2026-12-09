@@ -9,6 +9,7 @@
      FudaCards.cardHTML(poem, { kimariji, note, noteClass, lang })  … 札1枚分の HTML。poem は hyakunin.json の1首分
        note：札の下に添える短い文字（「あなた」「○ 正解」など。無くてもよい）、noteClass：その文字の色（fuda-note-you など）
        link：裏返したときだけ札の下部に、その歌の解説ページ（N.html／N_en.html）を新しいタブで開く「どんな歌？」ボタンを出す（省略時 true。false で出さない）
+       number：true なら、札の表の左下に正方形で囲んだ歌番号を出し、決まり字は右下へ移す（対戦ゲームの振り返り「今回の札一覧」が使う。省略時 false）
      FudaCards.toggleHTML(lang)  … 「一覧｜札」の切り替えボタンの HTML
      FudaCards.setup(root, { onChange })  … root の中の切り替えボタン・札の裏返しを動くようにする。
        root の中の data-fuda-view="list" の要素を一覧、data-fuda-view="fuda" の要素を札として出し分ける。
@@ -57,7 +58,7 @@
       + '</div>';
   }
 
-  function cardHTML(poem, { kimariji = '', note = '', noteClass = '', lang, link = true } = {}) {
+  function cardHTML(poem, { kimariji = '', note = '', noteClass = '', lang, link = true, number = false } = {}) {
     const lines = String(poem.torihuda || '').split(/<br\s*\/?>/i).map(s => s.replace(/<[^>]+>/g, '').trim());
     const front = lines.map(s => (s.length > 5
       ? '<span style="letter-spacing:' + (5 / s.length * 1.5 - 1).toFixed(3) + 'em">' + esc(s) + '</span>'
@@ -67,8 +68,10 @@
       + (link ? '<span class="res-fuda-card">' : '')
       + '<button type="button" class="res-fuda" aria-pressed="false" aria-label="' + esc(t.card(poem.number)) + '">'
       + '<span class="res-fuda-inner">'
-      + '<span class="res-fuda-face res-fuda-front"><span class="res-fuda-text">' + front + '</span>'
-      + '<span class="res-fuda-kimariji">' + esc(kimariji || poem.kimariji || '') + '</span></span>'
+      + '<span class="res-fuda-face res-fuda-front' + (number ? ' has-number' : '') + '"><span class="res-fuda-text">' + front + '</span>'
+      + '<span class="res-fuda-kimariji">' + esc(kimariji || poem.kimariji || '') + '</span>'
+      + (number ? '<span class="res-fuda-number' + (String(poem.number).length > 2 ? ' num3' : '') + '">' + esc(poem.number) + '</span>' : '')
+      + '</span>'
       // hyakunin.json の first/second は <ruby>・<br> を含む HTML なのでそのまま使う
       + '<span class="res-fuda-face res-fuda-back"><span class="res-fuda-uta">' + (poem.first || '') + '<br>' + (poem.second || '') + '</span></span>'
       + '</span></button>'

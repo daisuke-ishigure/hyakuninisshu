@@ -372,6 +372,13 @@ button {
 .missed-group[data-kind="took"] .missed-group-title { border-left-color: #2e7d32; }
 .missed-group[data-kind="lost"] .missed-group-title { border-left-color: #b82343; }
 .missed-group[data-kind="left"] .missed-group-title { border-left-color: #c2b99a; }
+/* あなたの苦手札（これまでのロボット対戦の記録から。説明文・消すボタンは css/karuta-analysis.css の .ka-weak-desc／.ka-weak-clear） */
+.missed-group[data-kind="weak"] {
+  margin-top: 1.8em;
+  padding-top: 1.2em;
+  border-top: 1px dashed #c9bfa8;
+}
+.missed-group[data-kind="weak"] .missed-group-title { border-left-color: #e07b00; }
 
 .missed-group-count {
   font-size: 0.85rem;
@@ -502,6 +509,8 @@ button {
 
 #show_kami_no_ku_cb,
 #show_kimariji_cb,
+#show_number_cb,
+#weak_first_cb,
 #play_joka_cb {
   -webkit-appearance: checkbox;
   -moz-appearance: checkbox;
@@ -521,6 +530,41 @@ button {
   line-height: 1;
   pointer-events: none;
   letter-spacing: 0;
+}
+
+/* 札の左下の歌番号（js の addCardNumber）：#555 の正方形に数字。3D表示では js/karuta-taisen-pro-3d.js が同じ形で描く */
+.karuta_card .card-num {
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  writing-mode: horizontal-tb;
+  border: 1px solid #555;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #555;
+  background: #fff;
+  pointer-events: none;
+}
+
+/* 3けた（100）は四角に収まるよう字を小さく、字間をつめる */
+.karuta_card .card-num.num3 {
+  font-size: 7px;
+  letter-spacing: -0.06em;
+}
+
+/* 歌番号があるときは、決まり字を右下へ */
+.karuta_card.has-num .kimariji-badge {
+  left: auto;
+  right: 3px;
 }
 
 #kami_no_ku_display {

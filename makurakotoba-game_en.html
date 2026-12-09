@@ -30,6 +30,17 @@
   <meta name="description" content="A free makurakotoba (pillow word) quiz: pick the word that ashihiki no, chihayaburu and others lead into from three options, with commentary on each.">
   <link rel="stylesheet" href="../css/style.css?20261105-05">
   <link rel="stylesheet" href="../css/karuta.css?20260506">
+  <!-- 札の表：karuta-taisen.html のゲーム中の札と同じ 312:438・Yuji Syuku・左下の歌番号（js/fuda-face.js の FudaFace.render） -->
+  <link rel="stylesheet" href="../css/fuda-face.css?20261209-05">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
+  <script src="../js/fuda-face.js?20261209-09"></script>
+  <style>
+    /* 札のふちは karuta-taisen.html の札（2D）と同じ 3px の #007e5e の線。
+       札の表（css/fuda-face.css）の太い緑のふちは使わず、紙を札いっぱいに広げて、札そのものに 3px の線を付ける */
+    #game-card.karuta_card.ff-card { border: 3px solid #007e5e; box-sizing: border-box; }
+    #game-card.karuta_card.ff-card .ff-face { background: #fbf9f3; }
+    #game-card.karuta_card.ff-card .ff-paper { inset: 0; box-shadow: none; }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -509,6 +520,10 @@
       'use strict';
 
       // ── 枕詞データ（枕詞 / 導かれる言葉 / 解説）── q と a は原文の日本語のまま。noteのみ英訳。
+      // 百人一首の歌に出てくる枕詞と、その歌番号（js/hyakunin.json の読みで調べたもの。出てくる歌が1首だけのもの）。
+      // 「しろたへの」（2番・4番）・「ひさかたの」（33番・76番）は2首に出てくるので番号を出さない
+      const MAKURA_POEM_NUMBER = { 'あしひきの': 3, 'ちはやぶる': 17 };
+
       const DATA = [
         { q: 'あかねさす', a: '日', note: '"Akane-sasu" describes something glowing madder-red, and leads into words like "hi" (sun), "hiru" (daytime), or "murasaki" (purple) — things that shine or glow red.' },
         { q: 'あしひきの', a: '山', note: 'Its origin is debated, but it\'s said to lead into "yama" (mountain) either from the image of a mountain\'s foothills stretching out long, or from the image of dragging one\'s feet (ashi hiku) along a mountain path.' },
@@ -597,7 +612,11 @@
         const q = queue[currentIdx];
         document.getElementById('game-progress').textContent =
           `Question ${currentIdx + 1} of ${queue.length}`;
-        document.getElementById('game-card-text').textContent = q.item.q;
+        // 札は karuta-taisen.html の札と同じ表（312:438・Yuji Syuku）。枕詞は1行で札の真ん中に置き、
+        // 百人一首の歌に出てくる枕詞（1首だけのもの）は左下に歌番号
+        const cardText = document.getElementById('game-card-text');
+        if (window.FudaFace) window.FudaFace.render(cardText, q.item.q, { center: true, number: MAKURA_POEM_NUMBER[q.item.q] });
+        else cardText.textContent = q.item.q;
 
         const choicesEl = document.getElementById('game-choices');
         choicesEl.innerHTML = '';

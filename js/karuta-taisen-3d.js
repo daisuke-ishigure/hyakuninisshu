@@ -45,6 +45,16 @@ const ONLINE = EMBED && PARAMS.get('mode') === 'online';
 // 空札（?karafuda=1）：ロボット対戦で、場にない札も1〜2首（試合ごとにランダム）まぜて読む。空札のときに札に触れるとお手つき
 const KARAFUDA = !ONLINE && PARAMS.get('karafuda') === '1';
 const karafudaCount = () => 1 + Math.floor(Math.random() * 2);   // 空札は1〜2首（試合ごとにランダム）
+// 札の範囲（?range=11-20）：ロボット対戦で、場の札をこの歌番号の範囲から選ぶ（karuta-taisen.html の「札の範囲」）。無ければ全部
+const RANGE = (() => {
+  const m = !ONLINE && /^(\d+)-(\d+)$/.exec(PARAMS.get('range') || '');
+  return m ? { from: Number(m[1]), to: Number(m[2]) } : null;
+})();
+const inRange = n => !RANGE || (Number(n) >= RANGE.from && Number(n) <= RANGE.to);
+// 苦手札（?weak=1）：ロボット対戦で、場の札に「あなたの苦手札」（js/karuta-analysis.js の weakList。このブラウザの記録）を先に置き、
+// 足りない分はほかの札から。記録は対戦のたびに変わるので、newGame のたびに読み直す
+const WEAK = !ONLINE && PARAMS.get('weak') === '1';
+const weakNums = () => WEAK && window.KarutaAnalysis && window.KarutaAnalysis.weakList ? new Set(window.KarutaAnalysis.weakList().map(x => String(x.n))) : new Set();
 // 表示の言語（karuta-taisen_en.html から開かれたときは ?lang=en）。ボタンなど HTML 側の文言は html の末尾で差し替える
 const EN = PARAMS.get('lang') === 'en';
 const TXT = EN ? {
@@ -164,7 +174,16 @@ function sfxHit(k) {                                                       // �
 const sfxMiss = () => { tone(0.25, 150, 90, 0.35); noise(0.12, 0.25, 300, 0.7); };
 
 // ===== 札のテクスチャ =====
-function makeFaceTexture(torihuda, texW = faceTexW) {
+// 左下に小さな正方形で歌番号を入れる（覚えるときの手がかり）。四角の分だけ下をあけ、取り札の文字はその上に収める。
+// 大きさは札の画像（312×438）の中での値。PC 表示（幅 768px 以上）は札が大きく映るので、四角を小さめにする（numBoxPC は fitCamera が決める）
+// reserve：四角のために下をあける分（取り札の文字の下にはもともと 13 の余白があるので、四角の大きさ＋4 で足りる）
+const NUM_BOX = { sp: { size: 34, font: 22 }, pc: { size: 26, font: 15 }, gap: 5, color: '#555' };
+let numBoxPC = false;
+// ?num=0：歌番号を出さない（karuta-taisen.html の「札に歌番号を表示：なし」）
+const SHOW_NUM = PARAMS.get('num') !== '0';
+const numBox = () => NUM_BOX[numBoxPC ? 'pc' : 'sp'];
+function makeFaceTexture(torihuda, number, texW = faceTexW) {
+  if (!SHOW_NUM) number = '';
   const cw = 312, ch = 438;
   // 文字がぼやけないよう、画面に映る札の大きさのちょうど2倍の細かさで描く（faceTexW は fitCamera が決める）
   const K = texW / cw;
@@ -176,7 +195,8 @@ function makeFaceTexture(torihuda, texW = faceTexW) {
   g.fillStyle = '#fbf9f3'; g.fillRect(m, m, cw - m * 2, ch - m * 2);        // 紙
   g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; g.strokeRect(m, m, cw - m * 2, ch - m * 2);
   const lines = torihuda.split(/<br\s*\/?>/i).map(s => s.replace(/<[^>]+>/g, ''));
-  const cell = (ch - m * 2 - 26) / 5, fs = cell * 0.9;
+  const nb = numBox();
+  const cell = (ch - m * 2 - 26 - (number ? nb.size + 4 : 0)) / 5, fs = cell * 0.9;
   g.fillStyle = '#16130f'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = `${fs}px "Yuji Syuku","Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif`;
   const colW = (cw - m * 2 - 16) / 3;
@@ -192,6 +212,17 @@ function makeFaceTexture(torihuda, texW = faceTexW) {
       g.save(); g.translate(x, y0 + pitch * ci); g.scale(1, flat); g.fillText(chr, 0, 0); g.restore();
     });
   });
+  if (number) {
+    const bx = m + NUM_BOX.gap, by = ch - m - NUM_BOX.gap - nb.size, text = String(number);
+    g.strokeStyle = NUM_BOX.color; g.lineWidth = numBoxPC ? 1.8 : 2.2; g.strokeRect(bx, by, nb.size, nb.size);
+    g.fillStyle = NUM_BOX.color;
+    const numFont = px => `700 ${px}px "Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif`;
+    g.font = numFont(nb.font);
+    // 3けた（100）は四角に収まるよう字を縮める
+    const tw = g.measureText(text).width, room = nb.size - 6;
+    if (tw > room) g.font = numFont(nb.font * room / tw);
+    g.fillText(text, bx + nb.size / 2, by + nb.size / 2 + 1);
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   // ちょうど2倍の画像を、縮小用の画像（ミップマップ）を使わずにそのまま縮める。ミップマップをはさむと文字が甘くなる
@@ -308,9 +339,11 @@ function fitCamera() {
   kami.style.width = w >= 768 ? (2 * halfW * pxPerCm * best.dist / (best.dist - T)).toFixed(1) + 'px' : '';   // 札の表は厚みのぶんカメラに近い
   // 札の表の画像は、画面に映る札の幅（実ピクセル）の2倍で描く。画面の大きさが変わったら描きなおす
   const wantW = clamp(Math.round(pxPerCm * W * renderer.getPixelRatio() * 2), 200, 1600);
-  if (Math.abs(wantW - faceTexW) > faceTexW * 0.03) {
+  // PC 表示とスマホ表示が入れかわったときも、歌番号の四角の大きさが変わるので描きなおす
+  if (Math.abs(wantW - faceTexW) > faceTexW * 0.03 || numBoxPC !== (w >= 768)) {
     faceTexW = wantW;
-    cards.forEach(c => { const old = c.faceMat.map; c.faceMat.map = makeFaceTexture(c.torihuda); old.dispose(); });
+    numBoxPC = w >= 768;
+    cards.forEach(c => { const old = c.faceMat.map; c.faceMat.map = makeFaceTexture(c.torihuda, c.number); old.dispose(); });
   }
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   trailCanvas.width = w * dpr; trailCanvas.height = h * dpr;
@@ -350,7 +383,7 @@ function deal(keys) {
   const stagger = (DEAL_TOTAL - DEAL_DUR) / (TOTAL - 1);
   homes.forEach((home, i) => {
     const poem = poems[keys[i]];
-    const faceMat = new THREE.MeshStandardMaterial({ map: makeFaceTexture(poem.torihuda), roughness: 0.8 });
+    const faceMat = new THREE.MeshStandardMaterial({ map: makeFaceTexture(poem.torihuda, poem.number), roughness: 0.8 });
     const mesh = new THREE.Mesh(geo, [sideMat, sideMat, faceMat, backMat, sideMat, sideMat]);
     mesh.castShadow = true; mesh.receiveShadow = true;
     scene.add(mesh);
@@ -562,7 +595,7 @@ function prepareShowTexture(c) {
   if (c.showTex) return;
   const w = Math.min(Math.round(faceTexW * showScale()), 2048, renderer.capabilities.maxTextureSize);
   if (w <= faceTexW) return;
-  c.showTex = makeFaceTexture(c.torihuda, w);
+  c.showTex = makeFaceTexture(c.torihuda, c.number, w);
   c.showTex.anisotropy = renderer.capabilities.getMaxAnisotropy();          // 傾けて見せるときも甘くならないように
 }
 function startShow(c) {
@@ -603,7 +636,7 @@ function setBadge(c) {
 function markKept(c) {
   c.state = 'kept'; c.tw = null; c.vx = c.vy = c.vz = 0;
   // 大きく見せるための細かい画像のままだと、小さく映したときに文字がちらつくので、並べるときの画像に戻す
-  const old = c.faceMat.map; c.faceMat.map = makeFaceTexture(c.torihuda); old.dispose();
+  const old = c.faceMat.map; c.faceMat.map = makeFaceTexture(c.torihuda, c.number); old.dispose();
   c.faceMat.color.setScalar(0.6);
   setBadge(c);
 }
@@ -687,8 +720,13 @@ function newGame() {
   $('result').classList.add('hide'); $('actions').classList.add('hide'); $('kami').textContent = '';
   game.score.me = game.score.cpu = 0; game.maxBehind = game.maxAhead = 0; game.takes = {}; game.cpuPenaltyIndex = -1; game.index = -1; game.current = null; game.penaltyUntil = 0;
   const all = shuffle(Object.keys(poems));
-  const keys = all.slice(0, TOTAL);
-  const empties = KARAFUDA ? all.slice(TOTAL, TOTAL + karafudaCount()) : [];
+  // 場の札は札の範囲の中から。空札は範囲の残りから先に使い、足りなければ範囲の外から
+  const weak = weakNums();
+  const ranged = weak.size
+    ? [...all.filter(k => weak.has(String(poems[k].number))), ...all.filter(k => !weak.has(String(poems[k].number)))]   // 苦手札を先に
+    : all.filter(k => inRange(poems[k].number));
+  const keys = ranged.slice(0, TOTAL);
+  const empties = KARAFUDA ? [...ranged.slice(TOTAL), ...all.filter(k => !inRange(poems[k].number))].slice(0, karafudaCount()) : [];
   game.field = new Set(keys.map(k => String(poems[k].number)));
   game.order = shuffle([...keys, ...empties].map(k => String(poems[k].number)));
   game.order.forEach(n => { const a = new Audio(); a.preload = 'auto'; a.src = audioUrl(n); });   // 先読み
@@ -969,6 +1007,11 @@ function showResult() {
   $('result').classList.remove('hide');
   $('kami').textContent = '';
   toParent({ type: 'result', win, me: game.score.me, cpu: game.score.cpu, difficulty: game.difficulty });
+  // 苦手札の記録（karuta-taisen.html・_en に埋め込まれたロボット対戦だけ。このブラウザに保存。js/karuta-analysis.js の record）
+  if (EMBED && !ONLINE && window.KarutaAnalysis && window.KarutaAnalysis.record) {
+    const read = game.order.slice(0, game.index + 1);
+    window.KarutaAnalysis.record({ took: read.filter(n => game.takes[n] === 'me'), lost: read.filter(n => game.takes[n] === 'cpu') });
+  }
   // 勝ち：終わりの音＋桜吹雪／負け：雨の音＋雨。メッセージは強さと試合の流れで選ぶ（js/karuta-flame.js の result）
   const res = window.KarutaFlame && window.KarutaFlame.result
     ? window.KarutaFlame.result({ me: game.score.me, other: game.score.cpu, level: game.difficulty, maxBehind: game.maxBehind, maxAhead: game.maxAhead, lang: EN ? 'en' : 'ja' })
@@ -1331,7 +1374,8 @@ $('analysis').addEventListener('click', () => {
   ];
   if (KARAFUDA) groups.push({ kind: 'empty', title: TXT.anEmpty, nums: read.filter(n => !game.field.has(n)) });
   // karuta-taisen.html・karuta-taisen_en.html に埋め込まれたときは、リード文のあとに決まり字ゲームのおすすめを続ける
-  window.KarutaAnalysis.open({ lang: EN ? 'en' : 'ja', groups, difficulty: game.difficulty, recommend: EMBED });
+  // 埋め込みのロボット対戦では、最後に「あなたの苦手札」（これまでの記録から）も見せる
+  window.KarutaAnalysis.open({ lang: EN ? 'en' : 'ja', groups, difficulty: game.difficulty, recommend: EMBED, weak: EMBED && !ONLINE });
 });
 window.addEventListener('resize', () => { if (renderer) fitCamera(); });
 // 最初に画面に触れたときに音を解錠する（埋め込み時は、このページ内での操作がまだ無いまま始まるため）

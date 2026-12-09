@@ -20,23 +20,55 @@
     position: relative; z-index: 10;
 }
 
+/* ── 結果の札（間違えた札・あなたの苦手札）：karuta.html の結果の札と同じ ──
+   表の文字は Yuji Syuku、左下に歌番号の正方形、右下に決まり字（karuta-taisen.html の振り返りの札と同じ位置・大きさ）。
+   スマホ（600px 以下）は karuta.html と同じく札を大きく。英語ページの style.css に負けないよう詳細度を上げて !important */
+html[lang] body .missed-card-front p,
+html[lang] body .missed-card-front p span {
+    font-family: "Yuji Syuku", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif !important;
+    font-weight: 400 !important;
+    color: #16130f;
+}
+.missed-card-front.has-number { padding-bottom: 18px; }
+html[lang] body .missed-card-front span.missed-card-numbox {
+    position: absolute; left: 4px; bottom: 3px;
+    box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px;
+    writing-mode: horizontal-tb;
+    border: 1px solid #555;
+    font-family: 'Noto Sans JP', sans-serif !important;
+    font-size: 9px; font-weight: 700;
+    line-height: 1; letter-spacing: -0.03em;
+    color: #555; pointer-events: none;
+}
+html[lang] body .missed-card-front span.missed-card-numbox.num3 { font-size: 7.5px; letter-spacing: -0.06em; }
+@media (max-width: 600px) {
+    .missed-card-wrapper {
+        width:  clamp(108px, 36vw, 156px) !important;
+        height: clamp(138px, 46vw, 198px) !important;
+    }
+}
+
+/* ── 間違えた札・苦手札の決まり字：karuta-taisen.html の振り返り札（css/fuda-cards.css の .res-fuda-kimariji）と同じく右下に赤の明朝 ──
+   英語ページでも style.css の Noto Sans 指定（html[lang=en]:not(…) span）に負けないよう詳細度を上げて !important */
+.missed-card-front .missed-card-kimariji {
+    position: absolute; right: 4px; bottom: 3px;
+    writing-mode: horizontal-tb;
+    font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: 0;
+    color: #c0392b; pointer-events: none;
+}
+html[lang] body .missed-card-front span.missed-card-kimariji {
+    font-family: "Noto Serif JP", serif !important;
+}
+.missed-card-front.has-kimariji { padding-bottom: 18px; }
+
 /* ── 不正解カード：即時グレーアウト ── */
 .kimariji-card.incorrect-image {
     opacity: 0.28 !important;
     filter: grayscale(80%) !important;
     transition: opacity 0.15s ease, filter 0.15s ease !important;
     cursor: default !important;
-}
-
-/* ── 花びら粒子 ── */
-@keyframes kimPetalOut {
-    0%   { opacity: 1;   transform: translate(-50%,-50%) rotate(0deg) scale(1.3); }
-    40%  { opacity: 1; }
-    100% { opacity: 0;   transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot,120deg)) scale(0.2); }
-}
-.kim-sparkle {
-    position: fixed; pointer-events: none; z-index: 9999;
-    animation: kimPetalOut var(--dur,1.1s) ease-out forwards;
 }
 
 /* ════════════════════════════════════════
@@ -141,6 +173,14 @@ let missedSongs = [];
 let typewriterVersion = 0;   // インクリメントで実行中アニメーションをキャンセル
 let kimarijiStats = {};      // 決まり字別 正答数・出題数 { 1:{correct,total}, 2:…, … }
 let selectedColorGroup = '全歌対象';
+let tookNums = [];           // 一発で正解した歌番号（苦手札の記録用）
+
+// あなたの苦手札（js/karuta-analysis.js の記録。かるた対戦・かるたゲーム・決まり字弓矢・決まり字花火と共通。このブラウザだけに残る）。
+// 「①札の色」の「あなたの苦手札」（value 'weak'）を選ぶと、苦手札だけを出題する（最近取れた割合の低い順に出題数まで。順番はまぜる）
+function weakNums() {
+    const KA = window.KarutaAnalysis;
+    return KA && KA.weakList ? KA.weakList().map(x => String(x.n)) : [];
+}
 
 /** コンボ数から倍率を返す */
 function getComboMultiplier(c) {
@@ -188,6 +228,7 @@ function createSelectionScreen() {
             <li>お題の上の句に対応する下の句を選ぶゲームです。</li>
             <li>五色百人一首の各色20首ずつに絞って練習できます。</li>
             <li>決まり字モードでは、札がひらがなになり、決まり字が強調されます。</li>
+            <li>最初に間違えた札は「苦手札」として記録されます（3回以上出て、最近5回のうち一発で正解したのが半分に満たない札）。ゲーム終了後の画面で確認でき、①で「あなたの苦手札」を選ぶと、苦手札だけを出題します。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残り、百人一首オンライン対戦・競技かるた 対戦ゲーム・百人一首 かるたゲーム・決まり字弓矢・決まり字花火と共通です。</li>
         </ul>
         <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:1.2em;">
             <div style="display:flex; align-items:flex-start; gap:10px; background:#fdf8e8; border:1.5px solid #D4AF37; border-radius:8px; padding:10px 14px;">
@@ -223,6 +264,7 @@ function createSelectionScreen() {
                     <option value="緑">緑</option>
                     <option value="橙">橙</option>
                     <option value="全歌対象" selected>すべての歌を対象</option>
+                    <option value="weak"${weakNums().length ? '' : ' disabled'}>あなたの苦手札（${weakNums().length}首）</option>
                 </select>
             </div>
             <div class="quiz-controls">
@@ -294,6 +336,10 @@ function createSelectionScreen() {
 // ─── 2. クイズ開始 ──────────────────────────────────────────────────
 function startQuiz(quizType) {
     let source = (quizType === '全歌対象') ? [...allSongs] : colorGroups[quizType];
+    if (quizType === 'weak') {
+        const weak = weakNums();
+        source = weak.slice(0, quizQuestionsLimit).map(n => allSongs.find(s => String(s.number) === n)).filter(Boolean);
+    }
     if (!source || source.length === 0) return alert('歌が見つかりません');
     selectedColorGroup = quizType;
     currentSongs = shuffleArray([...source]).slice(0, quizQuestionsLimit);
@@ -302,6 +348,7 @@ function startQuiz(quizType) {
     combo = 0;
     currentQuestionIndex = 0;
     missedSongs = [];
+    tookNums = [];
     kimarijiStats = {};
 
     const container = document.getElementById('quiz-container');
@@ -381,6 +428,14 @@ function displayNextQuestion(selectedColor) {
         button.disabled = false;
         const display = choiceSong.torihuda;
         button.innerHTML = `<p>${display}</p>`;
+        // 札の表は karuta.html のゲーム中の札と同じ（js/fuda-face.js。312:438・緑のふち・Yuji Syuku）。
+        // 歌番号は出さない（出題札に歌番号があるので、取り札にも出すと番号で答えが分かってしまう）。色別の問題では、ふちを色ごとの色にする
+        if (window.FudaFace) {
+            button.classList.add('karuta_card');
+            window.FudaFace.render(button.querySelector('p'), display);
+            const faceColor = colorMap[selectedColor];
+            if (faceColor) button.querySelector('.ff-face').style.background = faceColor;
+        }
         button.addEventListener('click', (e) => handleAnswer(button, display, currentSong, selectedColor, e));
         choicesContainer.appendChild(button);
     });
@@ -407,54 +462,8 @@ function displayNextQuestion(selectedColor) {
 
 // ─── 花びら粒子エフェクト（和風） ────────────────────────────────
 function spawnSparkles(button, event) {
-    const rect = button.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-
-    // ── 花びら 3ウェーブ（計45枚） ──
-    const colors = ['#FFB7C5', '#FADADD', '#F4A7B9', '#FF8FAB', '#FFD6E0', '#FFCCD5', '#F8A0B0', '#FFFFFF', '#FFF0F5', '#FFF5F7'];
-    const shapes = [
-        '50% 50% 50% 0  / 80% 80% 20% 20%',
-        '50% 50% 0  50% / 80% 80% 20% 20%',
-        '50%',
-        '40% 60% 60% 40% / 40% 40% 60% 60%'
-    ];
-    const waves = [
-        { count: 14, distMin: 35, distMax: 70, baseDelay: 0 },
-        { count: 18, distMin: 60, distMax: 110, baseDelay: 30 },
-        { count: 13, distMin: 90, distMax: 150, baseDelay: 60 }
-    ];
-
-    waves.forEach(({ count, distMin, distMax, baseDelay }) => {
-        for (let i = 0; i < count; i++) {
-            const el = document.createElement('span');
-            el.className = 'kim-sparkle';
-            const angle = (360 / count) * i + (Math.random() * 28 - 14);
-            const dist = distMin + Math.random() * (distMax - distMin);
-            const rad = angle * Math.PI / 180;
-            const delay = baseDelay + Math.random() * 35;
-            const w = 9 + Math.random() * 8;
-            const h = w * (1.5 + Math.random() * 0.8);
-            const gravity = 25 + Math.random() * 40;
-            const tx = (Math.cos(rad) * dist).toFixed(1);
-            const ty = (Math.sin(rad) * dist + gravity).toFixed(1);
-            const rot = (Math.random() * 540 - 270).toFixed(0) + 'deg';
-            const dur = (0.5 + Math.random() * 0.3).toFixed(2) + 's';
-
-            el.style.cssText = [
-                `left:${cx}px`, `top:${cy}px`,
-                `width:${w.toFixed(1)}px`, `height:${h.toFixed(1)}px`,
-                `background:${colors[Math.floor(Math.random() * colors.length)]}`,
-                `border-radius:${shapes[i % shapes.length]}`,
-                `--tx:${tx}px`, `--ty:${ty}px`,
-                `--rot:${rot}`, `--dur:${dur}`,
-                `animation-delay:${delay.toFixed(0)}ms`
-            ].join(';');
-
-            document.documentElement.appendChild(el);
-            setTimeout(() => el.remove(), 850 + delay);
-        }
-    });
+    // 正解の札はタップ・スワイプの向きへ桜と一緒に飛ぶ（js/fuda-fly.js。karuta.html と共通）
+    if (window.FudaFly) window.FudaFly.take(button, event, { removeClasses: ['correct-image'] });
 }
 
 // ─── 4. 回答判定 ────────────────────────────────────────────────────
@@ -463,6 +472,7 @@ function handleAnswer(button, selectedChoice, currentSong, selectedColor, event)
 
     if (selectedChoice === currentSong.torihuda) {
         if (isFirstAttempt) {
+            tookNums.push(Number(currentSong.number));
             score++;
             combo++;
 
@@ -500,14 +510,7 @@ function handleAnswer(button, selectedChoice, currentSong, selectedColor, event)
             const kLen = currentSong.kimariji ? currentSong.kimariji.length : 0;
             if (!kimarijiStats[kLen]) kimarijiStats[kLen] = { correct: 0, total: 0 };
             kimarijiStats[kLen].total++;
-            const consoleParts = (currentSong.forConsole || '').split('\n');
-            missedSongs.push({
-                torihuda: currentSong.torihuda,
-                uta: consoleParts[0] || '',
-                author: consoleParts[1] || '',
-                number: currentSong.number,
-                kimariji: currentSong.kimariji || ''
-            });
+            missedSongs.push(missedCardData(currentSong));
 
             // コンボが1以上だったら崩壊エフェクト
             if (combo >= 1) showComboBreak(combo);
@@ -592,6 +595,18 @@ function spawnScoreFloat(button, pts, mult) {
 
 
 // ─── 5. 結果表示 ────────────────────────────────────────────────────
+// 結果画面の札（間違えた札・あなたの苦手札）に使う情報
+function missedCardData(song) {
+    const consoleParts = (song.forConsole || '').split('\n');
+    return {
+        torihuda: song.torihuda,
+        uta: consoleParts[0] || '',
+        author: consoleParts[1] || '',
+        number: song.number,
+        kimariji: song.kimariji || ''
+    };
+}
+
 function showResults() {
     // コンボ HUD を除去
     const hud = document.getElementById('combo-display');
@@ -638,6 +653,7 @@ function showResults() {
             <p>${comment}</p>
             ${buildKimarijiChartHTML()}
             ${missedSection}
+            <div id="quiz-weak-section"></div>
             <div id="karuta-save-result"></div>
             <button onclick="createSelectionScreen()"
                 style="margin-top:24px; padding:10px 28px; background:#B82343; color:white;
@@ -647,12 +663,22 @@ function showResults() {
         </div>`;
 
     if (missedSongs.length > 0) showMissedCards(missedSongs);
+    // 苦手札の記録（js/karuta-analysis.js の record）：一発で正解した札は「取れた」、最初に間違えた札は「取れなかった」。
+    // 記録のあと、結果の下に「あなたの苦手札」（これまでの記録から）を出す
+    const KA = window.KarutaAnalysis;
+    if (KA && KA.record) {
+        KA.record({ took: tookNums, lost: missedSongs.map(s => Number(s.number)) });
+        KA.weakBox(document.getElementById('quiz-weak-section'), {
+            lang: 'ja',
+            cards: (nums, list) => showMissedCards(nums.map(n => allSongs.find(s => Number(s.number) === n)).filter(Boolean).map(missedCardData), list),
+        });
+    }
     if (window.KarutaAuth) {
         window.KarutaAuth.renderSaveResult('karuta-save-result', {
             totalScore,
             correctAnswers: score,
             totalQuestions: currentSongs.length,
-            color: selectedColorGroup,
+            color: selectedColorGroup === 'weak' ? '全歌対象' : selectedColorGroup,   // 苦手札は「すべての歌」として保存（ランキングの色の種類を増やさない）
             lang: 'ja'
         });
 
@@ -946,9 +972,10 @@ function fitTextToFace(textEl, faceEl, startPx, minPx) {
     });
 }
 
-function showMissedCards(songs) {
-    const section = document.getElementById('missed_cards_section');
-    const list = document.getElementById('missed_cards_list');
+function showMissedCards(songs, listEl) {
+    // listEl を渡すと、その要素に並べる（あなたの苦手札）。渡さなければ「間違えた札」の欄
+    const section = listEl ? listEl : document.getElementById('missed_cards_section');
+    const list = listEl || document.getElementById('missed_cards_list');
     if (!section || !list || !songs || songs.length === 0) return;
 
     list.innerHTML = '';
@@ -963,20 +990,15 @@ function showMissedCards(songs) {
 
         const front = document.createElement('div'); front.className = 'missed-card-front';
         const frontP = document.createElement('p'); frontP.innerHTML = song.torihuda || '';
-        const frontNum = document.createElement('span'); frontNum.className = 'missed-card-number'; frontNum.textContent = numText;
-        // 決まり字バッジ
+        // 左下に歌番号の正方形（karuta.html の結果の札と同じ。css は上の .missed-card-numbox）
+        const frontNum = document.createElement('span'); frontNum.className = 'missed-card-numbox' + (numText.length > 2 ? ' num3' : ''); frontNum.textContent = numText;
+        front.classList.add('has-number');
+        // 決まり字（右下に赤の明朝。karuta-taisen.html の振り返り札と同じ）
         if (song.kimariji) {
             const badge = document.createElement('span');
+            badge.className = 'missed-card-kimariji';
             badge.textContent = song.kimariji;
-            badge.style.cssText = [
-                'position:absolute', 'top:4px', 'right:4px',
-                'font-size:10px', 'font-weight:bold',
-                'color:#fff', 'background:#B82343',
-                'border-radius:3px', 'padding:1px 4px',
-                'writing-mode:horizontal-tb',
-                "font-family:'Noto Sans JP',sans-serif",
-                'line-height:1.4', 'pointer-events:none'
-            ].join(';');
+            front.classList.add('has-kimariji');
             front.appendChild(badge);
         }
         front.appendChild(frontP); front.appendChild(frontNum);
@@ -993,7 +1015,7 @@ function showMissedCards(songs) {
         list.appendChild(wrapper);
     });
 
-    section.style.display = 'block';
+    if (!listEl) section.style.display = 'block';
     requestAnimationFrame(function () {
         list.querySelectorAll('.missed-card-wrapper').forEach(function (w) {
             fitTextToFace(w.querySelector('.missed-card-front p'), w.querySelector('.missed-card-front'), 28, 6);

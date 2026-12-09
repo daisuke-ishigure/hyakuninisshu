@@ -127,6 +127,43 @@
   color: #c0392b;
 }
 
+/* 左下の歌番号（cardHTML の number: true のときだけ。対戦ゲームの振り返り）。
+   ゲーム中の札（js/karuta-taisen-3d.js）と同じく、#555 の正方形に数字を入れる。このときは決まり字を右下へ移す */
+.res-fuda-number {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  writing-mode: horizontal-tb;
+  border: 1px solid #555;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #555;
+}
+
+/* 3けた（100）は四角に収まるよう字を小さく、字間をつめる */
+.res-fuda-number.num3 {
+  font-size: 7.5px;
+  letter-spacing: -0.06em;
+}
+
+.res-fuda-front.has-number {
+  padding-bottom: 18px;
+}
+
+.res-fuda-front.has-number .res-fuda-kimariji {
+  left: auto;
+  right: 4px;
+}
+
 /* 裏：上の句・下の句（文字の大きさは js の fitFudaBacks が札に収まるよう縮める） */
 .res-fuda-back {
   transform: rotateY(180deg);

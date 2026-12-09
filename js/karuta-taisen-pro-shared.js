@@ -6,6 +6,27 @@
     // ===== 上の句・決まり字表示オプション =====
     let showKaminoKu = false;
     let showKimariji = false;
+    let showNumber = true;        // 札の左下に歌番号を出すか（設定画面の「歌番号を表示する」。結果画面の札にはいつも出す）
+    // ページを開いたときは毎回「表示する」から始める（ブラウザが前回のチェック状態を戻しても、チェックを入れ直す）
+    window.addEventListener('pageshow', () => { const cb = document.getElementById('show_number_cb'); if (cb) cb.checked = true; });
+    // 苦手札を優先して場に置くか（設定画面の「苦手札を優先して場に置く」。あなたの苦手札は js/karuta-analysis.js の weakList。
+    // karuta-taisen.html・決まり字弓矢・決まり字花火と同じこのブラウザの記録）。場の札に苦手札を先に置き、足りない分はほかの札
+    let weakFirst = false;
+    const weakNums = () => window.KarutaAnalysis && window.KarutaAnalysis.weakList ? window.KarutaAnalysis.weakList().map(x => String(x.n)) : [];
+    // チェックボックスの文言に苦手札の枚数を入れる。苦手札が無いときは選べない（ページを開くたびに、チェックなしから始める）
+    function refreshWeakFirst() {
+      const cb = document.getElementById('weak_first_cb'), text = document.getElementById('weak_first_text');
+      if (!cb || !text) return;
+      const en = document.documentElement.lang === 'en', n = weakNums().length;
+      text.textContent = en
+        ? 'Put your weak cards on the field first' + (n ? ` (${n})` : ' (none yet)')
+        : '苦手札を優先して場に置く' + (n ? `（${n}枚）` : '（まだありません）');
+      cb.disabled = !n;
+      if (!n) cb.checked = false;
+      document.getElementById('weak_first_label').style.opacity = n ? '' : '0.55';
+    }
+    refreshWeakFirst();
+    window.addEventListener('pageshow', () => { const cb = document.getElementById('weak_first_cb'); if (cb) cb.checked = false; refreshWeakFirst(); });
     let playJoka = false;
     let _typewriterTimers = [];
     let kimarijiData = null;
@@ -325,6 +346,8 @@
       unlockAudio();
       showKaminoKu = document.getElementById('show_kami_no_ku_cb').checked;
       showKimariji = document.getElementById('show_kimariji_cb').checked;
+      showNumber = document.getElementById('show_number_cb').checked;
+      weakFirst = document.getElementById('weak_first_cb').checked;
       playJoka = document.getElementById('play_joka_cb').checked;
       isCpuMode = true;
       cpuPlayers = ['ロボット'];
@@ -398,6 +421,11 @@
         const modeCfg = { 0: [6, 0], 1: [12, 0], 2: [24, 4], 3: [50, 10] };
         const [fieldCount, emptyCount] = modeCfg[cardMode] || modeCfg[3];
         const s = shuffle([...allKeys]);
+        if (weakFirst) {   // 苦手札を先に（同じ組の中はシャッフルの順のまま）。記録は試合のたびに変わるので、ここで読み直す
+          const weak = new Set(weakNums());
+          const isWeak = k => weak.has(String(jsonData[k].number));
+          s.sort((a, b) => isWeak(b) - isWeak(a));
+        }
         fieldKeysForBoard = s.slice(0, fieldCount);
         const emptyKeys = s.slice(fieldCount, fieldCount + emptyCount);
         keys = [...fieldKeysForBoard, ...emptyKeys];
@@ -719,12 +747,26 @@
       if (window.K3DPro) window.K3DPro.build();
     }
 
+    // 札の左下に、正方形で囲んだ歌番号を入れる（決まり字を出すときは、決まり字が右下へ移る。css の .card-num）。
+    // 3D表示では js/karuta-taisen-pro-3d.js が同じ形で絵柄に描く
+    function addCardNumber(card, num) {
+      if (!showNumber) return;
+      const n = document.createElement('span');
+      n.className = 'card-num' + (String(num).length > 2 ? ' num3' : '');
+      n.textContent = num;
+      card.appendChild(n);
+      card.classList.add('has-num');
+      card.style.setProperty('padding-top', '0', 'important');
+      card.style.setProperty('padding-bottom', '12px', 'important');
+    }
+
     function makePcCard(key, song) {
       const card = document.createElement('div');
       card.className = 'karuta_card';
       card.dataset.number = key;
       card.style.position = 'relative';
       card.innerHTML = `<p>${song.torihuda}</p>`;
+      addCardNumber(card, song.number);
       if (showKimariji) {
         const kj = _getKimariji(key);
         if (kj) {
@@ -734,7 +776,7 @@
           card.appendChild(badge);
           card.classList.add('has-kimariji');
           card.style.setProperty('padding-top', '0', 'important');
-          card.style.setProperty('padding-bottom', '10px', 'important');
+          card.style.setProperty('padding-bottom', card.classList.contains('has-num') ? '12px' : '10px', 'important');
         }
       }
       let touching = false;
@@ -772,6 +814,7 @@
       card.className = 'karuta_card';
       card.style.position = 'relative';
       card.innerHTML = `<p>${song.torihuda}</p>`;
+      addCardNumber(card, song.number);
       if (showKimariji) {
         const kj = _getKimariji(String(cardNumber));
         if (kj) {
@@ -781,7 +824,7 @@
           card.appendChild(badge);
           card.classList.add('has-kimariji');
           card.style.setProperty('padding-top', '0', 'important');
-          card.style.setProperty('padding-bottom', '10px', 'important');
+          card.style.setProperty('padding-bottom', card.classList.contains('has-num') ? '12px' : '10px', 'important');
         }
       }
       overlay.appendChild(card);
@@ -2268,7 +2311,9 @@
     };
     const _escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    function showMissedCards(takenCardsMap, myPlayerId) {
+    // recordWeak：true ならこの試合の取った札・取られた札を苦手札の記録に足し（このブラウザに保存。js/karuta-analysis.js の record。
+    // karuta-taisen.html のロボット対戦と同じ記録）、最後に「あなたの苦手札」の欄を続ける
+    function showMissedCards(takenCardsMap, myPlayerId, recordWeak = false) {
       const section = document.getElementById('missed_cards_section');
       const box = document.getElementById('missed_cards_groups');
       if (!hyakuninData) { section.style.display = 'none'; return; }
@@ -2283,28 +2328,58 @@
         { kind: 'lost', title: isCpuMode ? T.lostCpu : T.group.lost, nums: order.filter(n => takenCardsMap[n] && takenCardsMap[n] !== myPlayerId) },
         { kind: 'left', title: T.group.left, nums: [...field].filter(n => !takenCardsMap[n]).sort((x, y) => x - y) },
       ];
-      if (!groups.some(g => g.nums.length)) { section.style.display = 'none'; return; }
+      const KA = window.KarutaAnalysis;
+      const withWeak = recordWeak && !!(KA && KA.record && KA.weakText);
+      if (withWeak) KA.record({ took: groups[0].nums, lost: groups[1].nums });
+      if (!groups.some(g => g.nums.length) && !withWeak) { section.style.display = 'none'; return; }
 
       const hasFuda = !!window.FudaCards, hasRows = typeof buildPoemRowHTML === 'function';
+      // 一覧（表）と札の両方を作る。札の下に添える文字（note）は苦手札の欄だけ
+      const listAndFuda = (poems, noteOf) =>
+        (hasRows ? '<div class="ka-list" data-fuda-view="list"><table><thead><tr><th scope="col">' + T.th[0] + '</th><th scope="col">' + T.th[1] + '</th></tr></thead><tbody>'
+          + poems.map(h => buildPoemRowHTML(h)).join('') + '</tbody></table></div>' : '') // eslint-disable-line no-undef
+        + (hasFuda ? '<div class="res-fuda-grid" data-fuda-view="fuda">'
+          + poems.map((h, i) => window.FudaCards.cardHTML(h, Object.assign({ kimariji: _getKimariji(h.number) || h.kimariji, lang, number: true },
+            noteOf ? { note: noteOf(i), noteClass: 'fuda-note-ng' } : {}))).join('') + '</div>' : '');
+      // あなたの苦手札（これまでのロボット対戦の記録から。karuta-taisen.html の振り返りと同じ決め方・文言）
+      let weakHtml = '';
+      if (withWeak) {
+        const W = KA.weakText(lang);
+        const list = KA.weakList().filter(x => hyakuninData[x.n]);
+        weakHtml = '<section class="missed-group missed-weak" data-kind="weak">'
+          + '<div class="missed-group-title">' + _escHtml(W.title) + '<span class="missed-group-count">' + _escHtml(T.count(list.length)) + '</span></div>'
+          + '<p class="ka-weak-desc">' + _escHtml(W.desc) + '</p>'
+          + (list.length ? listAndFuda(list.map(x => hyakuninData[x.n]), i => W.note(list[i].ok, list[i].recent))
+            : '<p class="missed-group-none">' + _escHtml(W.none) + '</p>')
+          + (KA.hasWeakRecord() ? '<p class="ka-weak-clear-row"><button type="button" class="ka-weak-clear">' + _escHtml(W.clear) + '</button></p>' : '')
+          + '</section>';
+      }
       box.innerHTML = groups.map(g => {
         const poems = g.nums.map(n => hyakuninData[n]).filter(Boolean);
         return '<section class="missed-group" data-kind="' + g.kind + '">'
           + '<div class="missed-group-title">' + _escHtml(g.title) + '<span class="missed-group-count">' + _escHtml(T.count(poems.length)) + '</span></div>'
           + (poems.length
-            // 一覧
-            ? (hasRows ? '<div class="ka-list" data-fuda-view="list"><table><thead><tr><th scope="col">' + T.th[0] + '</th><th scope="col">' + T.th[1] + '</th></tr></thead><tbody>'
-              + poems.map(h => buildPoemRowHTML(h)).join('') + '</tbody></table></div>' : '') // eslint-disable-line no-undef
-            // 札
-            + (hasFuda ? '<div class="res-fuda-grid" data-fuda-view="fuda">'
-              + poems.map(h => window.FudaCards.cardHTML(h, { kimariji: _getKimariji(h.number) || h.kimariji, lang })).join('') + '</div>' : '')
+            ? listAndFuda(poems)   // 一覧と札
             : '<p class="missed-group-none">' + _escHtml(T.none) + '</p>')
           + '</section>';
-      }).join('');
+      }).join('') + weakHtml;
       box.querySelectorAll('.ka-list a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
       if (!box.dataset.bound) {
         box.dataset.bound = '1';
         // 和歌を押すと現代語訳を開閉（list.html と同じ）
         box.addEventListener('click', e => {
+          // 苦手札の記録を消す（確かめてから。消したら欄を「消しました」にする）
+          const clearBtn = e.target.closest('.ka-weak-clear');
+          if (clearBtn && window.KarutaAnalysis) {
+            const W = window.KarutaAnalysis.weakText(document.documentElement.lang === 'en' ? 'en' : 'ja');
+            if (!window.confirm(W.confirm)) return;
+            window.KarutaAnalysis.clearWeak();
+            const sec = clearBtn.closest('.missed-weak');
+            sec.querySelectorAll('.ka-list, .res-fuda-grid, .missed-group-none, .ka-weak-clear-row').forEach(el => el.remove());
+            sec.querySelector('.missed-group-count').textContent = MISSED_TEXT[document.documentElement.lang === 'en' ? 'en' : 'ja'].count(0);
+            sec.insertAdjacentHTML('beforeend', '<p class="missed-group-none">' + _escHtml(W.cleared) + '</p>');
+            return;
+          }
           const td = e.target.closest('td[data-has-modern]');
           if (!td || e.target.closest('.waka-game-links')) return;
           const el = td.querySelector('.modern-text'), toggle = td.querySelector('.modern-toggle');
@@ -2406,7 +2481,7 @@
         `<div style="font-size:1.1rem;line-height:1.6;">${rankListHtml}</div>`;
       document.getElementById('result_container').style.display = 'block';
 
-      showMissedCards(takenCards, myId);
+      showMissedCards(takenCards, myId, true);   // ロボット対戦：苦手札も記録して見せる
 
       if (myRank === 1) {
         _sakuraEndGame(endMsg);

@@ -1,0 +1,102 @@
+/* 取り札の表（js/fuda-face.js の FudaFace.html）：karuta-taisen.html のゲーム中の札と同じ 312:438・Yuji Syuku。
+   かるたゲーム（karuta.html・karuta_en.html）のゲーム中の札と、札流し（hudanagashi-*.html）の札（.karuta_card.ff-card）に使う。
+   決まり字花火の .card-face・決まり字弓矢の .kf-face と同じ見た目 */
+
+/* 札：312:438。css/karuta.css の .karuta_card（ふち・背景・縦書き・0.7 の比率）を打ち消し、中に札の表を縮めて入れる */
+.karuta_card.ff-card {
+  position: relative;
+  aspect-ratio: 312 / 438;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: hidden;
+  writing-mode: horizontal-tb;
+  box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* 札流し（hudanagashi-*.html）・枕詞ゲーム・かるたクイズ（kimariji.html の取り札）：札の中の文字の要素（FudaFace.render の host）を札いっぱいに広げ、その中に札の表を置く。
+   歌番号は札の表の左下の正方形に出すので、前の歌番号（#card-number・#game-card-number）は隠す */
+.karuta_card.ff-card > .ff-host {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  writing-mode: horizontal-tb !important;   /* かるたクイズの .kimariji-card p は縦書きなので、札の表の中は横書きに戻す */
+  letter-spacing: 0;
+  transform: none;
+}
+.karuta_card.ff-card #card-number,
+.karuta_card.ff-card #game-card-number {
+  display: none !important;
+}
+
+/* 札の表（312×438。js の FudaFace.fit が札の幅に縮める）。背景が緑のふち */
+.ff-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 312px;
+  height: 438px;
+  transform-origin: 0 0;
+  background: #2e6a4c;
+  pointer-events: none;
+}
+
+/* 紙（ふちの内側。うすい線で縁どる） */
+.ff-paper {
+  position: absolute;
+  inset: 15px;
+  background: #fbf9f3;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.18);
+}
+
+/* 取り札の文字1字（位置・大きさ・平体は js。字の中心を指定した位置に置く）。
+   英語ページは css/style.css が span の字を Noto Sans に !important で変える（html[lang=en]:not(…) span）ので、
+   それより強い指定で !important にする */
+html body .ff-face span.ff-ch {
+  position: absolute;
+  font-family: "Yuji Syuku", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif !important;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #16130f;
+  white-space: nowrap;
+}
+
+/* 左下の歌番号（#555 の正方形に数字。3D版と同じ） */
+html body .ff-face span.ff-num {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.2px solid #555;   /* 線の太さは js が PC 1.8・スマホ 2.2 にする（3D版と同じ） */
+  padding-top: 2px;            /* 3D版は数字を四角の真ん中より 1 下に置く */
+  font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif !important;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #555;
+}
+
+/* スマホ：js が埋め込む「3列・札の高さ 10:7」（karuta_game_new.js の injectStyles）を、札の比率 312:438 に直す */
+/* 行の高さは札の比率に任せる（札の幅 × 438 ÷ 312） */
+@media (max-width: 600px) {
+  #karuta_container:has(.ff-card) {
+    grid-auto-rows: auto !important;
+  }
+  #karuta_container .karuta_card.ff-card {
+    height: auto !important;
+  }
+}
+
+/* かるたクイズ（kimariji.html）の取り札（button.kimariji-card）：css/kimariji.css とページの中の CSS の
+   決まった高さ・枠・余白・背景を打ち消して、312:438 の札にする */
+.kimariji-card.karuta_card.ff-card {
+  height: auto !important;
+  aspect-ratio: 312 / 438;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+}

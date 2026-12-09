@@ -31,6 +31,17 @@
     content="See the lower verse and pick the correct kimariji from 3 choices. Your response time determines your rank. Free to play, no login required.">
   <link rel="stylesheet" href="../css/style.css?20261105-05">
   <link rel="stylesheet" href="../css/karuta.css?20260506">
+  <!-- 札の表：karuta-taisen.html のゲーム中の札と同じ 312:438・Yuji Syuku・左下の歌番号（js/fuda-face.js の FudaFace.render） -->
+  <link rel="stylesheet" href="../css/fuda-face.css?20261209-05">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
+  <script src="../js/fuda-face.js?20261209-09"></script>
+  <style>
+    /* 札流しの取り札のふちは karuta-taisen.html の札（2D）と同じ 3px の #007e5e の線。
+       札の表（css/fuda-face.css）の太い緑のふちは使わず、紙を札いっぱいに広げて、札そのものに 3px の線を付ける */
+    html body .karuta_card.ff-card { border: 3px solid #007e5e; box-sizing: border-box; }
+    html body .karuta_card.ff-card .ff-face { background: #fbf9f3; }
+    html body .karuta_card.ff-card .ff-paper { inset: 0; box-shadow: none; }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -1191,7 +1202,8 @@
         const overlay = document.getElementById('kimariji-overlay');
 
         overlay.classList.remove('visible');
-        document.getElementById('card-text').innerHTML = poem.torihuda;
+        if (window.FudaFace) window.FudaFace.render(document.getElementById('card-text'), poem.torihuda, { number: poem.number, vcenter: true });   // karuta-taisen.html の札と同じ表（左下に歌番号）
+        else document.getElementById('card-text').innerHTML = poem.torihuda;
         document.getElementById('card-number').textContent = poem.number;
         document.getElementById('overlay-kami').innerHTML = buildKamiHtml(poem);
 
@@ -1401,7 +1413,8 @@
         document.getElementById('game-progress').textContent =
           `Question ${currentGameIdx + 1} of ${gameQueue.length}`;
 
-        document.getElementById('game-card-text').innerHTML = q.poem.torihuda;
+        if (window.FudaFace) window.FudaFace.render(document.getElementById('game-card-text'), q.poem.torihuda, { number: q.poem.number, vcenter: true });   // karuta-taisen.html の札と同じ表（左下に歌番号）
+        else document.getElementById('game-card-text').innerHTML = q.poem.torihuda;
         document.getElementById('game-card-number').textContent = q.poem.number;
         document.getElementById('game-card').style.borderColor = getColorHex(q.poem.color);
 
@@ -1473,7 +1486,8 @@
 
         document.getElementById('game-progress').textContent =
           `第 ${idx + 1} 問 ／ 全 ${gameQueue.length} 問`;
-        document.getElementById('game-card-text').innerHTML = q.poem.torihuda;
+        if (window.FudaFace) window.FudaFace.render(document.getElementById('game-card-text'), q.poem.torihuda, { number: q.poem.number, vcenter: true });   // karuta-taisen.html の札と同じ表（左下に歌番号）
+        else document.getElementById('game-card-text').innerHTML = q.poem.torihuda;
         document.getElementById('game-card-number').textContent = q.poem.number;
         document.getElementById('game-card').style.borderColor = getColorHex(q.poem.color);
 

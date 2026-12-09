@@ -124,6 +124,43 @@
   border-left-color: #607d8b;
 }
 
+/* あなたの苦手札（js/karuta-analysis.js の weakSectionHTML。これまでのロボット対戦の記録から）。今回の札と区切る */
+.ka-group[data-kind=weak] {
+  margin-top: 1.8em;
+  padding-top: 1.2em;
+  border-top: 1px dashed #c9bfa8;
+}
+
+.ka-group[data-kind=weak] .ka-group-title {
+  border-left-color: #e07b00;
+}
+
+.ka-weak-desc {
+  margin: 0 0 0.6em;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #555;
+}
+
+.ka-weak-clear-row {
+  margin: 0.8em 0 0;
+  text-align: right;
+}
+
+.ka-weak-clear {
+  padding: 4px 12px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.8rem;
+  color: #555;
+  cursor: pointer;
+}
+
+.ka-weak-clear:hover {
+  background: #f3f0ea;
+}
+
 .ka-count {
   font-size: 0.85rem;
   font-weight: normal;
@@ -518,4 +555,79 @@
     stroke-dasharray: none;
     filter: none;
   }
+}
+
+/* かるたゲーム（karuta.html）・かるたクイズ（kimariji.html）の結果画面の「あなたの苦手札」（js/karuta-analysis.js の weakBox） */
+.ka-weak-box {
+  margin: 24px 0 0;
+  padding: 1em 0 0;
+  border-top: 1px dashed #c9bfa8;
+  text-align: left;
+}
+
+.ka-weak-box .ka-weak-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6em;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #e07b00;
+}
+
+.ka-weak-box .ka-weak-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f0ebe0;
+}
+
+.ka-weak-box .ka-none {
+  margin: 0.5em 0;
+  font-size: 13px;
+  color: #555;
+  text-align: center;
+}
+
+/* ページの p の文字の大きさ（スマホで大きくなる指定）に負けないよう、p 付きで指定する */
+.ka-weak-box p.ka-weak-desc {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ka-weak-box p.ka-weak-title {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* かるたゲーム（karuta.html）の「あなたの苦手札を優先して出す」（js/karuta_game_new.js の refreshWeakFirst）。
+   札数・はじめるボタンと同じ行に入りきらないときは折り返す */
+#operatin_area:has(.weak-first) {
+  flex-wrap: wrap;
+}
+
+.weak-first {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 6px;
+  cursor: pointer;
+}
+
+/* css/style.css が input の見た目を消している（appearance: none）ので、チェックボックスに戻す */
+.weak-first input[type=checkbox] {
+  -webkit-appearance: checkbox;
+  -moz-appearance: checkbox;
+  appearance: checkbox;
+  margin: 0;
+  accent-color: #B82343;
+}
+
+.weak-first.is-disabled {
+  color: #999;
+  cursor: default;
 }

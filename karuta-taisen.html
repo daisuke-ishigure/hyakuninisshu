@@ -223,6 +223,52 @@
       padding: 0.2em 0.3em 0 !important;
     }
 
+    /* ゲーム中の札の左下に、小さな四角で歌番号（3D版 js/karuta-taisen-3d.js の札と同じ）。四角の分だけ下をあける */
+    .karuta_card.has-num {
+      padding-bottom: 14px !important;
+    }
+
+    .karuta_card .card-num {
+      position: absolute;
+      left: 3px;
+      bottom: 3px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      writing-mode: horizontal-tb;
+      border: 1px solid #555;
+      font-family: "Noto Sans JP", sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #555;
+      background: #fff;
+      pointer-events: none;
+    }
+
+    /* 3けた（100）は四角に収まるよう字を小さく、字間をつめる */
+    .karuta_card .card-num.num3 {
+      font-size: 8px;
+      letter-spacing: -0.06em;
+    }
+
+    /* PC 表示では小さめに */
+    @media (min-width: 768px) {
+      .karuta_card .card-num {
+        width: 13px;
+        height: 13px;
+        font-size: 7px;
+      }
+
+      .karuta_card .card-num.num3 {
+        font-size: 6.5px;
+      }
+    }
+
     .karuta_card p {
       font-size: 26px;
       font-weight: 700;
@@ -322,7 +368,7 @@
       margin: 10px 0 6px 0;
     }
 
-    .memory-time-btn, .shake-btn, .karafuda-btn {
+    .memory-time-btn, .shake-btn, .karafuda-btn, .card-number-btn {
       padding: 5px 10px;
       margin: 3px;
       background: #ecf0f1;
@@ -333,10 +379,30 @@
       transition: all 0.2s;
     }
 
-    .memory-time-btn.selected, .shake-btn.selected, .karafuda-btn.selected {
+    .memory-time-btn.selected, .shake-btn.selected, .karafuda-btn.selected, .card-number-btn.selected {
       background: #2980b9;
       color: white;
       border-color: #2980b9;
+    }
+
+    /* 札の範囲（ロボット対戦） */
+    .range-select {
+      padding: 5px 10px;
+      margin: 3px;
+      background: #ecf0f1;
+      border: 2px solid #bdc3c7;
+      border-radius: 8px;
+      color: #333;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      /* 選んでいる範囲の文字を中央に（select は text-align だけでは効かないブラウザがあるので text-align-last も） */
+      text-align: center;
+      text-align-last: center;
+    }
+
+    .range-select option {
+      text-align: center;
     }
 
     #status_text {
@@ -985,7 +1051,7 @@
     </div>
   </header>
 <script src="../js/back-to-top.js?20261122-01"></script>
-<script src="../js/karuta-analysis.js?20261208-04"></script>
+<script src="../js/karuta-analysis.js?20261209-08"></script>
 <script src="../js/karuta-flame.js?20261129-01"></script>
 <script src="../js/karuta-hear.js?20261125-03"></script>
 <script src="../js/karuta-share.js?20261127-09"></script>
@@ -1028,6 +1094,8 @@
             <li style="text-align: left;">札を先に5枚取ったら勝ちです。</li>
             <li style="text-align: left;">没入感を高めるために、札を払ったときの画面の揺れを再現しています。<br>画面が揺れて気持ち悪くなる場合は、「札を払ったときの画面のゆれ」で「なし」を選択してください。</li>
             <li style="text-align: left;">「空札を読む」を「あり」にすると、場にない札（空札）も1〜2首まじって読まれます。</li>
+            <li style="text-align: left;">「札の範囲」で「1〜10番」などを選ぶと、その10首の中から場の札が選ばれます。少しずつ覚えたいときにどうぞ。</li>
+            <li style="text-align: left;">ロボット対戦で取れなかった札は「苦手札」として記録されます（3回以上読まれて、最近5回のうち取れたのが半分に満たない札）。ゲーム終了後の「振り返り」で確認でき、「札の範囲」で「あなたの苦手札」を選ぶと、苦手札を優先して場に並べます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残り、競技かるた 対戦ゲーム・決まり字弓矢・決まり字花火・百人一首 かるたゲーム・百人一首 かるたクイズと共通です。</li>
           </ul>
           <div class="cpu-difficulty-selector">
             <button class="difficulty-btn" data-level="easy">やさしい</button>
@@ -1047,6 +1115,15 @@
             </div>
           </div>
 
+          <!-- 札の歌番号（札の左下の小さな四角）。ロボット対戦・オンライン対戦の両方で使う。毎回「あり」から始める -->
+          <div class="memory-time-selector">
+            <label style="font-size:13px; color:#555; display:block; margin-bottom:4px;">札に歌番号を表示：</label>
+            <div id="card_number_buttons">
+              <button class="card-number-btn selected" data-num="on">あり</button>
+              <button class="card-number-btn" data-num="off">なし</button>
+            </div>
+          </div>
+
           <!-- 暗記時間セレクター（3D版では使わないので隠す。3D表示が使えない端末の旧ロボット対戦は既定の3分） -->
           <div class="memory-time-selector" style="display:none;">
             <label style="font-size:13px; color:#555; display:block; margin-bottom:4px;">⏱ 札の暗記時間（ロボット対戦）：</label>
@@ -1063,6 +1140,13 @@
               <button class="karafuda-btn" data-karafuda="on">あり</button>
               <button class="karafuda-btn selected" data-karafuda="off">なし</button>
             </div>
+          </div>
+          <!-- 札の範囲（ロボット対戦用）：全部か、歌番号の10首ずつ。場の9枚をこの中から選ぶ（3D版には ?range=11-20 のように渡す） -->
+          <div class="memory-time-selector">
+            <label for="range_select" style="font-size:13px; color:#555; display:block; margin-bottom:4px;">札の範囲：</label>
+            <select id="range_select" class="range-select">
+              <option value="" selected>全部（1〜100番）</option>
+            </select>
           </div>
           <button id="cpu_battle_button">ロボットと対戦</button>
           <hr style="margin: 20px 0; border: 0; border-top: 1px solid #888;">
@@ -1725,6 +1809,7 @@
     document.getElementById('cpu_battle_button').onclick = () => {
       if (!jsonData) return;
       unlockAudio();
+      refreshWeakOption();   // 苦手札が無くなっていたら「全部」に戻す
       if (canUse3d()) { openCpu3d(); return; }
       startCpuGame2d();
     };
@@ -1783,6 +1868,31 @@
       karafudaSetting = b.dataset.karafuda === 'on';
       document.querySelectorAll('.karafuda-btn').forEach(o => o.classList.toggle('selected', o === b));
     }));
+    // ===== 札の範囲（ロボット対戦だけ）：全部か、歌番号の10首ずつ（1〜10番、11〜20番…）。場の札はこの中から選ぶ =====
+    // ページを開いたときは毎回「全部」から始める（前に選んだ設定は覚えておかない）。値は '' （全部）か '11-20' のような文字列
+    const rangeSelect = document.getElementById('range_select');
+    for (let i = 1; i <= 100; i += 10) rangeSelect.add(new Option(`${i}〜${i + 9}番`, `${i}-${i + 9}`));
+    // あなたの苦手札（js/karuta-analysis.js の weakList。このブラウザの記録）：場の9枚に苦手札を先に置き、足りない分はほかの札から。
+    // 「全部」のすぐ下に出す。苦手札が無いときは選べない。記録は対戦のたびに変わるので、開くときと対戦を始めるときに数え直す
+    const weakNums = () => window.KarutaAnalysis && window.KarutaAnalysis.weakList ? window.KarutaAnalysis.weakList().map(x => String(x.n)) : [];
+    const weakOption = new Option('', 'weak');
+    rangeSelect.add(weakOption, 1);
+    function refreshWeakOption() {
+      const n = weakNums().length;
+      weakOption.textContent = n ? `あなたの苦手札（${n}枚${n < 9 ? '＋ほかの札' : ''}）` : 'あなたの苦手札（まだありません）';
+      weakOption.disabled = !n;
+      if (!n && rangeSelect.value === 'weak') rangeSelect.value = '';
+    }
+    refreshWeakOption();
+    rangeSelect.addEventListener('focus', refreshWeakOption);
+    // 3D版に渡す札の範囲：苦手札は ?weak=1（3D版が対戦のたびに記録を読み直す）、10首ずつは ?range=11-20
+    const rangeParam = () => rangeSelect.value === 'weak' ? '&weak=1' : (rangeSelect.value ? '&range=' + rangeSelect.value : '');
+    const cardRange = () => {
+      const m = /^(\d+)-(\d+)$/.exec(rangeSelect.value);
+      return m ? { from: Number(m[1]), to: Number(m[2]) } : null;
+    };
+    const inCardRange = (n, range = cardRange()) => !range || (Number(n) >= range.from && Number(n) <= range.to);
+
     // 空札の上の句が読み終わったら cb を呼ぶ（下の句は読まない。時間は js/karuta-hear.js。音声が鳴らない端末でも止まらない）
     let stopAfterKami = null;
     function afterKarafudaRead(num, cb) {
@@ -1795,8 +1905,9 @@
     // ===== 振り返り（終了画面の「振り返り」ボタン。表は js/karuta-analysis.js が出す） =====
     // ゲーム中に出てきた札（場の札と、読まれた空札）を、取った札・取られた札・場に残った札・空札に分けて見せる。
     // 空札の分類は、空札を読む設定のロボット対戦のときだけ
-    let analysisGroups = null;
-    function setAnalysis(taken, withEmpty) {
+    let analysisGroups = null, analysisWeak = false;
+    // recordWeak：ロボット対戦のとき true。苦手札を記録し（このブラウザに保存。js/karuta-analysis.js の record）、振り返りに「あなたの苦手札」も出す
+    function setAnalysis(taken, withEmpty, recordWeak = false) {
       const order = playOrder.map(String);
       const read = order.slice(0, Math.max(0, currentSongIndex) + 1);
       analysisGroups = [
@@ -1805,11 +1916,13 @@
         { kind: 'left', title: '場に残った札', nums: order.filter(n => fieldSet.has(n) && !taken[n]).sort((a, b) => a - b) },
       ];
       if (withEmpty) analysisGroups.push({ kind: 'empty', title: '空札（場になかった札）', nums: read.filter(n => !fieldSet.has(n)) });
+      analysisWeak = !!recordWeak;
+      if (recordWeak && window.KarutaAnalysis && window.KarutaAnalysis.record) window.KarutaAnalysis.record({ took: analysisGroups[0].nums, lost: analysisGroups[1].nums });
       document.getElementById('analysis_button').style.display = '';
     }
     if (window.KarutaAnalysis && window.KarutaAnalysis.decorate) window.KarutaAnalysis.decorate(document.getElementById('analysis_button'));   // 枠を回る光
     document.getElementById('analysis_button').onclick = () => {
-      if (analysisGroups && window.KarutaAnalysis) window.KarutaAnalysis.open({ lang: 'ja', groups: analysisGroups, difficulty: isCpuMode ? cpuDifficulty : null, recommend: true });
+      if (analysisGroups && window.KarutaAnalysis) window.KarutaAnalysis.open({ lang: 'ja', groups: analysisGroups, difficulty: isCpuMode ? cpuDifficulty : null, recommend: true, weak: analysisWeak });
     };
 
     function canUse3d() {
@@ -1825,7 +1938,7 @@
       f.id = 'cpu3d_frame';
       f.title = 'ロボットと対戦';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261206-01&embed=1&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}`;
+      f.src = `karuta-taisen-3d.html?v=20261209-07&embed=1&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${cardNumberOn() ? '' : '&num=0'}${rangeParam()}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)' });
       document.body.appendChild(f);
       document.documentElement.style.overflow = 'hidden';
@@ -1869,7 +1982,7 @@
       f.id = 'online3d_frame';
       f.title = 'オンライン対戦';
       f.allow = 'autoplay';
-      f.src = 'karuta-taisen-3d.html?v=20261206-01&embed=1&mode=online';
+      f.src = `karuta-taisen-3d.html?v=20261209-07&embed=1&mode=online${cardNumberOn() ? '' : '&num=0'}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)', visibility: 'hidden', pointerEvents: 'none' });
       document.body.appendChild(f);
       online3dFrame = f;
@@ -1959,6 +2072,13 @@
       document.querySelectorAll('.shake-btn').forEach(b => b.addEventListener('click', () => set(b.dataset.shake === 'on', true)));
       try { set(localStorage.getItem(KEY) !== 'off', false); } catch (e) { set(true, false); }
     })();
+    // 札に歌番号を表示 あり／なし。ページを開いたときは毎回「あり」から始める（前に選んだ設定は覚えておかない）。3D版には ?num=0 で「なし」を渡す
+    let cardNumberSetting = true;
+    const cardNumberOn = () => cardNumberSetting;
+    document.querySelectorAll('.card-number-btn').forEach(b => b.addEventListener('click', () => {
+      cardNumberSetting = b.dataset.num === 'on';
+      document.querySelectorAll('.card-number-btn').forEach(o => o.classList.toggle('selected', o === b));
+    }));
 
     // ===== 誰かと対戦ボタン =====
     document.getElementById('auto_join_button').onclick = async () => {
@@ -2097,12 +2217,20 @@
       statusEl.innerText = '札を準備しています...';
 
       totalCards = 9;
+      // 場の札は「札の範囲」の中から。空札は範囲の残りから先に使い、足りなければ範囲の外から
       const allKeys = shuffle(Object.keys(jsonData));
-      const keys = allKeys.slice(0, totalCards);
+      const range = cardRange();
+      let inRange = allKeys.filter(k => inCardRange(jsonData[k].number, range));
+      if (rangeSelect.value === 'weak') {   // 苦手札を先に、足りない分はほかの札
+        const weak = new Set(weakNums());
+        inRange = [...allKeys.filter(k => weak.has(String(jsonData[k].number))), ...allKeys.filter(k => !weak.has(String(jsonData[k].number)))];
+      }
+      const keys = inRange.slice(0, totalCards);
+      const emptyPool = [...inRange.slice(totalCards), ...allKeys.filter(k => !inCardRange(jsonData[k].number, range))];
       selectedSongs = keys;
       fieldSet = new Set(keys.map(String));
       cpuPenaltyIndex = -1;
-      playOrder = shuffle([...keys, ...(karafudaOn() ? allKeys.slice(totalCards, totalCards + karafudaCount()) : [])]);
+      playOrder = shuffle([...keys, ...(karafudaOn() ? emptyPool.slice(0, karafudaCount()) : [])]);
       takenCards = {};
       currentSongIndex = -1;
       isGameOver = false;
@@ -2165,7 +2293,8 @@
           card.className = 'karuta_card';
           card.dataset.number = key;
           card.style.position = 'relative';
-          card.innerHTML = `<p>${_processCardHtml(song.torihuda)}</p>`;
+          card.innerHTML = `<p>${_processCardHtml(song.torihuda)}</p>${cardNumberOn() ? `<span class="card-num${String(song.number).length > 2 ? ' num3' : ''}">${song.number}</span>` : ''}`;
+          if (cardNumberOn()) card.classList.add('has-num');
           let touching = false;
           card.addEventListener('touchstart', (e) => {
             e.preventDefault();
@@ -2583,7 +2712,8 @@
           card.className = 'karuta_card';
           card.dataset.number = key;
           card.style.position = 'relative';
-          card.innerHTML = `<p>${_processCardHtml(song.torihuda)}</p>`;
+          card.innerHTML = `<p>${_processCardHtml(song.torihuda)}</p>${cardNumberOn() ? `<span class="card-num${String(song.number).length > 2 ? ' num3' : ''}">${song.number}</span>` : ''}`;
+          if (cardNumberOn()) card.classList.add('has-num');
           let touching = false;
           card.addEventListener('touchstart', (e) => {
             e.preventDefault();
@@ -3041,7 +3171,7 @@
         nearMissHtml(res.kind === 'near' ? res.text : '') +
         `<div style="font-size:1.1rem;line-height:1.6;">${rankListHtml}</div>`;
       document.getElementById('result_container').style.display = 'block';
-      setAnalysis(takenCards, playOrder.some(n => !fieldSet.has(String(n))));
+      setAnalysis(takenCards, playOrder.some(n => !fieldSet.has(String(n))), true);   // 平面版のロボット対戦
       shareText = window.KarutaShare ? window.KarutaShare.robot({ lang: 'ja', me: myScore, cpu: cpuScore, level: cpuDifficulty, msg: res.text }) : '';
 
       showMissedCards(takenCards, myId);

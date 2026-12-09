@@ -203,7 +203,7 @@ body {
 .question-card {
   font-family: "Kaisei HarunoUmi", serif;
   letter-spacing: 0.15em;
-  background-image: url(../img/huda.webp);
+  background: #f2e8d6; /* 出題札は金箔の画像（huda.webp）をやめて無地の色 */
   border: 2px solid #333;
   padding: 10px;
   margin: 0 auto;

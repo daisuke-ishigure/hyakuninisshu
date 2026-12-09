@@ -111,9 +111,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <!-- ゲーム中の札の文字（karuta-taisen.html の3D版の札と同じ Yuji Syuku。札はひらがなだけなので、ひらがなに絞って読み込む） -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
   <link rel="stylesheet" href="css/style.css?20261105-05">
-  <link rel="stylesheet" href="css/kimariji-hanabi.css?20261206-04">
-  <link rel="stylesheet" href="css/fuda-cards.css?20261208-04">
+  <link rel="stylesheet" href="css/kimariji-hanabi.css?20261209-12">
+  <link rel="stylesheet" href="css/fuda-cards.css?20261209-03">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <style>
     #gameover-msg, #clear-msg {                                                     
       writing-mode: horizontal-tb;
@@ -157,6 +160,8 @@
           </ol>
         </nav>
           <h1 class="game-title">Kimariji Fireworks</h1>
+          <!-- 選択肢の形式（決まり字／上の句）に合わせて、js の setChoiceMode が data-lead-* の文に書き換える（説明の1行も同じ） -->
+          <p class="start-lead" data-lead-kimariji="Guess the kimariji and launch fireworks!" data-lead-kami="Guess the upper verse and launch fireworks!">Guess the kimariji and launch fireworks!</p>
           <!-- ゲームオーバー後のスコア（初期は非表示） -->
           <div id="game-result" class="hidden">
             <p class="score-label">Fireworks launched</p>
@@ -165,9 +170,10 @@
 
           <ul class="rules-list">
             <li>Read the lower verse of the falling card, align the launcher, and lock it <span class="touch-only">by tapping the screen</span><span class="mouse-only">with the up arrow key</span>.</li>
-            <li>Select the correct kimariji. A correct answer launches fireworks!</li>
-            <li>Answer correctly 10 times to fill the night sky with beautiful fireworks.</li>
+            <li data-lead-kimariji="Select the correct kimariji. A correct answer launches fireworks!" data-lead-kami="Select the correct upper verse. A correct answer launches fireworks!">Select the correct kimariji. A correct answer launches fireworks!</li>
+            <li>Answer correctly 10 times to fill the night sky with beautiful fireworks (or, if fewer than 10 poems are chosen under "Cards to Play", once you have answered that many correctly).</li>
             <li>The game ends if a card touches the red line.</li>
+            <li>Cards you answer wrong or that reach the red line are recorded as "weak cards" (cards that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the game, and choosing "Your weak cards" under "Cards to Play" lets you practice just those cards. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.) and is shared with Hyakunin Isshu Online Battle, the Competitive Karuta Game (with Penalty Cards), Kimariji Yumiya, Hyakunin Isshu Karuta Game and Hyakunin Isshu Karuta Quiz.</li>
           </ul>
 
           <div class="how-to-box">
@@ -185,29 +191,41 @@
             </div>
           </div>
 
+          <!-- 出題する札：全部・決まり字の字数・歌番号の10首ずつ（札の範囲）・五色百人一首の色のどれか1つ
+               （値は '全部'／'kima:1'〜'kima:6'／'range:1-10'／'color:青'。js の matchSet。首数は js の updateFilterCounts が書き換える） -->
           <div class="color-section">
-            <p class="diff-label">Five-Color Hyakunin Isshu</p>
+            <p class="diff-label">Cards to Play</p>
             <select id="color-select" class="color-select">
               <option value="全部">All (100 poems)</option>
-              <option value="青">Blue (20 poems)</option>
-              <option value="ピンク">Pink (20 poems)</option>
-              <option value="黄">Yellow (20 poems)</option>
-              <option value="緑">Green (20 poems)</option>
-              <option value="橙">Orange (20 poems)</option>
-            </select>
-          </div>
-
-          <!-- 決まり字の字数で絞り込む（五色百人一首と組み合わせられる。首数は js の updateFilterCounts が書き換える） -->
-          <div class="color-section">
-            <p class="diff-label">Kimariji</p>
-            <select id="kimariji-select" class="color-select">
-              <option value="全部">All (100 poems)</option>
-              <option value="1">1 syllable (7 poems)</option>
-              <option value="2">2 syllables (42 poems)</option>
-              <option value="3">3 syllables (37 poems)</option>
-              <option value="4">4 syllables (6 poems)</option>
-              <option value="5">5 syllables (2 poems)</option>
-              <option value="6">6 syllables (6 poems)</option>
+              <!-- これまでの記録（js/karuta-analysis.js）で苦手な札だけ。数は js の updateFilterCounts。0首のときは選べない -->
+              <option value="weak">Your weak cards (0 poems)</option>
+              <optgroup label="Kimariji">
+                <option value="kima:1">1 syllable (7 poems)</option>
+                <option value="kima:2">2 syllables (42 poems)</option>
+                <option value="kima:3">3 syllables (37 poems)</option>
+                <option value="kima:4">4 syllables (6 poems)</option>
+                <option value="kima:5">5 syllables (2 poems)</option>
+                <option value="kima:6">6 syllables (6 poems)</option>
+              </optgroup>
+              <optgroup label="Card range (poem numbers)">
+                <option value="range:1-10">Nos. 1–10 (10 poems)</option>
+                <option value="range:11-20">Nos. 11–20 (10 poems)</option>
+                <option value="range:21-30">Nos. 21–30 (10 poems)</option>
+                <option value="range:31-40">Nos. 31–40 (10 poems)</option>
+                <option value="range:41-50">Nos. 41–50 (10 poems)</option>
+                <option value="range:51-60">Nos. 51–60 (10 poems)</option>
+                <option value="range:61-70">Nos. 61–70 (10 poems)</option>
+                <option value="range:71-80">Nos. 71–80 (10 poems)</option>
+                <option value="range:81-90">Nos. 81–90 (10 poems)</option>
+                <option value="range:91-100">Nos. 91–100 (10 poems)</option>
+              </optgroup>
+              <optgroup label="Five-Color Hyakunin Isshu">
+                <option value="color:青">Blue (20 poems)</option>
+                <option value="color:ピンク">Pink (20 poems)</option>
+                <option value="color:黄">Yellow (20 poems)</option>
+                <option value="color:緑">Green (20 poems)</option>
+                <option value="color:橙">Orange (20 poems)</option>
+              </optgroup>
             </select>
           </div>
 
@@ -229,7 +247,6 @@
           </div>
 
           <button id="start-btn" class="action-btn">Start</button>
-          <button id="retry-btn" class="action-btn-retry hidden">Back to Settings</button>
 
           <!-- ゲーム終了後：出題された札の一覧 -->
           <div id="shown-cards-section" class="hidden">
@@ -253,6 +270,11 @@
             </div>
             <p id="shown-cards-fuda-hint" class="shown-cards-fuda-hint" data-fuda-view="fuda"></p>
             <div id="shown-cards-fuda" class="res-fuda-grid" data-fuda-view="fuda"></div>
+          </div>
+          <!-- ゲーム終了後のボタン：「設定画面に戻る」（結果を閉じて設定を出す）と「もう一度あそぶ」（同じ設定ですぐ始める）。js の showResultScreen／hideResultScreen -->
+          <div id="result-actions" class="result-actions hidden">
+            <button type="button" id="retry-btn" class="action-btn result-back">Back to settings</button>
+            <button type="button" id="again-btn" class="action-btn">Play again</button>
           </div>
 
         </div>
@@ -304,7 +326,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
-  <script src="js/fuda-cards.js?20261208-04"></script>
-  <script src="js/kimariji-hanabi.js?20261206-29"></script>
+  <script src="js/fuda-cards.js?20261209-03"></script>
+  <script src="js/karuta-analysis.js?20261209-08"></script>
+  <script src="js/kimariji-hanabi.js?20261209-14"></script>
 </body>
 </html>

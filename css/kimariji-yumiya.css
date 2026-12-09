@@ -379,6 +379,14 @@
 
 .end-overlay.end-lose span { color: #2c5f8a; }
 
+/* 英語は横書きで、いちばん長い「Perfect aim!」「Come again!」もスマホの幅に1行で収まる大きさにし、中央にそろえる */
+html[lang="en"] .end-overlay span {
+  font-size: clamp(36px, 12vw, 80px);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  text-align: center;
+}
+
 @keyframes end-overlay-fade {
   0%   { opacity: 0; }
   15%  { opacity: 1; }
@@ -422,6 +430,33 @@
   color: #7a2645;
 }
 
+/* あなたの苦手札（js の renderWeakSection。これまでの記録から）。今回の歌と点線で区切る。
+   説明文・消すボタンは css/karuta-analysis.css の .ka-weak-desc／.ka-weak-clear */
+#result-box .weak-section {
+  margin-top: 1.4em;
+  padding-top: 1em;
+  border-top: 1px dashed #c9bfa8;
+  text-align: left;
+}
+
+#result-box .weak-section .result-subtitle {
+  text-align: center;
+}
+
+#result-box .weak-count {
+  margin-left: 0.5em;
+  font-size: 0.85rem;
+  font-weight: normal;
+  color: #333;
+}
+
+#result-box .weak-none {
+  margin: 0.5em 0;
+  font-size: 0.9rem;
+  color: #555;
+  text-align: center;
+}
+
 /* 一覧の歌番号の下に、取った方 */
 .ka-list .taken-by {
   display: block;
@@ -433,3 +468,191 @@
 
 .ka-list .taken-by-you { color: #b03a6b; }
 .ka-list .taken-by-cpu { color: #2f5f9e; }
+
+/* 終了後の結果の下のボタン：「設定画面に戻る」（白地）と「もう一度あそぶ」を横に並べる（js の renderResults） */
+#result-box .result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+#result-box .result-actions .action-btn {
+  margin: 0;
+}
+
+#result-box .result-back {
+  background-color: #fff;
+  color: #b82343;
+  box-shadow: inset 0 0 0 1.5px #b82343;
+}
+
+/* 終了後に結果を見せている間は、見出しの下のひとこと・設定（難易度・出題する札・矢を曲げる・操作の説明・「はじめる」）・詳しいルールを隠す。
+   「設定画面に戻る」で js が showing-result を外すと、また出る */
+#start-section.showing-result .start-lead,
+#start-section.showing-result .intro-body > .diff-section,
+#start-section.showing-result .intro-body > .how-to-box,
+#start-section.showing-result .rules-details,
+#start-section.showing-result #start-btn {
+  display: none;
+}
+
+/* お題の取り札（#odai-fuda。js の showFudaPrompt）の左下の歌番号。#555 の正方形に数字。
+   取り札は js で 1.5 倍に拡大して見せるので、ここでは小さめにする（見た目は約 15 / 17 / 18px の正方形） */
+#odai-fuda {
+  position: relative;
+}
+
+#odai-fuda .odai-num {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+  border: 0.75px solid #555;
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 6px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #555;
+  background: #fff;
+  writing-mode: horizontal-tb;
+}
+
+#odai-fuda .odai-num.num3 {
+  font-size: 4.8px;
+  letter-spacing: -0.06em;
+}
+
+@media (min-width: 601px) {
+  #odai-fuda .odai-num {
+    width: 11px;
+    height: 11px;
+    font-size: 6.5px;
+  }
+  #odai-fuda .odai-num.num3 {
+    font-size: 5.2px;
+  }
+}
+
+@media (min-width: 1001px) {
+  #odai-fuda .odai-num {
+    width: 12px;
+    height: 12px;
+    font-size: 7px;
+  }
+  #odai-fuda .odai-num.num3 {
+    font-size: 5.6px;
+  }
+}
+
+/* ============================================================
+   上の句モード（スタート画面の「お題」で「上の句 → 取り札」。js/kimariji-yumiya.js の odaiMode）
+   ============================================================ */
+/* お題：上の句を読み札のように（漢字・ふりがな付き。js の showFudaPrompt が #odai-fuda に .yomi を付ける） */
+#odai-fuda.yomi {
+  width: auto;
+  aspect-ratio: auto;
+  padding: 0.5em 0.35em;
+  border-color: #8b5a2b;
+  background: #fffdf7;
+}
+
+#odai-fuda.yomi p {
+  font-family: "Noto Serif JP", serif !important;   /* 英語版も日本語版と同じ字（css/style.css が英語ページの p を Noto Sans にするため） */
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: 0.08em;
+}
+
+#odai-fuda.yomi rt {
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+
+@media (min-width: 601px) {
+  #odai-fuda.yomi p {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1001px) {
+  #odai-fuda.yomi p {
+    font-size: 19px;
+  }
+}
+
+/* 取り札（お題の #odai-fuda.face と、上の句モードで落ちてくる .card.tori）：karuta-taisen.html のゲーム中の札と同じ 312:438。
+   札の表（ふち・紙・文字・歌番号）は js の fudaFaceHtml が 312×438 で組み、.kf-face を札の幅に縮めて見せる（決まり字花火の .card-face と同じ） */
+#odai-fuda.face,
+.card.tori {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  overflow: hidden;
+  writing-mode: horizontal-tb;
+}
+
+#odai-fuda.face {
+  aspect-ratio: auto;
+  display: block;
+}
+
+/* 札の表（312×438。js が transform: scale で札の幅に縮める）。背景が緑のふち */
+.kf-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 312px;
+  height: 438px;
+  transform-origin: 0 0;
+  background: #2e6a4c;
+}
+
+/* 紙（ふちの内側。うすい線で縁どる） */
+.kf-paper {
+  position: absolute;
+  inset: 15px;
+  background: #fbf9f3;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.18);
+}
+
+/* 取り札の文字1字（位置・大きさ・平体は js。字の中心を指定した位置に置く）。字は karuta-taisen.html と同じ Yuji Syuku。
+   英語版は css/style.css が span の字を Noto Sans に !important で変える（html[lang=en]:not(…) span）ので、
+   それより強い #game-section 付きで !important にする */
+#game-section .kf-ch {
+  position: absolute;
+  font-family: "Yuji Syuku", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif !important;
+  font-weight: 400;
+  line-height: 1;
+  color: #16130f;
+  white-space: nowrap;
+}
+
+/* 左下の歌番号（#555 の正方形に数字。3D版と同じ） */
+#game-section .kf-num {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.2px solid #555;
+  font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif !important;   /* 英語版も同じ字（.kf-ch と同じ理由） */
+  font-weight: 700;
+  line-height: 1;
+  color: #555;
+  background: #fff;
+}
+
+/* 当たったときなどの色の縁どり（.correct-flash など）は、札のふちの色を変えて見せる */
+.card.tori.correct-flash .kf-face { background: #6fb26f; }
+.card.tori.wrong-flash .kf-face { background: #c0392b; }
+.card.tori.cpu-flash .kf-face { background: #3d78c9; }

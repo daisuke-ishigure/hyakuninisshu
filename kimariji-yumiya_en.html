@@ -116,11 +116,13 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap"
     rel="stylesheet">
+  <!-- ゲーム中の取り札の文字（karuta-taisen.html の札と同じ Yuji Syuku。札はひらがなだけなので、ひらがなに絞って読み込む） -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
-  <link rel="stylesheet" href="css/karuta-analysis.css?20261206-05">
-  <link rel="stylesheet" href="css/kimariji-yumiya.css?20261209-01">
-  <link rel="stylesheet" href="css/fuda-cards.css?20261208-04">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
+  <link rel="stylesheet" href="css/kimariji-yumiya.css?20261209-14">
+  <link rel="stylesheet" href="css/fuda-cards.css?20261209-03">
   <style>
     #clear-msg {
       writing-mode: horizontal-tb;
@@ -165,6 +167,7 @@
             </ol>
           </nav>
           <h1 class="game-title">Kimariji Yumiya</h1>
+          <p class="start-lead">Shoot the kimariji before the robot does!</p>
           <!-- クリア後の「今回の歌」一覧（js が中身を入れる） -->
           <div id="result-box" class="hidden"></div>
 
@@ -177,18 +180,51 @@
             </div>
           </div>
 
-          <!-- 出す札（決まり字の字数・友札で絞り込む。js/kimariji-yumiya.js の getSelectedPoems） -->
+          <!-- お題の出し方（js/kimariji-yumiya.js の setupOdaiModeButtons。この端末に覚えておく） -->
+          <div class="diff-section">
+            <p class="diff-label">Prompt</p>
+            <div class="diff-row">
+              <button type="button" class="mode-btn odai-mode-btn selected" data-mode="tori">Torifuda → Kimariji</button>
+              <button type="button" class="mode-btn odai-mode-btn" data-mode="kami">Upper Verse → Torifuda</button>
+            </div>
+          </div>
+
+          <!-- 出す札：全部・決まり字の字数・友札・歌番号の10首ずつ（札の範囲）・五色百人一首の色のどれか1つ
+               （値は '全部'／'kima:1'〜'kima:6'／'tomo'／'range:1-10'／'color:青'。js/kimariji-yumiya.js の matchSet。首数は updateFilterCounts が書き換える） -->
           <div class="diff-section fuda-filter">
-            <p class="diff-label">Kimariji</p>
+            <p class="diff-label">Cards to Play</p>
             <select id="kimariji-select" class="color-select">
               <option value="全部">All (100 poems)</option>
-              <option value="1">1 syllable (7 poems)</option>
-              <option value="2">2 syllables (42 poems)</option>
-              <option value="3">3 syllables (37 poems)</option>
-              <option value="4">4 syllables (6 poems)</option>
-              <option value="5">5 syllables (2 poems)</option>
-              <option value="6">6 syllables (6 poems)</option>
-              <option value="tomo">Tomofuda (50 poems)</option>
+              <!-- これまでの記録（js/karuta-analysis.js）で苦手な札だけ。数は js の updateFilterCounts。0首のときは選べない -->
+              <option value="weak">Your weak cards (0 poems)</option>
+              <optgroup label="Kimariji">
+                <option value="kima:1">1 syllable (7 poems)</option>
+                <option value="kima:2">2 syllables (42 poems)</option>
+                <option value="kima:3">3 syllables (37 poems)</option>
+                <option value="kima:4">4 syllables (6 poems)</option>
+                <option value="kima:5">5 syllables (2 poems)</option>
+                <option value="kima:6">6 syllables (6 poems)</option>
+                <option value="tomo">Tomofuda (50 poems)</option>
+              </optgroup>
+              <optgroup label="Card range (poem numbers)">
+                <option value="range:1-10">Nos. 1–10 (10 poems)</option>
+                <option value="range:11-20">Nos. 11–20 (10 poems)</option>
+                <option value="range:21-30">Nos. 21–30 (10 poems)</option>
+                <option value="range:31-40">Nos. 31–40 (10 poems)</option>
+                <option value="range:41-50">Nos. 41–50 (10 poems)</option>
+                <option value="range:51-60">Nos. 51–60 (10 poems)</option>
+                <option value="range:61-70">Nos. 61–70 (10 poems)</option>
+                <option value="range:71-80">Nos. 71–80 (10 poems)</option>
+                <option value="range:81-90">Nos. 81–90 (10 poems)</option>
+                <option value="range:91-100">Nos. 91–100 (10 poems)</option>
+              </optgroup>
+              <optgroup label="Five-Color Hyakunin Isshu">
+                <option value="color:青">Blue (20 poems)</option>
+                <option value="color:ピンク">Pink (20 poems)</option>
+                <option value="color:黄">Yellow (20 poems)</option>
+                <option value="color:緑">Green (20 poems)</option>
+                <option value="color:橙">Orange (20 poems)</option>
+              </optgroup>
             </select>
           </div>
 
@@ -201,7 +237,6 @@
             </div>
           </div>
 
-          <p class="start-lead">Memorize the torifuda, then shoot that poem's kimariji before the robot does!</p>
           <div class="how-to-box">
             <h2 class="was-h3">Controls:</h2>
             <div class="how-pc"><span class="key">← →</span> Aim (with "Curve" on, also curves the arrow after you shoot) &ensp;<span class="key">Space</span> / <span class="key">Click</span> Shoot &ensp;<span
@@ -210,7 +245,7 @@
               <p class="how-line"><span class="key">Tilt left / right</span> Your bow turns the way you tilt the device. With "Curve" on, tilt further after shooting to curve the arrow that way</p>
               <p class="how-line"><span class="key">Tap</span> Tap anywhere to shoot in the direction your bow is facing</p>
               <p class="how-line"><span class="key">Swipe down and hold</span> The cards fall faster while your finger stays on the screen</p>
-              <p class="how-line"><span class="key">Show card</span> Use the button at the top right to see the torifuda again</p>
+              <p class="how-line"><span class="key">Show card</span> Use the button at the top right to see the prompt card again</p>
               <p class="how-note">* On iPhone and iPad, pressing "Start" shows a prompt asking to use the motion sensor. Choose "Allow".</p>
             </div>
           </div>
@@ -228,7 +263,9 @@
               <li>You can curve your arrow while it is in flight. On a computer, it curves while you hold <span class="key">← →</span>; on a phone or tablet, it curves toward the side you tilt, more the further you tilt from where you shot. Choose "Off" under "Curve your arrows" to make arrows fly straight.</li>
               <li>Both sides can speed up the falling cards. Use it strategically — throw off the robot's timing, or speed things up while its arrow is in flight to make it miss. The robot does the same to you.</li>
               <li>At higher difficulty the robot gets stronger, and confusing kimariji cards that start with the same sounds are mixed in. In "Easy" mode, the first character of the kimariji is shown as a hint.</li>
-              <li>Only the cards you choose under "Kimariji" are used, both as the prompt and as the wrong cards. "1 syllable" cards have a kimariji of one syllable (mu, su, me, fu, sa, ho, se), "2 syllables" cards one of two syllables, and so on up to 6. "Tomofuda" are cards whose first two or more sounds are shared with another poem (such as the two poems beginning "asaborake").</li>
+              <li>Choose "Upper Verse → Torifuda" under "Prompt" to practice the way real karuta is played. The prompt shows the upper verse, and you shoot that poem's torifuda (the card with the lower verse) from the torifuda falling from above. The confusing cards are then torifuda that start with the same characters, and in "Easy" mode the first character of the torifuda is shown as a hint.</li>
+              <li>Only the cards you choose under "Cards to Play" are used, both as the prompt and as the wrong cards (with "Your weak cards", the wrong cards come from all 100 poems). You can choose by kimariji length, tomofuda, card range (10 poem numbers at a time) or Five-Color Hyakunin Isshu color. "1 syllable" cards have a kimariji of one syllable (mu, su, me, fu, sa, ho, se), "2 syllables" cards one of two syllables, and so on up to 6. "Tomofuda" are cards whose first two or more sounds are shared with another poem (such as the two poems beginning "asaborake").</li>
+              <li>Cards the robot takes are recorded as "weak cards" (cards that came up 3 or more times that you took less than half the time in the last 5). You can see them on the screen after the game, and choosing "Your weak cards" under "Cards to Play" lets you practice just those cards. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.) and is shared with Hyakunin Isshu Online Battle, the Competitive Karuta Game (with Penalty Cards), Kimariji Fireworks, Hyakunin Isshu Karuta Game and Hyakunin Isshu Karuta Quiz.</li>
             </ul>
           </details>
 
@@ -327,8 +364,9 @@
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
   <script src="js/list-rows_en.js?20261206-04"></script>
-  <script src="js/fuda-cards.js?20261208-04"></script>
-  <script src="js/kimariji-yumiya.js?20261209-02"></script>
+  <script src="js/fuda-cards.js?20261209-03"></script>
+  <script src="js/karuta-analysis.js?20261209-08"></script>
+  <script src="js/kimariji-yumiya.js?20261209-16"></script>
 </body>
 
 </html>

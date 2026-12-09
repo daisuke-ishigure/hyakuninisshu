@@ -2,7 +2,8 @@
    karuta-taisen.html・karuta-taisen_en.html（平面版のロボット対戦・オンライン対戦）と
    karuta-taisen-3d.html（3D版のロボット対戦）が、終了画面の「振り返り」ボタンから呼ぶ。
 
-   使い方：KarutaAnalysis.open({ lang: 'ja' | 'en', groups: [{ kind, title, nums }], difficulty })
+   使い方：KarutaAnalysis.open({ lang: 'ja' | 'en', groups: [{ kind, title, nums }], difficulty, weak })
+     weak：true なら最後に「あなたの苦手札」（これまでのロボット対戦の記録から。下の record／weakList）を続ける
      recommend：true ならリード文のあとに決まり字ゲーム（決まり字弓矢・決まり字花火）のおすすめを続ける（その言語の TEXT に recommend があるときだけ）
      difficulty：ロボット対戦の強さ 'easy'／'normal'／'hard'／'master'（見出しの横にバッジで出す。オンライン対戦では渡さない）
      kind：'took'（取った札）／'lost'（取られた札）／'left'（場に残った札）／'empty'（空札）。見出しの色と数え方に使う
@@ -14,7 +15,7 @@
 (() => {
   'use strict';
   const FILES = {
-    css: '/css/karuta-analysis.css?20261206-05',
+    css: '/css/karuta-analysis.css?20261209-04',
     // list.html・list_en.html が表の字に使っている書体（style.css の @import と、ページの Google Fonts）。
     // style.css を読み込んでいないページ（3D版）では、同じものをここで読み込む
     fonts: ['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap',
@@ -23,8 +24,8 @@
     rowsEn: '/js/list-rows_en.js?20261206-04',
     json: '/js/hyakunin.json?20261206-01',
     // 「一覧｜札」の切り替えの「札」（取り札。押すと裏返して上の句・下の句）。決まり字弓矢・決まり字花火と同じもの
-    fudaJs: '/js/fuda-cards.js?20261208-04',
-    fudaCss: '/css/fuda-cards.css?20261208-04',
+    fudaJs: '/js/fuda-cards.js?20261209-03',
+    fudaCss: '/css/fuda-cards.css?20261209-03',
   };
   const TEXT = {
     ja: {
@@ -35,6 +36,11 @@
       count: (n, kind) => `${n}${kind === 'empty' ? '首' : '枚'}`,
       th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
       mode: { easy: 'やさしい', normal: 'ふつう', hard: 'つよい', master: '鬼' }, modeLabel: 'ロボットの強さ：',
+      weakTitle: 'あなたの苦手札',
+      weakDesc: 'これまでのかるた対戦（ロボット対戦）・かるたゲーム・かるたクイズ・決まり字弓矢・決まり字花火の記録から、3回以上出て、最近5回のうち取れた（正解した）のが半分に満たない札を、取れなかった順に並べています。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。',
+      weakNote: (ok, n) => `最近${n}回で${ok}回取れた`,
+      weakNone: 'まだ苦手札はありません。同じ札が3回以上出ると、取れなかった札がここに出ます。',
+      weakClear: '苦手札の記録を消す', weakConfirm: 'これまでの苦手札の記録を消しますか？（元に戻せません）', weakCleared: '記録を消しました。',
     },
     en: {
       title: 'List of Cards in This Game', close: 'Close', loading: 'Loading…', none: 'None', error: 'Could not load the data. Please check your connection and try again.',
@@ -43,6 +49,11 @@
       count: (n, kind) => kind === 'empty' ? `${n} poem${n === 1 ? '' : 's'}` : `${n} card${n === 1 ? '' : 's'}`,
       th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
       mode: { easy: 'Easy', normal: 'Normal', hard: 'Hard', master: 'Oni' }, modeLabel: 'Robot level: ',
+      weakTitle: 'Your Weak Cards',
+      weakDesc: 'From your past robot karuta matches, Karuta Game, Karuta Quiz, Kimariji Yumiya and Kimariji Fireworks: cards that came up 3 or more times that you got less than half the time in the last 5, listed from the ones you missed most. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.).',
+      weakNote: (ok, n) => `Took ${ok} of last ${n}`,
+      weakNone: 'No weak cards yet. Cards you miss will appear here once they have come up 3 or more times.',
+      weakClear: 'Clear weak-card record', weakConfirm: 'Clear your weak-card record? This cannot be undone.', weakCleared: 'The record has been cleared.',
     },
   };
 
@@ -157,7 +168,64 @@
     return `<span class="karuta-mode" data-level="${level}" role="img" aria-label="${T.modeLabel}${T.mode[level]}"><span class="karuta-mode-icon">👾</span> ${T.mode[level]}</span>`;
   }
 
-  function open({ lang = 'ja', groups = [], difficulty = null, recommend = false } = {}) {
+  // ===== 苦手札の記録（ロボット対戦の結果。この端末のブラウザの localStorage だけに保存し、サーバーには送らない） =====
+  // 形：{ g: 記録した試合数, p: { 歌番号: { t: 取った回数, l: 取られた回数, r: 最近の結果（'o' 取った／'x' 取られた。新しいものが右、最大 WEAK_RECENT 字） } } }
+  // 苦手札：読まれて取り合った回数（t + l）が WEAK_MIN 回以上で、最近の結果のうち取れたのが半分に満たない札
+  // 記録するゲーム：karuta-taisen.html・karuta-taisen-pro.html のロボット対戦、決まり字弓矢（取った／ロボットに取られた）、決まり字花火（正解／不正解・落ちた）
+  const WEAK_KEY = 'karuta_weak_v1';
+  const WEAK_RECENT = 5, WEAK_MIN = 3;
+  function loadWeak() {
+    try { const d = JSON.parse(localStorage.getItem(WEAK_KEY)); if (d && d.p && typeof d.p === 'object') return d; } catch (e) { }
+    return { g: 0, p: {} };
+  }
+  // 試合が終わったときに呼ぶ。took：自分が取った札、lost：ロボットに取られた札（歌番号の配列）。場に残った札・空札は数えない
+  function record({ took = [], lost = [] } = {}) {
+    if (!took.length && !lost.length) return;
+    const d = loadWeak();
+    const add = (n, ok) => {
+      const k = String(n);
+      const s = d.p[k] || (d.p[k] = { t: 0, l: 0, r: '' });
+      if (ok) s.t++; else s.l++;
+      s.r = (String(s.r || '') + (ok ? 'o' : 'x')).slice(-WEAK_RECENT);
+    };
+    took.forEach(n => add(n, true));
+    lost.forEach(n => add(n, false));
+    d.g = (d.g || 0) + 1;
+    try { localStorage.setItem(WEAK_KEY, JSON.stringify(d)); } catch (e) { }
+  }
+  // 苦手札を、最近取れた割合の低い順（同じなら取られた回数の多い順、歌番号順）に返す
+  function weakList() {
+    const d = loadWeak();
+    return Object.keys(d.p).map(n => {
+      const s = d.p[n], r = String(s.r || '');
+      return { n, t: s.t || 0, l: s.l || 0, ok: [...r].filter(c => c === 'o').length, recent: r.length };
+    }).filter(x => x.t + x.l >= WEAK_MIN && x.recent > 0 && x.ok / x.recent < 0.5)
+      .sort((a, b) => a.ok / a.recent - b.ok / b.recent || b.l - a.l || a.n - b.n);
+  }
+  function clearWeak() { try { localStorage.removeItem(WEAK_KEY); } catch (e) { } }
+  function hasWeakRecord() { return Object.keys(loadWeak().p).length > 0; }
+  // 苦手札の欄の文言（karuta-taisen-pro-shared.js が自分の結果画面に同じ欄を作るときに使う）
+  function weakText(lang) {
+    const T = TEXT[lang] || TEXT.ja;
+    return { title: T.weakTitle, desc: T.weakDesc, note: T.weakNote, none: T.weakNone, clear: T.weakClear, confirm: T.weakConfirm, cleared: T.weakCleared };
+  }
+
+  // 振り返りの最後に続ける「あなたの苦手札」。一覧（表）と札の両方を作り、札には最近の成績を添える
+  function weakSectionHTML(T, lang, poems, build, Fuda) {
+    const list = weakList().filter(x => poems[x.n]);
+    const hasRecord = hasWeakRecord();
+    return `<section class="ka-group ka-weak" data-kind="weak">` +
+      `<div class="ka-group-title">${esc(T.weakTitle)}<span class="ka-count">${esc(T.count(list.length, 'weak'))}</span></div>` +
+      `<p class="ka-weak-desc">${esc(T.weakDesc)}</p>` +
+      (list.length
+        ? `<table data-fuda-view="list"><thead><tr><th scope="col">${esc(T.th[0])}</th><th scope="col">${esc(T.th[1])}</th></tr></thead><tbody>${list.map(x => build(poems[x.n])).join('')}</tbody></table>` +
+          `<div class="res-fuda-grid" data-fuda-view="fuda">${list.map(x => Fuda.cardHTML(poems[x.n], { lang, number: true, note: T.weakNote(x.ok, x.recent), noteClass: 'fuda-note-ng' })).join('')}</div>`
+        : `<p class="ka-none">${esc(T.weakNone)}</p>`) +
+      (hasRecord ? `<p class="ka-weak-clear-row"><button type="button" class="ka-weak-clear">${esc(T.weakClear)}</button></p>` : '') +
+      `</section>`;
+  }
+
+  function open({ lang = 'ja', groups = [], difficulty = null, recommend = false, weak = false } = {}) {
     const T = TEXT[lang] || TEXT.ja;
     loadCss();
     loadFonts();
@@ -192,11 +260,21 @@
           `<div class="ka-group-title">${esc(g.title)}<span class="ka-count">${esc(T.count(nums.length, g.kind))}</span></div>` +
           (nums.length
             ? `<table data-fuda-view="list"><thead><tr><th scope="col">${esc(T.th[0])}</th><th scope="col">${esc(T.th[1])}</th></tr></thead><tbody>${nums.map(n => build(poems[n])).join('')}</tbody></table>` +
-              `<div class="res-fuda-grid" data-fuda-view="fuda">${nums.map(n => Fuda.cardHTML(poems[n], { lang })).join('')}</div>`
+              `<div class="res-fuda-grid" data-fuda-view="fuda">${nums.map(n => Fuda.cardHTML(poems[n], { lang, number: true })).join('')}</div>`
             : `<p class="ka-none">${esc(T.none)}</p>`) +
           `</section>`;
-      }).join('');
+      }).join('') + (weak ? weakSectionHTML(T, lang, poems, build, Fuda) : '');
       Fuda.setup(body);
+      // 苦手札の記録を消す（確かめてから。消したら欄を「消しました」にする）
+      const clearBtn = body.querySelector('.ka-weak-clear');
+      if (clearBtn) clearBtn.addEventListener('click', () => {
+        if (!window.confirm(T.weakConfirm)) return;
+        clearWeak();
+        const sec = clearBtn.closest('.ka-weak');
+        sec.querySelectorAll('table, .res-fuda-grid, .ka-none, .ka-weak-clear-row').forEach(el => el.remove());
+        sec.querySelector('.ka-count').textContent = T.count(0, 'weak');
+        sec.insertAdjacentHTML('beforeend', `<p class="ka-none">${esc(T.weakCleared)}</p>`);
+      });
       // 解説ページはゲームの画面を残したまま、新しいタブで開く
       body.querySelectorAll('a[href]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
       // 和歌を押すと現代語訳を開閉（list.html と同じ。決まり字はいつも見せている）
@@ -214,5 +292,28 @@
     });
   }
 
-  window.KarutaAnalysis = { open, decorate, modeBadge };
+  // 結果画面に「あなたの苦手札」の欄を作る（かるたゲーム karuta.html・かるたクイズ kimariji.html と各英語版）。
+  // 見出し・説明・札・「苦手札の記録を消す」を el に入れる。札の並べ方は各ゲームの cards(歌番号の配列, 札を入れる要素, weakList の結果)。
+  // 見た目は css/karuta-analysis.css の .ka-weak-box（ページで読み込んでおく）
+  function weakBox(el, { lang = 'ja', cards } = {}) {
+    if (!el) return;
+    const T = TEXT[lang] || TEXT.ja;
+    const list = weakList();
+    el.classList.add('ka-weak-box');
+    el.innerHTML = `<p class="ka-weak-title">${esc(T.weakTitle)}<span class="ka-count">${esc(T.count(list.length, 'weak'))}</span></p>` +
+      `<p class="ka-weak-desc">${esc(T.weakDesc)}</p>` +
+      (list.length ? '<div class="ka-weak-cards"></div>' : `<p class="ka-none">${esc(T.weakNone)}</p>`) +
+      (hasWeakRecord() ? `<p class="ka-weak-clear-row"><button type="button" class="ka-weak-clear">${esc(T.weakClear)}</button></p>` : '');
+    if (list.length && cards) cards(list.map(x => Number(x.n)), el.querySelector('.ka-weak-cards'), list);
+    const btn = el.querySelector('.ka-weak-clear');
+    if (btn) btn.addEventListener('click', () => {
+      if (!window.confirm(T.weakConfirm)) return;
+      clearWeak();
+      el.querySelectorAll('.ka-weak-cards, .ka-none, .ka-weak-clear-row').forEach(x => x.remove());
+      el.querySelector('.ka-count').textContent = T.count(0, 'weak');
+      el.insertAdjacentHTML('beforeend', `<p class="ka-none">${esc(T.weakCleared)}</p>`);
+    });
+  }
+
+  window.KarutaAnalysis = { open, decorate, modeBadge, record, weakList, clearWeak, hasWeakRecord, weakText, weakBox };
 })();

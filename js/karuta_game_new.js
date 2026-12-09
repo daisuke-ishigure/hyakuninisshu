@@ -105,6 +105,14 @@
     box-sizing: border-box;
     font-family: 'Kaisei HarunoUmi', serif;
 }
+/* 結果の札（取れた札・間違えた札）の表の文字も karuta-taisen.html の札と同じ Yuji Syuku（裏の和歌は漢字を含むので今のまま）。
+   英語ページは style.css が p・span の字を Noto Sans に !important で変えるので、それより強い指定で !important にする */
+html[lang] body .karuta-missed-front p,
+html[lang] body .karuta-missed-front p span {
+    font-family: "Yuji Syuku", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif !important;
+    font-weight: 400 !important;
+    color: #16130f;
+}
 .karuta-missed-back {
     transform: rotateY(180deg);
     background: #f0e8cc;
@@ -136,6 +144,31 @@
     font-family: 'Noto Sans JP', sans-serif;
     line-height: 1.4; pointer-events: none;
 }
+
+/* ── 結果の札の表：左下に歌番号の正方形、右下に決まり字（karuta-taisen.html の振り返りの札＝css/fuda-cards.css の
+      .res-fuda-number／.res-fuda-kimariji と同じ位置・大きさ） ── */
+.karuta-missed-front.has-number { padding-bottom: 18px; }
+.karuta-missed-numbox {
+    position: absolute; left: 4px; bottom: 3px;
+    box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px;
+    writing-mode: horizontal-tb;
+    border: 1px solid #555;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 9px; font-weight: 700;
+    line-height: 1; letter-spacing: -0.03em;
+    color: #555; pointer-events: none;
+}
+.karuta-missed-numbox.num3 { font-size: 7.5px; letter-spacing: -0.06em; }
+.karuta-missed-kimariji {
+    position: absolute; right: 4px; bottom: 3px;
+    writing-mode: horizontal-tb;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 12px; font-weight: 700;
+    line-height: 1; letter-spacing: 0;
+    color: #c0392b; pointer-events: none;
+}
     `;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -152,6 +185,28 @@ const cardCountLabel    = document.querySelector('label[for="cardCountSelector"]
 const selectElement     = document.getElementById('cardCountSelector');
 const shareButton       = document.getElementById('share_button');
 const replayButton      = document.getElementById('replay_button');
+
+// --- あなたの苦手札（js/karuta-analysis.js の記録。かるた対戦・かるたクイズ・決まり字弓矢・決まり字花火と共通。このブラウザだけに残る） ---
+// 「苦手札を優先して出す」をチェックすると、場の札に苦手札を先に（最近取れた割合の低い順に）置き、足りない分はほかの札から選ぶ。
+const weakFirstBox   = document.getElementById('weakFirst');
+const weakFirstLabel = document.getElementById('weakFirstLabel');
+const weakFirstText  = document.getElementById('weakFirstText');
+function weakNums() {
+    const KA = window.KarutaAnalysis;
+    return KA && KA.weakList ? KA.weakList().map(x => String(x.n)) : [];
+}
+function weakFirstOn() { return !!(weakFirstBox && weakFirstBox.checked && !weakFirstBox.disabled); }
+// 苦手札の数を数え直して、チェックボックスの文を書き換える（0枚なら選べなくする）
+function refreshWeakFirst() {
+    if (!weakFirstBox || !weakFirstText) return;
+    const n = weakNums().length;
+    weakFirstText.textContent = n ? `あなたの苦手札を優先して出す（${n}枚）` : 'あなたの苦手札を優先して出す（まだありません）';
+    weakFirstBox.disabled = !n;
+    if (!n) weakFirstBox.checked = false;
+    if (weakFirstLabel) weakFirstLabel.classList.toggle('is-disabled', !n);
+}
+
+if (window.FudaFace) window.FudaFace.observe(container);   // 札の大きさが変わるたびに札の表を縮め直す
 
 // --- State variables ---
 let currentAudioInstance = null;
@@ -201,6 +256,7 @@ async function initialize() {
             });
         }
 
+        refreshWeakFirst();
         setupGame(defaultCardCount);
     } catch (error) {
         console.error(error);
@@ -239,8 +295,14 @@ function setupGame(count) {
         const card = document.createElement('div');
         card.classList.add('karuta_card');
         card.dataset.number = song.number;
-        card.innerHTML = `<p>${song.torihuda}</p>`;
-        card.addEventListener('click', () => cardClickHandler(song, card));
+        if (window.FudaFace) {
+            // 札の表は karuta-taisen.html のゲーム中の札と同じ（312:438・Yuji Syuku・6文字以上の行は平体と字送りの調整。js/fuda-face.js）
+            card.classList.add('ff-card');
+            card.innerHTML = window.FudaFace.html(song.torihuda, { number: song.number });   // 左下に歌番号の正方形（karuta-taisen.html の札と同じ）
+        } else {
+            card.innerHTML = `<p>${song.torihuda}</p>`;
+        }
+        card.addEventListener('click', (e) => cardClickHandler(song, card, e));
         container.appendChild(card);
 
         const audio = new Audio(`../sound/d_${String(song.number).padStart(3, '0')}.mp3?v=20260527`);
@@ -250,8 +312,10 @@ function setupGame(count) {
     });
 
     fitMojikan(container);
+    if (window.FudaFace) window.FudaFace.fit(container);   // 札の表を札の幅に縮める（大きさが変わったときは observe が直す）
 
-    if (window.innerWidth <= 600) {
+    // スマホの札の高さ（10:7）は、札の表を使うときは css/fuda-face.css が札の比率（312:438）で決める
+    if (window.innerWidth <= 600 && !window.FudaFace) {
         requestAnimationFrame(() => {
             const cards = container.querySelectorAll('.karuta_card');
             if (!cards.length) return;
@@ -264,6 +328,14 @@ function setupGame(count) {
 function getRandomSongs(data, count) {
     const keys    = Object.keys(data);
     const shuffled = fyShuffle(keys);
+    if (weakFirstOn()) {
+        // 苦手札を先に（weakList の順）、足りない分はほかの札。並べる順はまぜる
+        const rank = new Map(weakNums().map((n, i) => [n, i]));
+        const weak = shuffled.filter(k => rank.has(String(data[k].number)))
+            .sort((a, b) => rank.get(String(data[a].number)) - rank.get(String(data[b].number)));
+        const rest = shuffled.filter(k => !rank.has(String(data[k].number)));
+        return fyShuffle([...weak, ...rest].slice(0, count)).map(key => data[key]);
+    }
     return shuffled.slice(0, count).map(key => data[key]);
 }
 
@@ -368,7 +440,7 @@ function spawnSparkles(button) {
     });
 }
 
-function cardClickHandler(song, element) {
+function cardClickHandler(song, element, event) {
     if (!startTime || isProcessing) return;
 
     if (String(song.number) === String(currentSongNumber)) {
@@ -387,7 +459,9 @@ function cardClickHandler(song, element) {
 
         // Correct animation: pop → sparkles → fade out
         element.classList.add('correct-pop');
-        spawnSparkles(element);
+        // 取った札はタップ・スワイプの向きへ桜と一緒に飛ぶ（js/fuda-fly.js。kimariji.html と共通）
+        if (window.FudaFly) window.FudaFly.take(element, event, { removeClasses: ['correct-pop'] });
+        else spawnSparkles(element);
 
         if (currentAudioInstance) currentAudioInstance.pause();
 
@@ -476,6 +550,24 @@ function finishGame() {
             </p>`;
         showMissedCards(missedSongs, document.getElementById('karuta-missed-list'));
         showMissedCards(takenSongs,  document.getElementById('karuta-taken-list'));
+    }
+
+    // 苦手札の記録（js/karuta-analysis.js の record）：お手つきせずに取れた札は「取れた」、お手つきした札は「取れなかった」。
+    // 記録のあと、結果の下に「あなたの苦手札」（これまでの記録から）を出す
+    const KA = window.KarutaAnalysis;
+    if (KA && KA.record) {
+        KA.record({ took: takenSongs.map(s => Number(s.number)), lost: missedSongs.map(s => Number(s.number)) });
+        let weakSection = document.getElementById('karuta-weak-section');
+        if (!weakSection) {
+            weakSection = document.createElement('div');
+            weakSection.id = 'karuta-weak-section';
+            const after = document.getElementById('karuta-missed-section') || resultText;
+            after.parentNode.insertBefore(weakSection, after.nextSibling);
+        }
+        KA.weakBox(weakSection, {
+            lang: 'ja',
+            cards: (nums, list) => showMissedCards(nums.map(n => hyakuninMap[String(n)]).filter(Boolean).map(resultCardData), list),
+        });
     }
 
     const finishAudio = new Audio('../sound/finish.m4a?v=20260527');
@@ -569,16 +661,21 @@ function showMissedCards(songs, list) {
         // ── Front face ──
         const front    = document.createElement('div');  front.className = 'karuta-missed-front';
         const frontP   = document.createElement('p');    frontP.innerHTML = song.torihuda || '';
-        const frontNum = document.createElement('span'); frontNum.className = 'karuta-missed-number'; frontNum.textContent = numText;
-
-        if (song.kimariji) {
-            const badge = document.createElement('span');
-            badge.className   = 'karuta-missed-badge';
-            badge.textContent = song.kimariji;
-            front.appendChild(badge);
-        }
+        // 左下に歌番号の正方形、右下に決まり字（karuta-taisen.html の振り返りの札と同じ。css は上の .karuta-missed-numbox／.karuta-missed-kimariji）
+        front.classList.add('has-number');
         front.appendChild(frontP);
-        front.appendChild(frontNum);
+        if (numText) {
+            const numBox = document.createElement('span');
+            numBox.className = 'karuta-missed-numbox' + (numText.length > 2 ? ' num3' : '');
+            numBox.textContent = numText;
+            front.appendChild(numBox);
+        }
+        if (song.kimariji) {
+            const kima = document.createElement('span');
+            kima.className = 'karuta-missed-kimariji';
+            kima.textContent = song.kimariji;
+            front.appendChild(kima);
+        }
 
         // ── Back face ──
         const back     = document.createElement('div');  back.className = 'karuta-missed-back';
@@ -759,6 +856,7 @@ startButton.addEventListener('click', function onStartClick() {
         startButton.style.display       = 'none';
         cardCountSelector.style.display = 'none';
         cardCountLabel.style.display    = 'none';
+        if (weakFirstLabel) weakFirstLabel.style.display = 'none';
 
         // 3 秒カウントダウン後にゲーム開始
         const cdEl = document.createElement('div');
@@ -785,6 +883,10 @@ startButton.addEventListener('click', function onStartClick() {
         }, 1000);
     });
 });
+
+if (weakFirstBox) {
+    weakFirstBox.addEventListener('change', () => setupGame(parseInt(cardCountSelector.value, 10)));
+}
 
 cardCountSelector.addEventListener('change', () => {
     setupGame(parseInt(cardCountSelector.value, 10));

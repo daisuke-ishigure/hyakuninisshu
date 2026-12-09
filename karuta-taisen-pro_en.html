@@ -95,9 +95,9 @@
   <!-- 3D表示の札の文字（karuta-taisen-3d.html と同じ書体） -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="../css/karuta-taisen-pro-shared.css?20261208-01">
-  <link rel="stylesheet" href="/css/karuta-analysis.css?20261206-05" data-karuta-analysis="1">
-  <link rel="stylesheet" href="../css/fuda-cards.css?20261208-04" data-fuda-cards="1">
+  <link rel="stylesheet" href="../css/karuta-taisen-pro-shared.css?20261209-04">
+  <link rel="stylesheet" href="/css/karuta-analysis.css?20261209-04" data-karuta-analysis="1">
+  <link rel="stylesheet" href="../css/fuda-cards.css?20261209-03" data-fuda-cards="1">
   <style>
     #medetashi-overlay span {
       font-family: "Noto Serif JP", serif;
@@ -195,6 +195,17 @@
             </label>
             <label
               style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#555; cursor:pointer;">
+              <input type="checkbox" id="show_number_cb" style="width:15px;height:15px;cursor:pointer;" autocomplete="off" checked>
+              Show poem numbers
+            </label>
+            <!-- あなたの苦手札（js/karuta-analysis.js の記録）を場の札に先に置く。枚数と、苦手札が無いときに選べなくするのは js（refreshWeakFirst） -->
+            <label id="weak_first_label"
+              style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#555; cursor:pointer;">
+              <input type="checkbox" id="weak_first_cb" style="width:15px;height:15px;cursor:pointer;" autocomplete="off">
+              <span id="weak_first_text">Put your weak cards on the field first</span>
+            </label>
+            <label
+              style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#555; cursor:pointer;">
               <input type="checkbox" id="play_joka_cb" style="width:15px;height:15px;cursor:pointer;">
               Play intro song
             </label>
@@ -269,6 +280,7 @@
           <li>During the match, you have 5 seconds to rearrange your territory after receiving a sent card.
           </li>
           <li>You can choose the total number of cards (your territory + opponent's territory): 6, 12, 24, or 50.</li>
+          <li>Cards you fail to take in robot matches are recorded as "weak cards" (cards read 3 or more times that you took less than half the time in the last 5) and shown on the result screen. Check "Put your weak cards on the field first" to place them on the field before other cards. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.) and is shared with Hyakunin Isshu Online Battle, Kimariji Yumiya, Kimariji Fireworks, Hyakunin Isshu Karuta Game and Hyakunin Isshu Karuta Quiz.</li>
           <li>For a more immersive feel, the screen shakes when a card is taken or a false start is made. If the shaking makes you feel unwell, set "Screen shake when a card is taken" to "Off."</li>
           <li>When you take a card from your opponent's territory, you can't send a card if their territory already
             has as many cards as it started with. When the robot makes a false start, you can always send a card.</li>
@@ -595,12 +607,12 @@
       rankingLoadErrorHtml: msg => `<div style="color:#e74c3c;text-align:center;padding:16px;">Failed to load ${msg}<br><small style="color:#aaa;">Check the browser console (F12) for errors</small></div>`,
     };
   </script>
-  <script src="../js/karuta-analysis.js?20261208-04"></script>
+  <script src="../js/karuta-analysis.js?20261209-08"></script>
   <script src="../js/karuta-share.js?20261127-09"></script>
   <script src="../js/list-rows_en.js?20261206-04"></script>
-  <script src="../js/fuda-cards.js?20261208-04"></script>
-  <script src="../js/karuta-taisen-pro-shared.js?20261208-01"></script>
-  <script type="module" src="../js/karuta-taisen-pro-3d.js?20261123-04"></script>
+  <script src="../js/fuda-cards.js?20261209-03"></script>
+  <script src="../js/karuta-taisen-pro-shared.js?20261209-05"></script>
+  <script type="module" src="../js/karuta-taisen-pro-3d.js?20261209-02"></script>
   <script type="module" src="../js/karuta-taisen-pro-module.js?20261022-01"></script>
 </body>
 

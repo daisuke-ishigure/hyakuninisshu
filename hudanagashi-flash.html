@@ -30,6 +30,17 @@
   <meta name="description" content="瞬間表示される取り札を見て、決まり字を瞬時に出すトレーニングをするページ。五色百人一首の色ごとに表示したり、表示時間や枚数を自由に設定可能。">
   <link rel="stylesheet" href="../css/style.css?20261105-05">
   <link rel="stylesheet" href="../css/karuta.css?20260506">
+  <!-- 札の表：karuta-taisen.html のゲーム中の札と同じ 312:438・Yuji Syuku・左下の歌番号（js/fuda-face.js の FudaFace.render） -->
+  <link rel="stylesheet" href="../css/fuda-face.css?20261209-05">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
+  <script src="../js/fuda-face.js?20261209-09"></script>
+  <style>
+    /* 札流しの取り札のふちは karuta-taisen.html の札（2D）と同じ 3px の #007e5e の線。
+       札の表（css/fuda-face.css）の太い緑のふちは使わず、紙を札いっぱいに広げて、札そのものに 3px の線を付ける */
+    html body .karuta_card.ff-card { border: 3px solid #007e5e; box-sizing: border-box; }
+    html body .karuta_card.ff-card .ff-face { background: #fbf9f3; }
+    html body .karuta_card.ff-card .ff-paper { inset: 0; box-shadow: none; }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -719,7 +730,8 @@
       async function flashCard(poem) {
         const cardEl = document.getElementById('flash-card');
         const textEl = document.getElementById('flash-card-text');
-        textEl.innerHTML = poem.torihuda;
+        if (window.FudaFace) window.FudaFace.render(textEl, poem.torihuda, { number: poem.number, vcenter: true });   // karuta-taisen.html の札と同じ表（左下に歌番号）
+        else textEl.innerHTML = poem.torihuda;
         const fadeMs = Math.min(Math.round(displayMs * 0.15), 100);
 
         cardEl.style.transition = 'none';
