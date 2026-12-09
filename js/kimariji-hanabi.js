@@ -1049,15 +1049,15 @@ function renderShownCardsTable() {
 // ============================================================
 // 苦手札（js/karuta-analysis.js。このブラウザに保存。かるた対戦・決まり字弓矢と同じ記録）
 // ============================================================
-// ゲームが終わったときに1回だけ記録する：正解した札は「取れた」、まちがえた札・赤い線まで落ちた札は「取れなかった」。
-// 終わったときにまだ答えていなかった札は数えない
+// ゲームが終わったときに1回だけ記録する：一度もまちがえずに正解した札は「取れた」、まちがえた札（あとで正解しても）・赤い線まで落ちた札は「取れなかった」
+// （かるたゲーム・かるたクイズと同じ数え方）。終わったときにまだ答えていなかった札は数えない
 function recordWeak() {
   const KA = window.KarutaAnalysis;
   if (!KA || !KA.record || state.weakRecorded) return;
   state.weakRecorded = true;
   KA.record({
-    took: state.shownCards.filter(e => e.result === 'correct').map(e => e.poem.id),
-    lost: state.shownCards.filter(e => e.result !== 'correct' && (e.wrong || e.fell)).map(e => e.poem.id),
+    took: state.shownCards.filter(e => e.result === 'correct' && !e.wrong).map(e => e.poem.id),
+    lost: state.shownCards.filter(e => e.wrong || e.fell).map(e => e.poem.id),
   });
   updateFilterCounts();   // 「出題する札」の「あなたの苦手札」の数を新しい記録に合わせる
 }

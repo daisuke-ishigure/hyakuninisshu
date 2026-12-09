@@ -421,13 +421,17 @@
         const modeCfg = { 0: [6, 0], 1: [12, 0], 2: [24, 4], 3: [50, 10] };
         const [fieldCount, emptyCount] = modeCfg[cardMode] || modeCfg[3];
         const s = shuffle([...allKeys]);
+        let emptyPool = s;
         if (weakFirst) {   // 苦手札を先に（同じ組の中はシャッフルの順のまま）。記録は試合のたびに変わるので、ここで読み直す
           const weak = new Set(weakNums());
           const isWeak = k => weak.has(String(jsonData[k].number));
           s.sort((a, b) => isWeak(b) - isWeak(a));
+          // 場に置ききれなかった苦手札は空札にしない（空札は苦手札以外から選ぶ。苦手札が場の札より多いときは、残りの苦手札は今回は使わない）
+          emptyPool = s.filter(k => !isWeak(k));
         }
         fieldKeysForBoard = s.slice(0, fieldCount);
-        const emptyKeys = s.slice(fieldCount, fieldCount + emptyCount);
+        const fieldSetTmp = new Set(fieldKeysForBoard);
+        const emptyKeys = emptyPool.filter(k => !fieldSetTmp.has(k)).slice(0, emptyCount);
         keys = [...fieldKeysForBoard, ...emptyKeys];
         selectedSongs = [...fieldKeysForBoard];
       } else {
