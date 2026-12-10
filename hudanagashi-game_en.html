@@ -854,6 +854,9 @@
     ]
   }
   </script>
+  <!-- 札に歌番号を表示 あり／なし -->
+  <link rel="stylesheet" href="css/card-number.css?20261210-02">
+  <script src="js/card-number.js?20261210-01"></script>
 </head>
 
 <body>
@@ -909,6 +912,14 @@
             <button class="q-count-btn" data-count="20">20 Q</button>
             <button class="q-count-btn" data-count="50">50 Q</button>
             <button class="q-count-btn" data-count="100">100 Q</button>
+          </div>
+          <!-- 札の左下の歌番号を出すか（js/card-number.js。PC など広い画面は「あり」、スマホなど狭い画面は「なし」から始める） -->
+          <div class="card-number-setting">
+            <span class="card-number-label">Show poem numbers on cards:</span>
+            <span class="card-number-buttons" role="group" aria-label="Show poem numbers on cards">
+              <button type="button" class="card-number-btn selected" data-num="on">On</button>
+              <button type="button" class="card-number-btn" data-num="off">Off</button>
+            </span>
           </div>
           <div id="start-button"></div>
         </div>

@@ -193,6 +193,10 @@
       <span>札を払ったときの画面のゆれ</span>
       <span class="seg"><button type="button" data-shake="on" class="on">あり</button><button type="button" data-shake="off">なし</button></span>
     </div>
+    <div class="option">
+      <span id="num_label">札に歌番号を表示</span>
+      <span class="seg"><button type="button" data-num="on" class="on">あり</button><button type="button" data-num="off">なし</button></span>
+    </div>
   </div>
 
   <script>
@@ -210,6 +214,9 @@
       start.querySelector('.option span').textContent = 'Screen shake when swiping a card';
       start.querySelector('[data-shake="on"]').textContent = 'On';
       start.querySelector('[data-shake="off"]').textContent = 'Off';
+      document.getElementById('num_label').textContent = 'Show poem numbers on cards';
+      start.querySelector('[data-num="on"]').textContent = 'On';
+      start.querySelector('[data-num="off"]').textContent = 'Off';
     }
   </script>
   <script src="/js/karuta-analysis.js?20261209-08"></script>
@@ -217,7 +224,7 @@
   <script src="/js/karuta-hear.js?20261125-03"></script>
   <script src="/js/karuta-share.js?20261127-09"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.3.2/dist/pixi.min.js"></script>
-  <script type="module" src="/js/karuta-taisen-3d.js?20261209-07"></script>
+  <script type="module" src="/js/karuta-taisen-3d.js?20261210-01"></script>
 </body>
 
 </html>

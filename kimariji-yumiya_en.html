@@ -132,6 +132,9 @@
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
+  <!-- 札に歌番号を表示 あり／なし -->
+  <link rel="stylesheet" href="css/card-number.css?20261210-02">
+  <script src="js/card-number.js?20261210-01"></script>
 </head>
 
 <body>
@@ -234,6 +237,15 @@
             <div class="diff-row">
               <button type="button" class="mode-btn curve-btn selected" data-curve="on">On</button>
               <button type="button" class="mode-btn curve-btn" data-curve="off">Off</button>
+            </div>
+          </div>
+
+          <!-- 札の左下の歌番号を出すか（js/card-number.js。PC など広い画面は「あり」、スマホなど狭い画面は「なし」から始める） -->
+          <div class="diff-section">
+            <p class="diff-label">Show poem numbers on cards</p>
+            <div class="diff-row">
+              <button type="button" class="mode-btn card-number-btn selected" data-num="on">On</button>
+              <button type="button" class="mode-btn card-number-btn" data-num="off">Off</button>
             </div>
           </div>
 

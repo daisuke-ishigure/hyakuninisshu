@@ -7,8 +7,11 @@
     let showKaminoKu = false;
     let showKimariji = false;
     let showNumber = true;        // 札の左下に歌番号を出すか（設定画面の「歌番号を表示する」。結果画面の札にはいつも出す）
-    // ページを開いたときは毎回「表示する」から始める（ブラウザが前回のチェック状態を戻しても、チェックを入れ直す）
-    window.addEventListener('pageshow', () => { const cb = document.getElementById('show_number_cb'); if (cb) cb.checked = true; });
+    // ページを開いたときは毎回、広い画面（PC など）は「表示する」、狭い画面（スマホなど）は「表示しない」から始める（js/card-number.js の defaultOn。
+    // ブラウザが前回のチェック状態を戻しても、入れ直す）
+    const resetShowNumber = () => { const cb = document.getElementById('show_number_cb'); if (cb) cb.checked = !window.CardNumber || window.CardNumber.defaultOn; };
+    resetShowNumber();
+    window.addEventListener('pageshow', resetShowNumber);
     // 苦手札を優先して場に置くか（設定画面の「苦手札を優先して場に置く」。あなたの苦手札は js/karuta-analysis.js の weakList。
     // karuta-taisen.html・決まり字弓矢・決まり字花火と同じこのブラウザの記録）。場の札に苦手札を先に置き、足りない分はほかの札
     let weakFirst = false;

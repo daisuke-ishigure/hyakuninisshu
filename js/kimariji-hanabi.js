@@ -166,7 +166,7 @@ function setDifficulty(diff) {
 
 function setChoiceMode(mode) {
   state.choiceMode = mode;
-  document.querySelectorAll('.mode-btn').forEach(b => {
+  document.querySelectorAll('.mode-btn[data-mode]').forEach(b => {
     b.classList.toggle('selected', b.dataset.mode === mode);
   });
   // 見出しの下のひとこと（リード文）と遊び方の説明の1行も、選択肢の形式に合わせる（HTML の data-lead-kimariji／data-lead-kami）
@@ -197,7 +197,7 @@ async function init() {
     btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
   });
 
-  document.querySelectorAll('.mode-btn').forEach(btn => {
+  document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {   // 「札に歌番号を表示」のボタン（js/card-number.js）は除く
     btn.addEventListener('click', () => setChoiceMode(btn.dataset.mode));
   });
 

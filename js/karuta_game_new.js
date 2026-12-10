@@ -857,6 +857,8 @@ startButton.addEventListener('click', function onStartClick() {
         cardCountSelector.style.display = 'none';
         cardCountLabel.style.display    = 'none';
         if (weakFirstLabel) weakFirstLabel.style.display = 'none';
+        const numSetting = document.getElementById('cardNumberSetting');   // 札に歌番号を表示（js/card-number.js）
+        if (numSetting) numSetting.style.display = 'none';
 
         // 3 秒カウントダウン後にゲーム開始
         const cdEl = document.createElement('div');
@@ -893,6 +895,7 @@ cardCountSelector.addEventListener('change', () => {
 });
 
 replayButton.addEventListener('click', () => {
+    if (window.CardNumber) window.CardNumber.keep();   // 読み込み直しても「札に歌番号を表示」は選んだまま
     window.location.reload();
 });
 

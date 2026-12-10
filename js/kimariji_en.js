@@ -286,6 +286,13 @@ function createSelectionScreen() {
                     <span>Kimariji</span>
                 </div>
             </div>
+            <div class="quiz-controls">
+                <p style="font-weight:bold;">4) Poem numbers on cards</p>
+                <div class="card-number-setting" role="group" aria-label="Show poem numbers on cards">
+                    <button type="button" class="card-number-btn selected" data-num="on">On</button>
+                    <button type="button" class="card-number-btn" data-num="off">Off</button>
+                </div>
+            </div>
         </div>
         <div id="start-button_en"></div>
         <hr style=" border-top: 1px solid #e0e0e0;">
@@ -325,6 +332,7 @@ function createSelectionScreen() {
                 <p class="title-note">※ Titles are modeled after the life of Sugawara no Michizane.</p>
             </details>`;
 
+    if (window.CardNumber) window.CardNumber.refresh();   // 設定欄を作り直したので、「札に歌番号を表示」のボタンを今の設定に合わせる
     document.getElementById('start-button_en').addEventListener('click', () => {
         useKanaMode = document.getElementById('toggle2').checked;
         quizQuestionsLimit = parseInt(document.getElementById('quiz-limit-select').value, 10);

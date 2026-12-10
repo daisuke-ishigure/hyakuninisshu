@@ -179,11 +179,12 @@ const sfxMiss = () => { tone(0.25, 150, 90, 0.35); noise(0.12, 0.25, 300, 0.7); 
 // reserve：四角のために下をあける分（取り札の文字の下にはもともと 13 の余白があるので、四角の大きさ＋4 で足りる）
 const NUM_BOX = { sp: { size: 34, font: 22 }, pc: { size: 26, font: 15 }, gap: 5, color: '#555' };
 let numBoxPC = false;
-// ?num=0：歌番号を出さない（karuta-taisen.html の「札に歌番号を表示：なし」）
-const SHOW_NUM = PARAMS.get('num') !== '0';
+// 歌番号を出すか。埋め込み時は親ページ（karuta-taisen.html の「札に歌番号を表示」）が決め、「なし」なら ?num=0 が付く。
+// 単独で開いたときは開始画面で選ぶ（広い画面は「あり」、狭い画面は「なし」から始める）
+let showNum = EMBED ? PARAMS.get('num') !== '0' : window.matchMedia('(min-width: 768px)').matches;
 const numBox = () => NUM_BOX[numBoxPC ? 'pc' : 'sp'];
 function makeFaceTexture(torihuda, number, texW = faceTexW) {
-  if (!SHOW_NUM) number = '';
+  if (!showNum) number = '';
   const cw = 312, ch = 438;
   // 文字がぼやけないよう、画面に映る札の大きさのちょうど2倍の細かさで描く（faceTexW は fitCamera が決める）
   const K = texW / cw;
@@ -1340,6 +1341,13 @@ function setShake(on) {
 }
 document.querySelectorAll('[data-shake]').forEach(btn => btn.addEventListener('click', () => setShake(btn.dataset.shake === 'on')));
 try { setShake(localStorage.getItem('karuta3d_shake') !== 'off'); } catch (e) { setShake(true); }
+// 札に歌番号を表示 あり／なし（単独で開いたときの開始画面。札は始めるときに描くので、ここでは設定だけ変える）
+function setShowNum(on) {
+  showNum = on;
+  document.querySelectorAll('[data-num]').forEach(b => b.classList.toggle('on', (b.dataset.num === 'on') === on));
+}
+document.querySelectorAll('[data-num]').forEach(btn => btn.addEventListener('click', () => setShowNum(btn.dataset.num === 'on')));
+setShowNum(showNum);
 $('go').addEventListener('click', () => { initAudio(); startCountdown(); });
 // 出題札の振りなおし：暗記中なら何回でも、別の9枚を配りなおす
 $('reroll').addEventListener('click', () => { initAudio(); if (game.phase === 'memorize') newGame(); });

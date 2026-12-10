@@ -1,0 +1,88 @@
+/* 札に歌番号を表示 あり／なし（js/card-number.js）。karuta-taisen.html の同じ設定のボタンと同じ形 */
+.card-number-setting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0.8em 0;
+}
+
+.card-number-label {
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+
+.card-number-buttons {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.card-number-setting .card-number-btn {
+  padding: 5px 12px;
+  background: #ecf0f1;
+  border: 2px solid #bdc3c7;
+  border-radius: 8px;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.card-number-setting .card-number-btn.selected {
+  background: #B82343;
+  border-color: #B82343;
+  color: #fff;
+}
+
+/* かるたゲーム（karuta.html）：札数・はじめるボタンと同じ並び */
+#operatin_area .card-number-setting {
+  margin: 0 6px;
+}
+
+#operatin_area .card-number-label {
+  font-size: 14px;
+  font-weight: inherit;
+}
+
+/* 札数などのラベルと同じく、スマホでは小さく（css/karuta.css の #operatin_area label） */
+@media (max-width: 400px) {
+  #operatin_area .card-number-label {
+    font-size: 11px;
+  }
+}
+
+/* 英語版は1行に収まらないので、この設定だけで1行にして、スタートボタンを次の行の真ん中に置く */
+html[lang=en] #operatin_area .card-number-setting {
+  flex-basis: 100%;
+}
+
+/* かるたクイズ（kimariji.html）：①〜③と同じ並び（見出しは <p>） */
+.quiz-controls .card-number-setting {
+  margin: 0;
+}
+
+/* 4つを横1列に並べると枠に収まらないので、縦に積まない幅（761px 以上。css/kimariji.css）では2つずつ2段にする */
+@media (min-width: 761px) {
+  .quiz-controls-wrapper:has(.card-number-setting) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 16px 60px;
+  }
+
+  .quiz-controls .card-number-setting {
+    justify-content: flex-start;
+  }
+}
+
+/* 「なし」のとき：ゲーム中の札の歌番号を隠す（結果画面の札は別のクラスなので、いつも出る）
+   .ff-num：かるたゲーム・札流し・枕詞ゲーム（js/fuda-face.js）／.kf-num・.odai-num：決まり字弓矢／
+   .card-numbox：決まり字花火／.card-id：かるたクイズの問題の札 */
+html.no-card-num .ff-num,
+html.no-card-num .kf-num,
+html.no-card-num .odai-num,
+html.no-card-num .card-numbox,
+html.no-card-num .question-card .card-id {
+  display: none !important;
+}
