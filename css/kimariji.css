@@ -581,6 +581,11 @@ html[lang] body .question-card p {
   line-height: 1.8;
   white-space: nowrap;   /* 8文字の行を途中で折り返さない */
 }
+/* 「タップでスキップ」：字間を詰めて幅を縮め、8文字の行の最後の文字に重ならないようにする */
+html[lang] body .question-card .skip-hint {
+  letter-spacing: 0;
+  line-height: 1.2;
+}
 /* 等倍の画面では線の太さの端数が切り捨てられるので、四捨五入になるよう 0.5px 足す */
 @media (max-resolution: 1.49dppx) {
   html[lang] body .question-card {
@@ -596,6 +601,7 @@ html[lang] body .question-card p {
   html[lang] body .question-card {
     --choice-w: 126px;
     width: 170px;
+    width: clamp(130px, 70svh - 245px, 170px);   /* 縦の短い画面（高さ約590px以下）だけ、上端が画面から出ないよう少し小さくする。svh なのでアドレスバーの出入りでは変わらない */
     height: auto;
     aspect-ratio: 0.7;
     padding: 6px 4px;
