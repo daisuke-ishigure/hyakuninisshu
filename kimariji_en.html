@@ -17,7 +17,7 @@
   </script>
   <!-- Stylesheets -->
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/kimariji.css?20261209-01">
+  <link rel="stylesheet" href="../css/kimariji.css?20261210-02">
   <!-- 取り札の表：karuta.html のゲーム中の札と同じ（js/fuda-face.js の FudaFace.render） -->
   <link rel="stylesheet" href="../css/fuda-face.css?20261209-05">
   <link rel="stylesheet" href="../css/karuta-analysis.css?20261209-04" data-karuta-analysis="1">
@@ -168,17 +168,16 @@
     @media (max-width: 435px) { html[lang] body .kimariji-card p { font-size: 20px; } }
     @media (max-width: 360px) { html[lang] body .kimariji-card p { font-size: 14px; } }
     /* 出題札（上の句）の文字も大きく：字間（0.15em）を詰めた分だけ大きくする（いちばん長い8文字の行が札に収まる大きさ） */
-    html[lang] body .question-card p { font-size: 28px; letter-spacing: 0.02em; }
-    @media (max-width: 760px) { html[lang] body .question-card p { font-size: 25px; } }
-    @media (max-width: 550px) { html[lang] body .question-card p { font-size: 22px; } }
-    @media (max-width: 435px) { html[lang] body .question-card p { font-size: 20px; } }
+    @media (min-width: 551px) { html[lang] body .question-card p { font-size: 28px; letter-spacing: 0.02em; } }
+    @media (min-width: 551px) and (max-width: 760px) { html[lang] body .question-card p { font-size: 25px; } }
+    /* スマホ幅（550px 以下）の大きさと、フチの太さ・色は css/kimariji.css の「問題の札（上の句）」 */
   </style>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
   <!-- 札に歌番号を表示 あり／なし -->
   <link rel="stylesheet" href="css/card-number.css?20261210-02">
-  <script src="js/card-number.js?20261210-01"></script>
+  <script src="js/card-number.js?20261210-02"></script>
 </head>
 
 <body class="en">
@@ -244,8 +243,8 @@
 <script src="js/firebase-karuta.js?20261122-01"></script>
 <script src="js/karuta-analysis.js?20261209-08"></script>
 <script src="js/fuda-fly.js?20261209-01"></script>
-<script src="js/fuda-face.js?20261209-09"></script>
-<script src="js/kimariji_en.js?20261210-01"></script>
+<script src="js/fuda-face.js?20261210-01"></script>
+<script src="js/kimariji_en.js?20261210-02"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.3.2/dist/confetti.browser.min.js"></script>
 </body>
 

@@ -210,6 +210,14 @@ function refreshWeakFirst() {
     if (weakFirstLabel) weakFirstLabel.classList.toggle('is-disabled', !n);
 }
 
+// 「札に歌番号を表示」を切り替えたら、場の札を描き直す（「なし」は歌番号の分だけ文字が大きくなる。js/fuda-face.js）
+document.addEventListener('cardnumberchange', () => {
+    if (!window.FudaFace) return;
+    container.querySelectorAll('.karuta_card.ff-card').forEach(card => {
+        card.innerHTML = window.FudaFace.html(card.dataset.torihuda, { number: card.dataset.number });
+    });
+    window.FudaFace.fit(container);
+});
 if (window.FudaFace) window.FudaFace.observe(container);   // 札の大きさが変わるたびに札の表を縮め直す
 
 // --- State variables ---
@@ -302,6 +310,7 @@ function setupGame(count) {
         if (window.FudaFace) {
             // 札の表は karuta-taisen.html のゲーム中の札と同じ（312:438・Yuji Syuku・6文字以上の行は平体と字送りの調整。js/fuda-face.js）
             card.classList.add('ff-card');
+            card.dataset.torihuda = song.torihuda;
             card.innerHTML = window.FudaFace.html(song.torihuda, { number: song.number });   // 左下に歌番号の正方形（karuta-taisen.html の札と同じ）
         } else {
             card.innerHTML = `<p>${song.torihuda}</p>`;

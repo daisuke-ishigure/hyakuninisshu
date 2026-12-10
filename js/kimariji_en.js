@@ -425,6 +425,7 @@ function displayNextQuestion(selectedColor) {
 
     const choicesContainer = document.getElementById('choices-container');
     const borderColor = colorMap[selectedColor] || '#333';
+    if (colorMap[selectedColor]) document.getElementById('question-card-el').style.borderColor = borderColor;  // 問題の札も取り札と同じフチの色（日本語版と同じ）
     shuffledChoiceSongs.forEach(choiceSong => {
         const button = document.createElement('button');
         button.classList.add('kimariji-card');

@@ -95,7 +95,7 @@
 </script>
   <!-- スタイルシート -->
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/kimariji.css?20261209-01">
+  <link rel="stylesheet" href="../css/kimariji.css?20261210-02">
   <!-- 取り札の表：karuta.html のゲーム中の札と同じ（js/fuda-face.js の FudaFace.render） -->
   <link rel="stylesheet" href="../css/fuda-face.css?20261209-05">
   <link rel="stylesheet" href="../css/karuta-analysis.css?20261209-04" data-karuta-analysis="1">
@@ -333,18 +333,14 @@
         line-height: 1.6;
       }
     }
-    /* 問題の札の枠も取る札と同じにする（色別の問題では js が両方を色ごとの枠の色にする） */
-    .question-card {
-      border: 3px solid #007e5e;
-    }
+    /* 問題の札のフチ（太さ・色）と、スマホ幅での大きさは css/kimariji.css の「問題の札（上の句）」 */
     @media (max-width: 400px) {
-      .kimariji-card,
-      .question-card {
+      .kimariji-card {
         border: 2px solid #4e3052;
       }
     }
 
-    /* ── 問題の札（上の句）も取る札と同じ大きさにする ──
+    /* ── 問題の札（上の句）も取る札と同じ大きさにする（スマホ幅だけは取る札より大きくする。css/kimariji.css） ──
        幅は画面幅ごとに kimariji.css の .kimariji-card の幅と同じ値、高さは縦横比 0.7 で決める。
        （kimariji.css で取る札の幅を変えたら、ここもそろえる）
        上の句の文字は札の高さに比例させる。いちばん長い行（8文字：4・15・24番など）が収まる大きさ */
@@ -361,16 +357,6 @@
     }
     @media (max-width: 760px) {
       .question-card { width: 185px; }
-    }
-    @media (max-width: 550px) {
-      .question-card { width: 126px; }
-    }
-    @media (max-width: 435px) {
-      .question-card { width: 105px; }
-      .question-card p { line-height: 1.8; }
-    }
-    @media (max-width: 360px) {
-      .question-card { width: 90px; }
     }
     /* 取り札（選択肢の札）の文字は karuta-taisen.html のゲーム中の札と同じ Yuji Syuku（太さは1種類だけなので 400）。
        英語版でも style.css の Noto Sans 指定（html[lang=en]:not(…) p）に負けないよう、html[lang] を付けて詳細度を上げ !important */
@@ -398,7 +384,7 @@
   <!-- End Cloudflare Web Analytics -->
   <!-- 札に歌番号を表示 あり／なし -->
   <link rel="stylesheet" href="css/card-number.css?20261210-02">
-  <script src="js/card-number.js?20261210-01"></script>
+  <script src="js/card-number.js?20261210-02"></script>
 </head>
 
 <body>
@@ -463,7 +449,7 @@
 <script src="js/firebase-karuta.js?20261122-01"></script>
 <script src="js/karuta-analysis.js?20261209-08"></script>
 <script src="js/fuda-fly.js?20261209-01"></script>
-<script src="js/fuda-face.js?20261209-09"></script>
+<script src="js/fuda-face.js?20261210-01"></script>
 <script src="js/kimariji.js?20261210-01"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.3.2/dist/confetti.browser.min.js"></script>
 </body>

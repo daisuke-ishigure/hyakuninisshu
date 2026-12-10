@@ -7,6 +7,7 @@
      6文字以上の行（「いてつるかな」「からくれなゐに」など）は平体（縦に 0.86 倍）をかけて字送りを詰め、
      1文字目の上端と最後の文字の下端を5文字の行とそろえる。
      歌番号の正方形は number を渡したときだけ左下に出す（文字の位置は出さないときも同じ）。
+     ただし、ゲームの設定「札に歌番号を表示」（js/card-number.js）が「なし」のときは、正方形を出さず、その分だけ文字を大きくする。
 
    使い方：
      FudaFace.html(torihuda, { number })  … 札の表の HTML（.ff-face）。torihuda は「わかころも<br>てはつゆに<br>ぬれつつ」の形
@@ -34,7 +35,8 @@
 
   function html(torihuda, { number = null, center = false, vcenter = false } = {}) {
     const nb = NUM[window.innerWidth >= 768 ? 'pc' : 'sp'];
-    const cell = (H - M * 2 - 26 - (nb.size + 4)) / 5, fs = cell * 0.9;
+    const numOff = !!window.CardNumber && !window.CardNumber.on();   // 設定で「なし」：歌番号の場所を空けず、文字を大きくする
+    const cell = (H - M * 2 - 26 - (numOff ? 0 : nb.size + 4)) / 5, fs = cell * 0.9;
     const colW = (W - M * 2 - 16) / 3;
     let chars = '';
     // center：1行だけを札の左右・天地の真ん中に置く（枕詞ゲーム makurakotoba-game.html の「あしひきの」など）
@@ -55,7 +57,7 @@
       });
     });
     let box = '';
-    if (number != null && number !== '') {
+    if (number != null && number !== '' && !numOff) {
       const num = String(number);
       const numFont = num.length > 2 ? nb.font * 0.74 : nb.font;
       // 3D版は枠の線（PC 1.8・スマホ 2.2）を四角の辺の上に描く（半分外・半分内）ので、線の太さの半分だけ外へ広げる

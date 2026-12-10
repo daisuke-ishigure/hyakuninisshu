@@ -1427,7 +1427,8 @@ function fudaLines(html) {
 function cardFaceHtml(poem) {
   const { w: cw, h: ch, m } = FACE;
   const nb = FACE_NUM[window.innerWidth >= 768 ? 'pc' : 'sp'];
-  const cell = (ch - m * 2 - 26 - (nb.size + 4)) / 5, fs = cell * 0.9;
+  const numOff = !!window.CardNumber && !window.CardNumber.on();   // 「札に歌番号を表示：なし」：歌番号の場所を空けず、文字を大きくする
+  const cell = (ch - m * 2 - 26 - (numOff ? 0 : nb.size + 4)) / 5, fs = cell * 0.9;
   const colW = (cw - m * 2 - 16) / 3;
   let chars = '';
   fudaLines(poem.shimo_no_ku).forEach((line, li) => {
@@ -1444,7 +1445,7 @@ function cardFaceHtml(poem) {
   // 歌番号（3けたの 100 は正方形に収まるよう字を縮める）
   const num = String(poem.id);
   const numFont = num.length > 2 ? nb.font * 0.74 : nb.font;
-  const box = '<span class="card-numbox" style="left:' + (m + FACE_NUM.gap) + 'px;top:' + (ch - m - FACE_NUM.gap - nb.size) + 'px;width:' + nb.size
+  const box = numOff ? '' : '<span class="card-numbox" style="left:' + (m + FACE_NUM.gap) + 'px;top:' + (ch - m - FACE_NUM.gap - nb.size) + 'px;width:' + nb.size
     + 'px;height:' + nb.size + 'px;font-size:' + numFont.toFixed(1) + 'px">' + num + '</span>';
   return '<div class="card-face" style="transform:scale(' + (CARD_W / cw).toFixed(4) + ')"><div class="card-paper"></div>' + chars + box + '</div>';
 }

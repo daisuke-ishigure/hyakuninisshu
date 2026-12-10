@@ -564,4 +564,61 @@ body.en .kimariji-card p,
 body.en .missed-card-front p,
 body.en .missed-card-back__uta {
   font-family: "Noto Sans JP", sans-serif;
-}/*# sourceMappingURL=kimariji.css.map */
+}
+
+/* ── 問題の札（上の句）：日本語版・英語版共通 ──
+   フチ：太さ・色とも取り札と同じ。取り札のフチは札の幅の 15/312（js/fuda-face.js）なので、取り札の幅から計算する。
+         --choice-w は .kimariji-card の幅（上の各画面幅の値）。取り札の幅を変えたら、ここもそろえる。
+         色別の問題では js が色ごとのフチの色にする
+   大きさ：スマホ幅（550px 以下）だけ、取り札より大きく表示して読みやすくする。文字は札の高さに比例（8文字の行が収まる大きさ） */
+html[lang] body .question-card {
+  --choice-w: 205px;
+  box-sizing: border-box;
+  border: calc(var(--choice-w) * 15 / 312) solid #2e6a4c;
+  padding: 4px;   /* フチを太くした分、内側の余白を詰めて文字の大きさを保つ */
+}
+html[lang] body .question-card p {
+  line-height: 1.8;
+  white-space: nowrap;   /* 8文字の行を途中で折り返さない */
+}
+/* 等倍の画面では線の太さの端数が切り捨てられるので、四捨五入になるよう 0.5px 足す */
+@media (max-resolution: 1.49dppx) {
+  html[lang] body .question-card {
+    border-width: calc(var(--choice-w) * 15 / 312 + 0.5px);
+  }
+}
+@media (max-width: 760px) {
+  html[lang] body .question-card {
+    --choice-w: 185px;
+  }
+}
+@media (max-width: 550px) {
+  html[lang] body .question-card {
+    --choice-w: 126px;
+    width: 170px;
+    height: auto;
+    aspect-ratio: 0.7;
+    padding: 6px 4px;
+    container-type: size;
+  }
+  html[lang] body .question-card p {
+    font-size: 11.5cqh;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  html[lang] body .question-card .card-id {
+    font-size: 9px;
+    padding: 1px 3px;
+  }
+}
+@media (max-width: 435px) {
+  html[lang] body .question-card {
+    --choice-w: 105px;
+  }
+}
+@media (max-width: 360px) {
+  html[lang] body .question-card {
+    --choice-w: 90px;
+  }
+}
+/*# sourceMappingURL=kimariji.css.map */

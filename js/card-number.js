@@ -12,7 +12,9 @@
      karuta-taisen.html・_en は css を読み込まず、CardNumber.on() を見て札と3D版（?num=0）に反映する。
      karuta-taisen-pro.html・_en はチェックボックスの初期値に CardNumber.defaultOn だけを使う（js/karuta-taisen-pro-shared.js）。
 
-   CardNumber.on()       … いま「あり」か
+   「なし」のときは、歌番号の場所の分だけ札の文字を大きくする（js/fuda-face.js・js/kimariji-hanabi.js・js/kimariji-yumiya.js。3D版も同じ）。
+
+   CardNumber.on()       … いま「あり」か（切り替えると document に cardnumberchange イベントが出る）
    CardNumber.refresh()  … ボタンの選択の見た目を今の設定に合わせる（設定欄を js で作り直したあとに呼ぶ）
    CardNumber.keep()     … ページを読み込み直す「もう一度」の直前に呼ぶと、次の1回だけ今の設定を引きつぐ */
 (() => {
@@ -39,6 +41,7 @@
     if (!btn) return;
     on = btn.dataset.num === 'on';
     refresh();
+    document.dispatchEvent(new Event('cardnumberchange'));   // すでに出ている札を描き直すゲーム（かるたゲーム）用
   });
 
   refresh();
