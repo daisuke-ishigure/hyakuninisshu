@@ -151,7 +151,10 @@
   cursor: pointer;
 }
 .um-btn.main { background: #b82343; border-color: #b82343; color: #fff; }
-.um-btn.win { background: #d99a00; border-color: #d99a00; color: #fff; animation: um-blink 1s ease-in-out infinite; }
+.um-btn.win { background: #d0121b; border-color: #d0121b; color: #fff; animation: um-flip 1.2s step-end infinite; }
+/* 「上がる」：赤地に白文字と、白地に赤文字を交互に切り替えて目立たせる */
+@keyframes um-flip { 50% { background: #fff; color: #d0121b; } }
+@media (prefers-reduced-motion: reduce) { .um-btn.win { animation: none; } }
 @media (max-width: 700px) {
   #um-bar { flex-wrap: wrap; gap: 4px 6px; min-height: 92px; align-content: flex-end; }
   #um-say { order: 1; flex: 1 0 100%; min-height: 44px; font-size: 13px; display: flex; align-items: center; justify-content: center; text-align: center; }

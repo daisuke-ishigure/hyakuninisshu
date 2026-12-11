@@ -348,13 +348,13 @@ function handOrder() {
   old.sort((a, b) => (a & 1) - (b & 1) || catRank(a) - catRank(b) || (kana(a) < kana(b) ? -1 : 1));
   return { old, neu: h.filter(id => fresh.includes(id)) };
 }
-let view = { w: 1, h: 1, tile: 60, rows: 1, handTop: 0, pad: 10, main: null };
+let view = { w: 1, h: 1, tile: 60, rows: 1, per: 6, hx: 0, handTop: 0, pad: 10, main: null };
 function handSpots() {
-  const { old, neu } = handOrder(), all = [...old, ...neu], { w, h, tile, rows, pad } = view, th = tile * TH, out = new Map();
-  const per = rows === 1 ? all.length : Math.ceil(Math.max(round.handSize + 1, all.length) / 2);
+  const { old, neu } = handOrder(), all = [...old, ...neu], { hx, h, tile, rows, pad } = view, th = tile * TH, out = new Map();
+  const per = rows === 1 ? all.length : Math.max(view.per, Math.ceil(all.length / rows));
   all.forEach((id, i) => {
     const row = Math.floor(i / per), gap = rows === 1 && old.length ? tile * .22 * (neu.includes(id) ? .5 : neu.length ? -.5 : 0) : 0;
-    const x = w / 2 + (i % per - (per - 1) / 2) * (tile + 3) + gap;
+    const x = hx + (i % per - (per - 1) / 2) * (tile + 3) + gap;
     const y = h - pad - th / 2 - (rows - 1 - row) * (th + 6);
     out.set(id, { p: new THREE.Vector3(x, -(y - (sel === id ? tile * .16 : 0)), sel === id ? 60 : 0), q: quat(X, -.12), s: tile });
   });
@@ -487,26 +487,43 @@ function resize() {
   if (!renderer || w < 2 || h < 2) return;
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(w, h, false);
-  const hs = round ? round.handSize : R.HAND;
-  let rows = 1, tile = Math.min(98, (w - 24) / (hs + 1.35) - 3, h * .17);
-  if (tile < 62 && h > w) { rows = 2; tile = Math.min(86, (w - 16) / Math.ceil((hs + 1) / 2) - 3, h * .115); }   // 縦長のスマホは2段にして、字を読みやすく
+  const hs = round ? round.handSize : R.HAND, n = hs + 1;
   // スタンプ欄：横長の画面は卓の左の空き、縦長の画面は手牌のすぐ上に1行
-  const side = w / h > 1.3, aim = $('um-stamps'); aim.classList.toggle('side', side);
-  // 「あなたの手牌」の見出し：手牌の列と同じ幅で、すぐ上に置く。低い画面では高さが足りないので、手牌の左に置く
-  const name = $('um-hand-name'), low = side && h <= 480, per = rows === 1 ? hs + 1 : Math.ceil((hs + 1) / 2), rowW = per * (tile + 3) + (rows === 1 ? tile * .22 : 0);
+  const side = w / h > 1.3, phone = !side && w < 600, aim = $('um-stamps'); aim.classList.toggle('side', side);
+  const name = $('um-hand-name'), low = side && h <= 480, river = $('um-river');
   name.innerHTML = ruby(T.yourHand); name.classList.toggle('low', low);
-  const pad = 10, bare = rows * (tile * TH + 6) + pad + tile * .18, tiles = bare + (low ? 0 : name.offsetHeight), handH = tiles + (side ? 0 : aim.offsetHeight + 5), bar = $('um-bar').offsetHeight + 4, top = $('um-top').offsetHeight + 4;
+  const pad = 10, bar = $('um-bar').offsetHeight + 4, top = $('um-top').offsetHeight + 4;
+  let rows = 1, per = n, tile, rc, rw, hx = w / 2;
+  if (phone) {
+    // スマホの縦画面：下を左右に分けて、左に手牌、右に捨て牌（見比べやすいように）。
+    // 手牌の列の数 c と捨て牌の列の数 k を、牌が同じ大きさで、いちばん大きくなるように選ぶ（卓は高さの2割は残す）
+    const free = h - top - bar - aim.offsetHeight - 5 - name.offsetHeight - pad - Math.max(110, h * .2);
+    let best = -1;
+    for (const c of [2, 3]) for (const k of [2, 3]) {
+      const r = Math.ceil(n / c), t = Math.min(110, (free - 6 * r) / (r * TH + .18), (w - 24 - 7 * k - 3 * c) / (c + k));
+      if (t + (k - 2) * 4 > best) { best = t + (k - 2) * 4; tile = t; per = c; rows = r; rc = k; }
+    }
+    rw = Math.floor(rc * (tile + 4) + (rc - 1) * 3 + 14); hx = (w - rw) / 2 + 2;
+  } else {
+    tile = Math.min(98, (w - 24) / (n + .35) - 3, h * .17);
+    if (tile < 62 && h > w) { rows = 2; per = Math.ceil(n / 2); tile = Math.min(86, (w - 16) / per - 3, h * .115); }   // 縦長の画面は2段にして、字を読みやすく
+    // 右の捨て牌の一覧の分だけ、卓を左に寄せる
+    rw = Math.round(!side ? Math.min(200, Math.max(100, w * .29)) : w > 1000 ? 218 : Math.max(112, w * .17)); rc = rw > 160 ? 3 : 2;
+  }
+  // 「あなたの手牌」の見出し：手牌の列と同じ幅で、すぐ上に置く。低い画面では高さが足りないので、手牌の左に置く
+  const rowW = per * (tile + 3) + (rows === 1 ? tile * .22 : 0);
+  const bare = rows * (tile * TH + 6) + pad + tile * .18, tiles = bare + (low ? 0 : name.offsetHeight), handH = tiles + (side ? 0 : aim.offsetHeight + 5);
   $('um-bar').style.bottom = `${handH}px`;
   aim.style.bottom = `${side ? handH + bar + 6 : tiles}px`;
-  name.style.width = low ? '' : `${rowW}px`; name.style.left = low ? '8px' : `${(w - rowW) / 2}px`; name.style.right = low ? `${(w + rowW) / 2 + 8}px` : '';
+  name.style.width = low ? '' : `${rowW}px`; name.style.left = low ? '8px' : `${hx - rowW / 2}px`; name.style.right = low ? `${(w + rowW) / 2 + 8}px` : '';
   name.style.bottom = `${low ? pad + tile * TH / 2 : bare}px`;
   $('um-poem').style.bottom = `${side && h > 780 ? handH : pad}px`;   // スマホや低い画面では手牌に重ねて、そろった上下の牌を隠さない
-  // 右の捨て牌の一覧の分だけ、卓を左に寄せる
-  const rw = Math.round(!side ? Math.min(200, Math.max(100, w * .29)) : w > 1000 ? 218 : Math.max(112, w * .17)), river = $('um-river');
-  $('um-river-list').style.gridTemplateColumns = `repeat(${rw > 160 ? 3 : 2}, minmax(0, 1fr))`;
-  river.style.width = `${rw}px`; river.style.top = `${top}px`; river.style.bottom = `${handH + bar}px`;
+  $('um-river-list').style.gridTemplateColumns = `repeat(${rc}, minmax(0, 1fr))`;
+  river.classList.toggle('phone', phone);
+  // スマホの縦画面は右下（見出しを手牌の見出しとそろえる）、ほかは卓の右
+  river.style.width = `${rw}px`; river.style.top = `${phone ? h - tiles : top}px`; river.style.bottom = `${phone ? 2 : handH + bar}px`;
   $('um-poem').style.left = side ? `${(w - rw) / 2}px` : '';
-  view = { w, h, tile, rows, pad, handTop: h - bare, main: { x: 0, y: handH + bar, w: w - rw, h: Math.max(60, h - handH - bar - top) } };
+  view = { w, h, tile, rows, per, hx, pad, handTop: h - bare, main: { x: 0, y: handH + bar, w: phone ? w : w - rw, h: Math.max(60, h - handH - bar - top) } };
   hcam.left = 0; hcam.right = w; hcam.top = 0; hcam.bottom = -h; hcam.updateProjectionMatrix();
   fitCamera(view.main);
   if (round) layoutHand(0);
@@ -615,7 +632,7 @@ const say = msg => { $('um-say').innerHTML = msg ? `<span>${ruby(msg)}</span>` :
 const chip = (c, n) => `<span class="um-chip ${c}${n ? ' on' : ''}" style="--c:${CAT_COLOR[c]}"><u>${T.short[c]}</u>${n > 1 ? `<b>${n}</b>` : ''}</span>`;
 function plates() {
   showRiver();
-  requestAnimationFrame(() => { $('um-river').style.top = `${$('um-top').offsetHeight + 4}px`; });   // 「あと1種類」で上の表示が高くなっても重ならないように
+  requestAnimationFrame(() => { const r = $('um-river'); if (!r.classList.contains('phone')) r.style.top = `${$('um-top').offsetHeight + 4}px`; });   // 「あと1種類」で上の表示が高くなっても重ならないように
   round.players.forEach((p, i) => {
     const s = round.score(i), el = $(`um-plate-${i}`);
     el.classList.toggle('turn', round.turn === i && round.phase !== 'over');
