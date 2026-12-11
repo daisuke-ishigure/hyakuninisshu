@@ -2,7 +2,7 @@
    かるたゲーム（js/karuta_game_new.js・js/karuta_game_en_new.js）と札流し（hudanagashi-*.html）が使う。見た目は css/fuda-face.css（.ff-*）。
    決まり字花火（js/kimariji-hanabi.js の cardFaceHtml）・決まり字弓矢（js/kimariji-yumiya.js の fudaFaceHtml）も同じ計算。
 
-   312×438 の札の上に、緑のふち（15）・紙・3行の文字（右の行から。Yuji Syuku）を置き、札の幅に縮めて見せる。
+   312×438 の札の上に、緑のふち（15）・紙・3行の文字（右の行から。Kaisei HarunoUmi）を置き、札の幅に縮めて見せる。
      文字：1マス cell ＝（438 − ふち×2 − 26 − 歌番号の分）÷ 5、字の大きさ fs ＝ cell × 0.9。5文字の行は1マスずつ。
      6文字以上の行（「いてつるかな」「からくれなゐに」など）は平体（縦に 0.86 倍）をかけて字送りを詰め、
      1文字目の上端と最後の文字の下端を5文字の行とそろえる。
@@ -47,9 +47,9 @@
       const flat = n > 5 ? 0.86 : 1;
       const pitch = n > 5 ? (cell * 4 + fs * (1 - flat)) / (n - 1) : cell;
       // 1文字目の中心。center のときは行の上下の真ん中を札の天地の真ん中にそろえる
-      // （Yuji Syuku の字形は字の枠より少し上に描かれるので、見た目で真ん中になるよう 4.5（札の高さの約1%）下げる）
+      // （Kaisei HarunoUmi の字形は字の枠より少し上に描かれるので、見た目で真ん中になるよう 4.5（札の高さの約1%）下げる）
       // vcenter：3行の取り札の文字を、5文字の行が札の天地の真ん中に来るよう下げる（歌番号の正方形はそのまま。札流し）
-      const vShift = vcenter ? (H - cell * 5) / 2 - (M + 13) + 2 : 0;   // + 2：Yuji Syuku の字形が少し上に描かれる分（実測で調整）
+      const vShift = vcenter ? (H - cell * 5) / 2 - (M + 13) + 2 : 0;   // + 2：Kaisei HarunoUmi の字形が少し上に描かれる分（実測で調整）
       const y0 = center ? H / 2 - pitch * (n - 1) / 2 + 4.5 : M + 13 + cell * 0.5 - fs * (1 - flat) / 2 + vShift;
       list.forEach((chr, ci) => {
         chars += '<span class="ff-ch" style="left:' + x.toFixed(1) + 'px;top:' + (y0 + pitch * ci).toFixed(1) + 'px;font-size:' + fs.toFixed(1)

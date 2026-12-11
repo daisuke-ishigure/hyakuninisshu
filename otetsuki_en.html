@@ -81,10 +81,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
-  <link rel="stylesheet" href="css/karuta.css">
+  <link rel="stylesheet" href="css/karuta.css?20261211-31">
   <style>
     .red {
       color: #c0392b;
@@ -457,10 +457,16 @@
       }
     }
 
+    /* 英語ページは css/style.css が p・span の字を Noto Sans に !important で変えるので、それより強い指定で !important にする */
+    html[lang] body .ot-card p,
+    html[lang] body .ot-card p > span {
+      font-family: "Kaisei HarunoUmi", serif !important;
+    }
+
     .ot-card p {
       margin: 0;
-      font-family: "Noto Serif JP", serif;
-      font-weight: 700;
+      font-family: "Kaisei HarunoUmi", serif;
+      font-weight: 500;
       font-size: 22px;
       letter-spacing: 0.06em;
       line-height: 1.1;
@@ -881,7 +887,7 @@
 
     // ─── 初期化 ───────────────────────────────────────────────
     async function init() {
-      const res = await fetch('js/kimariji.json?20261206-01');
+      const res = await fetch('js/kimariji.json?20261212-02');
       poems = await res.json();
       myField = poems.slice(0, 3);
       enemyField = poems.slice(5, 8);

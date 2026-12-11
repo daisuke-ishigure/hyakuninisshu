@@ -53,7 +53,7 @@ function stripRuby(text) {
     return div.innerHTML;
 }
 
-fetch('../js/kimariji.json?20261206-01')
+fetch('../js/kimariji.json?20261212-02')
     .then(res => res.json())
     .then(data => {
         allSongs = data;

@@ -109,11 +109,11 @@
     box-sizing: border-box;
     font-family: 'Kaisei HarunoUmi', serif;
 }
-/* 結果の札（取れた札・間違えた札）の表の文字も karuta-taisen.html の札と同じ Yuji Syuku（裏の和歌は漢字を含むので今のまま）。
+/* 結果の札（取れた札・間違えた札）の表の文字も karuta-taisen.html の札と同じ Kaisei HarunoUmi（裏の和歌は漢字を含むので今のまま）。
    英語ページは style.css が p・span の字を Noto Sans に !important で変えるので、それより強い指定で !important にする */
 html[lang] body .karuta-missed-front p,
 html[lang] body .karuta-missed-front p span {
-    font-family: "Yuji Syuku", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif !important;
+    font-family: "Kaisei HarunoUmi", serif !important;
     font-weight: 400 !important;
     color: #16130f;
 }
@@ -180,7 +180,7 @@ html[lang] body .karuta-missed-front p span {
 // --- DOM references ---
 const gameHeader        = document.getElementById('game_header');
 const jsonAddress       = "../js/karuta.json?20240620";
-const hyakuninAddress   = "../js/hyakunin.json?20261206-01";
+const hyakuninAddress   = "../js/hyakunin.json?20261212-01";
 const container         = document.getElementById('karuta_container');
 const startButton       = document.getElementById('start_button_en');
 const resultText        = document.getElementById('result_text');
@@ -308,7 +308,7 @@ function setupGame(count) {
         card.classList.add('karuta_card');
         card.dataset.number = song.number;
         if (window.FudaFace) {
-            // 札の表は karuta-taisen.html のゲーム中の札と同じ（312:438・Yuji Syuku・6文字以上の行は平体と字送りの調整。js/fuda-face.js）
+            // 札の表は karuta-taisen.html のゲーム中の札と同じ（312:438・Kaisei HarunoUmi・6文字以上の行は平体と字送りの調整。js/fuda-face.js）
             card.classList.add('ff-card');
             card.dataset.torihuda = song.torihuda;
             card.innerHTML = window.FudaFace.html(song.torihuda, { number: song.number });   // 左下に歌番号の正方形（karuta-taisen.html の札と同じ）

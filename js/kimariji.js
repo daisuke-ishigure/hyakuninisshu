@@ -21,11 +21,11 @@
 }
 
 /* ── 結果の札（間違えた札・あなたの苦手札）：karuta.html の結果の札と同じ ──
-   表の文字は Yuji Syuku、左下に歌番号の正方形、右下に決まり字（karuta-taisen.html の振り返りの札と同じ位置・大きさ）。
+   表の文字は Kaisei HarunoUmi、左下に歌番号の正方形、右下に決まり字（karuta-taisen.html の振り返りの札と同じ位置・大きさ）。
    スマホ（600px 以下）は karuta.html と同じく札を大きく。英語ページの style.css に負けないよう詳細度を上げて !important */
 html[lang] body .missed-card-front p,
 html[lang] body .missed-card-front p span {
-    font-family: "Yuji Syuku", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif !important;
+    font-family: "Kaisei HarunoUmi", serif !important;
     font-weight: 400 !important;
     color: #16130f;
 }
@@ -203,7 +203,7 @@ const correctMessages = ['天晴れ！', 'お見事！', 'めでたし！', 'い
 // パンくず・h1は静的HTML側（<main>先頭）に移動済み（SEO対応）。
 
 // JSON読み込み
-fetch('../js/hyakunin.json?20261206-01')
+fetch('../js/hyakunin.json?20261212-01')
     .then(r => r.json())
     .then(data => {
         allSongs = Object.values(data);
@@ -436,7 +436,7 @@ function displayNextQuestion(selectedColor) {
         button.disabled = false;
         const display = choiceSong.torihuda;
         button.innerHTML = `<p>${display}</p>`;
-        // 札の表は karuta.html のゲーム中の札と同じ（js/fuda-face.js。312:438・緑のふち・Yuji Syuku）。
+        // 札の表は karuta.html のゲーム中の札と同じ（js/fuda-face.js。312:438・緑のふち・Kaisei HarunoUmi）。
         // 歌番号は出さない（出題札に歌番号があるので、取り札にも出すと番号で答えが分かってしまう）。色別の問題では、ふちを色ごとの色にする
         if (window.FudaFace) {
             button.classList.add('karuta_card');

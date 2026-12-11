@@ -459,7 +459,7 @@ const POETS_RAW = [
     },
     {
         n: 44, name: '<ruby>中納言朝忠<rt>ちゅうなごんあさただ</rt></ruby>', date: '910年～967年', theme: 'love',
-        poem: '<ruby>逢<rt>あ</rt></ruby><ruby>ふ<rt>う</rt></ruby>ことの…', job: '公卿', source: '拾遺集',
+        poem: '<ruby>逢<rt>お</rt></ruby><ruby>ふ<rt>う</rt></ruby>ことの…', job: '公卿', source: '拾遺集',
         outline: 'A court poet accomplished at playing the shō mouth organ', img: 'img/z44.webp',
     },
     {

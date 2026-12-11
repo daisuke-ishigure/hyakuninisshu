@@ -1,0 +1,506 @@
+@charset "UTF-8";
+/* 百人一首 かるた麻雀（uta-mahjong.html・uta-mahjong_en.html）。
+   スタート画面は css/dango-jokotoba.css と共通。ここはゲーム画面（3D の卓に重ねる表示）と点の表 */
+
+/* ── ゲーム画面 ── */
+#game-section {
+  min-height: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#game-section[data-season="spring"] { background: linear-gradient(180deg, #fde7ee 0%, #f3b9cb 100%); }
+#game-section[data-season="summer"] { background: linear-gradient(180deg, #16324a 0%, #2d6a6a 100%); }
+#game-section[data-season="autumn"] { background: linear-gradient(180deg, #fbe3b8 0%, #d98b4b 100%); }
+#game-section[data-season="winter"] { background: linear-gradient(180deg, #e9f0f7 0%, #a9bfd4 100%); }
+#um-canvas { touch-action: none; }
+#game-section button, #game-section span, #um-say { letter-spacing: 0; }
+
+/* 上：局の名前とボタン、ロボット3人の得点 */
+#um-top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  padding: calc(4px + env(safe-area-inset-top)) 6px 0;
+  pointer-events: none;
+}
+#um-top > * { pointer-events: auto; transition: opacity .15s; }
+#um-top.faint > * { opacity: .08; }
+.um-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #333;
+}
+.um-info span {
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, .9);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.um-tools { display: flex; gap: 4px; margin-left: auto; }
+.um-tools button {
+  min-height: 30px;
+  padding: 3px 9px;
+  border: 1px solid #b9a27c;
+  border-radius: 999px;
+  background: #fff;
+  color: #333;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.um-seats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.um-plate {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .92);
+  color: #333;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.um-plate.turn { border-color: #f0a500; box-shadow: 0 0 0 3px rgba(240, 165, 0, .3); }
+.um-plate.reach { background: #fff3d6; }
+.um-who { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.um-who i, .um-who em { font-style: normal; }
+.um-who em { font-weight: 700; color: #b82343; white-space: nowrap; }
+.um-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.um-chips { display: flex; gap: 3px; margin-left: auto; }
+.um-seats .um-chips { order: 3; }
+/* 種類のスタンプ。そろえると色がつく。2首目からは数も出す */
+.um-chip {
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid #c9c2b6;
+  border-radius: 999px;
+  color: #a39b8e;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+.um-chip.on { border-color: var(--c); background: var(--c); color: #fff; font-weight: 700; }
+.um-chip u { text-decoration: none; }
+.um-chip b { margin-left: 1px; }
+.um-reach {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #d0121b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  animation: um-blink 1s ease-in-out infinite;
+}
+@keyframes um-blink { 50% { opacity: .55; } }
+
+/* 下：手牌のすぐ上（自分の得点・案内・ボタン）。位置は js が手牌の高さに合わせる */
+#um-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 1100px;
+  min-height: 46px;
+  margin: 0 auto;
+  padding: 0 8px;
+  pointer-events: none;
+}
+#um-bar button { pointer-events: auto; }
+#um-plate-0 { width: auto; flex: none; }
+#um-say {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .92);
+  color: #333;
+  font-size: 14px;
+  line-height: 1.4;
+}
+#um-say:empty { visibility: hidden; }
+/* ふりがな（手牌・捨て牌など） */
+#um-say rt, #um-toast rt, #um-field rt, #um-hand-name rt, #um-panel rt, .rules-list rt, .um-table rt, #um-study .um-sub rt, .um-stamp rt, .um-yaku rt, .um-special rt, .um-poem-poet rt { font-size: .58em; font-weight: 400; letter-spacing: 0; line-height: 1.1; }
+#um-field rt, #um-hand-name rt { color: inherit; font-size: 8px; }
+#um-toast rt, .um-stamp rt, .um-yaku rt, .um-special rt { color: inherit; }
+#um-btns { display: flex; gap: 6px; flex: none; }
+.um-btn {
+  min-height: 42px;
+  padding: 6px 16px;
+  border: 2px solid #bdc3c7;
+  border-radius: 10px;
+  background: #fff;
+  color: #333;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.um-btn.main { background: #b82343; border-color: #b82343; color: #fff; }
+.um-btn.win { background: #d99a00; border-color: #d99a00; color: #fff; animation: um-blink 1s ease-in-out infinite; }
+@media (max-width: 700px) {
+  #um-bar { flex-wrap: wrap; gap: 4px 6px; min-height: 92px; align-content: flex-end; }
+  #um-say { order: 1; flex: 1 0 100%; min-height: 44px; font-size: 13px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  #um-plate-0 { order: 2; }
+  #um-btns { order: 3; margin-left: auto; min-height: 42px; }
+  .um-seats .um-plate { padding: 3px 5px; font-size: 11px; }
+  .um-seats .um-who { width: 100%; }
+  html[lang="en"] .um-seats .um-who { gap: 2px; font-size: clamp(9px, 2.9vw, 11px); }   /* Penguin など長い名前も切れないように */
+  .um-seats .um-who em { margin-left: auto; }
+  .um-chips { gap: 2px; margin-left: 0; }
+  .um-chip { min-width: 16px; padding: 0 2px; font-size: 10px; }
+  .um-btn { padding: 6px 13px; font-size: 14px; }
+  .um-tools button { padding: 3px 7px; font-size: 11px; }
+  .um-info { gap: 4px; font-size: 11px; }
+  .um-info span { padding: 3px 6px; }
+}
+/* 英語のスマホ：種類の名前（Emp・Lady…）は長いので、色と数だけにする */
+@media (max-width: 700px) {
+  html[lang="en"] .um-chip u { display: none; }
+  html[lang="en"] .um-chip { min-height: 16px; }
+}
+@media (max-width: 370px) {
+  .um-seats .um-chips { gap: 1px; }
+  .um-seats .um-chip { min-width: 13px; padding: 0 1px; font-size: 9px; }
+  .um-seats .um-plate { padding: 3px; }
+}
+/* 横向きのスマホ：上下の表示を1行ずつに詰めて、卓を広くする */
+@media (max-height: 480px) {
+  #um-top { display: flex; align-items: center; gap: 6px; }
+  .um-info { margin: 0; order: 2; }
+  #um-wall, .um-seats .um-chips { display: none; }
+  .um-seats { flex: 1; }
+  .um-seats .um-plate { padding: 2px 6px; }
+  #um-bar { flex-wrap: nowrap; min-height: 40px; align-content: center; }
+  #um-say { order: 0; flex: 1; min-height: 0; }
+  #um-plate-0 { order: 0; }
+  #um-btns { order: 0; min-height: 0; }
+  .um-btn { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+  #um-say { font-size: 12px; padding: 3px 8px; }
+}
+
+/* スタンプ欄。位置は js が決める：縦長の画面は手牌のすぐ上に1行、横長の画面（.side）は卓の左に縦に並べる */
+#um-stamps {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.um-stamp-head { display: none; }
+/* 丸いスタンプ。まだの種類は点線の丸、そろうと色のついた印を少し傾けて押す。直径は --d */
+.um-stamp {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  box-sizing: border-box;
+  width: min(100%, var(--d, 62px));
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 2px dashed var(--c);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .88);
+  color: var(--c);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.um-stamp b { font-size: 11px; }
+.um-stamp.on { border: 3px solid var(--c); background: var(--c); box-shadow: inset 0 0 0 2px #fff; color: #fff; transform: rotate(-8deg); }
+.um-stamp.on:nth-child(even) { transform: rotate(7deg); }
+.um-stamp.press { animation: um-press .5s ease-out; }
+@keyframes um-press { from { scale: 2.4; opacity: 0; } 55% { scale: .9; opacity: 1; } to { scale: 1; } }
+/* 編者（定家）の欄は、そろうと金色 */
+.um-stamp.editor.on, .um-seal.editor, .um-chip.editor.on { background: linear-gradient(100deg, #f7d774, #fff3c4 50%, #f0b92e); color: #6b3a00; }
+.um-stamp.editor.on, .um-seal.editor { box-shadow: inset 0 0 0 2px #b98a10; }
+/* 桜の花びら：そろえた歌の数だけ、丸の下のふちに付く。多くなったら重ねて1行におさめる */
+#um-stamps { padding-bottom: 7px; }
+.um-petals { display: flex; position: absolute; right: 4%; bottom: -7px; left: 4%; justify-content: center; height: 15px; }
+.um-petals i { flex: 0 1 12px; min-width: 0; }
+.um-petals svg { display: block; overflow: visible; width: 12px; height: 15px; fill: #ffdce8; stroke: var(--c); stroke-width: 1.5; paint-order: stroke; transform: rotate(var(--r)); }
+.um-petals i:last-child { flex-shrink: 0; }
+.um-petals .new { animation: um-stamp .55s ease-out; }
+@keyframes um-stamp { from { transform: scale(3.2) rotate(-40deg); opacity: 0; } 60% { transform: scale(.85); opacity: 1; } }
+#um-stamps.side { --d: 62px; grid-template-columns: 1fr 1fr; right: auto; gap: 9px 2px; width: 130px; margin: 0; }
+#um-stamps.side .um-stamp-head { display: block; grid-column: 1 / -1; margin: 0; padding: 3px 0; border-radius: 8px; background: #4a2a16; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
+#um-stamps.side .um-stamp { font-size: 14px; }
+#um-stamps.side .um-stamp b { font-size: 12px; }
+html[lang="en"] .um-stamp, html[lang="en"] #um-stamps.side .um-stamp { font-size: clamp(8.5px, 2.6vw, 11px); line-height: 1.15; }
+html[lang="en"] .um-stamp b, html[lang="en"] #um-stamps.side .um-stamp b { font-size: 10px; }
+html[lang="en"] #um-stamps.side { --d: 66px; width: 144px; }
+.um-stamp .um-long { display: block; }
+@media (max-width: 480px) { #um-stamps:not(.side) .um-long { display: none; } }   /* せまい画面では「Geniuses」だけにする */
+@media (max-width: 360px) { .um-stamp { font-size: 11px; } .um-stamp b { font-size: 10px; } }
+@media (max-height: 480px) {
+  #um-stamps.side, html[lang="en"] #um-stamps.side { --d: 43px; gap: 3px 4px; width: 108px; padding-bottom: 4px; }
+  #um-stamps.side .um-stamp-head { padding: 1px 0; font-size: 11px; }
+  #um-stamps.side .um-stamp { font-size: 11px; line-height: 1.1; }
+  #um-stamps.side .um-stamp b { font-size: 10px; }
+  html[lang="en"] #um-stamps.side .um-stamp, html[lang="en"] #um-stamps.side .um-stamp b { font-size: 8.5px; }
+  #um-stamps.side .um-petals { bottom: -4px; height: 11px; }
+  #um-stamps.side .um-petals i { flex-basis: 9px; }
+  #um-stamps.side .um-petals svg { width: 9px; height: 11px; }
+}
+/* 歌がそろったときに出る「〇〇のスタンプ！」の左の印 */
+.um-yaku:has(.um-seal) { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.um-seal { display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 52px; height: 52px; border: 3px solid #fff; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 3px #fff; color: #fff; font-size: 24px; font-weight: 700; line-height: 1; transform: rotate(-12deg); animation: um-press .5s .25s ease-out backwards; }
+html[lang="en"] .um-seal { font-size: 14px; }
+@media (max-height: 480px) { .um-seal { width: 26px; height: 26px; border-width: 2px; box-shadow: none; font-size: 13px; } html[lang="en"] .um-seal { font-size: 8px; } }
+@media (prefers-reduced-motion: reduce) { .um-stamp.press, .um-seal { animation: none; } }
+.um-got { color: #23803a; }
+.um-sp { color: #96600a; }
+.um-info span:empty { display: none; }
+@media (max-width: 700px) { .um-speed-name { display: none; } }
+
+/* 捨て牌の一覧（画面の右）。幅と上下の位置は js が決める */
+#um-river { position: absolute; right: 0; z-index: 8; display: flex; flex-direction: column; gap: 4px; padding: 2px 6px 2px 2px; }
+#um-field { flex: none; min-height: 26px; padding: 1px 4px; border: 0; border-radius: 8px; background: #4a2a16; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+#um-river-list { display: grid; flex: 1; align-content: start; gap: 3px; min-height: 0; padding: 3px; border-radius: 8px; background: rgba(255, 255, 255, .45); overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+#um-river-list button { padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; line-height: 0; cursor: pointer; }
+#um-river-list img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+#um-river-list button.last { border-color: #b82343; }
+@media (min-width: 1000px) { #um-river-list { gap: 5px; } #um-field { min-height: 30px; font-size: 14px; } }
+
+/* 「あなたの手牌」の見出し（捨て牌の見出しと同じ見た目）。位置と幅は js が決める。.low … 低い画面で、手牌の左に置くとき */
+#um-hand-name { position: absolute; z-index: 8; box-sizing: border-box; padding: 1px 4px; border-radius: 8px; background: #4a2a16; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.9; text-align: center; pointer-events: none; }
+#um-hand-name.low { transform: translateY(50%); }
+@media (min-width: 1000px) { #um-hand-name { font-size: 14px; } }
+
+/* 桜吹雪・稲妻 */
+#um-fx { position: absolute; inset: 0; z-index: 19; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+#um-fx.on { visibility: visible; }
+.um-self { margin-bottom: 4px; color: #a86b00; font-size: 18px; font-weight: 700; }
+/* 定家の歌（10点）がそろったとき */
+.um-special { margin-bottom: 4px; padding: 3px 12px; border-radius: 6px; background: linear-gradient(100deg, #f7d774, #fff3c4 50%, #f0b92e); color: #6b3a00; font-size: 20px; font-weight: 700; }
+@media (max-width: 700px) { .um-special { font-size: 17px; } }
+@media (max-height: 480px) { .um-self, .um-special { margin: 0; font-size: 14px; } .um-special { padding: 1px 10px; } }
+
+/* 虫眼鏡（レンズは js が 3D の画面に描く）に添える説明 */
+#um-lens-cap {
+  position: absolute;
+  z-index: 12;
+  max-width: min(92vw, 420px);
+  width: max-content;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: rgba(30, 20, 15, .9);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity .12s;
+  pointer-events: none;
+}
+#um-lens-cap.on { opacity: 1; }
+
+/* 歌がそろったとき */
+#um-poem {
+  position: absolute;
+  left: 50%;   /* 下の位置は js が手牌のすぐ上に合わせる（そろえた牌を隠さない） */
+  z-index: 20;
+  width: max-content;
+  max-width: min(94vw, 620px);
+  padding: 12px 20px;
+  border: 3px double #c9a227;
+  border-radius: 10px;
+  background: rgba(255, 252, 242, .96);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .3);
+  color: #2a2118;
+  text-align: center;
+  opacity: 0;
+  transform: translateX(-50%) scale(.9);
+  transition: opacity .2s, transform .2s;
+  pointer-events: none;
+}
+#um-poem.on { opacity: 1; transform: translateX(-50%); }
+.um-poem-who { font-size: 13px; font-weight: 700; }
+.um-poem-who b { color: #b82343; font-size: 16px; }
+html body .um-poem-text, html body .um-poems span[lang] { font-family: "Noto Serif JP", serif !important; }
+.um-poem-text { margin: 4px 0; font-size: clamp(16px, 4.4vw, 23px); font-weight: 700; line-height: 1.6; }
+.um-poem-poet { font-size: 13px; }
+.um-poem-en { max-width: 460px; margin: 6px auto 0; font-size: 13px; line-height: 1.5; }
+.um-yaku { margin-top: 6px; padding: 4px 12px; border-radius: 6px; background: #b82343; color: #fff; font-size: 18px; font-weight: 700; }
+.um-yaku small { display: block; font-size: 13px; font-weight: 400; }
+.um-round-title { font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 700; }
+@media (max-width: 700px), (max-height: 480px) { #um-poem { padding: 6px 14px; } .um-yaku { margin-top: 4px; padding: 2px 12px; font-size: 16px; } }
+
+/* 読み上げの途中で先へ進むボタン。歌の枠はタップを通すので、ボタンだけ押せるようにする */
+#um-poem .um-skip { display: block; min-height: 40px; margin: 10px auto 0; padding: 4px 22px; font-size: 15px; }
+#um-poem.on .um-skip { pointer-events: auto; }
+
+/* 横向きのスマホ：そろえた牌を隠さないように詰める */
+@media (max-height: 480px) {
+  .um-poem-text { margin: 1px 0; font-size: 16px; line-height: 1.45; }
+  #um-poem .um-poem-poet, #um-poem .um-poem-en { margin-top: 0; font-size: 11px; line-height: 1.35; }
+  .um-yaku { font-size: 14px; }
+  .um-yaku small { display: inline; margin-left: 10px; font-size: 12px; }
+}
+/* 横長の画面：枠が高くなって牌を隠さないように、ボタンは枠の右上に置く */
+@media (min-aspect-ratio: 1/1) {
+  #um-poem:has(.um-skip) { min-width: min(480px, 84vw); }
+  #um-poem:has(.um-skip) .um-special { margin-right: 124px; padding-right: 6px; padding-left: 6px; font-size: min(18px, 3.7vh); }   /* 右上の「歌をスキップ」と重ならないように */
+  html[lang="en"] #um-poem:has(.um-skip) { min-width: min(560px, 80vw); }
+  #um-poem .um-skip { position: absolute; top: 6px; right: 8px; min-height: 32px; margin: 0; padding: 2px 12px; font-size: 13px; }
+}
+
+#um-toast {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  z-index: 25;
+  width: max-content;
+  max-width: 90vw;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(30, 20, 15, .88);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity .2s;
+  pointer-events: none;
+}
+#um-toast.on { opacity: 1; }
+/* 「お見事です！」（花火の上）と「ここまでじゃ！」（稲妻の上）は大きく */
+#um-toast.big {
+  padding: 0;
+  background: none;
+  color: #ffe08a;
+  font-family: "Noto Serif JP", serif;
+  font-size: clamp(36px, min(11vw, 14vh), 76px);
+  line-height: 1.3;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  text-shadow: 0 0 14px rgba(255, 170, 40, .9), 0 0 34px rgba(255, 130, 0, .6), 0 2px 4px rgba(0, 0, 0, .6);
+}
+#um-toast.lose { color: #fff; text-shadow: 0 0 3px #1a1450, 0 0 10px #1a1450, 0 0 22px #1a1450, 0 0 40px rgba(90, 110, 255, .9); }
+
+/* 場の牌・ルール・結果のパネル */
+#um-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, .45);
+}
+.um-panel-in {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: 100%;
+  border-radius: 12px;
+  background: #fdf9f2;
+  color: #333;
+  overflow: hidden;
+}
+#um-panel-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; font-weight: 700; line-height: 1.4; }
+#um-panel-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; font-size: 14px; }
+#um-panel-body:empty { display: none; }
+#um-panel-btns { display: flex; justify-content: center; gap: 10px; padding: 10px; }
+.um-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.um-grid button { padding: 0; border: 3px solid transparent; border-radius: 14px; background: none; line-height: 0; cursor: pointer; }
+.um-grid img { width: 84px; height: auto; border-radius: 11px; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); }
+.um-note { margin: 0 0 10px; font-size: 14px; text-align: center; }
+.um-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.um-results section { padding: 8px 12px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; }
+.um-results section.me { border: 2px solid #b82343; }
+.um-results h3 { display: flex; gap: 6px; margin: 0 0 4px; padding: 0; border: 0; background: none; font-size: 15px; }
+.um-results h3 b { margin-left: auto; color: #b82343; }
+.um-sub { margin: 14px 0 6px; padding: 0; border: 0; background: none; font-size: 15px; }
+.um-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.um-table th, .um-table td { padding: 4px 6px; border: 0; border-bottom: 1px solid #eadfca; background: none; color: inherit; text-align: left; line-height: 1.5; }
+.um-table th { font-weight: 400; }
+.um-table td:last-child { font-weight: 700; text-align: right; white-space: nowrap; }
+.um-poems { margin: 8px 0 0; padding: 0; list-style: none; }
+.um-poems li { margin: 0; padding: 0; border-bottom: 1px solid #eadfca; }
+.um-poems a { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: #333; text-decoration: none; }
+.um-poems a:hover { background: #fff3d6; }
+.um-poems img { flex: none; width: 36px; height: 36px; }
+.um-poems small { display: block; color: #666; font-size: 13px; }
+.um-uta > span { display: inline-block; }
+@media (max-width: 700px) {
+  .um-uta > span { display: block; font-size: clamp(12px, 3.9vw, 16px); line-height: 1.6; white-space: nowrap; }
+}
+
+/* ── スタート画面 ── */
+.um-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.8; text-align: center; }
+/* 見出し：karuta-taisen.html の .section h2.section-subheading と同じ */
+#start-section h2.um-h2 { width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.um-h2::before, #start-section h2.um-h2::after { content: ""; display: inline-block; width: 1em; height: 1em; background: center / contain no-repeat; }
+#start-section h2.um-h2::before { background-image: url(../img/double_arrow_right.svg); }
+#start-section h2.um-h2::after { background-image: url(../img/double_arrow_left.svg); }
+@media screen and (max-width: 1000px) { #start-section h2.um-h2 { font-size: 1.2rem; } }
+/* 種類と点：見出しごと枠で囲む */
+.um-box { margin: 20px 0; padding: 12px 14px; border: 2px solid #b82343; border-radius: 10px; background: #fff; }
+#start-section .um-box h2.um-h2 { margin-top: 0; }
+.um-box .um-table th, .um-box .um-table td { border-bottom-color: #666; }
+.um-table tr:has(rt) > * { padding-top: 14px; }   /* ふりがなが上の罫線に重ならないように */
+.um-box .um-note { margin: 8px 0 0; font-size: 13px; text-align: left; }
+#um-rule-src .um-table td:nth-child(2) { font-size: 13px; }
+#um-rule-src .um-table th { white-space: nowrap; }
+@media (max-width: 400px) { .um-box { padding: 10px 8px; } html[lang="en"] #um-rule-src .um-table th { white-space: normal; } }
+#start-section .diff-row { flex-wrap: wrap; gap: 6px 0; }
+#start-section .action-btn { margin: 4px auto 18px; padding: 10px 40px; font-size: 17px; font-weight: 700; }
+#start-section .action-btn:disabled { opacity: .6; }
+/* これまでに出会った歌 */
+.um-met { margin: 12px 0 0; font-size: 14px; text-align: center; }
+.um-met b { color: #b82343; font-size: 1.2em; }
+#um-met-text { margin: 0 0 4px; }
+.um-met-track { width: min(260px, 80%); height: 10px; margin: 0 auto 10px; border-radius: 5px; background: #eadfca; overflow: hidden; }
+#um-met-bar { width: 0; height: 100%; border-radius: 5px; background: #d96aa0; transition: width .5s; }
+#um-swap { display: block; min-height: 38px; margin: 0 auto; font-size: 14px; }
+#um-swap-msg { min-height: 1.6em; margin-bottom: 8px; }
+.um-hint { margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+
+/* ── 先に20首を見て覚える ── */
+#um-study-btn { display: block; margin: 6px auto 12px; border: 2px solid #b82343; color: #b82343; font-weight: 700; }
+#um-study-btn:disabled { opacity: .6; }
+#um-study { width: min(960px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#um-study[open] { display: flex; flex-direction: column; }
+#um-study::backdrop { background: rgba(0, 0, 0, .6); }
+#um-study-title { flex: none; margin: 0; padding: 10px 12px; border: 0; background: #b82343; color: #fff; font-size: 18px; font-weight: 700; text-align: center; }
+#um-study-body { flex: 1; min-height: 0; padding: 8px 12px 14px; overflow-y: auto; overscroll-behavior: contain; }
+#um-study-body .um-note { text-align: center; }
+.um-study-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 10px; }
+.um-study-card { padding: 10px 8px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+.um-study-tiles { display: flex; justify-content: center; gap: 6px; }
+#um-study .um-study-tiles canvas { position: static; flex: none; width: min(46%, 122px); height: auto; border-radius: 10px; }
+#um-study .um-study-card p { margin: 6px 0 0; font-size: 13px; line-height: 1.55; }
+#um-study .um-study-card .um-study-uta { font-family: "Noto Serif JP", serif !important; font-size: clamp(13px, 4.2vw, 15px); font-weight: 700; }
+#um-study .um-study-uta span { display: inline-block; font-family: inherit !important; }   /* 句の途中では折り返さない */
+#um-study .um-study-uta .um-ku { display: block; line-height: 2; }
+#um-study .um-study-uta rt { color: #666; font-family: "Noto Sans JP", sans-serif !important; font-size: 9px; font-weight: 400; letter-spacing: 0; }
+#um-study .um-study-poet a { color: #b82343; }
+.um-study-btns { display: flex; flex: none; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px 12px; border-top: 1px solid #e2d5bd; background: #fffaf0; }

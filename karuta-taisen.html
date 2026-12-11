@@ -67,7 +67,7 @@
   <meta name="twitter:description" content="リアルタイムでかるた勝負！登録不要でお友達と今すぐ遊べます。">
 
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/karuta.css?20260506">
+  <link rel="stylesheet" href="../css/karuta.css?20261211-31">
   <link
     href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap"
     rel="stylesheet">
@@ -270,8 +270,10 @@
     }
 
     .karuta_card p {
+      font-family: "Kaisei HarunoUmi", serif;
+      white-space: nowrap;   /* 歌番号の分だけ縦が狭くても、行を折り返さない */
       font-size: 26px;
-      font-weight: 700;
+      font-weight: 500;
     }
 
     @media (max-width: 500px) {
@@ -1053,7 +1055,7 @@
     </div>
   </header>
 <script src="../js/back-to-top.js?20261122-01"></script>
-<script src="../js/karuta-analysis.js?20261209-08"></script>
+<script src="../js/karuta-analysis.js?20261212-01"></script>
 <script src="../js/karuta-flame.js?20261129-01"></script>
 <script src="../js/karuta-hear.js?20261125-03"></script>
 <script src="../js/karuta-share.js?20261127-09"></script>
@@ -1715,7 +1717,7 @@
       try {
         const [res1, res2] = await Promise.all([
           fetch("../js/karuta.json?v=" + Date.now()),
-          fetch("../js/kimariji.json?20261206-01")
+          fetch("../js/kimariji.json?20261212-02")
         ]);
         jsonData = await res1.json();
         kimarijiData = await res2.json();
@@ -1940,7 +1942,7 @@
       f.id = 'cpu3d_frame';
       f.title = 'ロボットと対戦';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261210-01&embed=1&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${cardNumberOn() ? '' : '&num=0'}${rangeParam()}`;
+      f.src = `karuta-taisen-3d.html?v=20261211-31&embed=1&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${cardNumberOn() ? '' : '&num=0'}${rangeParam()}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)' });
       document.body.appendChild(f);
       document.documentElement.style.overflow = 'hidden';
@@ -1984,7 +1986,7 @@
       f.id = 'online3d_frame';
       f.title = 'オンライン対戦';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261210-01&embed=1&mode=online${cardNumberOn() ? '' : '&num=0'}`;
+      f.src = `karuta-taisen-3d.html?v=20261211-31&embed=1&mode=online${cardNumberOn() ? '' : '&num=0'}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)', visibility: 'hidden', pointerEvents: 'none' });
       document.body.appendChild(f);
       online3dFrame = f;

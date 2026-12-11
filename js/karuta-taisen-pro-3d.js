@@ -17,8 +17,8 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
 const easeOutBack = t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-// 札の文字は karuta-taisen-3d.js と同じ書体（Yuji Syuku。ページ側で Google Fonts から読み込む）
-const FONT = '"Yuji Syuku","Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif';
+// 札の文字は karuta-taisen-3d.js と同じ書体（Kaisei HarunoUmi。ページ側で Google Fonts から読み込む）
+const FONT = '"Kaisei HarunoUmi", serif';
 
 let renderer = null, scene = null, camera = null, sun = null, shadowPlane = null, canvas = null;
 let sideMat = null, backMat = null, boxGeo = null;
@@ -422,7 +422,7 @@ const api = {
     const text = els.map(e => e.textContent).join('');
     let done = false;
     const go = () => { if (!done) { done = true; begin(); } };
-    try { document.fonts.load('40px "Yuji Syuku"', text).then(go, go); } catch (e) { go(); }
+    try { document.fonts.load('40px "Kaisei HarunoUmi"', text).then(go, go); } catch (e) { go(); }
     setTimeout(go, 1200);
     return true;
   },

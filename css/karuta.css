@@ -95,8 +95,8 @@ body {
   }
 }
 .karuta_card p {
-  font-family: "noto-serif-japanese", serif;
-  font-weight: 700;
+  font-family: "Kaisei HarunoUmi", serif;
+  font-weight: 500;
   font-size: 22px;
   letter-spacing: 0.5em;
   margin-bottom: 0;
@@ -104,13 +104,18 @@ body {
 }
 @media (max-width: 500px) {
   .karuta_card p {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 18px;
     letter-spacing: 0.3em !important;
     line-height: 1.5;
   }
 }
 
+/* 英語ページは css/style.css が p・span の字を Noto Sans に !important で変えるので、それより強い指定で !important にする */
+html[lang] body .karuta_card p,
+html[lang] body .karuta_card p > span {
+  font-family: "Kaisei HarunoUmi", serif !important;
+}
 #cardCountSelector {
   width: 40px;
   height: 28px;

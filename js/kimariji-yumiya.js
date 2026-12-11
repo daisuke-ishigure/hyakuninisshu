@@ -162,7 +162,7 @@ function setDifficulty(diff) {
 // ============================================================
 // 取り札の表：karuta-taisen.html のゲーム中の札（3D版 js/karuta-taisen-3d.js の makeFaceTexture）と同じ寸法・計算で描く
 // （決まり字花火 js/kimariji-hanabi.js の cardFaceHtml と同じ。見た目は css/kimariji-yumiya.css の .kf-*）。
-// 312×438 の札の上に、緑のふち（15）・紙・3行の文字（右の行から。Yuji Syuku）・左下の歌番号の正方形を置き、札の幅に縮める。
+// 312×438 の札の上に、緑のふち（15）・紙・3行の文字（右の行から。Kaisei HarunoUmi）・左下の歌番号の正方形を置き、札の幅に縮める。
 //   文字：1マス cell ＝（438 − ふち×2 − 26 − 歌番号の分）÷ 5、字の大きさ fs ＝ cell × 0.9。5文字の行は1マスずつ。
 //   6文字以上の行は平体（縦に 0.86 倍）をかけて字送りを詰め、1文字目の上端と最後の文字の下端を5文字の行とそろえる。
 //   歌番号：PC 表示（幅 768px 以上）は正方形を小さめにする（3D版と同じ）。
@@ -1849,7 +1849,7 @@ function endGame(winner) {
 // クリア後の「今回の歌」一覧（だんごゲームと同じ list.html の表。js/list-rows.js の buildPoemRowHTML）
 // 行の番号の横に、どちらが取った札かを付ける
 // ============================================================
-const HYAKUNIN_JSON = 'js/hyakunin.json?20261206-01';
+const HYAKUNIN_JSON = 'js/hyakunin.json?20261212-01';
 let hyakuninPromise = null;
 function loadHyakunin() {
   if (!hyakuninPromise) {

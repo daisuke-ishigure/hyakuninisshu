@@ -29,11 +29,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="あしひきの・ちはやぶる・ひさかたの など、古典で登場する代表的な枕詞を出題し、導かれる言葉を3択から選ぶ無料クイズです。解説付きで枕詞の意味も学べます。">
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/karuta.css?20260506">
-  <!-- 札の表：karuta-taisen.html のゲーム中の札と同じ 312:438・Yuji Syuku・左下の歌番号（js/fuda-face.js の FudaFace.render） -->
-  <link rel="stylesheet" href="../css/fuda-face.css?20261209-05">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
-  <script src="../js/fuda-face.js?20261210-01"></script>
+  <link rel="stylesheet" href="../css/karuta.css?20261211-31">
+  <!-- 札の表：karuta-taisen.html のゲーム中の札と同じ 312:438・Kaisei HarunoUmi・左下の歌番号（js/fuda-face.js の FudaFace.render） -->
+  <link rel="stylesheet" href="../css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
+  <script src="../js/fuda-face.js?20261211-31"></script>
   <style>
     /* 札のふちは karuta-taisen.html の札（2D）と同じ 3px の #007e5e の線。
        札の表（css/fuda-face.css）の太い緑のふちは使わず、紙を札いっぱいに広げて、札そのものに 3px の線を付ける */
@@ -622,7 +622,7 @@
         const q = queue[currentIdx];
         document.getElementById('game-progress').textContent =
           `第 ${currentIdx + 1} 問 ／ 全 ${queue.length} 問`;
-        // 札は karuta-taisen.html の札と同じ表（312:438・Yuji Syuku）。枕詞は1行で札の真ん中に置き、
+        // 札は karuta-taisen.html の札と同じ表（312:438・Kaisei HarunoUmi）。枕詞は1行で札の真ん中に置き、
         // 百人一首の歌に出てくる枕詞（1首だけのもの）は左下に歌番号
         const cardText = document.getElementById('game-card-text');
         if (window.FudaFace) window.FudaFace.render(cardText, q.item.q, { center: true, number: MAKURA_POEM_NUMBER[q.item.q] });

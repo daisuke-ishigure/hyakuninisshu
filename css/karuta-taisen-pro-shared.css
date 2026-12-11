@@ -440,7 +440,7 @@ button {
   #pc_enemy_field[data-card-mode="0"] .karuta_card p,
   #pc_my_field[data-card-mode="0"] .karuta_card p {
     font-size: 24px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     letter-spacing: 0.2em !important;
     line-height: 1.25 !important;
     margin: 0 !important;
@@ -456,7 +456,7 @@ button {
   #pc_enemy_field[data-card-mode="1"] .karuta_card p,
   #pc_my_field[data-card-mode="1"] .karuta_card p {
     font-size: 19px !important;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.15em !important;
     line-height: 1.15 !important;
     margin: 0 !important;
@@ -689,7 +689,7 @@ button {
   #pc_enemy_field[data-card-mode="0"] .karuta_card p,
   #pc_my_field[data-card-mode="0"] .karuta_card p {
     font-size: 28px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     letter-spacing: 0.10em !important;
     line-height: 1.2 !important;
   }

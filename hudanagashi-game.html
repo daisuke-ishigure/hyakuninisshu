@@ -29,11 +29,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="出題される下の句を見て、正解の決まり字を3択ボタンの中から選びます。回答時間に応じたランクを表示。無料・ログイン不要です。">
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/karuta.css?20260506">
-  <!-- 札の表：karuta-taisen.html のゲーム中の札と同じ 312:438・Yuji Syuku・左下の歌番号（js/fuda-face.js の FudaFace.render） -->
-  <link rel="stylesheet" href="../css/fuda-face.css?20261209-05">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
-  <script src="../js/fuda-face.js?20261210-01"></script>
+  <link rel="stylesheet" href="../css/karuta.css?20261211-31">
+  <!-- 札の表：karuta-taisen.html のゲーム中の札と同じ 312:438・Kaisei HarunoUmi・左下の歌番号（js/fuda-face.js の FudaFace.render） -->
+  <link rel="stylesheet" href="../css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&display=swap&text=あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼ">
+  <script src="../js/fuda-face.js?20261211-31"></script>
   <style>
     /* 札流しの取り札のふちは karuta-taisen.html の札（2D）と同じ 3px の #007e5e の線。
        札の表（css/fuda-face.css）の太い緑のふちは使わず、紙を札いっぱいに広げて、札そのものに 3px の線を付ける */
@@ -1122,7 +1122,7 @@
       // ── データ読み込み ──
       let poems = [];
       try {
-        const res = await fetch('../js/hyakunin.json?20261206-01');
+        const res = await fetch('../js/hyakunin.json?20261212-01');
         const data = await res.json();
         poems = Object.values(data);
       } catch {

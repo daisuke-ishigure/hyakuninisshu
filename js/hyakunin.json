@@ -754,7 +754,7 @@
   "44": {
     "number": "44",
     "forConsole": "逢ふことの 絶えてしなくは なかなかに 人をも身をも 恨みざらまし\n中納言朝忠",
-    "first": "<ruby>逢<rt>あ</rt></ruby><ruby>ふ<rt>う</rt></ruby>ことの<br><ruby>絶<rt>た</rt></ruby>えてしなくは<br>なかなかに",
+    "first": "<ruby>逢<rt>お</rt></ruby><ruby>ふ<rt>う</rt></ruby>ことの<br><ruby>絶<rt>た</rt></ruby>えてしなくは<br>なかなかに",
     "second": "<ruby>人<rt>ひと</rt></ruby>をも<ruby>身<rt>み</rt></ruby>をも<br><ruby>恨<rt>うら</rt></ruby>みざらまし",
     "kimariji": "あふこ",
     "color": "橙",
@@ -1637,7 +1637,7 @@
     "number": "93",
     "forConsole": "世の中は つねにもがもな 渚こぐ あまの小舟の 綱手かなしも\n鎌倉右大臣",
     "first": "<ruby>世<rt>よ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>は<br>つねにもがもな<br><ruby>渚<rt>なぎさ</rt></ruby>こぐ",
-    "second": "あまの<ruby>小舟<rt>こぶね</rt></ruby>の<br><ruby>綱手<rt>つなで</rt></ruby>かなしも",
+    "second": "あまの<ruby>小舟<rt>おぶね</rt></ruby>の<br><ruby>綱手<rt>つなで</rt></ruby>かなしも",
     "kimariji": "よのなかは",
     "color": "緑",
     "theme": "travel",

@@ -1139,7 +1139,7 @@ function completeDango() {
 //   歌番号を押すと解説ページが新しいタブで開き、和歌を押すと現代語訳（と決まり字）が開閉する。
 //   見た目は css/karuta-analysis.css の .ka-list。
 // ============================================================
-const HYAKUNIN_JSON = 'js/hyakunin.json?20261206-01';
+const HYAKUNIN_JSON = 'js/hyakunin.json?20261212-01';
 let hyakuninPromise = null;
 function loadHyakunin() {
   if (!hyakuninPromise) {

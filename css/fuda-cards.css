@@ -97,20 +97,25 @@
   color: #1a0f05;
 }
 
-/* 表：取り札（karuta-taisen.html の札と同じく、明朝の太字・字間0.5em） */
+/* 表：取り札（歌のページ（N.html）の札と同じ Kaisei HarunoUmi・字間0.5em） */
 .res-fuda-front {
   padding: 0 0 14px;
   background: #fdf8e8;
 }
 
 .res-fuda-text {
-  font-family: "noto-serif-japanese", serif;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.6;
   letter-spacing: 0.5em;
   white-space: nowrap;
   text-align: left;
+}
+
+/* 英語ページは css/style.css が span の字を Noto Sans に !important で変えるので、それより強い指定で !important にする */
+html[lang] body .res-fuda-front .res-fuda-text,
+html[lang] body .res-fuda-front .res-fuda-text span {
+  font-family: "Kaisei HarunoUmi", serif !important;
 }
 
 /* 左下の決まり字 */

@@ -307,7 +307,7 @@
     else window.addEventListener('resize', scaleAll);
   }
 
-  fetch('js/hyakunin.json?20261209-01').then(r => r.json()).then(hyakunin => {
+  fetch('js/hyakunin.json?20261212-01').then(r => r.json()).then(hyakunin => {
     for (let n = 1; n <= 100; n++) {
       const poem = hyakunin[String(n)];
       if (!poem) continue;

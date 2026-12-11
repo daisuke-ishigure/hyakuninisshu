@@ -393,7 +393,7 @@ const POETS_RAW = [
     },
     {
         n: 44, name: '<ruby>中納言朝忠<rt>ちゅうなごんあさただ</rt></ruby>', date: '910年～967年', theme: 'love',
-        poem: '<ruby>逢<rt>あ</rt></ruby><ruby>ふ<rt>う</rt></ruby>ことの…', job: '公卿', source: '拾遺集', outline: '笙に秀でた宮廷歌人', img: 'img/z44.webp',
+        poem: '<ruby>逢<rt>お</rt></ruby><ruby>ふ<rt>う</rt></ruby>ことの…', job: '公卿', source: '拾遺集', outline: '笙に秀でた宮廷歌人', img: 'img/z44.webp',
     },
     {
         n: 45, name: '<ruby>謙徳公<rt>けんとくこう</rt></ruby>', date: '924年～972年', theme: 'love',

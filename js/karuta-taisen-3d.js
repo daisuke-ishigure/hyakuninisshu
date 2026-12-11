@@ -199,7 +199,7 @@ function makeFaceTexture(torihuda, number, texW = faceTexW) {
   const nb = numBox();
   const cell = (ch - m * 2 - 26 - (number ? nb.size + 4 : 0)) / 5, fs = cell * 0.9;
   g.fillStyle = '#16130f'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `${fs}px "Yuji Syuku","Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif`;
+  g.font = `${fs}px "Kaisei HarunoUmi", serif`;
   const colW = (cw - m * 2 - 16) / 3;
   lines.forEach((line, li) => {
     const x = cw - m - 8 - colW * (li + 0.5);                              // 右から左へ
@@ -1431,7 +1431,7 @@ async function boot() {
   fitCamera();
   requestAnimationFrame(frame);
   const fontReady = document.fonts && document.fonts.load
-    ? Promise.race([document.fonts.load('40px "Yuji Syuku"', 'あ'), new Promise(r => setTimeout(r, 2500))]).catch(() => { })
+    ? Promise.race([document.fonts.load('40px "Kaisei HarunoUmi"', 'あ'), new Promise(r => setTimeout(r, 2500))]).catch(() => { })
     : Promise.resolve();
   const [r1, r2] = await Promise.all([fetch('/js/karuta.json'), fetch('/js/kimariji.json'), fontReady]);
   poems = await r1.json(); kimariji = await r2.json();
