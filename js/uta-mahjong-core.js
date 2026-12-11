@@ -1,4 +1,4 @@
-/* 百人一首 かるた麻雀（uta-mahjong.html・uta-mahjong_en.html）のルール本体。画面（js/uta-mahjong.js）とは切り離してあり、
+/* 百人一首 かるた麻雀（karuta-mahjong.html・karuta-mahjong_en.html）のルール本体。画面（js/uta-mahjong.js）とは切り離してあり、
    「だれが・何をしたか」だけで局が進む（いまはプレイヤー1人＋ロボット3人。あとで人どうしの対戦にするときも、この形のまま使える）。
 
    牌：使う歌（20首）× 上の句・下の句。牌の番号 id ＝ 歌番号 × 2 ＋（上の句 0・下の句 1）。相方は id ^ 1。

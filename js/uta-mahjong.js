@@ -1,10 +1,10 @@
-/* 百人一首 かるた麻雀の画面（uta-mahjong.html・uta-mahjong_en.html 共通。文言は html の lang で切り替える）。
+/* 百人一首 かるた麻雀の画面（karuta-mahjong.html・karuta-mahjong_en.html 共通。文言は html の lang で切り替える）。
    ルールは js/uta-mahjong-core.js。ここは Three.js で卓と牌を描き、プレイヤーの操作をルール側へ渡すだけ。
    ・卓（scene）：緋毛氈の卓・山・捨て牌・できた歌・ロボットの手牌（裏）。画面の中ほどに描く
    ・手牌（hud）：プレイヤーの手牌。画面の下に、読める大きさで重ねて描く（1単位 ＝ 1px）
    牌の絵：上の句の牌 … 歌人の絵（img/zNN.webp）と上の句／下の句の牌 … 取り札と同じひらがな。色 ＝ 歌人の種類 */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import * as R from './uta-mahjong-core.js?20261213-09';
+import * as R from './uta-mahjong-core.js?20261213-10';
 
 const EN = document.documentElement.lang === 'en';
 const $ = id => document.getElementById(id);

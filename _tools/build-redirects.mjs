@@ -49,6 +49,8 @@ const REDIRECTS = {
   "kajin-sort.html": "/kajin-zukan.html",
   "hudanagashi.html": "/hudanagashi-flash.html",
   "karuta_tokkun.html": "/karuta.html",
+  "uta-mahjong.html": "/karuta-mahjong.html",
+  "uta-mahjong_en.html": "/karuta-mahjong_en.html",
   // 削除したページ
   "leaflet-map.html": "/utamakura.html",
   "takaramono-sugoroku.html": "/mubeyama-sugoroku.html",
