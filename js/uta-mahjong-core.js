@@ -5,6 +5,7 @@
    手牌：いつも handSize 枚。自分の番に1枚引いて1枚多くなり、1枚捨てて次の人へ。
    歌合わせ：同じ歌の上の句と下の句がそろったら場に出す（＝1首できあがり＝1セット）。減った分は山から引き直す。
    ほかの人が捨てた牌が、手牌の牌の相方なら、その場でもらって歌合わせにできる（そのあと自分の番になり、1枚捨てる）。
+   この「早取り」は難しいので、1回ごとに QUICK_BONUS 点（だれでも）。
    場から拾う：自分の番には、場（だれかの捨て牌）にある牌と手牌の相方でも歌合わせにできる。だから捨てた牌も生きている。
    点：1首ごとに、種類の点（POINTS）。同じ種類の2首目からも入る。
    あがり：6種類のうち WIN_KINDS 種類がそろったら、あがれる。あがった人には WIN_BONUS 点。その回はそこで終わる。
@@ -19,6 +20,9 @@ export const POINTS = { editor: 10, tenno: 7, rokkasen: 6, hime: 5, bozu: 3, oth
 export const SPECIAL = 97;
 export const WIN_KINDS = 3;
 export const WIN_BONUS = 5;
+export const QUICK_BONUS = 1;   // 捨てられた直後にもらう（早取り）1回ごと
+// 早取りの待ち時間（ミリ秒、速さ×1のとき）。弱いほど長く待つ（小学生でも間に合うように）
+export const CLAIM_MS = { easy: 2000, normal: 1500, hard: 1000 };
 // 使う20首の、種類ごとの歌の数と、手牌の枚数。6種類が必ず入り、3種類を集められるように、数の少ない種類を多めにする
 export const DECK = { editor: 1, tenno: 2, rokkasen: 2, hime: 3, bozu: 3, other: 9 };
 export const HAND = 5;
@@ -35,8 +39,8 @@ const CAT = {};
 Object.entries(MEMBERS).forEach(([c, ns]) => ns.forEach(n => { CAT[n] = c; }));
 
 export const catOf = n => CAT[n] || 'other';
-// 牌に描く種類。編者は1首だけなので、牌に「編者」と出すと上下が組だと分かってしまう。牌では「その他」にする
-export const faceCat = n => n === SPECIAL ? 'other' : catOf(n);
+// 牌に描く種類。編者（定家）の牌は金色の特別な札なので（ユーザーの希望、2026-12-12）、牌でも「編者」と出す
+export const faceCat = n => catOf(n);
 export const poemOf = id => id >> 1;
 export const isUpper = id => (id & 1) === 0;
 export const mateOf = id => id ^ 1;
@@ -71,7 +75,7 @@ export class Round {
     this.deck = poems;
     this.handSize = handSize;
     this.wall = shuffle(poems.flatMap(n => [n * 2, n * 2 + 1]), rng);
-    this.players = Array.from({ length: PLAYERS }, () => ({ hand: [], poems: [], river: [] }));
+    this.players = Array.from({ length: PLAYERS }, () => ({ hand: [], poems: [], river: [], quick: 0 }));
     for (let k = 0; k < this.handSize; k++) this.players.forEach(p => p.hand.push(this.wall.pop()));
     if (luck[0]) this.firstPair(0);
     this.newTurn = true;         // この番で、まだ引いていない
@@ -160,7 +164,7 @@ export class Round {
     const { id, from } = this.last, p = this.players[who];
     this.players[from].river.pop();
     p.hand = p.hand.filter(x => x !== mateOf(id));
-    p.poems.push(poemOf(id));
+    p.poems.push(poemOf(id)); p.quick++;
     this.turn = who; this.newTurn = true;
     this.last = null;
     this.phase = 'draw';
@@ -173,10 +177,10 @@ export class Round {
     this.phase = 'draw';
     return true;
   }
-  // 点。あがった人には、ボーナスをふくめる
+  // 点。あがった人のボーナスと、早取りのボーナスをふくめる。quick … 早取りした回数
   score(who) {
-    const s = scoreOf(this.players[who].poems), bonus = this.winner === who ? WIN_BONUS : 0;
-    return { ...s, bonus, total: s.total + bonus };
+    const p = this.players[who], s = scoreOf(p.poems), bonus = this.winner === who ? WIN_BONUS : 0;
+    return { ...s, bonus, quick: p.quick, total: s.total + bonus + p.quick * QUICK_BONUS };
   }
   canWin(who) { return this.phase !== 'over' && this.score(who).kinds >= WIN_KINDS; }
   // あと1種類で「あがり」にとどくか（まだ持っていない種類の歌が残っているときだけ）

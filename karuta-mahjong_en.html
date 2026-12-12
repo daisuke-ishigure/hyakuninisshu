@@ -85,7 +85,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
-  <link rel="stylesheet" href="css/uta-mahjong.css?20261213-54">
+  <link rel="stylesheet" href="css/uta-mahjong.css?20261213-59">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
@@ -154,10 +154,11 @@
 
           <h2 class="um-h2">How to play</h2>
           <ul class="rules-list">
-            <li>On your turn, you get one new tile. Find two halves of the same poem and tap them one after the other.</li>
-            <li>Each match scores points and earns a stamp.</li>
+            <li>On your turn, you get one new <span class="tippy um-tip-hai">tile</span>. Find two halves of the same poem and tap them one after the other.</li>
+            <li>Each match scores points and earns a <span class="tippy um-tip-stamp">stamp</span>.</li>
             <li>No match? Tap a tile you don’t need twice to discard it.</li>
-            <li>You can use other players’ discards too. On your turn, tap your tile and then the discard. Right after a tile is discarded, you can also take it out of turn by tapping its match in your hand.</li>
+            <li>You can use other players’ <span class="tippy um-tip-sute">discards</span> too. On your turn, tap <span class="tippy um-tip-tehai">your tile</span> and then the discard.</li>
+            <li>Right after another player discards a tile, you can take it even when it isn’t your turn: just tap the matching tile in your hand. It then becomes your turn, and anyone in between is skipped. Grab it quickly and you get a 1-point bonus!</li>
             <li>With three kinds of stamps, you can finish for +5 points. The highest score wins.</li>
           </ul>
 
@@ -172,6 +173,7 @@
               <tr><th><span style="color:#d6336c">●</span> Lady</th><td>Women</td><td>5</td></tr>
               <tr><th><span style="color:#b36200">●</span> Monk</th><td>Monks</td><td>3</td></tr>
               <tr><th><span style="color:#5a6b7b">●</span> Other</th><td>Everyone else</td><td>1</td></tr>
+              <tr><th>Quick-grab bonus</th><td>Each time you take a tile right after it is discarded</td><td>1</td></tr>
               <tr><th>Finishing bonus</th><td>For finishing with three kinds</td><td>5</td></tr>
             </tbody></table>
             <p class="um-note">Extra poems of the same kind score too. In a tie, the player who finished wins.</p>
@@ -257,7 +259,10 @@
   </footer>
 
 
-  <script type="module" src="js/uta-mahjong.js?20261213-47"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/tippy.umd.min.js"></script>
+  <script src="js/uta-mahjong-tips.js?20261213-04"></script>
+  <script type="module" src="js/uta-mahjong.js?20261213-51"></script>
 </body>
 
 </html>

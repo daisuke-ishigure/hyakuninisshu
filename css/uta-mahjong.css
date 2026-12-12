@@ -136,6 +136,8 @@
 /* ふりがな（手牌・捨て牌など） */
 #um-say rt, #um-toast rt, #um-field rt, #um-hand-name rt, #um-panel rt, .rules-list rt, .um-table rt, #um-study .um-sub rt, .um-stamp rt, .um-yaku rt, .um-special rt, .um-poem-poet rt { font-size: .58em; font-weight: 400; letter-spacing: 0; line-height: 1.1; }
 #um-field rt, #um-hand-name rt { color: inherit; font-size: 8px; }
+/* スマホ（特に iPhone の Safari）は、行の高さが大きい文の中のルビを本文から離して描く。ルビの部分だけ行の高さを詰めて、本文に寄せる */
+#start-section ruby, #game-section ruby, #um-study ruby { line-height: 1; }
 #um-toast rt, .um-stamp rt, .um-yaku rt, .um-special rt { color: inherit; }
 #um-btns { display: flex; gap: 6px; flex: none; }
 .um-btn {
@@ -293,6 +295,9 @@ html[lang="en"] .um-seal { font-size: 14px; }
 #um-hand-name { position: absolute; z-index: 8; box-sizing: border-box; padding: 1px 4px; border-radius: 8px; background: #4a2a16; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.9; text-align: center; pointer-events: none; }
 #um-hand-name.low { transform: translateY(50%); }
 @media (min-width: 1000px) { #um-hand-name { font-size: 14px; } }
+
+/* 早取りしたとき（歌がそろった表示の中） */
+.um-quick { display: inline-block; margin-top: 3px; padding: 1px 10px; border-radius: 999px; background: #d0121b; color: #fff; font-size: 14px; font-weight: 700; }
 
 /* 桜吹雪・稲妻 */
 #um-fx { position: absolute; inset: 0; z-index: 19; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }

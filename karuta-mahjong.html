@@ -85,7 +85,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
-  <link rel="stylesheet" href="css/uta-mahjong.css?20261213-54">
+  <link rel="stylesheet" href="css/uta-mahjong.css?20261213-59">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
@@ -154,10 +154,11 @@
 
           <h2 class="um-h2">遊び方</h2>
           <ul class="rules-list">
-            <li>自分の番が来ると、<ruby>牌<rt>はい</rt></ruby>が1枚増えます。同じ歌の上の句と下の句を探して、順にタップします。</li>
-            <li>そろうと点が入り、スタンプが付きます。</li>
+            <li>自分の番になると、<span class="tippy um-tip-hai"><ruby>牌<rt>はい</rt></ruby></span>を1枚もらえます。同じ歌の上の句と下の句を探して、順にタップします。</li>
+            <li>そろうと点が入り、<span class="tippy um-tip-stamp">スタンプ</span>が付きます。</li>
             <li>そろわないときは、要らない<ruby>牌<rt>はい</rt></ruby>を2回タップして捨てます。</li>
-            <li>他の人の<ruby>捨<rt>す</rt></ruby>て<ruby>牌<rt>はい</rt></ruby>も使えます。自分の番に、<ruby>手牌<rt>てはい</rt></ruby>と<ruby>捨<rt>す</rt></ruby>て<ruby>牌<rt>はい</rt></ruby>を順にタップします。捨てられた直後なら、自分の番でなくても、相方の<ruby>手牌<rt>てはい</rt></ruby>をタップすればもらえます。</li>
+            <li>他の人の<span class="tippy um-tip-sute"><ruby>捨<rt>す</rt></ruby>て<ruby>牌<rt>はい</rt></ruby></span>も使えます。自分の番に、<span class="tippy um-tip-tehai"><ruby>手牌<rt>てはい</rt></ruby></span>と<ruby>捨<rt>す</rt></ruby>て<ruby>牌<rt>はい</rt></ruby>を順にタップします。</li>
+            <li>他の人が<ruby>牌<rt>はい</rt></ruby>を捨てた直後なら、自分の番でなくても、<ruby>手牌<rt>てはい</rt></ruby>の中からペアになる<ruby>牌<rt>はい</rt></ruby>をタップすれば、<ruby>捨<rt>す</rt></ruby>て<ruby>牌<rt>はい</rt></ruby>をもらえます。そのまま自分の番になり、間の人の番は飛ばされます。早く取ると、ボーナスとして1点もらえます！</li>
             <li>3種類のスタンプがそろうと「上がり」で、＋5点。点が一番高い人の勝ちです。</li>
           </ul>
 
@@ -169,9 +170,10 @@
               <tr><th><span style="color:#8a6a00">●</span> <ruby>編者<rt>へんじゃ</rt></ruby></th><td>百人一首を選んだ権中納言定家（藤原定家）の歌</td><td>10点</td></tr>
               <tr><th><span style="color:#6b3fa0">●</span> 天皇</th><td>天皇の歌</td><td>7点</td></tr>
               <tr><th><span style="color:#23803a">●</span> <ruby>六歌仙<rt>ろっかせん</rt></ruby></th><td>小野小町・在原業平・僧正遍昭・喜撰法師・文屋康秀の歌</td><td>6点</td></tr>
-              <tr><th><span style="color:#d6336c">●</span> 姫</th><td>女の人の歌</td><td>5点</td></tr>
+              <tr><th><span style="color:#d6336c">●</span> 姫</th><td>女性の歌</td><td>5点</td></tr>
               <tr><th><span style="color:#b36200">●</span> 坊主</th><td>お坊さんの歌</td><td>3点</td></tr>
               <tr><th><span style="color:#5a6b7b">●</span> その他</th><td>その他の人の歌</td><td>1点</td></tr>
+              <tr><th>早取りボーナス</th><td>捨てられた直後に、相方の<ruby>手牌<rt>てはい</rt></ruby>をタップしてもらった人（1回ごと）</td><td>1点</td></tr>
               <tr><th>上がりボーナス</th><td>3種類そろえて、上がった人</td><td>5点</td></tr>
             </tbody></table>
             <p class="um-note">同じ種類の2首目からも、点が入ります。同点のときは、上がった人の勝ちです。</p>
@@ -257,7 +259,10 @@
   </footer>
 
 
-  <script type="module" src="js/uta-mahjong.js?20261213-47"></script>
+  <script src="js/popper.min.js"></script>
+  <script src="js/tippy.umd.min.js"></script>
+  <script src="js/uta-mahjong-tips.js?20261213-04"></script>
+  <script type="module" src="js/uta-mahjong.js?20261213-51"></script>
 </body>
 
 </html>

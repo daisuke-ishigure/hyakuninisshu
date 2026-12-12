@@ -4,7 +4,7 @@
    ・手牌（hud）：プレイヤーの手牌。画面の下に、読める大きさで重ねて描く（1単位 ＝ 1px）
    牌の絵：上の句の牌 … 歌人の絵（img/zNN.webp）と上の句／下の句の牌 … 取り札と同じひらがな。色 ＝ 歌人の種類 */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import * as R from './uta-mahjong-core.js?20261213-10';
+import * as R from './uta-mahjong-core.js?20261213-12';
 
 const EN = document.documentElement.lang === 'en';
 const $ = id => document.getElementById(id);
@@ -27,7 +27,7 @@ const T = EN ? {
   dropped: n => `${n} discarded. Got its other half? Tap it!`, notMate: 'Those are different poems.',
   pickFirst: 'First, choose a tile from your hand.',
   reselect: 'Deselect', noField: 'There are no discards yet.',
-  winAsk: (n, me, top) => `You have ${n} kinds! Finish now for ${me} points (+${R.WIN_BONUS} bonus included), or keep playing? The best opponent has ${top}.`, bonus: 'Finishing bonus', special: `Bonus! The compiler, Teika: ${R.POINTS.editor} points`,
+  winAsk: (n, me, top) => `You have ${n} kinds! Finish now for ${me} points (+${R.WIN_BONUS} bonus included), or keep playing? The best opponent has ${top}.`, bonus: 'Finishing bonus', quick: 'Quick grab', quickNew: n => `⚡ Quick grab! +${n}`, special: `Bonus! The compiler, Teika: ${R.POINTS.editor} points`,
   reach: 'One away', reachOf: n => `${n}: one more kind to finish!`, claimed: 'took it!', won: n => `${n} finished the round`, youWon: 'Well done!', youLost: 'It ends here!', drawn: 'No one finished this round', topIs: a => `. Top score: ${a.join(', ')}`,
   paren: s => ` (${s})`, again: 'Play again', back: 'Back to start',
   best: n => `Best score: ${n}`, newBest: 'New best score!', yours: 'Poems you completed (tap for the poem page)', none: 'No poems yet', fieldPick: 'Tap the tile that matches your selected tile.',
@@ -46,7 +46,7 @@ const T = EN ? {
   dropped: n => `${n}が捨てました。同じ歌の牌があれば、手牌をタップ！`, notMate: '違う歌の組み合わせです',
   pickFirst: '先に、手牌から1枚選んでください',
   reselect: '選び直す', noField: 'まだ捨て牌がありません',
-  winAsk: (n, me, top) => `${n}種類そろいました！ 上がると${me}点（ボーナス${R.WIN_BONUS}点込み）。相手の一番高い点は${top}点です`, bonus: '上がりボーナス', special: `ボーナス！ 編者・定家の歌は${R.POINTS.editor}点`,
+  winAsk: (n, me, top) => `${n}種類そろいました！ 上がると${me}点（ボーナス${R.WIN_BONUS}点込み）。相手の一番高い点は${top}点です`, bonus: '上がりボーナス', quick: '早取り', quickNew: n => `⚡ 早取りボーナス ＋${n}点`, special: `ボーナス！ 編者・定家の歌は${R.POINTS.editor}点`,
   reach: 'あと1種類', reachOf: n => `${n}は、あと1種類で上がり！`, claimed: 'もらった！', won: n => `${n}の上がり`, youWon: 'お見事です！', youLost: 'ここまでじゃ！', drawn: '誰も上がれませんでした', topIs: a => `。点の一番は、${a.join('と')}です`,
   paren: s => `（${s}）`, again: 'もう一度', back: '最初の画面に戻る',
   best: n => `自己最高 ${n}点`, newBest: '自己最高記録！', yours: 'あなたがそろえた歌（タップで解説ページへ）', none: 'まだ歌がありません', fieldPick: '選んだ牌の相方をタップしてください',
@@ -163,8 +163,23 @@ function roundRect(g, x, y, w, h, r) {
 function drawFace(id) {
   const c = document.createElement('canvas'); c.width = FW; c.height = FH;
   const g = c.getContext('2d'), n = R.poemOf(id), p = POEMS[n], cat = R.faceCat(n), col = CAT_COLOR[cat];
-  g.fillStyle = CAT_TINT[cat]; g.fillRect(0, 0, FW, FH);
-  g.lineWidth = 12; g.strokeStyle = col; roundRect(g, 8, 8, FW - 16, FH - 16, 23); g.stroke();
+  const gold = n === R.SPECIAL;                       // 権中納言定家（編者）の牌は、金色で光沢のある札にする
+  if (gold) {
+    const bg = g.createLinearGradient(0, 0, FW, FH);
+    [[0, '#d9a21c'], [.22, '#f7d774'], [.4, '#fff6cf'], [.5, '#f9dc7c'], [.72, '#e6ad25'], [1, '#b8820e']].forEach(([o, c]) => bg.addColorStop(o, c));
+    g.fillStyle = bg; g.fillRect(0, 0, FW, FH);
+    // 斜めに走る光の筋（つや）
+    g.save(); g.globalAlpha = .55; g.fillStyle = '#fffdf2';
+    g.beginPath(); g.moveTo(FW * .05, FH); g.lineTo(FW * .32, FH); g.lineTo(FW * .95, 0); g.lineTo(FW * .68, 0); g.closePath(); g.fill();
+    g.globalAlpha = .35; g.beginPath(); g.moveTo(FW * .38, FH); g.lineTo(FW * .44, FH); g.lineTo(FW * 1.07, 0); g.lineTo(FW * 1.01, 0); g.closePath(); g.fill();
+    g.restore();
+    const fr = g.createLinearGradient(0, 0, FW, FH);
+    [[0, '#7a5600'], [.45, '#e8bb3a'], [.55, '#fff0b0'], [1, '#6b4a00']].forEach(([o, c]) => fr.addColorStop(o, c));
+    g.lineWidth = 12; g.strokeStyle = fr; roundRect(g, 8, 8, FW - 16, FH - 16, 23); g.stroke();
+  } else {
+    g.fillStyle = CAT_TINT[cat]; g.fillRect(0, 0, FW, FH);
+    g.lineWidth = 12; g.strokeStyle = col; roundRect(g, 8, 8, FW - 16, FH - 16, 23); g.stroke();
+  }
   g.fillStyle = '#16130f'; g.textAlign = 'center'; g.textBaseline = 'middle';
   if (R.isUpper(id)) {
     p.yomihuda.split('<br>').forEach((t, i) => column(g, t, COLS[i], i < 2 ? 280 : 211));
@@ -172,12 +187,12 @@ function drawFace(id) {
     g.fillStyle = '#fff'; g.fill(); g.clip();
     if (portraits[n]) g.drawImage(portraits[n], 17, 230, 64, 64);
     g.restore();
-    g.lineWidth = 4; g.strokeStyle = col; g.beginPath(); g.arc(49, 262, 32, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 4; g.strokeStyle = gold ? CAT_COLOR.editor : col; g.beginPath(); g.arc(49, 262, 32, 0, Math.PI * 2); g.stroke();
   } else {
     // 取り札は濁点なし。データに濁点が残っている歌（5・12・40・59番）もそろえる
     p.torihuda.split('<br>').forEach((t, i) => column(g, strip(t).normalize('NFD').replace(/\u3099/g, '').normalize('NFC'), COLS[i], 232));
-    const s = STAMP[cat], w = s.length * 28 + 22;
-    g.fillStyle = col; roundRect(g, FW / 2 - w / 2, 256, w, 38, 8); g.fill();
+    const s = STAMP[gold ? 'editor' : cat], w = s.length * 28 + 22;
+    g.fillStyle = gold ? CAT_COLOR.editor : col; roundRect(g, FW / 2 - w / 2, 256, w, 38, 8); g.fill();
     g.fillStyle = '#fff'; g.font = LABEL_FONT; g.fillText(s, FW / 2, 276);
   }
   return c;
@@ -716,7 +731,7 @@ let riverOrder = [];
 function showRiver() {
   const ids = round ? round.river() : [], box = $('um-river-list');
   riverOrder = riverOrder.filter(id => ids.includes(id)); ids.forEach(id => { if (!riverOrder.includes(id)) riverOrder.push(id); });
-  $('um-field').innerHTML = `${ruby(T.field)} ${ids.length}`;
+  $('um-field').innerHTML = ruby(T.field);
   riverEls.forEach((b, id) => { if (!ids.includes(id)) { b.remove(); riverEls.delete(id); } });
   riverOrder.forEach(id => {
     if (riverEls.has(id)) return;
@@ -746,7 +761,7 @@ function showField() {
   panel(T.field, wrap, [[T.close, closePanel]]);
 }
 const dot = c => `<span style="color:${CAT_COLOR[c]}">●</span> `;
-const breakdown = s => s.kinds ? `<table class="um-table"><tbody>${R.CATS.filter(c => s.counts[c]).map(c => `<tr><th>${dot(c)}${catName(c)} ×${s.counts[c]}</th><td>${s.counts[c] * R.POINTS[c]}</td></tr>`).join('')}${s.bonus ? `<tr><th>${T.bonus}</th><td>+${s.bonus}</td></tr>` : ''}</tbody></table>` : `<p class="um-note">${T.none}</p>`;
+const breakdown = s => s.kinds ? `<table class="um-table"><tbody>${R.CATS.filter(c => s.counts[c]).map(c => `<tr><th>${dot(c)}${catName(c)} ×${s.counts[c]}</th><td>${s.counts[c] * R.POINTS[c]}</td></tr>`).join('')}${s.quick ? `<tr><th>${T.quick} ×${s.quick}</th><td>+${s.quick * R.QUICK_BONUS}</td></tr>` : ''}${s.bonus ? `<tr><th>${T.bonus}</th><td>+${s.bonus}</td></tr>` : ''}</tbody></table>` : `<p class="um-note">${T.none}</p>`;
 // 番号：歌人、その下に歌（スマホでは上の句と下の句で改行）。mine … そろえた歌。渡すと（ゲーム中）、まだそろえていない歌は伏せて、歌人だけ出す
 const poemList = (ns, mine) => ns.length ? `<ul class="um-poems">${ns.map(n => {
   const [a, b] = poemLines(n), got = !!mine && mine.has(n), hide = !!mine && !got;
@@ -962,7 +977,7 @@ async function celebrate(who, n, before, how, my) {
     sakura((p.x + 1) / 2 * v.w, (1 - p.y) / 2 * v.h + view.h - v.y - v.h, special ? 2 : me ? 1 : 0);
     await sleep(special ? 900 : me ? 650 : 250); alive(my);
   }
-  el.innerHTML = `${special ? `<div class="um-special">★ ${ruby(T.special)} ★</div>` : ''}${me ? `<div class="um-self">🌸 ${T.self} 🌸</div>` : ''}<div class="um-poem-who">${FACES[who]} ${called(who)}${how === 'claim' ? ` ${T.claimed}` : ''} <b>${T.plus(gain)}</b></div><div class="um-poem-text" lang="ja">${a}<br>${b}</div><div class="um-poem-poet">${dot(cat)}${n}. ${poetName(n)}${T.paren(catName(cat))}</div>${EN ? `<div class="um-poem-en">${POEMS[n].modern_en}</div>` : ''}${stamp ? `<div class="um-yaku" style="--c:${CAT_COLOR[cat]};background:${CAT_COLOR[cat]}"><span class="um-seal ${cat}" aria-hidden="true">${T.short[cat]}</span><span>${T.stampNew(catName(cat))}<small>${T.kindsLeft(R.WIN_KINDS - s.kinds)}</small></span></div>` : ''}${me ? `<button type="button" class="um-btn um-skip">${T.skip}</button>` : ''}`;
+  el.innerHTML = `${special ? `<div class="um-special">★ ${ruby(T.special)} ★</div>` : ''}${me ? `<div class="um-self">🌸 ${T.self} 🌸</div>` : ''}<div class="um-poem-who">${FACES[who]} ${called(who)}${how === 'claim' ? ` ${T.claimed}` : ''} <b>${T.plus(gain)}</b></div>${how === 'claim' ? `<div class="um-quick">${T.quickNew(R.QUICK_BONUS)}</div>` : ''}<div class="um-poem-text" lang="ja">${a}<br>${b}</div><div class="um-poem-poet">${dot(cat)}${n}. ${poetName(n)}${T.paren(catName(cat))}</div>${EN ? `<div class="um-poem-en">${POEMS[n].modern_en}</div>` : ''}${stamp ? `<div class="um-yaku" style="--c:${CAT_COLOR[cat]};background:${CAT_COLOR[cat]}"><span class="um-seal ${cat}" aria-hidden="true">${T.short[cat]}</span><span>${T.stampNew(catName(cat))}<small>${T.kindsLeft(R.WIN_KINDS - s.kinds)}</small></span></div>` : ''}${me ? `<button type="button" class="um-btn um-skip">${T.skip}</button>` : ''}`;
   el.classList.add('on');
   plates();
   const least = sleep((me ? 2300 : 950) + (stamp ? 400 : 0) + (special ? 900 : 0) + (EN && me ? 1200 : 0));
@@ -1040,7 +1055,7 @@ async function playRound(my) {
     if (me) await sleep(240);
     else {
       const g = grab;
-      await Promise.race([sleep(1000), new Promise(r => { g.done = r; if (g.hit) r(); })]);
+      await Promise.race([sleep(R.CLAIM_MS[opt.level]), new Promise(r => { g.done = r; if (g.hit) r(); })]);
       alive(my); take = c === 0 && g.hit; grab = null;
     }
     if (c > 0) take = R.cpuMay(round, c, n, opt.level) && R.cpuNotices(round, opt.level, 'claim');
