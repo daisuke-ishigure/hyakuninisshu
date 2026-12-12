@@ -4,7 +4,7 @@
    ・手牌（hud）：プレイヤーの手牌。画面の下に、読める大きさで重ねて描く（1単位 ＝ 1px）
    牌の絵：上の句の牌 … 歌人の絵（img/zNN.webp）と上の句／下の句の牌 … 取り札と同じひらがな。色 ＝ 歌人の種類 */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import * as R from './uta-mahjong-core.js?20261213-12';
+import * as R from './uta-mahjong-core.js?20261213-13';
 
 const EN = document.documentElement.lang === 'en';
 const $ = id => document.getElementById(id);

@@ -15,7 +15,7 @@
 export const PLAYERS = 4;
 // 歌人の種類。1人1種類だけ。二つに当てはまる人は、点の高いほうに入れる（小野小町・遍昭・喜撰 → 六歌仙、持統天皇 → 天皇）
 export const CATS = ['editor', 'tenno', 'rokkasen', 'hime', 'bozu', 'other'];
-export const POINTS = { editor: 10, tenno: 7, rokkasen: 6, hime: 5, bozu: 3, other: 1 };
+export const POINTS = { editor: 10, tenno: 7, rokkasen: 6, hime: 5, bozu: 3, other: 2 }   // その他は、そろえる機会が一番多いので2点（1点だと手ごたえが小さい）;
 // 特別な1首：97番・権中納言定家。百人一首の編者として、1首だけの種類（editor）にする。必ず使う歌に入る
 export const SPECIAL = 97;
 export const WIN_KINDS = 3;

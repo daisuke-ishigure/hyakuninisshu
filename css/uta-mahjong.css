@@ -465,8 +465,8 @@ html body .um-poem-text, html body .um-poems span[lang] { font-family: "Noto Ser
 /* ── スタート画面 ── */
 .um-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.8; text-align: center; }
 /* 見出し：karuta-taisen.html の .section h2.section-subheading と同じ */
-#start-section h2.um-h2 { width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
-#start-section h2.um-h2::before, #start-section h2.um-h2::after { content: ""; display: inline-block; width: 1em; height: 1em; background: center / contain no-repeat; }
+#start-section h2.um-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.um-h2::before, #start-section h2.um-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: center / contain no-repeat; }
 #start-section h2.um-h2::before { background-image: url(../img/double_arrow_right.svg); }
 #start-section h2.um-h2::after { background-image: url(../img/double_arrow_left.svg); }
 @media screen and (max-width: 1000px) { #start-section h2.um-h2 { font-size: 1.2rem; } }
