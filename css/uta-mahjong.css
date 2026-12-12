@@ -71,7 +71,10 @@
   text-align: left;
   cursor: pointer;
 }
-.um-plate.turn { border-color: #f0a500; box-shadow: 0 0 0 3px rgba(240, 165, 0, .3); }
+/* 番になっている人・ロボット：赤い枠（光がゆっくり脈打つ） */
+.um-plate.turn { border-color: #e0102e; box-shadow: 0 0 0 3px rgba(224, 16, 46, .45), 0 0 12px rgba(224, 16, 46, .55); animation: um-turn 1.2s ease-in-out infinite alternate; }
+@keyframes um-turn { to { box-shadow: 0 0 0 3px rgba(224, 16, 46, .25), 0 0 4px rgba(224, 16, 46, .25); } }
+@media (prefers-reduced-motion: reduce) { .um-plate.turn { animation: none; } }
 .um-plate.reach { background: #fff3d6; }
 .um-who { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .um-who i, .um-who em { font-style: normal; }

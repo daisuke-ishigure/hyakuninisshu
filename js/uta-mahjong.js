@@ -94,7 +94,7 @@ function setupOptions() {
 }
 
 // ===== 音 =====
-const SND = { tap: ['tap', .5], meld: ['kozutsumi', .5], claim: ['wadaiko_kaka', .45], start: ['hyoushigi', .5], win: ['hanabi_renzoku', .8], lose: ['defeat', .4], reach: ['wadaiko', .4], bolt: ['kaminari', .45], self: ['hanabi', .3], miss: ['miss', .4] };
+const SND = { tap: ['tap', .5], meld: ['kozutsumi', .5], claim: ['wadaiko_kaka', .45], start: ['hyoushigi', .5], win: ['hanabi_renzoku', .8], lose: ['defeat', .4], reach: ['wadaiko', .4], bolt: ['kaminari', .45], self: ['hanabi', .3], miss: ['miss', .4], quick: ['shakeen', .7] };
 const audio = {};
 function play(name) {
   const [file, vol] = SND[name];
@@ -957,6 +957,57 @@ function bolt(x, y) {
   const cv = $('um-canvas'); if (cv.animate) cv.animate([0, -7, 6, -4, 3, 0].map((d, i) => ({ transform: `translate(${d}px, ${i % 2 ? 3 : -2}px)` })), { duration: 380 });
 }
 
+// 早取り（自分が、ロボットの捨て牌を早取りできたとき）：白い光・集中線・金の火花・「早取り！」の大きな金文字。終わったら resolve
+function quickFx(x, y) {
+  const fx = fxStart(); if (!fx) return Promise.resolve();
+  const { c, g, w, h, my, t0 } = fx, size = Math.min(w, h), R1 = Math.random, END = 1150;
+  const lines = Array.from({ length: 70 }, () => ({ a: R1() * Math.PI * 2, wd: .006 + R1() * .018, in: .3 + R1() * .25 }));
+  const sparks = Array.from({ length: 46 }, () => { const a = R1() * Math.PI * 2, v = size * (1.1 + R1() * 1.6); return { a, v, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + R1() * 4, c: ['#ffe066', '#fff6c8', '#ffb000', '#ffffff'][Math.floor(R1() * 4)] }; });
+  const far = Math.hypot(w, h);
+  const cv = $('um-canvas'); if (cv.animate) cv.animate([0, -9, 8, -5, 3, 0].map((d, i) => ({ transform: `translate(${d}px, ${i % 2 ? 4 : -3}px)` })), { duration: 360 });
+  return new Promise(done => {
+    let last = t0;
+    const step = now => {
+      if (my !== fxNo) { done(); return; }
+      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+      g.globalAlpha = 1; g.clearRect(0, 0, w, h);
+      if (t > END) { c.classList.remove('on'); done(); return; }
+      const out = Math.min(1, (END - t) / 300);
+      // 白い光（はじめの一瞬）
+      if (t < 260) { g.globalAlpha = .85 * (1 - t / 260); g.fillStyle = '#fffbe6'; g.fillRect(0, 0, w, h); }
+      // 集中線：画面のふちから、取った牌へ向かう黒と金の線
+      g.globalAlpha = .75 * out * Math.min(1, t / 80);
+      lines.forEach((l, i) => {
+        const jit = Math.sin(t / 40 + i) * .01, a0 = l.a + jit, a1 = a0 + l.wd, r1 = size * l.in * (1 - Math.min(.35, t / 2600));
+        g.fillStyle = i % 4 ? 'rgba(20,16,40,.85)' : 'rgba(255,200,60,.95)';
+        g.beginPath(); g.moveTo(x + Math.cos(a0) * far, y + Math.sin(a0) * far); g.lineTo(x + Math.cos((a0 + a1) / 2) * r1, y + Math.sin((a0 + a1) / 2) * r1); g.lineTo(x + Math.cos(a1) * far, y + Math.sin(a1) * far); g.fill();
+      });
+      // 光の輪
+      const u = Math.min(1, t / 450); g.globalAlpha = (1 - u) * .9; g.strokeStyle = '#ffd84a'; g.lineWidth = 10 * (1 - u) + 2;
+      g.beginPath(); g.arc(x, y, size * (.05 + u * .5), 0, 7); g.stroke();
+      // 金の火花
+      g.globalAlpha = out;
+      sparks.forEach(p => {
+        p.vx *= Math.exp(-3 * dt); p.vy *= Math.exp(-3 * dt); p.vy += size * .4 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        g.strokeStyle = p.c; g.lineWidth = p.r; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .03, p.y - p.vy * .03); g.stroke();
+      });
+      // 「早取り！」の大きな金文字（大きく出て、ドンと止まる）
+      const k = Math.min(1, t / 220), sc = k < 1 ? 2.6 - 1.7 * k : 1 + .05 * Math.sin(t / 70) * Math.max(0, 1 - (t - 220) / 400);
+      const fs = Math.min(w * .17, h * .14, 120);
+      const label = `${T.quick}!`.replace('早取り!', '早取り！');
+      g.font = `900 italic ${fs}px "Noto Sans JP", sans-serif`;
+      const fit = Math.min(1, w * .86 / (g.measureText(label).width + fs * .2));   // 英語（Quick grab!）も画面に収める
+      g.save(); g.globalAlpha = out * Math.min(1, t / 90); g.translate(w / 2, Math.min(y, h * .42)); g.rotate(-.07); g.scale(sc * fit, sc * fit);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineJoin = 'round'; g.lineWidth = fs * .16; g.strokeStyle = '#7a1e00'; g.strokeText(label, 0, 0);
+      const gr = g.createLinearGradient(0, -fs / 2, 0, fs / 2); gr.addColorStop(0, '#fff9d6'); gr.addColorStop(.45, '#ffd84a'); gr.addColorStop(.65, '#f39c12'); gr.addColorStop(1, '#ffe27a');
+      g.fillStyle = gr; g.fillText(label, 0, 0); g.restore();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 // ===== 歌がそろったとき =====
 async function celebrate(who, n, before, how, my) {
   const s = round.score(who), gain = s.total - before.total, me = who === 0, cat = R.catOf(n);
@@ -973,6 +1024,10 @@ async function celebrate(who, n, before, how, my) {
   alive(my);
   if (me) {
     const v = view.main, p = tiles[0].position.clone().add(tiles[1].position).multiplyScalar(.5).project(cam);
+    if (how === 'claim') {                             // 早取りできた：派手に
+      play('quick');
+      await quickFx((p.x + 1) / 2 * v.w, (1 - p.y) / 2 * v.h + view.h - v.y - v.h); alive(my);
+    }
     if (me || special) play('self');
     sakura((p.x + 1) / 2 * v.w, (1 - p.y) / 2 * v.h + view.h - v.y - v.h, special ? 2 : me ? 1 : 0);
     await sleep(special ? 900 : me ? 650 : 250); alive(my);
@@ -1204,4 +1259,4 @@ document.addEventListener('keydown', keyDown);
 window.addEventListener('resize', syncViewport);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewport);
 syncViewport();
-if (DEBUG) window.UM = { drawFace, lensAt, get cam() { return cam; }, get lens() { return lens; }, get round() { return round; }, get ask() { return ask; }, get sel() { return sel; }, get game() { return game; }, get view() { return view; }, R, opt, hand, meshes, tapHand, tapRiver, tapList, setSpeed: v => { speed = v; }, info: () => renderer.info };
+if (DEBUG) window.UM = { drawFace, lensAt, get cam() { return cam; }, get lens() { return lens; }, get round() { return round; }, get ask() { return ask; }, get sel() { return sel; }, get game() { return game; }, get view() { return view; }, R, opt, hand, meshes, tapHand, tapRiver, tapList, quickFx, setSpeed: v => { speed = v; }, info: () => renderer.info };
