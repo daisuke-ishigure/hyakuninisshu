@@ -138,7 +138,7 @@
 #um-field rt, #um-hand-name rt { color: inherit; font-size: 8px; }
 /* スマホ（特に iPhone の Safari）は、行の高さが大きい文の中のルビを本文から離して描く。ルビの部分だけ行の高さを詰めて、本文に寄せる */
 #start-section ruby, #game-section ruby, #um-study ruby { line-height: 1; }
-#um-toast rt, .um-stamp rt, .um-yaku rt, .um-special rt { color: inherit; }
+#um-toast rt, .um-stamp rt, .um-yaku rt, .um-special rt, #um-panel-title rt { color: inherit; }
 #um-btns { display: flex; gap: 6px; flex: none; }
 .um-btn {
   min-height: 42px;
