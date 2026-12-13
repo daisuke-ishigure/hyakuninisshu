@@ -1253,7 +1253,9 @@
     }
 
     .hub-links a {
-      display: block;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;   /* サムネイルの上辺と、1行目（タイトル）の文字の上をそろえる */
       padding: 8px 10px;
       border-radius: 8px;
       text-decoration: none;
@@ -1262,6 +1264,28 @@
 
     .hub-links a:hover {
       background: var(--home-washi);
+    }
+
+    /* 各ページのサムネイル（img/hub/ に 144×120 で縮めたもの。元は introduction-app.html・introduction.html のカードの画像）。
+       ページを足したら、同じ大きさのサムネイルも作って添える */
+    .hub-link__thumb {
+      flex: 0 0 auto;
+      margin-top: 3px;   /* タイトルの行の上の余白（行間・字の上のすき間）の分だけ下げて、字の上端とそろえる */
+      width: 72px;
+      height: 60px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--home-washi);
+      box-shadow: 0 1px 4px rgba(46, 42, 32, 0.18);
+      transition: transform 0.2s;
+    }
+
+    .hub-links a:hover .hub-link__thumb {
+      transform: scale(1.06);
+    }
+
+    .hub-link__text {
+      min-width: 0;
     }
 
     .hub-link__title {
@@ -1405,6 +1429,12 @@
 
       .hub-links {
         grid-template-columns: 1fr;
+      }
+
+      /* スマホではサムネイルを少し小さく（縦に長くなりすぎないように） */
+      .hub-link__thumb {
+        width: 60px;
+        height: 50px;
       }
     }
 
@@ -1644,17 +1674,17 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="list.html"><span class="hub-link__title">百人一首一覧</span><span class="hub-link__desc">全100首を現代語訳つきで<br class="b-pc">歌・歌人・ひらがなで検索できる</span></a></li>
-          <li><a href="torihuda-list.html"><span class="hub-link__title">百人一首 一覧（取り札）<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">取り札100枚をかるたの札の見た目で<br class="b-pc">決まり字・部立て・五色で絞り込める</span></a></li>
-          <li><a href="kajin-zukan.html"><span class="hub-link__title">歌人図鑑</span><span class="hub-link__desc">歌人の人となりを知る<br class="b-pc">時代・身分・テーマで絞り込める</span></a></li>
-          <li><a href="diagram_archtecture.html"><span class="hub-link__title">百人一首相関図</span><span class="hub-link__desc">親子・恋愛・師弟・ライバル関係を時代別に</span></a></li>
-          <li><a href="fujiwara-keizu.html"><span class="hub-link__title">藤原氏の略系図</span><span class="hub-link__desc">鎌足から五摂家まで。<br class="b-pc">家ごとにたどる</span></a></li>
-          <li><a href="tenno-keizu.html"><span class="hub-link__title">天皇の略系図</span><span class="hub-link__desc">天智・天武から順徳院まで。<br class="b-pc">源氏・平氏など皇族出身の歌人も</span></a></li>
-          <li><a href="chronology.html"><span class="hub-link__title">歌人の生没年年表</span><span class="hub-link__desc">100人が生きた時代をタイムラインで比較</span></a></li>
-          <li><a href="kajin-kanshoku.html"><span class="hub-link__title">歌人別 位階・官職一覧</span><span class="hub-link__desc">誰がどの官職にあったかを検索</span></a></li>
-          <li><a href="rokkasen.html"><span class="hub-link__title">六歌仙</span><span class="hub-link__desc">『古今和歌集』仮名序で<br class="b-pc">辛口に評された歌人たち</span></a></li>
-          <li><a href="sanjurokkasen.html"><span class="hub-link__title">三十六歌仙</span><span class="hub-link__desc">歌仙絵と和歌を左右の番で見る『三十六人撰』</span></a></li>
-          <li><a href="sound-list.html"><span class="hub-link__title">百首の読み上げ音声</span><span class="hub-link__desc">順番通り・ランダムで百首を連続再生</span></a></li>
+          <li><a href="list.html"><img class="hub-link__thumb" src="img/hub/list.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百人一首一覧</span><span class="hub-link__desc">全100首を現代語訳つきで<br class="b-pc">歌・歌人・ひらがなで検索できる</span></span></a></li>
+          <li><a href="torihuda-list.html"><img class="hub-link__thumb" src="img/hub/torihuda-list.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">取り札一覧<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">取り札100枚をかるたの札の見た目で<br class="b-pc">決まり字・部立て・五色で絞り込める</span></span></a></li>
+          <li><a href="kajin-zukan.html"><img class="hub-link__thumb" src="img/hub/kajin-zukan.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌人図鑑</span><span class="hub-link__desc">歌人の人となりを知る<br class="b-pc">時代・身分・テーマで絞り込める</span></span></a></li>
+          <li><a href="diagram_archtecture.html"><img class="hub-link__thumb" src="img/hub/diagram_archtecture.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百人一首相関図</span><span class="hub-link__desc">親子・恋愛・師弟・ライバル関係を時代別に</span></span></a></li>
+          <li><a href="fujiwara-keizu.html"><img class="hub-link__thumb" src="img/hub/fujiwara-keizu.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">藤原氏の略系図</span><span class="hub-link__desc">鎌足から五摂家まで。<br class="b-pc">家ごとにたどる</span></span></a></li>
+          <li><a href="tenno-keizu.html"><img class="hub-link__thumb" src="img/hub/tenno-keizu.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">天皇の略系図</span><span class="hub-link__desc">天智・天武から順徳院まで。<br class="b-pc">源氏・平氏など皇族出身の歌人も</span></span></a></li>
+          <li><a href="chronology.html"><img class="hub-link__thumb" src="img/hub/chronology.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌人の生没年年表</span><span class="hub-link__desc">100人が生きた時代をタイムラインで比較</span></span></a></li>
+          <li><a href="kajin-kanshoku.html"><img class="hub-link__thumb" src="img/hub/kajin-kanshoku.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌人別 位階・官職一覧</span><span class="hub-link__desc">誰がどの官職にあったかを検索</span></span></a></li>
+          <li><a href="rokkasen.html"><img class="hub-link__thumb" src="img/hub/rokkasen.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">六歌仙</span><span class="hub-link__desc">『古今和歌集』仮名序で<br class="b-pc">辛口に評された歌人たち</span></span></a></li>
+          <li><a href="sanjurokkasen.html"><img class="hub-link__thumb" src="img/hub/sanjurokkasen.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">三十六歌仙</span><span class="hub-link__desc">歌仙絵と和歌を左右の番で見る『三十六人撰』</span></span></a></li>
+          <li><a href="sound-list.html"><img class="hub-link__thumb" src="img/hub/sound-list.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百首の読み上げ音声</span><span class="hub-link__desc">順番通り・ランダムで百首を連続再生</span></span></a></li>
         </ul>
       </section>
 
@@ -1667,14 +1697,14 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="anki-kami.html"><span class="hub-link__title">上の句の暗記</span><span class="hub-link__desc">上の句を覚えて確認する学習ページ</span></a></li>
-          <li><a href="anki-shimo.html"><span class="hub-link__title">下の句の暗記</span><span class="hub-link__desc">下の句を覚えて確認する学習ページ</span></a></li>
-          <li><a href="typing.html"><span class="hub-link__title">タイピングで暗記</span><span class="hub-link__desc">キーボードで打ちながら百首を覚える</span></a></li>
-          <li><a href="typing-flick.html"><span class="hub-link__title">フリック入力で暗記</span><span class="hub-link__desc">スマホのフリック入力で覚える</span></a></li>
-          <li><a href="kimariji.html"><span class="hub-link__title">かるたクイズ</span><span class="hub-link__desc">目で勝負する札取り。決まり字モード付き</span></a></li>
-          <li><a href="mindmap.html"><span class="hub-link__title">決まり字マインドマップ</span><span class="hub-link__desc">決まり字の枝分かれを一枚の図で</span></a></li>
-          <li><a href="tomohuda-mindmap.html"><span class="hub-link__title">友札マインドマップ</span><span class="hub-link__desc">紛らわしい友札を完全攻略</span></a></li>
-          <li><a href="list-kimariji.html"><span class="hub-link__title">決まり字の覚え方掲示板</span><span class="hub-link__desc">みんなの語呂合わせ・コツを共有</span></a></li>
+          <li><a href="anki-kami.html"><img class="hub-link__thumb" src="img/hub/anki-kami.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">上の句の暗記</span><span class="hub-link__desc">上の句を覚えて確認する学習ページ</span></span></a></li>
+          <li><a href="anki-shimo.html"><img class="hub-link__thumb" src="img/hub/anki-shimo.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">下の句の暗記</span><span class="hub-link__desc">下の句を覚えて確認する学習ページ</span></span></a></li>
+          <li><a href="typing.html"><img class="hub-link__thumb" src="img/hub/typing.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">タイピングで暗記</span><span class="hub-link__desc">キーボードで打ちながら百首を覚える</span></span></a></li>
+          <li><a href="typing-flick.html"><img class="hub-link__thumb" src="img/hub/typing-flick.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">フリック入力で暗記</span><span class="hub-link__desc">スマホのフリック入力で覚える</span></span></a></li>
+          <li><a href="kimariji.html"><img class="hub-link__thumb" src="img/hub/kimariji.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">かるたクイズ</span><span class="hub-link__desc">目で勝負する札取り。決まり字モード付き</span></span></a></li>
+          <li><a href="mindmap.html"><img class="hub-link__thumb" src="img/hub/mindmap.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字マインドマップ</span><span class="hub-link__desc">決まり字の枝分かれを一枚の図で</span></span></a></li>
+          <li><a href="tomohuda-mindmap.html"><img class="hub-link__thumb" src="img/hub/tomohuda-mindmap.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">友札マインドマップ</span><span class="hub-link__desc">紛らわしい友札を完全攻略</span></span></a></li>
+          <li><a href="list-kimariji.html"><img class="hub-link__thumb" src="img/hub/list-kimariji.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字の覚え方掲示板</span><span class="hub-link__desc">みんなの語呂合わせ・コツを共有</span></span></a></li>
         </ul>
       </section>
 
@@ -1687,14 +1717,14 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="karuta-taisen.html"><span class="hub-link__title">オンライン対戦<span class="hub-link__badge">1番人気</span></span><span class="hub-link__desc">誰かとリアルタイムで札を取り合う</span></a></li>
-          <li><a href="karuta-taisen-pro.html"><span class="hub-link__title">競技かるた対戦<span class="hub-link__badge">3番人気</span></span><span class="hub-link__desc">送り札に対応した本格ルール</span></a></li>
-          <li><a href="karuta.html"><span class="hub-link__title">かるたゲーム</span><span class="hub-link__desc">音声読み上げつき。一人で遊べる</span></a></li>
-          <li><a href="otetsuki.html"><span class="hub-link__title">お手つき判定シミュレーション</span><span class="hub-link__desc">競技かるたのお手つきとは</span></a></li>
-          <li><a href="hudanagashi-practice.html"><span class="hub-link__title">札流し</span><span class="hub-link__desc">札流しで決まり字を覚える</span></a></li>
-          <li><a href="hudanagashi-game.html"><span class="hub-link__title">決まり字3択クイズ</span><span class="hub-link__desc">3択で決まり字をすばやく確認</span></a></li>
-          <li><a href="hudanagashi-flash.html"><span class="hub-link__title">決まり字瞬間トレーニング</span><span class="hub-link__desc">瞬間的に決まり字を見極める</span></a></li>
-          <li><a href="kimariji-hanabi.html"><span class="hub-link__title">決まり字花火<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">花火のゲームで決まり字を覚える</span></a></li>
+          <li><a href="karuta-taisen.html"><img class="hub-link__thumb" src="img/hub/karuta-taisen.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">オンライン対戦<span class="hub-link__badge">1番人気</span></span><span class="hub-link__desc">誰かとリアルタイムで札を取り合う</span></span></a></li>
+          <li><a href="karuta-taisen-pro.html"><img class="hub-link__thumb" src="img/hub/karuta-taisen-pro.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">競技かるた対戦<span class="hub-link__badge">3番人気</span></span><span class="hub-link__desc">送り札に対応した本格ルール</span></span></a></li>
+          <li><a href="karuta.html"><img class="hub-link__thumb" src="img/hub/karuta.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">かるたゲーム</span><span class="hub-link__desc">音声読み上げつき。一人で遊べる</span></span></a></li>
+          <li><a href="otetsuki.html"><img class="hub-link__thumb" src="img/hub/otetsuki.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">お手つき判定シミュレーション</span><span class="hub-link__desc">競技かるたのお手つきとは</span></span></a></li>
+          <li><a href="hudanagashi-practice.html"><img class="hub-link__thumb" src="img/hub/hudanagashi-practice.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">札流し</span><span class="hub-link__desc">札流しで決まり字を覚える</span></span></a></li>
+          <li><a href="hudanagashi-game.html"><img class="hub-link__thumb" src="img/hub/hudanagashi-game.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字3択クイズ</span><span class="hub-link__desc">3択で決まり字をすばやく確認</span></span></a></li>
+          <li><a href="hudanagashi-flash.html"><img class="hub-link__thumb" src="img/hub/hudanagashi-flash.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字瞬間トレーニング</span><span class="hub-link__desc">瞬間的に決まり字を見極める</span></span></a></li>
+          <li><a href="kimariji-hanabi.html"><img class="hub-link__thumb" src="img/hub/kimariji-hanabi.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字花火<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">花火のゲームで決まり字を覚える</span></span></a></li>
         </ul>
       </section>
 
@@ -1707,18 +1737,18 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="karuta-mahjong.html"><span class="hub-link__title">かるた麻雀<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">上の句と下の句の牌をそろえる3Dゲーム</span></a></li>
-          <li><a href="karuta-bowling.html"><span class="hub-link__title">かるた ボウリング<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">3問正解でストライク！3Dボウリング</span></a></li>
-          <li><a href="mubeyama-sugoroku.html"><span class="hub-link__title">むべ山すごろく</span><span class="hub-link__desc">江戸時代の古典すごろくを現代に復活</span></a></li>
-          <li><a href="intro-quiz.html"><span class="hub-link__title">イントロ歌人当てクイズ</span><span class="hub-link__desc">歌の出だしで歌人を当てる脳トレ</span></a></li>
-          <li><a href="gokunarabe_01.html"><span class="hub-link__title">歌人に会える五句並べ<span class="hub-link__badge hub-link__badge--beginner">初心者向け</span></span><span class="hub-link__desc">バラバラの五句を正しく並べる</span></a></li>
-          <li><a href="daruma-otoshi-01.html"><span class="hub-link__title">だるま落とし</span><span class="hub-link__desc">だるま落としで遊びながら一首を味わう</span></a></li>
-          <li><a href="kaminoku-dango.html"><span class="hub-link__title">上の句だんご</span><span class="hub-link__desc">下の句から上の句を当てる串だんご</span></a></li>
-          <li><a href="shimonoku-dango.html"><span class="hub-link__title">下の句だんご</span><span class="hub-link__desc">上の句から下の句を当てる串だんご</span></a></li>
-          <li><a href="kimariji-yumiya.html"><span class="hub-link__title">決まり字弓矢</span><span class="hub-link__desc">ロボットと決まり字の札を射抜き合う</span></a></li>
-          <li><a href="memory.html"><span class="hub-link__title">神経衰弱</span><span class="hub-link__desc">めくって揃えて、札を覚える</span></a></li>
-          <li><a href="bingo.html"><span class="hub-link__title">ビンゴ</span><span class="hub-link__desc">暗記学習にぴったりのビンゴゲーム</span></a></li>
-          <li><a href="omikuji.html"><span class="hub-link__title">百人一首おみくじ<span class="hub-link__badge">2番人気</span></span><span class="hub-link__desc">今日の運勢を一首で占う</span></a></li>
+          <li><a href="karuta-mahjong.html"><img class="hub-link__thumb" src="img/hub/karuta-mahjong.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">かるた麻雀<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">上の句と下の句の牌をそろえる3Dゲーム</span></span></a></li>
+          <li><a href="karuta-bowling.html"><img class="hub-link__thumb" src="img/hub/karuta-bowling.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">かるた ボウリング<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">3問正解でストライク！3Dボウリング</span></span></a></li>
+          <li><a href="mubeyama-sugoroku.html"><img class="hub-link__thumb" src="img/hub/mubeyama-sugoroku.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">むべ山すごろく</span><span class="hub-link__desc">江戸時代の古典すごろくを現代に復活</span></span></a></li>
+          <li><a href="intro-quiz.html"><img class="hub-link__thumb" src="img/hub/intro-quiz.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">イントロ歌人当てクイズ</span><span class="hub-link__desc">歌の出だしで歌人を当てる脳トレ</span></span></a></li>
+          <li><a href="gokunarabe_01.html"><img class="hub-link__thumb" src="img/hub/gokunarabe_01.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌人に会える五句並べ<span class="hub-link__badge hub-link__badge--beginner">初心者向け</span></span><span class="hub-link__desc">バラバラの五句を正しく並べる</span></span></a></li>
+          <li><a href="daruma-otoshi-01.html"><img class="hub-link__thumb" src="img/hub/daruma-otoshi-01.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">だるま落とし</span><span class="hub-link__desc">だるま落としで遊びながら一首を味わう</span></span></a></li>
+          <li><a href="kaminoku-dango.html"><img class="hub-link__thumb" src="img/hub/kaminoku-dango.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">上の句だんご</span><span class="hub-link__desc">下の句から上の句を当てる串だんご</span></span></a></li>
+          <li><a href="shimonoku-dango.html"><img class="hub-link__thumb" src="img/hub/shimonoku-dango.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">下の句だんご</span><span class="hub-link__desc">上の句から下の句を当てる串だんご</span></span></a></li>
+          <li><a href="kimariji-yumiya.html"><img class="hub-link__thumb" src="img/hub/kimariji-yumiya.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字弓矢</span><span class="hub-link__desc">ロボットと決まり字の札を射抜き合う</span></span></a></li>
+          <li><a href="memory.html"><img class="hub-link__thumb" src="img/hub/memory.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">神経衰弱</span><span class="hub-link__desc">めくって揃えて、札を覚える</span></span></a></li>
+          <li><a href="bingo.html"><img class="hub-link__thumb" src="img/hub/bingo.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">ビンゴ</span><span class="hub-link__desc">暗記学習にぴったりのビンゴゲーム</span></span></a></li>
+          <li><a href="omikuji.html"><img class="hub-link__thumb" src="img/hub/omikuji.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">おみくじ<span class="hub-link__badge">2番人気</span></span><span class="hub-link__desc">今日の運勢を一首で占う</span></span></a></li>
         </ul>
         <p class="hub-more"><a href="introduction-app.html">百人一首のゲーム一覧をすべて見る</a></p>
       </section>
@@ -1732,14 +1762,14 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="gihou-makurakotoba.html"><span class="hub-link__title">枕詞</span><span class="hub-link__desc">「あしひきの」「ひさかたの」などの決まり文句</span></a></li>
-          <li><a href="gihou-kakekotoba.html"><span class="hub-link__title">掛詞と縁語</span><span class="hub-link__desc">一つの言葉に二つの意味を重ねる技</span></a></li>
-          <li><a href="gihou-jokotoba.html"><span class="hub-link__title">序詞</span><span class="hub-link__desc">景色から心へとつなぐ長い前置き</span></a></li>
-          <li><a href="gihou-honkadori.html"><span class="hub-link__title">本歌取り</span><span class="hub-link__desc">よく知られた古い歌の言葉を取り入れて詠む技法</span></a></li>
-          <li><a href="utamakura.html"><span class="hub-link__title">歌枕<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">和歌に繰り返し詠まれた名所</span></a></li>
-          <li><a href="kakekotoba-game-001.html"><span class="hub-link__title">掛詞クルッと発見！</span><span class="hub-link__desc">歌に隠れた掛詞を見つけるゲーム</span></a></li>
-          <li><a href="makurakotoba-game.html"><span class="hub-link__title">枕詞マスター</span><span class="hub-link__desc">枕詞とかかる言葉の3択クイズ</span></a></li>
-          <li><a href="jokotoba-dango.html"><span class="hub-link__title">序詞だんご</span><span class="hub-link__desc">序詞を串だんごのゲームで覚える</span></a></li>
+          <li><a href="gihou-makurakotoba.html"><img class="hub-link__thumb" src="img/hub/gihou-makurakotoba.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">枕詞</span><span class="hub-link__desc">「あしひきの」「ひさかたの」などの決まり文句</span></span></a></li>
+          <li><a href="gihou-kakekotoba.html"><img class="hub-link__thumb" src="img/hub/gihou-kakekotoba.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">掛詞と縁語</span><span class="hub-link__desc">一つの言葉に二つの意味を重ねる技</span></span></a></li>
+          <li><a href="gihou-jokotoba.html"><img class="hub-link__thumb" src="img/hub/gihou-jokotoba.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">序詞</span><span class="hub-link__desc">景色から心へとつなぐ長い前置き</span></span></a></li>
+          <li><a href="gihou-honkadori.html"><img class="hub-link__thumb" src="img/hub/gihou-honkadori.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">本歌取り</span><span class="hub-link__desc">よく知られた古い歌の言葉を取り入れて詠む技法</span></span></a></li>
+          <li><a href="utamakura.html"><img class="hub-link__thumb" src="img/hub/utamakura.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌枕<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">和歌に繰り返し詠まれた名所</span></span></a></li>
+          <li><a href="kakekotoba-game-001.html"><img class="hub-link__thumb" src="img/hub/kakekotoba-game-001.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">掛詞クルッと発見！</span><span class="hub-link__desc">歌に隠れた掛詞を見つけるゲーム</span></span></a></li>
+          <li><a href="makurakotoba-game.html"><img class="hub-link__thumb" src="img/hub/makurakotoba-game.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">枕詞マスター</span><span class="hub-link__desc">枕詞とかかる言葉の3択クイズ</span></span></a></li>
+          <li><a href="jokotoba-dango.html"><img class="hub-link__thumb" src="img/hub/jokotoba-dango.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">序詞だんご</span><span class="hub-link__desc">序詞を串だんごのゲームで覚える</span></span></a></li>
         </ul>
       </section>
 
@@ -1752,20 +1782,20 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="about.html"><span class="hub-link__title">百人一首とは</span><span class="hub-link__desc">成り立ちと藤原定家の美意識</span></a></li>
-          <li><a href="hyaku.html"><span class="hub-link__title">百人秀歌と百人一首</span><span class="hub-link__desc">二つの歌集の配列を比較</span></a></li>
-          <li><a href="tenji-tennou.html"><span class="hub-link__title">百人一首の最初を飾る天智天皇</span><span class="hub-link__desc">巻頭歌に込められた意図</span></a></li>
-          <li><a href="naniwazunouta.html"><span class="hub-link__title">難波津の歌（咲くやこの花）とは？</span><span class="hub-link__desc">王仁博士と文字学習の歴史</span></a></li>
-          <li><a href="teishi.html"><span class="hub-link__title">中宮定子の辞世の句</span><span class="hub-link__desc">幻の歌になった一首</span></a></li>
-          <li><a href="sanjo-tennou.html"><span class="hub-link__title">悲劇の三条天皇</span><span class="hub-link__desc">悲しい歌が詠まれた背景</span></a></li>
-          <li><a href="michinaga.html"><span class="hub-link__title">藤原道長と望月の歌</span><span class="hub-link__desc">この世をば我が世とぞ思ふ</span></a></li>
-          <li><a href="poets-adversity.html"><span class="hub-link__title">敗者たちの百人一首</span><span class="hub-link__desc">政争に敗れた歌人たちの歌</span></a></li>
-          <li><a href="kanajo.html"><span class="hub-link__title">古今和歌集 仮名序</span><span class="hub-link__desc">和歌ブームのきっかけ</span></a></li>
-          <li><a href="kyutei-salon.html"><span class="hub-link__title">女流文学が花開いた背景</span><span class="hub-link__desc">紫式部・清少納言と宮廷サロン</span></a></li>
-          <li><a href="umetosakura.html"><span class="hub-link__title">梅と桜</span><span class="hub-link__desc">平安時代に桜人気が急上昇した理由</span></a></li>
-          <li><a href="rokkesen.html"><span class="hub-link__title">当流猫の六毛撰</span><span class="hub-link__desc">六歌仙を猫で描いた歌川国芳</span></a></li>
-          <li><a href="hikarukimihe.html"><span class="hub-link__title">『光る君へ』に登場する和歌</span><span class="hub-link__desc">2024年の大河ドラマに登場した歌</span></a></li>
-          <li><a href="berabou.html"><span class="hub-link__title">『べらぼう』に登場する和歌</span><span class="hub-link__desc">2025年の大河ドラマに登場した歌</span></a></li>
+          <li><a href="about.html"><img class="hub-link__thumb" src="img/hub/about.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百人一首とは</span><span class="hub-link__desc">成り立ちと藤原定家の美意識</span></span></a></li>
+          <li><a href="hyaku.html"><img class="hub-link__thumb" src="img/hub/hyaku.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百人秀歌と百人一首</span><span class="hub-link__desc">二つの歌集の配列を比較</span></span></a></li>
+          <li><a href="tenji-tennou.html"><img class="hub-link__thumb" src="img/hub/tenji-tennou.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百人一首の最初を飾る天智天皇</span><span class="hub-link__desc">巻頭歌に込められた意図</span></span></a></li>
+          <li><a href="naniwazunouta.html"><img class="hub-link__thumb" src="img/hub/naniwazunouta.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">難波津の歌（咲くやこの花）とは？</span><span class="hub-link__desc">王仁博士と文字学習の歴史</span></span></a></li>
+          <li><a href="teishi.html"><img class="hub-link__thumb" src="img/hub/teishi.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">中宮定子の辞世の句</span><span class="hub-link__desc">幻の歌になった一首</span></span></a></li>
+          <li><a href="sanjo-tennou.html"><img class="hub-link__thumb" src="img/hub/sanjo-tennou.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">悲劇の三条天皇</span><span class="hub-link__desc">悲しい歌が詠まれた背景</span></span></a></li>
+          <li><a href="michinaga.html"><img class="hub-link__thumb" src="img/hub/michinaga.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">藤原道長と望月の歌</span><span class="hub-link__desc">この世をば我が世とぞ思ふ</span></span></a></li>
+          <li><a href="poets-adversity.html"><img class="hub-link__thumb" src="img/hub/poets-adversity.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">敗者たちの百人一首</span><span class="hub-link__desc">政争に敗れた歌人たちの歌</span></span></a></li>
+          <li><a href="kanajo.html"><img class="hub-link__thumb" src="img/hub/kanajo.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">古今和歌集 仮名序</span><span class="hub-link__desc">和歌ブームのきっかけ</span></span></a></li>
+          <li><a href="kyutei-salon.html"><img class="hub-link__thumb" src="img/hub/kyutei-salon.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">女流文学が花開いた背景</span><span class="hub-link__desc">紫式部・清少納言と宮廷サロン</span></span></a></li>
+          <li><a href="umetosakura.html"><img class="hub-link__thumb" src="img/hub/umetosakura.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">梅と桜</span><span class="hub-link__desc">平安時代に桜人気が急上昇した理由</span></span></a></li>
+          <li><a href="rokkesen.html"><img class="hub-link__thumb" src="img/hub/rokkesen.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">当流猫の六毛撰</span><span class="hub-link__desc">六歌仙を猫で描いた歌川国芳</span></span></a></li>
+          <li><a href="hikarukimihe.html"><img class="hub-link__thumb" src="img/hub/hikarukimihe.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">『光る君へ』に登場する和歌</span><span class="hub-link__desc">2024年の大河ドラマに登場した歌</span></span></a></li>
+          <li><a href="berabou.html"><img class="hub-link__thumb" src="img/hub/berabou.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">『べらぼう』に登場する和歌</span><span class="hub-link__desc">2025年の大河ドラマに登場した歌</span></span></a></li>
         </ul>
       </section>
 
@@ -1778,13 +1808,13 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="kanshoku.html"><span class="hub-link__title">位階・官職の基本</span><span class="hub-link__desc">歌人を絡めて平安の身分制度を解説</span></a></li>
-          <li><a href="kanshoku_salary.html"><span class="hub-link__title">平安貴族の年収換算</span><span class="hub-link__desc">位階ごとの収入を現代のお金に換算</span></a></li>
-          <li><a href="kanshoku_column.html"><span class="hub-link__title">歌人名の由来</span><span class="hub-link__desc">官職名で呼ばれる歌人たちの名前の謎</span></a></li>
-          <li><a href="kanshoku_hierarchy.html"><span class="hub-link__title">身分制度の概要</span><span class="hub-link__desc">天皇から庶民までの全体像</span></a></li>
-          <li><a href="kanshoku_nikanhasshou.html"><span class="hub-link__title">二官八省</span><span class="hub-link__desc">朝廷の中央官制</span></a></li>
-          <li><a href="kanshoku_koukyu.html"><span class="hub-link__title">後宮</span><span class="hub-link__desc">女御・更衣・女房たちの世界</span></a></li>
-          <li><a href="kanshoku_local_column.html"><span class="hub-link__title">下級貴族と地方官</span><span class="hub-link__desc">下級貴族はなぜ国司を目指したのか</span></a></li>
+          <li><a href="kanshoku.html"><img class="hub-link__thumb" src="img/hub/kanshoku.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">位階・官職の基本</span><span class="hub-link__desc">歌人を絡めて平安の身分制度を解説</span></span></a></li>
+          <li><a href="kanshoku_salary.html"><img class="hub-link__thumb" src="img/hub/kanshoku_salary.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">平安貴族の年収換算</span><span class="hub-link__desc">位階ごとの収入を現代のお金に換算</span></span></a></li>
+          <li><a href="kanshoku_column.html"><img class="hub-link__thumb" src="img/hub/kanshoku_column.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌人名の由来</span><span class="hub-link__desc">官職名で呼ばれる歌人たちの名前の謎</span></span></a></li>
+          <li><a href="kanshoku_hierarchy.html"><img class="hub-link__thumb" src="img/hub/kanshoku_hierarchy.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">身分制度の概要</span><span class="hub-link__desc">天皇から庶民までの全体像</span></span></a></li>
+          <li><a href="kanshoku_nikanhasshou.html"><img class="hub-link__thumb" src="img/hub/kanshoku_nikanhasshou.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">二官八省</span><span class="hub-link__desc">朝廷の中央官制</span></span></a></li>
+          <li><a href="kanshoku_koukyu.html"><img class="hub-link__thumb" src="img/hub/kanshoku_koukyu.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">後宮</span><span class="hub-link__desc">女御・更衣・女房たちの世界</span></span></a></li>
+          <li><a href="kanshoku_local_column.html"><img class="hub-link__thumb" src="img/hub/kanshoku_local_column.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">下級貴族と地方官</span><span class="hub-link__desc">下級貴族はなぜ国司を目指したのか</span></span></a></li>
         </ul>
       </section>
 
@@ -1797,11 +1827,11 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="utamakura.html"><span class="hub-link__title">歌枕地図<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">百人一首に登場する名所を地図で</span></a></li>
-          <li><a href="utamakura-list.html"><span class="hub-link__title">歌枕一覧</span><span class="hub-link__desc">景勝地と詠まれた歌の一覧</span></a></li>
-          <li><a href="kokoro-map.html"><span class="hub-link__title">感情マップ</span><span class="hub-link__desc">百首の感情を可視化</span></a></li>
-          <li><a href="words.html"><span class="hub-link__title">頻出ワードマップ</span><span class="hub-link__desc">形態素解析でよく使われる言葉を</span></a></li>
-          <li><a href="cosmos.html"><span class="hub-link__title">百人一首の宇宙</span><span class="hub-link__desc">TF-IDFで創る言葉の3Dマップ</span></a></li>
+          <li><a href="utamakura.html"><img class="hub-link__thumb" src="img/hub/utamakura.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌枕地図<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">百人一首に登場する名所を地図で</span></span></a></li>
+          <li><a href="utamakura-list.html"><img class="hub-link__thumb" src="img/hub/utamakura-list.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌枕一覧</span><span class="hub-link__desc">景勝地と詠まれた歌の一覧</span></span></a></li>
+          <li><a href="kokoro-map.html"><img class="hub-link__thumb" src="img/hub/kokoro-map.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">感情マップ</span><span class="hub-link__desc">百首の感情を可視化</span></span></a></li>
+          <li><a href="words.html"><img class="hub-link__thumb" src="img/hub/words.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">頻出ワードマップ</span><span class="hub-link__desc">形態素解析でよく使われる言葉を</span></span></a></li>
+          <li><a href="cosmos.html"><img class="hub-link__thumb" src="img/hub/cosmos.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百人一首の宇宙</span><span class="hub-link__desc">TF-IDFで創る言葉の3Dマップ</span></span></a></li>
         </ul>
       </section>
     </div>
