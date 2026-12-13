@@ -1,21 +1,40 @@
 /* 百人一首 かるた ボウリング（karuta-bowling.html）の画面。ルール（ピンの数・点・問題の選び方）は js/karuta-bowling-core.js。
-   流れ：1フレーム＝3問 → 投球（ボールが転がってピンが倒れる）→ スコア表 → 次のフレーム。10フレーム（＋ボーナス投球）で終わり。
+   流れ：（スタート画面の「先に15首を見て覚える」#kb-study で、出題される歌を見られる）1フレーム＝3問 → 投球（ボールが転がってピンが倒れる）→ スコア表 → 次のフレーム。5投で終わり。
    3D：three.js（karuta-bowling.html の import map）。レーンは手前（z=0 がファウルライン）から奥（-z）へ。ピンの倒れ方は物理演算のライブラリは使わず、
    1本ずつ「押された向きへ倒れる・はねる・すべる・回る」を簡単に計算している（pinStep）。
    回答時間：選択肢が出てから答えるまで。画面の右上に出し、速さの基準（ゆっくり・ふつう・はやい）で色が変わる。
    ?debug で window.KB（テスト用） */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as C from './karuta-bowling-core.js?20261213-03';
+import * as C from './karuta-bowling-core.js?20261213-07';
 
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ── 文言 ── */
-const T = {
-  frame: n => `第${n}フレーム`, left: s => `残り${s.toFixed(1)}秒`, timeUp: '時間切れ！', carry: s => `＋${s.toFixed(1)}秒 くりこし`, bonus: n => `おまけの投球 ${n}`, qno: (i, n) => `${i}問目 / ${n}`, sec: s => `${s.toFixed(1)}秒`,
-  ok: '正解！', ng: '残念！',
+/* ── 文言（英語版 karuta-bowling_en.html は <html lang="en">。札は日本語のまま、説明・表示は英語） ── */
+const EN = document.documentElement.lang === 'en';
+const T = EN ? {
+  frame: n => `Frame ${n}`, left: s => `${s.toFixed(1)}s left`, timeUp: 'Time’s up!', carry: s => `+${s.toFixed(1)}s carried over`, qno: (i, n) => `Q${i} / ${n}`, sec: s => `${s.toFixed(1)}s`,
+  ok: 'Correct!', ng: 'Oops!', bonusPts: n => `Bonus +${n} pts`, perfectPts: n => `🎉 Perfect bonus +${n} pts`, met: n => n >= 100 ? '🎉 You have met all 100 poems!' : `Poems you have met: <b>${n}</b>/100`,
+  studyNote: { shimo: 'Look at the right card (upper verse) and choose the left card (lower verse).', kimariji: 'Look at the right card (the lower verse, as on the grabbing card) and choose the kimariji on the left.' }, swapped: 'Switched to 15 different poems.',
+  answerIs: 'The answer was', kimarijiIs: 'The kimariji was',
+  pins: n => `${n} pin${n === 1 ? '' : 's'}!`, gutter: 'Gutter…', strike: 'Strike!', run: { 2: 'Double!', 3: 'Turkey!' }, runN: n => `${n} strikes in a row!`,
+  why: c => `${c} correct`, allRight: 'All 3 correct!',
+  modeHint: { shimo: 'Look at the upper verse and choose the card with its lower verse.', kimariji: 'Look at the grabbing card (lower verse) and choose the kimariji — the opening sounds of its upper verse.' },
+  timeHint: std => `${std.limit}s per question (${std.limit * 3}s for 3). Time you save is carried over to the next question.`,
+  speedNote: std => `With 1 or 2 correct answers, the number of pins depends on how fast you answered (for 2, the average of the two). With this setting, within ${std.fast}s knocks down the most, within ${std.slow}s the middle number, and slower the fewest. If you don’t answer within ${std.limit}s (plus any carried-over time), it counts as wrong.`,
+  best: n => `Your best score: <b>${n}</b>`, noBest: 'Your first game. Go for a strike!',
+  soundOn: '🔊 Sound', soundOff: '🔇 Sound', quitAsk: 'Quit the game?',
+  loading: 'Loading…', loadErr: 'Failed to load. Please reload the page.', noWebgl: 'This device can’t display the 3D view.',
+  total: 'Total', strikes: 'Strikes', correct: 'Correct', rate: 'Accuracy', avgTime: 'Avg. answer time', times: n => `${n}`, of: (a, b) => `${a} / ${b}`,
+  pts: 'pts', newBest: 'New best!', missed: 'Poems you missed (tap to open the poem page)', noMiss: 'All correct! Well done!',
+  verdict: { perfect: 'Perfect! You are a Hyakunin Isshu master!', master: 'Well done! Master-level skill!', great: 'Great! You know a lot of poems.', good: 'Good job! Go for more strikes next time.', try: 'Nice try! You’ll learn the poems as you play.' },
+  speed: k => `⚡ ${k} km/h`, no: (n, name) => `${n}. ${name}`, noL: (n, name) => `${n}. ${name}`,
+} : {
+  frame: n => `第${n}フレーム`, left: s => `残り${s.toFixed(1)}秒`, timeUp: '時間切れ！', carry: s => `＋${s.toFixed(1)}秒 くりこし`, qno: (i, n) => `${i}問目 / ${n}`, sec: s => `${s.toFixed(1)}秒`,
+  ok: '正解！', ng: '残念！', bonusPts: n => `ボーナス ＋${n}点`, perfectPts: n => `🎉 パーフェクトボーナス ＋${n}点`, met: n => n >= 100 ? '🎉 百首すべての歌に出会いました！' : `これまでに出会った歌 <b>${n}</b>/100首`,
+  studyNote: { shimo: '右の札（上の句）を見て、左の札（下の句）を選びます。', kimariji: '右の取り札（下の句）を見て、左の決まり字を選びます。' }, swapped: '別の15首に入れ替えました。',
   answerIs: '正解は', kimarijiIs: '決まり字は',
   pins: n => `${n}ピン！`, gutter: 'ガター…', strike: 'ストライク！', run: { 2: 'ダブル！', 3: 'ターキー！' }, runN: n => `${n}連続ストライク！`,
   why: c => `${c}問正解`, allRight: '3問とも正解！',
@@ -28,16 +47,32 @@ const T = {
   total: '合計', strikes: 'ストライク', correct: '正解', rate: '正解率', avgTime: '平均の回答時間', times: n => `${n}回`, of: (a, b) => `${a} / ${b}`,
   pts: '点', newBest: '最高点！', missed: '間違えた歌（タップで歌のページへ）', noMiss: '全問正解！ お見事！',
   verdict: { perfect: 'パーフェクト！ あなたは百人一首の名人です！', master: 'お見事！ 名人級の腕前です！', great: 'すばらしい！ たくさん覚えていますね。', good: 'よくできました！ 次はストライクをもっとねらおう。', try: 'ナイスチャレンジ！ 遊ぶうちに、だんだん覚えられます。' },
+  speed: k => `⚡ 時速 ${k}km`, no: (n, name) => `${n}番　${name}`, noL: (n, name) => `${n}：${name}`,
 };
+const poetOf = s => EN ? s.name_en : plain(s.name);   // 歌人の名前（英語版は hyakunin.json の name_en）
+const poemPage = n => `${n}${EN ? '_en' : ''}.html`;
 
 /* ── 設定（localStorage） ── */
-const OPT_KEY = 'karuta-bowling-opt', RECENT_KEY = 'karuta-bowling-recent', BEST_KEY = 'karuta-bowling-best';
-const opt = Object.assign({ mode: 'shimo', time: 'normal', frames: '10', sound: 'on' }, readJSON(OPT_KEY, {}));
-if (!C.FRAME_CHOICES.includes(+opt.frames)) opt.frames = '10';
-const NF = () => +opt.frames;   // このゲームのフレーム数
+const OPT_KEY = 'karuta-bowling-opt', BEST_KEY = 'karuta-bowling-best';
+const opt = Object.assign({ mode: 'shimo', time: 'normal', sound: 'on' }, readJSON(OPT_KEY, {}));
+delete opt.frames;   // フレーム数を選べたころの設定
+// set … 出題する15首。「別の15首に入れ替える」まで、いつも同じ歌が出る（かるた麻雀と同じ。覚えてから遊べるように）
+const ALL = Array.from({ length: 100 }, (_, i) => i + 1);
+// met … これまでに出会った歌（最後まで遊んだ回の15首。かるた麻雀と同じ）
+if (!Array.isArray(opt.met)) opt.met = [];
+opt.met = [...new Set(opt.met.filter(n => ALL.includes(n)))];
+// 新しい15首：まだ出会っていない歌 → 出会った歌 → 今の15首 の順に選ぶ（入れ替えていけば、7回で100首すべてに出会える）
+const newSet = (now = []) => {
+  const rest = ALL.filter(n => !now.includes(n));
+  return [...C.shuffle(rest.filter(n => !opt.met.includes(n))), ...C.shuffle(rest.filter(n => opt.met.includes(n))), ...C.shuffle([...now])].slice(0, C.QUESTIONS);
+};
+if (!Array.isArray(opt.set) || opt.set.length !== C.QUESTIONS || new Set(opt.set).size !== C.QUESTIONS || !opt.set.every(n => ALL.includes(n))) opt.set = newSet();
+saveJSON(OPT_KEY, opt);
+const NF = () => C.FRAMES;   // フレーム数（5で固定）
+const WRONG_MS = 1800;       // 不正解のとき、正しい札を見せておく時間（ミリ秒）
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
-const bestKey = () => `${opt.mode}-${opt.time}-${opt.frames}`;
+const bestKey = () => `${opt.mode}-${opt.time}-f5d10p`;   // 5投・合計点・ダブルのおまけ・いまの時間になってからの最高点
 const bestOf = () => (readJSON(BEST_KEY, {})[bestKey()] ?? null);
 
 /* ── 歌のデータ ── */
@@ -53,7 +88,8 @@ const shimoText = s => plain(s.torihuda.replace(/<br>/g, ' '));   // 取り札�
 
 /* ── 音（Web Audio。効果音のファイルは sound/、ボールが転がる音・ピンの音はここで作る） ── */
 let ac = null, master = null, noiseBuf = null;
-const SFX = { applause: ['applause', .8], miss: ['miss', .45], start: ['hyoushigi', .5], hanabiRen: ['hanabi_renzoku', .8], hanabi: ['hanabi', .55], end: ['wadaiko', .6], gutter: ['defeat', .35] };
+const SFX = { applause: ['applause', .8], miss: ['miss', .45], hanabiRen: ['hanabi_renzoku', .8], hanabi: ['hanabi', .55], end: ['wadaiko', .6], gutter: ['low-bell', .7],
+  pinFew: ['a-few-pin', 2.4, .07], pinStrike: ['strike', 1.8, .11], cracker: ['cracker', 1.8] };   // ピンが倒れる音（3つ目：音の出だしまでの無音を飛ばす秒数）
 const sfxBuf = {};
 function initAudio() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); loadSounds(); return; }
@@ -94,8 +130,9 @@ function bgmStop(fade = .4) {
 }
 const soundOn = () => ac && opt.sound === 'on';
 function play(k) {
-  if (!soundOn() || !sfxBuf[k]) return;
-  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = sfxBuf[k]; g.gain.value = SFX[k][1]; s.connect(g).connect(master); s.start();
+  if (!soundOn() || !sfxBuf[k]) return false;
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = sfxBuf[k]; g.gain.value = SFX[k][1]; s.connect(g).connect(master); s.start(0, SFX[k][2] || 0);
+  return true;
 }
 function tone(freq, t0, dur, vol, type = 'sine') {
   const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = freq;
@@ -138,19 +175,76 @@ function sndWhoosh(level) {
   s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + .55);
   tone(220 + level * 110, t, .25, .12, 'sawtooth');
 }
-// ピンに当たる音。strength 0〜1（ストライクは大きく）
-function sndCrash(strength) {
+// 大きな音用の通り道：強く増幅して、割れる手前で tanh で丸める（クラッカーと同じしくみ）。pan：-1 左〜1 右
+let crackCurve = null;
+function loudBus(drv = 3, pan = 0) {
+  if (!crackCurve) { crackCurve = new Float32Array(1024); for (let i = 0; i < 1024; i++) crackCurve[i] = Math.tanh((i / 511.5 - 1) * 3) / Math.tanh(3); }
+  const drive = ac.createGain(), shaper = ac.createWaveShaper(), out = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+  drive.gain.value = drv; shaper.curve = crackCurve; shaper.oversample = '2x';
+  if (out.pan) out.pan.value = pan;
+  drive.connect(shaper).connect(out).connect(master);
+  return { drive, out };
+}
+function bgmDuck(level = .1, back = 1.4) {   // 音楽を一瞬小さくして、効果音を目立たせる
+  if (!bgmGain) return;
+  const n = ac.currentTime; bgmGain.gain.cancelScheduledValues(n); bgmGain.gain.setValueAtTime(BGM_VOL * level, n); bgmGain.gain.linearRampToValueAtTime(BGM_VOL, n + back);
+}
+function nz(dest, t0, dur, vol, type, freq, q = 1) {
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  s.connect(f).connect(g).connect(dest); s.start(t0, Math.random()); s.stop(t0 + dur + .05);
+}
+function tn(dest, freq, t0, dur, vol, type = 'sine', f1 = 0) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g).connect(dest); o.start(t0); o.stop(t0 + dur + .05);
+}
+// 木のピンの「カコン」1つ分（高さを少しずつ変える）
+function clack(dest, t0, vol) {
+  const f = 900 + Math.random() * 900;
+  nz(dest, t0, .05 + Math.random() * .04, vol, 'bandpass', f * 2.2, 3);
+  tn(dest, f, t0, .09 + Math.random() * .06, vol * .5, 'triangle');
+  tn(dest, f * 2.76, t0, .05, vol * .22, 'sine');   // 木らしい、ずれた上の音
+}
+// ピンに当たる音。strength 0〜1、n 倒れるピンの数（ストライクはとても大きく派手に）
+// ストライクは sound/strike.mp3、数本のときは sound/a-few-pin.mp3。読み込み前だけ、作った音で代わりに鳴らす
+let pinFileUntil = 0;   // この時刻までは音のファイルが鳴っているので、1本ずつの「カン」は鳴らさない（重ならないように）
+function sndCrash(strength, n = 10) {
   if (!soundOn()) return;
-  const t = ac.currentTime;
-  noise(t, .5 + strength * .6, .5 + strength * .9, 'highpass', 900);
-  noise(t, .2, .9, 'bandpass', 2400, 1.5);
-  tone(150, t, .25, .4, 'sine');
+  bgmDuck(strength >= 1 ? .08 : .25, strength >= 1 ? 1.8 : 1.1);
+  if (play(strength >= 1 ? 'pinStrike' : 'pinFew')) { pinFileUntil = ac.currentTime + 2.6; return; }
+  const t = ac.currentTime, big = strength >= 1;
+  const c = loudBus(big ? 4 : 2.5 + strength * 1.5), L = loudBus(2.5, -.6), R = loudBus(2.5, .6);
+  // ドンッ（ボールが当たる低い音）
+  tn(c.drive, big ? 140 : 120, t, big ? .45 : .3, 2.2 * (.5 + strength * .5), 'sine', 38);
+  nz(c.drive, t, .2, 1.6, 'lowpass', 500);
+  // ガシャーン（いっぺんに弾ける音）
+  nz(c.drive, t, .3 + strength * .25, 2 * (.5 + strength * .5), 'bandpass', 1500, .7);
+  nz(c.drive, t, .5 + strength * .5, 1.4 * (.4 + strength * .6), 'highpass', 2400);
+  for (let i = 0; i < 4; i++) clack(c.drive, t + i * .012, 1.2);
+  // カラカラ…（ピンどうしがぶつかり、床で跳ねる音）。倒れる本数が多いほど長く、左右に広がる
+  const hits = Math.round(4 + n * (big ? 4 : 2.6)), span = .35 + n * (big ? .1 : .07);
+  for (let i = 0; i < hits; i++) {
+    const u = Math.pow(Math.random(), 1.6), at = t + .03 + u * span;
+    clack(Math.random() < .5 ? L.drive : R.drive, at, (big ? 1 : .75) * (1 - u * .75) * (.6 + Math.random() * .4));
+  }
+  // ゴロゴロ（ピンが転がって奥へ落ちる余韻）
+  nz(c.out, t + .1, .9 + strength * .8, .45 * strength, 'lowpass', 240, 2);
+  if (big) { tn(c.drive, 70, t + .02, .7, 1.4, 'sine', 30); nz(c.out, t, 1.6, .5, 'highpass', 5000); }
 }
 // クラッカーの「パンッ」と、紙テープが舞う「パラパラ」。pan：-1 左〜1 右
-let crackCurve = null;
 function sndCracker(pan = 0, delay = 0) {
   if (!soundOn()) return;
   if (bgmGain) { const n = ac.currentTime; bgmGain.gain.cancelScheduledValues(n); bgmGain.gain.setValueAtTime(BGM_VOL * .1, n); bgmGain.gain.linearRampToValueAtTime(BGM_VOL, n + 1.4); }   // 音楽をほとんど消して、パンッを目立たせる
+  // sound/cracker.mp3 を左右の位置をつけて鳴らす（読み込み前だけ、下の作った音で代わりに鳴らす）
+  if (sfxBuf.cracker) {
+    const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+    s.buffer = sfxBuf.cracker; g.gain.value = SFX.cracker[1]; if (p.pan) p.pan.value = pan;
+    s.connect(g).connect(p).connect(master); s.start(ac.currentTime + delay);
+    return;
+  }
   // とても大きく：強く増幅して、なめらかに割れる手前までつぶす（波形を tanh で丸める）。最後の out が音量
   if (!crackCurve) { crackCurve = new Float32Array(1024); for (let i = 0; i < 1024; i++) crackCurve[i] = Math.tanh((i / 511.5 - 1) * 3) / Math.tanh(3); }
   const t = ac.currentTime + delay, drive = ac.createGain(), shaper = ac.createWaveShaper(), out = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
@@ -172,10 +266,9 @@ function sndCracker(pan = 0, delay = 0) {
   for (let i = 0; i < 22; i++) burst(t + .05 + Math.random() * .5, .03, .5 + Math.random() * .4, 'highpass', 3500 + Math.random() * 3000, 1, out);   // パラパラ（つぶさない）
 }
 function sndPin() {   // ピンどうしがぶつかる・床に落ちる「カン」
-  if (!soundOn()) return;
-  const t = ac.currentTime + Math.random() * .02;
-  noise(t, .09 + Math.random() * .08, .25 + Math.random() * .3, 'bandpass', 1800 + Math.random() * 2200, 2.5);
-  tone(700 + Math.random() * 600, t, .07, .08, 'triangle');
+  if (!soundOn() || ac.currentTime < pinFileUntil) return;
+  const t = ac.currentTime + Math.random() * .02, b = loudBus(2, Math.random() * 1.2 - .6);
+  clack(b.drive, t, .55 + Math.random() * .35);
 }
 
 /* ── 3D ── */
@@ -245,8 +338,8 @@ function maskTexture() {
     g.lineWidth = 2; g.strokeRect(30, 30, w - 60, h - 60);
     g.fillStyle = '#f0cf72'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.shadowColor = 'rgba(60,0,10,.7)'; g.shadowBlur = 22;
-    g.font = '700 150px "Noto Serif JP", serif'; g.fillText('時雨の百人一首', w / 2, h * .42);
-    g.shadowBlur = 0; g.font = '700 64px "Noto Serif JP", serif'; g.fillStyle = '#fbe7c0'; g.fillText('か る た　ボ ウ リ ン グ', w / 2, h * .79);
+    g.font = '700 150px "Noto Serif JP", serif'; g.fillText(EN ? 'HYAKUNIN ISSHU' : '時雨の百人一首', w / 2, h * .42);
+    g.shadowBlur = 0; g.font = '700 64px "Noto Serif JP", serif'; g.fillStyle = '#fbe7c0'; g.fillText(EN ? 'K A R U T A   B O W L I N G' : 'か る た　ボ ウ リ ン グ', w / 2, h * .79);
   });
 }
 // ボールの模様（深い紅に金のうず。指の穴3つ）
@@ -509,7 +602,7 @@ function rollStep(dt, now) {
     if (u >= 1) { r.burst = null; burst.material.opacity = 0; }
   }
   r.snd.speed(sp);
-  $('kb-speed').textContent = r.hitAt ? '' : `⚡ 時速 ${Math.round(sp * 7.2)}km`;
+  $('kb-speed').textContent = r.hitAt ? '' : T.speed(Math.round(sp * 7.2));
   if (r.phase !== 'fast') return;
   // ピンに当たる
   if (!r.gutter && !r.hitAt && r.fall.length) {
@@ -525,7 +618,7 @@ function rollStep(dt, now) {
 function hitPins(r, bx, bz) {
   r.hitAt = r.t; r.vx = r.sx * .12;
   const strike = r.nPins >= 10, power = strike ? 1.25 : .75 + r.nPins * .05;
-  sndCrash(strike ? 1 : Math.min(.85, .3 + r.nPins / 10));
+  sndCrash(strike ? 1 : Math.min(.85, .3 + r.nPins / 10), r.nPins);
   if (strike) { r.slow = REDUCED ? 0 : .7; cam.shake = .8; flash(.8); cam.zoom = .82; }
   else { cam.shake = .25 + r.nPins * .035; cam.zoom = .93; if (r.nPins >= 6) flash(.35); }
   // 当たったところから火花と衝撃の輪
@@ -802,19 +895,64 @@ function spawnFirework(cx, cy, scale) {   // js/kimariji-hanabi.js の spawnFire
 function fwStep(dt) {
   if (!fw.length) return;
   const f = Math.min(3, dt * 60);   // 60fps の何フレーム分か
+  const born = [], bursts = [];
   fxCtx.save(); fxCtx.globalCompositeOperation = 'lighter';
   fw = fw.filter(p => {
+    if (p.rocket) {   // 打ち上げの玉：火の粉を残しながら上がり、ねらった高さで開く
+      p.vy += ROCKET_G * f; p.x += p.vx * f; p.y += p.vy * f;
+      if (Math.random() < .9) born.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * .6, vy: Math.random() * .6, r: 1.1, c: '#ffd890', a0: .8, life: 1, decay: .05 + Math.random() * .04 });
+      fxCtx.globalAlpha = 1; fxCtx.fillStyle = '#fff6d0'; fxCtx.beginPath(); fxCtx.arc(p.x, p.y, 2.4, 0, 7); fxCtx.fill();
+      if (p.y <= p.ty || p.vy >= 0) { bursts.push(p); return false; }   // 開くのは、粒の一覧を作り直したあと（いま足すと捨てられる）
+      return true;
+    }
     p.life -= p.decay * f; if (p.life <= 0) return false;
     fxCtx.fillStyle = p.c;
     if (p.flash) { fxCtx.globalAlpha = .9 * p.life; }
     else {
-      p.vy += .05 * f; p.vx *= Math.pow(.994, f); p.x += p.vx * f; p.y += p.vy * f;
-      fxCtx.globalAlpha = p.a0 * p.life * p.life;
+      const ox = p.x, oy = p.y;
+      p.vy += (p.g ?? .05) * f; p.vx *= Math.pow(p.drag ?? .994, f); p.vy *= p.drag ? Math.pow(p.drag, f) : 1; p.x += p.vx * f; p.y += p.vy * f;
+      fxCtx.globalAlpha = p.a0 * p.life * (p.trail ? 1 : p.life);
+      if (p.trail) {   // しだれ（金の尾を引く）
+        fxCtx.strokeStyle = p.c; fxCtx.lineWidth = p.r; fxCtx.lineCap = 'round';
+        fxCtx.beginPath(); fxCtx.moveTo(ox - (p.x - ox) * 2.5, oy - (p.y - oy) * 2.5); fxCtx.lineTo(p.x, p.y); fxCtx.stroke();
+        if (Math.random() < .04 * f) born.push({ x: p.x, y: p.y, vx: 0, vy: .2, r: .9, c: '#fff1b0', a0: .9, life: 1, decay: .04 });   // きらきら落ちる粉
+        return true;
+      }
     }
     fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, 7); fxCtx.fill();
     return true;
   });
   fxCtx.restore();
+  if (born.length && fw.length < FW_MAX) fw.push(...born);
+  bursts.forEach(p => p.burst(p.x, p.y));
+}
+const FW_MAX = 4000;   // 粒の数の上限（重くならないように）
+const ROCKET_G = .2;   // 打ち上げの玉の重力（大きいほど速く上がって、早く開く。画面の高さの7割で約1.3秒）
+// しだれ花火（金色の長い尾。パーフェクトの最後）
+function spawnWillow(cx, cy, scale) {
+  const count = Math.floor(70 + scale * 40), maxSpeed = 2.4 + scale * 3.4;
+  fw.push({ flash: true, x: cx, y: cy, r: 14 * scale, life: 1, decay: 1 / (.25 * 60), c: '#fff4c0' });
+  for (let i = 0; i < count && fw.length < FW_MAX; i++) {
+    const a = Math.random() * Math.PI * 2, sp = (.5 + Math.random() * .6) * maxSpeed;
+    fw.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 1.6 + Math.random(), c: ['#ffd35a', '#ffb830', '#fff0a0'][i % 3], a0: .9, life: 1, decay: .0032 + Math.random() * .002, g: .028, drag: .975, trail: true });
+  }
+}
+// 二重の輪（外側と内側で色を変える）
+function spawnRing2(cx, cy, scale) {
+  const [p1, p2] = [FW_PAL[Math.floor(Math.random() * FW_PAL.length)], FW_PAL[Math.floor(Math.random() * FW_PAL.length)]];
+  fw.push({ flash: true, x: cx, y: cy, r: 10 * scale, life: 1, decay: 1 / (.18 * 60), c: '#ffffff' });
+  [[1, p1, 48], [.55, p2, 30]].forEach(([k, pal, n]) => {
+    const sp = (3 + scale * 3.6) * k;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      fw.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random(), c: pal[i % 3], a0: .95, life: 1, decay: .007 + Math.random() * .003 });
+    }
+  });
+}
+function rocket(xr, yr, burst) {   // 下から打ち上げる（xr・yr は開く位置の画面の割合）
+  const c = $('kb-fx'), w = c.clientWidth, h = c.clientHeight, tx = w * xr, ty = h * yr;
+  const vy = -Math.sqrt(2 * ROCKET_G * (h - ty + 20)) * 1.02;   // ちょうど ty あたりで止まる速さ
+  fw.push({ rocket: true, x: tx + (Math.random() - .5) * w * .1, y: h + 10, vx: (Math.random() - .5) * .4, vy, ty, burst });
 }
 // kimariji-hanabi.js の triggerClear と同じ並び・間で8発
 function fireworks() {
@@ -825,21 +963,39 @@ function fireworks() {
     fwTimers.push(setTimeout(() => { const w = c.clientWidth, h = c.clientHeight; fxCanvas(); spawnFirework(w * xr, h * yr, 1.8 + Math.random() * 1.4); play('hanabi'); }, d));
   });
 }
+/* パーフェクト（全問正解）のときの大花火：下から次々に打ち上げ → 二重の輪 → 金のしだれの一斉打ち。結果の画面の上でも少し続く */
+function perfectFireworks() {
+  if (REDUCED) return;
+  const c = fxCanvas(); c.classList.add('top');
+  const at = (d, fn) => fwTimers.push(setTimeout(() => { fxCanvas(); fn(c.clientWidth, c.clientHeight); }, d));
+  play('hanabiRen'); at(2300, () => play('hanabiRen'));
+  const big = (w, h, xr, yr, sc) => { spawnFirework(w * xr, h * yr, sc); play('hanabi'); };
+  // 打ち上げ（左右から交互に12発）
+  [[.2, .3], [.8, .28], [.5, .18], [.32, .4], [.68, .38], [.12, .22], [.88, .2], [.42, .26], [.58, .3], [.25, .45], [.75, .45], [.5, .32]].forEach(([xr, yr], i) => {
+    at(i * 210, () => rocket(xr, yr, (x, y) => { spawnFirework(x, y, 2 + Math.random() * 1.4); play('hanabi'); }));
+  });
+  // 二重の輪
+  [[.3, .3, 2900], [.7, .3, 3050], [.5, .45, 3200]].forEach(([xr, yr, d]) => at(d, (w, h) => { spawnRing2(w * xr, h * yr, 2.2); play('hanabi'); }));
+  // 金のしだれを一斉に（画面がぱっと光る）
+  at(3700, (w, h) => { [[.15, .25], [.38, .18], [.62, .18], [.85, .25], [.5, .32]].forEach(([xr, yr]) => spawnWillow(w * xr, h * yr, 2.4)); play('hanabiRen'); play('hanabi'); flash(.5); });
+  // 結果の画面の上でも、もう少し
+  [[.25, .3, 5200], [.75, .28, 5600], [.5, .2, 6000], [.2, .5, 6500], [.8, .5, 6800]].forEach(([xr, yr, d]) => at(d, (w, h) => big(w, h, xr, yr, 2 + Math.random())));
+  at(7400, (w, h) => { [[.3, .25], [.7, .25]].forEach(([xr, yr]) => spawnWillow(w * xr, h * yr, 2)); play('hanabi'); });
+}
 function stopFireworks() { fwTimers.forEach(clearTimeout); fwTimers = []; fw = []; $('kb-fx').classList.remove('top'); }
 
 /* ── スコア表 ── */
 function boardHTML(throws, nowFrame, popFrame) {
-  const sc = C.scoreOf(throws, NF());
+  const sc = C.scoreOf(throws);
   const mark = (p, f) => p == null ? '' : p === C.STRIKE ? '<em class="x">X</em>' : p === 0 ? '<em class="g">G</em>' : `<em>${p}</em>`;
   const cells = sc.frames.map((f, i) => {
-    let marks = mark(f.pins);
-    if (i === NF() - 1) marks += sc.bonus.map(p => mark(p)).join('');
+    const marks = mark(f.pins);
     return `<div class="kb-f${nowFrame === i + 1 ? ' now' : ''}${popFrame === i + 1 ? ' pop' : ''}"><i>${i + 1}</i><b>${marks}</b><span>${f.score ?? ''}</span></div>`;
   }).join('');
   return `${cells}<div class="kb-f tot"><i>${T.total}</i><span>${sc.total}</span></div>`;
 }
 function drawBoard(pop = null) {
-  const sc = C.scoreOf(game.throws, NF()), nx = sc.next;
+  const sc = C.scoreOf(game.throws), nx = sc.next;
   $('kb-board').style.gridTemplateColumns = `repeat(${NF()}, minmax(0, 1fr)) minmax(0, 1.5fr)`;
   $('kb-board').innerHTML = boardHTML(game.throws, nx ? nx.frame : null, pop);
 }
@@ -849,15 +1005,17 @@ let game = null, run = 0, q = null;
 function lamps(answers, now) {
   $('kb-lamps').innerHTML = [0, 1, 2].map(i => `<i class="${i < answers.length ? (answers[i].ok ? 'ok' : 'ng') : i === now ? 'now' : ''}"></i>`).join('');
 }
-function nextSong() {
-  if (game.di >= game.deck.length) { game.deck = C.deckOrder(SONGS.map(s => s.number), game.asked.slice(-60)); game.di = 0; }
-  const n = game.deck[game.di++]; game.asked.push(n); return songOf(n);
+function nextSong() {   // 一覧で見せた15首を順に出す
+  const n = game.set[game.di++ % game.set.length]; game.asked.push(n); return songOf(n);
 }
 /* 1問。答える時間は lim 秒（1問の時間＋前の問題の残り時間の繰り越し carry）。答えたら、すぐ次の問題へ（残りは次へ繰り越す）。
    時間内に答えないと時間切れ（不正解）。返り値 { ok, t（答えた秒。時間切れは lim）, n（歌番号）} */
 function ask(idx, answers, my, lim, carry = 0) {
   return new Promise(resolve => {
-    const song = nextSong(), choices = C.choicesFor(song, SONGS, opt.mode);
+    const song = nextSong();
+    // まちがいの選択肢も、同じ15首から（足りないときだけ、100首から）
+    let choices = C.choicesFor(song, game.set.map(songOf), opt.mode);
+    if (choices.length < 3) choices = C.choicesFor(song, SONGS, opt.mode);
     $('kb-qno').textContent = T.qno(idx + 1, C.PER_FRAME); lamps(answers, idx);
     if (!game.keepMsg) $('kb-msg').innerHTML = '';   // 前の問題が時間切れのときは、その正解を残しておく
     game.keepMsg = false;
@@ -899,20 +1057,21 @@ function ask(idx, answers, my, lim, carry = 0) {
       if (ok) {
         btns[i].classList.add('ok'); btns[i].insertAdjacentHTML('beforeend', `<span class="kb-stamp">${T.ok}</span>`);
         btns.forEach((b, j) => { if (j !== i) b.classList.add('dim'); });
-        $('kb-msg').innerHTML = `<span><b class="ok">${T.ok}</b>${T.sec(t)}<br><small>${song.number}番　${plain(song.name)}</small></span>`;
+        $('kb-msg').innerHTML = `<span><b class="ok">${T.ok}</b>${T.sec(t)}<br><small>${T.no(song.number, poetOf(song))}</small></span>`;
         sndCorrect(sp); setCharge(answers.filter(a => a.ok).length + 1); boostRoll(true, answers.filter(a => a.ok).length + 1);
       } else {
         if (i >= 0) btns[i].classList.add('ng');
         right.classList.add('answer');
-        const ans = opt.mode === 'kimariji' ? `${T.kimarijiIs}「<span class="ans">${C.kimarijiOf(song)}</span>」` : `${T.answerIs}「<span class="ans">${shimoText(song)}</span>」`;
-        $('kb-msg').innerHTML = `<span><b class="ng">${i < 0 ? T.timeUp : T.ng}</b>${ans}<br><small>${song.number}番　${plain(song.name)}</small></span>`;
+        const q = x => EN ? ` “<span class="ans" lang="ja">${x}</span>”` : `「<span class="ans">${x}</span>」`;   // 英語版は “ ” でくくる
+        const ans = opt.mode === 'kimariji' ? T.kimarijiIs + q(C.kimarijiOf(song)) : T.answerIs + q(shimoText(song));
+        $('kb-msg').innerHTML = `<span><b class="ng">${i < 0 ? T.timeUp : T.ng}</b>${ans}<br><small>${T.no(song.number, poetOf(song))}</small></span>`;
         play('miss'); boostRoll(false);
         game.missed.push(song.number);
         game.keepMsg = true;   // 正解を次の問題の間も残す
       }
       lamps([...answers, { ok }], -1);
       result = { ok, t, n: song.number };
-      const cur = q; setTimeout(() => cur.end(), ok ? 280 : 650);   // 〇×を少しだけ見せて、すぐ次へ（この間は時間に数えない）
+      const cur = q; setTimeout(() => cur.end(), ok ? 280 : WRONG_MS);   // 正解は少しだけ見せてすぐ次へ。不正解は正しい札を覚えられるように長めに見せる（この間は時間に数えない）
     }
   });
 }
@@ -933,16 +1092,21 @@ function tickTimer(now, force) {
 }
 
 /* ── 投球の結果の大きな文字 ── */
+// ターキーの七面鳥（左右の2枚）。ダブルを取ったら先に読み込んでおく（ターキーのときにすぐ出るように）
+const TURKEY_IMG = ['left', 'right'].map(side => `<img class="kb-turkey ${side}" src="img/turkey_${side}.webp" width="${side === 'left' ? 595 : 603}" height="756" alt="" aria-hidden="true">`).join('');
+let turkeyLoaded = false;
+function preloadTurkey() { if (turkeyLoaded) return; turkeyLoaded = true; ['left', 'right'].forEach(side => { new Image().src = `img/turkey_${side}.webp`; }); }
 function callout(res, runN, bonusNo) {
   const el = $('kb-call');
   let cls, html;
   if (res.pins >= C.STRIKE) {
-    cls = 'strike'; html = `<div class="big">${T.strike}</div><div class="sub">${runN >= 4 ? T.runN(runN) : T.run[runN] || T.allRight}</div>`;
+    cls = 'strike'; html = `<div class="big">${T.strike}</div><div class="sub">${runN >= 4 ? T.runN(runN) : T.run[runN] || T.allRight}</div>${runN >= 2 ? `<div class="sub bonus">${T.bonusPts(C.DOUBLE_BONUS)}</div>` : ''}${runN >= C.FRAMES ? `<div class="sub bonus perfect">${T.perfectPts(C.PERFECT_BONUS)}</div>` : ''}`;
+    if (runN === 3) html += TURKEY_IMG;   // ターキー：左右から七面鳥がおどり出る
   } else if (res.pins <= 0) { cls = 'gutter'; html = `<div class="big">${T.gutter}</div><div class="sub">${T.why(0)}</div>`; }
   else { cls = 'pins'; html = `<div class="big">${T.pins(res.pins)}</div><div class="sub">${T.why(res.correct)}</div>`; }
   el.className = cls; el.innerHTML = html;
   return new Promise(resolve => {
-    const ms = cls === 'strike' ? 1900 : 1200;
+    const ms = cls === 'strike' ? (runN === 3 || runN >= C.FRAMES ? 2600 : 1900) : 1200;
     let done = false;
     const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { el.className = ''; el.innerHTML = ''; resolve(); }, 300); };
     setTimeout(end, ms);
@@ -952,17 +1116,14 @@ function callout(res, runN, bonusNo) {
 
 /* ── ゲームの流れ ── */
 async function playGame(my) {
-  game = { throws: [], missed: [], answers: [], deck: C.deckOrder(SONGS.map(s => s.number), readJSON(RECENT_KEY, [])), di: 0, asked: [] };
+  game = { throws: [], missed: [], answers: [], set: C.shuffle([...opt.set]), di: 0, asked: [] };
   drawBoard(); layout(); setCharge(0); rackNow(); resetBall();
   $('kb-quiz').classList.remove('away');
   bgmStart();
-  play('start');
   await wait(400); if (run !== my) return;
   for (;;) {
-    const sc = C.scoreOf(game.throws, NF()); if (sc.over) break;
-    const nx = sc.next;
-    $('kb-frame').textContent = nx.bonus ? T.bonus(nx.bonus) : T.frame(nx.frame);
-    $('kb-frame').classList.toggle('bonus', !!nx.bonus);
+    const sc = C.scoreOf(game.throws); if (sc.over) break;
+    $('kb-frame').textContent = T.frame(sc.next.frame);
     drawBoard();
     // ボールを転がしながら3問
     const answers = [], lim = C.TIME[opt.time].limit; let carry = 0;
@@ -978,20 +1139,24 @@ async function playGame(my) {
     await finishRoll(res.pins, res.speed); if (run !== my) return;
     game.throws.push(res.pins);
     const runN = C.strikeRun(game.throws);
+    if (runN === 2) preloadTurkey();
     if (res.pins >= C.STRIKE) { sndCracker(-.7); sndCracker(.7, .12); play('applause'); crackers(); flash(.55); }
     else if (res.pins <= 0) play('gutter');
     drawBoard(Math.min(game.throws.length, NF()));   // いま投げたフレームの点を目立たせる
     await callout(res, runN); if (run !== my) return;
     setCharge(0); camHold = false;
-    const after = C.scoreOf(game.throws, NF());
+    const after = C.scoreOf(game.throws);
     if (after.over) break;
     resetBall();
     await sweepAndRack(); if (run !== my) return;   // ピンを並べ直してから、次の投球（ボールがすぐ転がり始めるので）
     $('kb-quiz').classList.remove('away');
   }
   // 終わり
-  saveJSON(RECENT_KEY, [...readJSON(RECENT_KEY, []), ...game.asked].slice(-60));
-  if (rateOf() >= 80 && !REDUCED) {   // 正解率80%以上：花火を上げてから結果（花火は結果の画面の上でも続く）
+  game.asked.forEach(n => { if (!opt.met.includes(n)) opt.met.push(n); }); saveJSON(OPT_KEY, opt);   // 最後まで遊んだら「出会った歌」に入れる
+  const perfect = game.throws.length >= C.FRAMES && game.throws.slice(0, C.FRAMES).every(p => p === C.STRIKE);
+  if (perfect && !REDUCED) {   // パーフェクト：大花火（打ち上げ・二重の輪・金のしだれ）を見せてから結果
+    perfectFireworks(); await wait(4600); if (run !== my) return;
+  } else if (rateOf() >= 80 && !REDUCED) {   // 正解率80%以上：花火を上げてから結果（花火は結果の画面の上でも続く）
     fireworks(); await wait(2600); if (run !== my) return;
   }
   showResult();
@@ -1000,7 +1165,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const rateOf = () => game.answers.length ? Math.round(game.answers.filter(a => a.ok).length / game.answers.length * 100) : 0;
 function showResult() {
-  const sc = C.scoreOf(game.throws, NF()), total = sc.total;
+  const sc = C.scoreOf(game.throws), total = sc.total;
   const strikes = game.throws.filter(p => p === C.STRIKE).length;
   const right = game.answers.filter(a => a.ok), n = game.answers.length;
   const rate = n ? Math.round(right.length / n * 100) : 0;
@@ -1010,15 +1175,15 @@ function showResult() {
   const missed = [...new Set(game.missed)];
   const list = missed.length ? `<h3 class="kb-sub">${T.missed}</h3><ul class="kb-missed">${missed.map(nm => {
     const s = songOf(nm);
-    return `<li><a href="${nm}.html" target="_blank" rel="noopener"><img src="img/z${String(nm).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${nm}：${plain(s.name)}</small><span class="uta">${plain(s.first).replace(/<br>/g, ' ')}　${plain(s.second).replace(/<br>/g, ' ')}</span></span></a></li>`;
+    return `<li><a href="${poemPage(nm)}" target="_blank" rel="noopener"><img src="img/z${String(nm).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${T.noL(nm, poetOf(s))}</small><span class="uta" lang="ja">${plain(s.first).replace(/<br>/g, ' ')}　${plain(s.second).replace(/<br>/g, ' ')}</span>${EN ? `<span class="en">${s.modern_en}</span>` : ''}</span></a></li>`;
   }).join('')}</ul>` : `<p class="kb-verdict">${T.noMiss}</p>`;
   $('kb-result-body').innerHTML = `<p class="kb-total"><b>${total}</b><small>${T.pts}</small>${isBest && total > 0 ? `<span class="kb-newbest">${T.newBest}</span>` : ''}</p>
-    <p class="kb-verdict">${T.verdict[C.verdict(total, NF())]}</p>
+    <p class="kb-verdict">${T.verdict[C.verdict(total)]}</p>
     <div class="kb-stats"><div><small>${T.strikes}</small><b>${T.times(strikes)}</b></div><div><small>${T.correct}</small><b>${T.of(right.length, n)}</b></div><div><small>${T.rate}</small><b>${rate}%</b></div><div><small>${T.avgTime}</small><b>${avg == null ? '-' : T.sec(avg)}</b></div></div>
     ${list}`;
   $('kb-result').classList.remove('hidden'); $('kb-result-body').scrollTop = 0;
   bgmStop(1.2); play('end');
-  if (total >= NF() * 20) confetti(200);
+  if (total >= 50) confetti(200);
 }
 
 /* ── 始める・やめる ── */
@@ -1056,6 +1221,7 @@ function showStart() {
   $('kb-time-hint').textContent = T.timeHint(std);
   $('kb-speed-note').textContent = T.speedNote(std);
   const b = bestOf(); $('kb-best').innerHTML = b == null ? T.noBest : T.best(b);
+  $('kb-met-text').innerHTML = T.met(opt.met.length); $('kb-met-bar').style.width = `${opt.met.length}%`;
 }
 document.querySelectorAll('.diff-row[data-opt]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('.mode-btn'); if (!b) return;
@@ -1069,6 +1235,52 @@ $('kb-sound').addEventListener('click', () => {
 });
 $('kb-again').addEventListener('click', again);
 $('kb-back').addEventListener('click', quit);
+// 先に15首を見て覚える（スタート画面）。ゲームで出るのはこの15首だけ
+async function openStudy() {
+  const btn = $('kb-study-btn'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = T.loading;
+  try { await (ready || (ready = loadData())); } catch (e) { ready = null; alert(T.loadErr); return; } finally { btn.disabled = false; btn.textContent = label; }
+  renderStudy(); $('kb-swap-msg').textContent = '';
+  document.documentElement.style.overflow = 'hidden'; $('kb-study').showModal(); $('kb-study-body').scrollTop = 0;
+}
+// 札を対にして並べる（ゲームと同じ札）。右が問題の札、左が答えの札
+//   下の句モード：右 上の句（読み札のように縦書き）・左 取り札（下の句）
+//   決まり字モード：右 取り札（下の句）・左 決まり字
+function renderStudy() {
+  const kima = opt.mode === 'kimariji', list = $('kb-study-list');
+  $('kb-study-note').textContent = T.studyNote[opt.mode];
+  list.textContent = '';
+  [...opt.set].sort((a, b) => a - b).forEach(nm => {
+    const s = songOf(nm), card = document.createElement('div'), pair = document.createElement('div');
+    card.className = 'kb-study-card'; pair.className = 'kb-study-pair'; pair.setAttribute('aria-hidden', 'true');   // 歌は下に文字でも出すので、読み上げソフトには出さない
+    const tori = () => { const d = document.createElement('div'), p = document.createElement('p'); d.className = 'karuta_card kb-sfuda'; d.appendChild(p); if (window.FudaFace) window.FudaFace.render(p, s.torihuda); else p.innerHTML = s.torihuda; return d; };
+    let q, ans;
+    if (kima) {
+      q = tori();
+      const k = C.kimarijiOf(s); ans = document.createElement('div'); ans.className = 'kb-sfuda kb-skima'; ans.innerHTML = `<span class="${k.length > 4 ? 'long' : ''}">${k}</span>`;
+    } else {
+      q = document.createElement('div'); q.className = 'kb-sfuda kb-skami';
+      const ls = s.yomihuda.split('<br>').slice(0, 3);
+      q.style.setProperty('--n', Math.max(...ls.map(l => [...l].length)));   // 一番長い行の字数（それに合わせて、できるだけ大きく）
+      q.innerHTML = `<p>${ls.join('<br>')}</p>`;
+      ans = tori();
+    }
+    pair.append(ans, q);   // 縦書きの札なので、右から読む：右に問題・左に答え
+    card.appendChild(pair);
+    card.insertAdjacentHTML('beforeend', `<p class="kb-study-uta" lang="ja"><span>${plain(s.first).replace(/<br>/g, ' ')}</span>　<span>${plain(s.second).replace(/<br>/g, ' ')}</span></p>${EN ? `<p class="kb-study-en">${s.modern_en}</p>` : ''}<p class="kb-study-poet"><a href="${poemPage(nm)}" target="_blank" rel="noopener">${T.noL(nm, poetOf(s))}</a></p>`);
+    list.appendChild(card);
+  });
+}
+function swapSet() {
+  opt.set = newSet(opt.set); saveJSON(OPT_KEY, opt); renderStudy(); $('kb-study-body').scrollTop = 0;
+  const p = $('kb-swap-msg'); p.textContent = ''; setTimeout(() => { p.textContent = T.swapped; }, 80);   // 続けて押しても、変わったことが分かるように
+}
+$('kb-study-btn').addEventListener('click', openStudy);
+$('kb-swap').addEventListener('click', swapSet);
+$('kb-study-close').addEventListener('click', () => $('kb-study').close());
+$('kb-study-start').addEventListener('click', () => { $('kb-study').close(); start(); });
+$('kb-study').addEventListener('click', e => { if (e.target === $('kb-study')) $('kb-study').close(); });   // 外側をタップしたら閉じる
+$('kb-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
 // キーボード：1・2・3 で選ぶ
 document.addEventListener('keydown', e => {
   if (!q || q.stopped != null || e.repeat) return;
@@ -1080,4 +1292,4 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', () =
 $('game-section').addEventListener('touchmove', e => { if (!e.target.closest('#kb-result-body')) e.preventDefault(); }, { passive: false });
 syncViewport(); showStart();
 
-if (DEBUG) window.KB = { C, get game() { return game; }, get q() { return q; }, pick: i => q && q.pick(i), answer: ok => { if (!q) return; const btns = [...document.querySelectorAll('.kb-choice')]; const song = game && songOf(game.asked[game.asked.length - 1]); const i = btns.findIndex(b => (b.getAttribute('aria-label') || '') === (opt.mode === 'kimariji' ? C.kimarijiOf(song) : shimoText(song))); q.pick(ok ? i : (i + 1) % 3); }, opt, ballZ: () => ball ? +ball.position.z.toFixed(2) : null, fireworks, fwN: () => fw.length, fxN: () => fx.length };
+if (DEBUG) window.KB = { C, get game() { return game; }, get q() { return q; }, pick: i => q && q.pick(i), answer: ok => { if (!q) return; const btns = [...document.querySelectorAll('.kb-choice')]; const song = game && songOf(game.asked[game.asked.length - 1]); const i = btns.findIndex(b => (b.getAttribute('aria-label') || '') === (opt.mode === 'kimariji' ? C.kimarijiOf(song) : shimoText(song))); q.pick(ok ? i : (i + 1) % 3); }, opt, ballZ: () => ball ? +ball.position.z.toFixed(2) : null, fireworks, perfectFireworks, fwN: () => fw.length, fxN: () => fx.length };

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>百人一首 かるた ボウリング — 3問正解でストライク！3Dボウリングゲーム | 時雨の百人一首</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="百人一首とボウリングを組み合わせた3Dゲーム。上の句を見て正しい下の句を、または取り札（下の句）を見て上の句の決まり字を、3つの中から選びます。1投に3問、全部正解でストライク！速く答えるほどピンがたくさん倒れます。2〜10フレームで合計点を競おう。">
+  <meta name="description" content="百人一首とボウリングを組み合わせた3Dゲーム。上の句を見て正しい下の句を、または取り札（下の句）を見て上の句の決まり字を、3つの中から選びます。1投に3問、全部正解でストライク！速く答えるほどピンがたくさん倒れます。投げるのは5回。出題される15首を先に見て覚えられます。">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
   <script>
@@ -51,7 +51,7 @@
   "operatingSystem": "Web Browser",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Educational Game",
-  "description": "百人一首とボウリングを組み合わせた3Dゲーム。上の句を見て正しい下の句を、または取り札（下の句）を見て上の句の決まり字を、3つの中から選びます。1投に3問、全部正解でストライク！速く答えるほどピンがたくさん倒れます。2〜10フレームで合計点を競おう。",
+  "description": "百人一首とボウリングを組み合わせた3Dゲーム。上の句を見て正しい下の句を、または取り札（下の句）を見て上の句の決まり字を、3つの中から選びます。1投に3問、全部正解でストライク！速く答えるほどピンがたくさん倒れます。投げるのは5回。出題される15首を先に見て覚えられます。",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -62,7 +62,8 @@
     "name": "石槫大輔",
     "url": "https://hyakuninisshu.com/"
   },
-  "url": "https://hyakuninisshu.com/karuta-bowling.html"
+  "url": "https://hyakuninisshu.com/karuta-bowling.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_bowling.webp"
 }
 </script>
   <!-- OGP -->
@@ -70,11 +71,15 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="百人一首 かるた ボウリング — 3問正解でストライク！3Dボウリングゲーム">
   <meta property="og:description" content="百人一首とボウリングを組み合わせた3Dゲーム。上の句を見て正しい下の句を、または取り札（下の句）を見て上の句の決まり字を、3つの中から選びます。1投に3問、全部正解でストライク！速く答えるほどピンがたくさん倒れます。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_bowling.webp">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta-bowling.html">
   <meta property="og:site_name" content="時雨の百人一首">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="百人一首 かるた ボウリング — 3問正解でストライク！3Dボウリングゲーム">
   <link rel="canonical" href="https://hyakuninisshu.com/karuta-bowling.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-bowling.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-bowling_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-bowling.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -82,7 +87,7 @@
   <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
   <!-- 選択肢の取り札：かるたクイズ（kimariji.html）と同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-bowling.css?20261213-08">
+  <link rel="stylesheet" href="css/karuta-bowling.css?20261213-17">
   <!-- three.js（3D のレーン・ピン・ボール）。部屋の映り込み（RoomEnvironment）も使うので import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -102,7 +107,7 @@
       <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
       <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
       <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-03" alt="アプリ" class="icon" width="67" height="22"></a>
-      <a href="introduction-app_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="karuta-bowling_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
       <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
     </div>
   </header>
@@ -125,6 +130,13 @@
           <p class="kb-lead">3問正解でストライク！ 札を見て、正しい答えを選ぼう。</p>
 
           <div class="diff-section">
+            <div class="kb-met">
+              <p id="kb-met-text"></p>
+              <div class="kb-met-track"><div id="kb-met-bar"></div></div>
+            </div>
+          </div>
+
+          <div class="diff-section">
             <p class="diff-label">答え方</p>
             <div class="diff-row" data-opt="mode">
               <button type="button" class="mode-btn" data-v="shimo">下の句</button>
@@ -135,21 +147,11 @@
           <div class="diff-section">
             <p class="diff-label">答える時間（1問）</p>
             <div class="diff-row" data-opt="time">
-              <button type="button" class="mode-btn" data-v="easy">ゆっくり 3秒</button>
-              <button type="button" class="mode-btn" data-v="normal">ふつう 2秒</button>
+              <button type="button" class="mode-btn" data-v="easy">ゆっくり 5秒</button>
+              <button type="button" class="mode-btn" data-v="normal">ふつう 3秒</button>
               <button type="button" class="mode-btn" data-v="hard">はやい 1.5秒</button>
             </div>
             <p class="kb-hint" id="kb-time-hint"></p>
-          </div>
-          <div class="diff-section">
-            <p class="diff-label">フレーム数（投げる回数）</p>
-            <div class="diff-row" data-opt="frames">
-              <button type="button" class="mode-btn" data-v="2">2</button>
-              <button type="button" class="mode-btn" data-v="4">4</button>
-              <button type="button" class="mode-btn" data-v="6">6</button>
-              <button type="button" class="mode-btn" data-v="8">8</button>
-              <button type="button" class="mode-btn" data-v="10">10</button>
-            </div>
           </div>
           <div class="diff-section">
             <p class="diff-label">音声</p>
@@ -161,28 +163,29 @@
           </div>
 
           <p class="kb-best" id="kb-best"></p>
+          <button id="kb-study-btn" class="kb-btn" type="button">先に15首を見て覚える</button>
           <button id="start-btn" class="action-btn" type="button">ゲームスタート</button>
 
           <h2 class="kb-h2">遊び方</h2>
           <ul class="rules-list">
             <li>「下の句」は上の句を見て下の句の札を、「決まり字」は取り札（下の句）を見て上の句の決まり字を、3つの中から選びます。</li>
-            <li>1回の投球で3問。ボールが転がっている間に答えます。1問2秒以内（設定で変えられます）。答えるとすぐ次の問題になり、残った時間は次の問題にくりこされます。時間切れは不正解です。</li>
+            <li>1回の投球で3問。ボールが転がっている間に答えます。1問3秒以内（設定で変えられます）。答えるとすぐ次の問題になり、残った時間は次の問題にくりこされます。時間切れは不正解です。まちがえたときは、正しい札が少し長く出ます（その間は時間に数えません）。</li>
             <li>正解するとボールに力がたまり、まっすぐ進みます。間違えると、ボールが溝のほうへそれていきます。</li>
             <li>3問とも正解すると、ストライク！ 10本のピンが全部倒れます。</li>
             <li>1問・2問正解のときは、速く答えるほど、たくさんのピンが倒れます。</li>
-            <li>2・4・6・8・10フレーム（投げる回数）から選び、合計の点を競います。</li>
+            <li>投げるのは5回（1回3問で、全部で15問）。出題されるのは決まった15首だけで、まちがいの選択肢もこの15首から出ます。「先に15首を見て覚える」で、先に歌を見て覚えられます。「別の15首に入れ替える」を押すまで、同じ15首で遊べます。入れ替えると、まだ出会っていない歌が先に選ばれます。最後まで遊んだ回の歌は「これまでに出会った歌」に数えられます。</li>
           </ul>
 
           <section class="kb-box">
             <h2 class="kb-h2">正解の数と倒れるピン</h2>
             <table class="kb-table"><tbody>
-              <tr><th>3問正解</th><td>10本</td><td><b class="kb-x">ストライク！</b></td></tr>
+              <tr><th>3問正解</th><td>10本</td><td><b class="kb-x">ストライク！</b><br>続けて取るとボーナス＋10点<br>全問正解でさらに＋10点</td></tr>
               <tr><th>2問正解</th><td>4〜6本</td><td>速いほど多い</td></tr>
               <tr><th>1問正解</th><td>1〜3本</td><td>速いほど多い</td></tr>
               <tr><th>0問</th><td>0本</td><td>ガター</td></tr>
             </tbody></table>
             <p class="kb-note" id="kb-speed-note"></p>
-            <p class="kb-note">点は、倒したピンの数です。ストライクを取ると、次の2回で倒したピンの数が、おまけで足されます。最後のフレームでストライクを取ると、おまけの投球が2回あります（最後から2番目のフレームでストライクを取り、最後のフレームがストライクでないときは1回）。全部ストライクなら、10フレームで300点（フレーム数×30点）です。</p>
+            <p class="kb-note">点は、5回で倒したピンの数の合計です。ストライクが続くと（ダブル・ターキー…）、2回目からのストライクごとにボーナス＋10点。全問正解（5回ともストライク）なら、さらにパーフェクトボーナス＋10点で、100点満点です。</p>
           </section>
         </div>
       </div>
@@ -228,6 +231,21 @@
       </div>
     </section>
 
+    <!-- 先に15首を見て覚える（一覧は、開いたときに js/karuta-bowling.js が入れる） -->
+    <dialog id="kb-study" aria-labelledby="kb-study-title">
+      <h2 id="kb-study-title">出題される15首を見て覚えよう</h2>
+      <div id="kb-study-body" tabindex="0">
+        <p class="kb-study-note" id="kb-study-note"></p>
+        <button id="kb-swap" class="kb-btn" type="button">別の15首に入れ替える</button>
+        <p id="kb-swap-msg" class="kb-hint" role="status"></p>
+        <div class="kb-study-grid" id="kb-study-list"></div>
+      </div>
+      <div class="kb-result-btns">
+        <button type="button" class="kb-btn main" id="kb-study-start">覚えたので始める</button>
+        <button type="button" class="kb-btn" id="kb-study-close">閉じる</button>
+      </div>
+    </dialog>
+
   </main>
 
   <!-- フッター -->
@@ -246,7 +264,7 @@
   </footer>
 
   <script src="js/fuda-face.js?20261211-31"></script>
-  <script type="module" src="js/karuta-bowling.js?20261213-15"></script>
+  <script type="module" src="js/karuta-bowling.js?20261213-36"></script>
 </body>
 
 </html>

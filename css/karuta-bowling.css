@@ -182,8 +182,8 @@
 /* 終わりの画面 */
 #kb-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
 .kb-result-in { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; border-radius: 14px; background: #fffaf0; color: #333; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
-#kb-result-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
-#kb-result-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+#kb-result-title, #kb-study-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#kb-result-body, #kb-study-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .kb-total { margin: 4px 0 2px; text-align: center; }
 .kb-total b { color: #b82343; font-family: "Noto Serif JP", serif; font-size: 56px; line-height: 1.1; }
 .kb-total small { font-size: 18px; font-weight: 700; }
@@ -211,3 +211,48 @@
   #kb-call.strike::before, #kb-call.strike::after { animation: none !important; }
   #kb-call.strike::after { opacity: 0; }
 }
+
+/* 先に15首を見て覚える（スタート画面のボタンと、開く一覧） */
+#kb-study-btn { display: block; margin: 6px auto 12px; }
+#kb-study-btn:disabled { opacity: .6; }
+#kb-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#kb-study[open] { display: flex; flex-direction: column; }
+#kb-study::backdrop { background: rgba(0, 0, 0, .6); }
+#kb-study-title { flex: none; }
+#kb-study-body { overscroll-behavior: contain; text-align: center; }
+.kb-study-note { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+#kb-swap-msg { min-height: 1.4em; margin: 4px 0; }
+.kb-study-grid { --sw: 92px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.kb-study-card { padding: 10px 8px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+.kb-study-pair { display: flex; justify-content: center; gap: 10px; }
+.kb-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+/* 上の句の札（ゲームの問題の札 #kb-question と同じ見た目） */
+.kb-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
+.kb-skami p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0;   /* 一番長い行（--n 字）が札の高さの約88%。短い行の歌は、横幅に入る大きさまで */ white-space: nowrap; color: #16130f; }
+/* 決まり字の札（ゲームの選択肢 .kb-choice.kima と同じ見た目） */
+.kb-skima { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: calc(var(--sw) * .048) solid #2e6a4c; background: #fbf9f3; }
+.kb-skima span { writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: calc(var(--sw) * .3); line-height: 1; letter-spacing: .02em; color: #16130f; white-space: nowrap; }
+.kb-skima span.long { font-size: calc(var(--sw) * .25); }
+#kb-study .kb-study-card p.kb-study-uta, #kb-study .kb-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.kb-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
+.kb-study-uta span { display: inline-block; }   /* 上の句・下の句の途中では折り返さない */
+.kb-study-poet a { color: #b82343; }
+/* 英語版：歌の英訳 */
+.kb-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
+.kb-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
+#kb-call .sub.bonus { margin-top: 6px; background: linear-gradient(#ffd85a, #e0a21a); color: #5a2a00; }   /* ダブル以上のおまけ */
+/* これまでに出会った歌（css/uta-mahjong.css の .um-met と同じ） */
+.kb-met { margin: 12px 0 0; font-size: 14px; text-align: center; }
+.kb-met b { color: #b82343; font-size: 1.2em; }
+#kb-met-text { margin: 0 0 4px; }
+.kb-met-track { width: min(260px, 80%); height: 10px; margin: 0 auto 10px; border-radius: 5px; background: #eadfca; overflow: hidden; }
+#kb-met-bar { width: 0; height: 100%; border-radius: 5px; background: #d96aa0; transition: width .5s; }
+/* ターキー：左右の下から七面鳥がおどり出る（img/turkey_left.webp は左、turkey_right.webp は右） */
+.kb-turkey { position: absolute; bottom: 0; z-index: -1; width: auto; height: min(46vh, 52vw); max-width: none; pointer-events: none; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+.kb-turkey.left { left: max(-2vw, -14px); transform-origin: 50% 100%; animation: kb-turkey-l .6s .15s cubic-bezier(.2, 1.5, .4, 1) both, kb-dance .42s .75s ease-in-out infinite alternate; }
+.kb-turkey.right { right: max(-2vw, -14px); transform-origin: 50% 100%; animation: kb-turkey-r .6s .3s cubic-bezier(.2, 1.5, .4, 1) both, kb-dance .42s .9s ease-in-out infinite alternate-reverse; }
+@keyframes kb-turkey-l { from { opacity: 0; transform: translate(-70%, 40%) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@keyframes kb-turkey-r { from { opacity: 0; transform: translate(70%, 40%) rotate(25deg); } to { opacity: 1; transform: none; } }
+@keyframes kb-dance { from { rotate: -6deg; translate: 0 0; } to { rotate: 6deg; translate: 0 -4%; } }
+@media (prefers-reduced-motion: reduce) { .kb-turkey { animation: none !important; } }
+#kb-call .sub.perfect { background: linear-gradient(90deg, #ff5f8f, #ffd85a, #5fd0ff); color: #3a1200; font-size: clamp(16px, 4.4vw, 26px); animation: kb-in .5s .6s cubic-bezier(.3, 1.6, .5, 1) both; }   /* 全問正解 */

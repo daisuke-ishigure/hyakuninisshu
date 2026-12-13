@@ -8,21 +8,24 @@
      3問 … 時間に関係なく 10本（ストライク）
    回答時間：選択肢が出てから答えるまで（秒）。1問に答えられるのは limit 秒まで（3問で limit×3 秒。そのあいだボールが転がる）。
    時間切れは不正解。速さの基準（fast・slow）と limit は TIME の3段階から選ぶ。
-   点（scoreOf）：1投ごとに倒したピンの数。ストライクのフレームには、次の2投で倒したピンの数をおまけで足す（ボウリングと同じ）。
-     1フレームに1投なので、スペアはない。最後のフレームでストライクのときはボーナス投球が2回、最後から2番目だけストライクのときは1回ある（おまけを数えるためだけの投球）。
-     全部ストライクで 300点（フレーム数 nf なら nf×30点）。
-   数を変えてバランスを調整するときは、PINS・TIME・FRAMES・BONUS_THROWS を変える。 */
+   点（scoreOf）：倒したピンの数の合計。ストライクが続いたら（ダブル以上）、2回目からのストライクごとに＋10点（DOUBLE_BONUS。本物のボウリングの、続くストライクの重みに近づけた）。
+     投げるのは5回（5フレーム）で固定。全部ストライク（＝全問正解）のときは、パーフェクトボーナス＋10点（PERFECT_BONUS）。50＋10×4＋10＝100点（MAX_SCORE）。
+   出題する歌は 5投×3問＝15首（QUESTIONS）。まちがいの選択肢も、同じ15首から出す（15首の札を見覚えただけでは当てられないように）。
+   数を変えてバランスを調整するときは、PINS・TIME・FRAMES を変える。 */
 
-export const FRAMES = 10, FRAMES_DEF = FRAMES, FRAME_CHOICES = [2, 4, 6, 8, 10];   // フレーム数は設定で選ぶ
+export const FRAMES = 5;               // 投げる回数（フレーム数）。固定
 export const PER_FRAME = 3;            // 1投の問題の数
-export const BONUS_THROWS = 2;         // 10フレーム目でストライクのときのボーナス投球
 export const STRIKE = 10;
+export const QUESTIONS = FRAMES * PER_FRAME;   // 1ゲームで出題する歌の数（15首）
+export const DOUBLE_BONUS = 10;                // ダブル以上のストライク1回ごとのおまけ
+export const PERFECT_BONUS = 10;               // 全部ストライク（全問正解）のおまけ
+export const MAX_SCORE = FRAMES * STRIKE + (FRAMES - 1) * DOUBLE_BONUS + PERFECT_BONUS;   // 100点
 // 正解の数 → 倒れるピン。[速い, ふつう, ゆっくり] の順。0問と3問は時間に関係ない
 export const PINS = { 0: [0, 0, 0], 1: [3, 2, 1], 2: [6, 5, 4], 3: [10, 10, 10] };
 // 回答時間（秒）。limit … 1問に答えられる時間。fast 以内なら「速い」、slow 以内なら「ふつう」、それより遅いと「ゆっくり」
 export const TIME = {
-  easy: { limit: 3, fast: 1.5, slow: 2.2 },     // ゆっくり（小さい子・はじめての人）
-  normal: { limit: 2, fast: 1, slow: 1.5 },     // ふつう（3問で6秒）
+  easy: { limit: 5, fast: 2.5, slow: 3.7 },     // ゆっくり（小さい子・はじめての人）
+  normal: { limit: 3, fast: 1.5, slow: 2.2 },   // ふつう（3問で9秒）
   hard: { limit: 1.5, fast: .7, slow: 1.1 },    // はやい（覚えている人）
 };
 
@@ -37,29 +40,20 @@ export function pinsFor(answers, std) {
   return { pins: PINS[n][n === PER_FRAME ? 0 : speed], correct: n, speed, avg };
 }
 
-/* 点。throws … 投球ごとの倒したピンの数（フレーム1〜10、続けてボーナス投球）。
-   返り値：frames … フレームごとの { pins, strike, score（そのフレームまでの合計。おまけの投球がまだのときは null） }、
-   total … いま決まっている合計、over … ゲームが終わったか、bonusLeft … 残りのボーナス投球、next … 次の投球（{ frame, bonus }） */
-export function scoreOf(throws, FRAMES = FRAMES_DEF) {   // FRAMES：このゲームのフレーム数（2〜10）
+/* 点。throws … 投球ごとの倒したピンの数。
+   返り値：frames … フレームごとの { pins, strike, bonus（ダブル以上のおまけ。最後のフレームは全部ストライクならパーフェクトボーナスも）, score（そのフレームまでの合計） }、total … 合計、over … ゲームが終わったか、next … 次の投球（{ frame }） */
+export function scoreOf(throws) {
+  let total = 0;
   const frames = [];
-  let total = 0, known = true;
   for (let f = 0; f < FRAMES; f++) {
-    if (f >= throws.length) { frames.push({ pins: null, strike: false, score: null }); known = false; continue; }
+    if (f >= throws.length) { frames.push({ pins: null, strike: false, score: null }); continue; }
     const pins = throws[f], strike = pins === STRIKE;
-    let score = null;
-    if (known) {
-      if (!strike) score = total += pins;
-      else if (throws.length > f + 2) score = total += pins + throws[f + 1] + throws[f + 2];
-      else known = false;
-    }
-    frames.push({ pins, strike, score });
+    let bonus = strike && f > 0 && throws[f - 1] === STRIKE ? DOUBLE_BONUS : 0;
+    if (f === FRAMES - 1 && throws.slice(0, FRAMES).every(p => p === STRIKE)) bonus += PERFECT_BONUS;
+    frames.push({ pins, strike, bonus, score: total += pins + bonus });
   }
-  // おまけの投球：最後のフレームがストライクなら2回、その前のフレームがストライク（最後はストライクでない）なら1回（ストライクのおまけを数えるため）
-  const bonusNeed = throws[FRAMES - 1] === STRIKE ? BONUS_THROWS : throws.length >= FRAMES && throws[FRAMES - 2] === STRIKE ? 1 : 0;
-  const bonusDone = Math.max(0, throws.length - FRAMES);
-  const over = throws.length >= FRAMES && bonusDone >= bonusNeed;
-  const next = over ? null : throws.length < FRAMES ? { frame: throws.length + 1, bonus: 0 } : { frame: FRAMES, bonus: bonusDone + 1 };
-  return { frames, bonus: throws.slice(FRAMES), total, over, bonusLeft: bonusNeed - bonusDone, next };
+  const over = throws.length >= FRAMES;
+  return { frames, total, over, next: over ? null : { frame: throws.length + 1 } };
 }
 
 // 続けてストライク（今の投球までの連続数）。2 ダブル・3 ターキー
@@ -101,11 +95,11 @@ export function choicesFor(song, all, mode, rng = Math.random) {
   return shuffle([song, ...wrong], rng);
 }
 
-// ゲーム終了のひとこと（合計点で）
-export function verdict(total, nf = FRAMES) {   // nf フレームの満点は nf×30
-  if (total >= nf * 30) return 'perfect';
-  if (total >= nf * 20) return 'master';
-  if (total >= nf * 12) return 'great';
-  if (total >= nf * 6) return 'good';
+// ゲーム終了のひとこと（合計点で。満点は 100点）
+export function verdict(total) {
+  if (total >= MAX_SCORE) return 'perfect';
+  if (total >= FRAMES * 10) return 'master';   // 50点以上
+  if (total >= FRAMES * 5) return 'great';
+  if (total >= FRAMES * 2.5) return 'good';
   return 'try';
 }

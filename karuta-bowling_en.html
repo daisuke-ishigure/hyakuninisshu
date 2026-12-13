@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Karuta Bowling — 3 Correct Answers for a Strike! A 3D Game | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A 3D bowling game for learning the Hyakunin Isshu. While the ball rolls, answer 3 questions: choose the lower verse that matches an upper verse, or the kimariji (opening sounds) of a poem from its card. Get all 3 right for a strike! Faster answers knock down more pins. Five throws, 15 poems — and you can study them as cards first.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://hyakuninisshu.com/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Hyakunin Isshu Apps",
+      "item": "https://hyakuninisshu.com/introduction-app_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hyakunin Isshu Karuta Bowling",
+      "item": "https://hyakuninisshu.com/karuta-bowling_en.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Karuta Bowling",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "A 3D bowling game for learning the Hyakunin Isshu. While the ball rolls, answer 3 questions: choose the lower verse that matches an upper verse, or the kimariji (opening sounds) of a poem from its card. Get all 3 right for a strike! Faster answers knock down more pins. Five throws, 15 poems — and you can study them as cards first.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/karuta-bowling_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_bowling_en.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Karuta Bowling — 3 Correct Answers for a Strike! A 3D Game">
+  <meta property="og:description" content="A 3D bowling game for learning the Hyakunin Isshu. While the ball rolls, answer 3 questions: choose the lower verse that matches an upper verse, or the kimariji (opening sounds) of a poem from its card. Get all 3 right for a strike! Faster answers knock down more pins. Five throws, 15 poems — and you can study them as cards first.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_bowling_en.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-bowling_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Karuta Bowling — 3 Correct Answers for a Strike! A 3D Game">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-bowling_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-bowling.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-bowling_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-bowling.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
+  <!-- 選択肢の取り札：かるたクイズ（kimariji.html）と同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-bowling.css?20261213-17">
+  <!-- three.js（3D のレーン・ピン・ボール）。部屋の映り込み（RoomEnvironment）も使うので import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-01" alt="Apps" class="icon" width="59" height="22"></a>
+      <a href="karuta-bowling.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261122-01"></script>
+
+  <main>
+
+    <!-- スタート画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Apps</a></li>
+              <li>Karuta Bowling</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Karuta Bowling</h1>
+          <p class="kb-lead">3 correct answers for a strike! Look at the card and choose the right answer.</p>
+
+          <div class="diff-section">
+            <div class="kb-met">
+              <p id="kb-met-text"></p>
+              <div class="kb-met-track"><div id="kb-met-bar"></div></div>
+            </div>
+          </div>
+
+          <div class="diff-section">
+            <p class="diff-label">How to answer</p>
+            <div class="diff-row" data-opt="mode">
+              <button type="button" class="mode-btn" data-v="shimo">Lower verse</button>
+              <button type="button" class="mode-btn" data-v="kimariji">Kimariji</button>
+            </div>
+            <p class="kb-hint" id="kb-mode-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Time per question</p>
+            <div class="diff-row" data-opt="time">
+              <button type="button" class="mode-btn" data-v="easy">Slow 5s</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal 3s</button>
+              <button type="button" class="mode-btn" data-v="hard">Fast 1.5s</button>
+            </div>
+            <p class="kb-hint" id="kb-time-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Sound</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+            <p class="kb-hint">With “Off”, there are no sound effects or music, and no sound files are downloaded. You can also switch it with the button at the top right during the game.</p>
+          </div>
+
+          <p class="kb-best" id="kb-best"></p>
+          <button id="kb-study-btn" class="kb-btn" type="button">Study the 15 poems first</button>
+          <button id="start-btn" class="action-btn" type="button">Start Game</button>
+
+          <h2 class="kb-h2">How to Play</h2>
+          <ul class="rules-list">
+            <li>In “Lower verse”, look at the upper verse and choose the card with its lower verse. In “Kimariji”, look at the grabbing card (lower verse) and choose the kimariji — the opening sounds of its upper verse that tell the poem apart. Pick from 3 choices.</li>
+            <li>Each throw has 3 questions, answered while the ball rolls: 3 seconds each (you can change this). As soon as you answer, the next question appears, and any time left over carries over. Running out of time counts as wrong. When you miss, the right card stays on screen a little longer (that time isn’t counted).</li>
+            <li>Correct answers power up the ball and keep it straight. Wrong answers send it drifting toward the gutter.</li>
+            <li>Get all 3 right for a strike — all 10 pins go down!</li>
+            <li>With 1 or 2 correct answers, the faster you answer, the more pins fall.</li>
+            <li>You throw 5 times (3 questions each, 15 in all). Only a set of 15 poems is used — the wrong choices come from the same 15 — and you can study them first with “Study the 15 poems first”. You keep playing with the same 15 until you press “Switch to 15 different poems”, which picks poems you haven’t met yet first. The poems in each game you finish count toward “Poems you have met”.</li>
+          </ul>
+
+          <section class="kb-box">
+            <h2 class="kb-h2">Correct Answers and Pins</h2>
+            <table class="kb-table"><tbody>
+              <tr><th>3 correct</th><td>10 pins</td><td><b class="kb-x">Strike!</b><br>+10 bonus for strikes in a row<br>+10 more for a perfect game</td></tr>
+              <tr><th>2 correct</th><td>4–6 pins</td><td>More if faster</td></tr>
+              <tr><th>1 correct</th><td>1–3 pins</td><td>More if faster</td></tr>
+              <tr><th>0 correct</th><td>0 pins</td><td>Gutter</td></tr>
+            </tbody></table>
+            <p class="kb-note" id="kb-speed-note"></p>
+            <p class="kb-note">Your score is the total number of pins knocked down in 5 throws. Strikes in a row (double, turkey…) earn a +10 bonus for each strike after the first. Get every question right (five strikes) for a +10 perfect bonus — 100 points in all.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（3D のレーンは js/karuta-bowling.js が #kb-canvas に描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="kb-canvas"></canvas>
+      <div id="kb-flash"></div>
+      <div id="kb-speed" aria-hidden="true"></div>
+      <div id="kb-top">
+        <div id="kb-board" aria-label="Score"></div>
+        <div class="kb-tools">
+          <button type="button" id="kb-sound" aria-label="Sound"></button>
+          <button type="button" id="kb-quit">Quit</button>
+        </div>
+      </div>
+      <div id="kb-quiz">
+        <div class="kb-qhead">
+          <span id="kb-frame"></span>
+          <span id="kb-qno"></span>
+          <span id="kb-lamps" aria-label="Correct answers"></span>
+          <span id="kb-timer"></span>
+        </div>
+        <div id="kb-bar"></div>
+        <div class="kb-qbody">
+          <div id="kb-question"><p id="kb-kami" lang="ja"></p><div id="kb-tori" class="karuta_card"><p></p></div></div>
+          <div id="kb-choices"></div>
+        </div>
+        <div id="kb-msg" aria-live="polite"></div>
+      </div>
+      <div id="kb-call" aria-live="assertive"></div>
+      <canvas id="kb-fx"></canvas>
+      <div id="kb-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kb-result-title">
+        <div class="kb-result-in">
+          <h2 id="kb-result-title">Game Over</h2>
+          <div id="kb-result-body"></div>
+          <div class="kb-result-btns">
+            <button type="button" class="kb-btn main" id="kb-again">Play Again</button>
+            <button type="button" class="kb-btn" id="kb-back">Back to Settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に15首を見て覚える（一覧は、開いたときに js/karuta-bowling.js が入れる） -->
+    <dialog id="kb-study" aria-labelledby="kb-study-title">
+      <h2 id="kb-study-title">Study the 15 Poems in This Game</h2>
+      <div id="kb-study-body" tabindex="0">
+        <p class="kb-study-note" id="kb-study-note"></p>
+        <button id="kb-swap" class="kb-btn" type="button">Switch to 15 different poems</button>
+        <p id="kb-swap-msg" class="kb-hint" role="status"></p>
+        <div class="kb-study-grid" id="kb-study-list"></div>
+      </div>
+      <div class="kb-result-btns">
+        <button type="button" class="kb-btn main" id="kb-study-start">I’m ready — start!</button>
+        <button type="button" class="kb-btn" id="kb-study-close">Close</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261211-31"></script>
+  <script type="module" src="js/karuta-bowling.js?20261213-36"></script>
+</body>
+
+</html>
