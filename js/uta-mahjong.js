@@ -22,7 +22,7 @@ const T = EN ? {
   names: ['You'], pts: n => `${n} pt${n === 1 ? '' : 's'}`, plus: n => `+${n}`,
   wall: n => `Wall: ${n}`, deck: n => `${n} poems`, wallOut: 'The wall is empty. Play on with the tiles you hold!',
   upper: 'First half', lower: 'Second half', discard: 'Discard', win: 'Finish!', go: 'Keep playing',
-  field: 'Discards', yourHand: 'Your tiles', self: 'Well spotted!', ruleBtn: 'Rules', quit: 'Quit', fast: '×2', normal: '×1', speed: 'Speed', close: 'Close',
+  field: 'Discards', yourHand: 'Your tiles', self: 'Well spotted!', ruleBtn: 'Rules', quit: 'Quit', fast: '×2', normal: '×1', speed: 'Speed', close: 'Close', sound: 'Sound', soundOnL: 'On', soundOffL: 'Off',
   yourTurn: 'Your turn. Find two halves of one poem in your hand or the discards, or discard one tile.', tapAgain: 'Tap its other half, or tap again to discard.', thinking: n => `${n} is playing…`,
   dropped: n => `${n} discarded. Got its other half? Tap it!`, notMate: 'Those are different poems.',
   pickFirst: 'First, choose a tile from your hand.',
@@ -41,7 +41,7 @@ const T = EN ? {
   names: ['あなた'], pts: n => `${n}点`, plus: n => `＋${n}点`,
   wall: n => `山 ${n}枚`, deck: n => `${n}首`, wallOut: '山がなくなりました。あとは手牌だけで続けます',
   upper: '上の句', lower: '下の句', discard: '捨てる', win: '上がる', go: 'まだ続ける',
-  field: '捨て牌', yourHand: 'あなたの手牌', self: 'よくぞ発見しました！', ruleBtn: 'ルール', quit: 'やめる', fast: '×2', normal: '×1', speed: '速さ', close: '閉じる',
+  field: '捨て牌', yourHand: 'あなたの手牌', self: 'よくぞ発見しました！', ruleBtn: 'ルール', quit: 'やめる', fast: '×2', normal: '×1', speed: '速さ', close: '閉じる', sound: '音声', soundOnL: 'あり', soundOffL: 'なし',
   yourTurn: 'あなたの番です。手牌と捨て牌から、同じ歌の上の句と下の句を探そう。なければ1枚捨てます', tapAgain: '相方を選ぶか、もう一度タップで捨てます', thinking: n => `${n}の番です…`,
   dropped: n => `${n}が捨てました。同じ歌の牌があれば、手牌をタップ！`, notMate: '違う歌の組み合わせです',
   pickFirst: '先に、手牌から1枚選んでください',
@@ -96,12 +96,66 @@ function setupOptions() {
 // ===== 音 =====
 const SND = { tap: ['tap', .5], meld: ['kozutsumi', .5], claim: ['wadaiko_kaka', .45], start: ['hyoushigi', .5], win: ['hanabi_renzoku', .8], lose: ['defeat', .4], reach: ['wadaiko', .4], bolt: ['kaminari', .45], self: ['hanabi', .3], miss: ['miss', .4], quick: ['shakeen', .7] };
 const audio = {};
+// 音声の設定（スタート画面）。「なし」のときは、効果音・読み上げ・牌の音をすべて鳴らさず、音のファイルも読み込まない
+const soundOn = () => opt.sound !== 'off';
 function play(name) {
+  if (!soundOn()) return;
   const [file, vol] = SND[name];
   const a = audio[name] || (audio[name] = new Audio(`sound/${file}.mp3`));
   a.volume = vol; a.currentTime = 0;
   a.play().catch(() => {});
 }
+// 牌の手ざわりの音（Web Audio で作る。1枚ごとに高さ・大きさ・長さを少しずつ変える）。side：だれの牌か（左右に振り、向かいは小さく）
+let tac = null, tnoise = null;
+function tileAudio() {
+  if (!soundOn()) return null;
+  if (!tac) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    tac = new AC(); tnoise = tac.createBuffer(1, tac.sampleRate, tac.sampleRate);
+    const d = tnoise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (tac.state === 'suspended') tac.resume();
+  return tac;
+}
+const SIDE_PAN = [0, .55, 0, -.55], SIDE_VOL = [1, .8, .6, .8];
+function tileOut(side) {
+  const ac = tileAudio(); if (!ac) return null;
+  const o = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(); if (o.pan) o.pan.value = SIDE_PAN[side] || 0;
+  const g = ac.createGain(); g.gain.value = SIDE_VOL[side] ?? 1; o.connect(g).connect(ac.destination);
+  return o;
+}
+function tNoise(out, t, dur, vol, type, f0, f1 = f0, q = 1, rise = .003) {
+  const s = tac.createBufferSource(), f = tac.createBiquadFilter(), g = tac.createGain();
+  s.buffer = tnoise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(out); s.start(t, Math.random() * .8); s.stop(t + dur + .03);
+}
+function tTone(out, t, freq, dur, vol, type = 'triangle') {
+  const o = tac.createOscillator(), g = tac.createGain(); o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(out); o.start(t); o.stop(t + dur + .03);
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+// 牌を置く「カチッ」
+function sndClack(side = 0, delay = 0, vol = 1) {
+  const out = tileOut(side); if (!out) return;
+  const t = tac.currentTime + delay / speed;
+  tNoise(out, t, rnd(.025, .045), .55 * vol * rnd(.8, 1.1), 'bandpass', rnd(2300, 3800), undefined, rnd(2, 4), .001);
+  tTone(out, t, rnd(1500, 2500), rnd(.035, .06), .1 * vol);
+  tTone(out, t, rnd(160, 240), rnd(.05, .08), .16 * vol, 'sine');   // 卓に当たる低い音
+}
+// 牌をすべらせる「スーッ」
+function sndSlide(side = 0, delay = 0, vol = 1) {
+  const out = tileOut(side); if (!out) return;
+  const t = tac.currentTime + delay / speed, dur = rnd(.12, .22) / Math.sqrt(speed), f = rnd(700, 1200);
+  tNoise(out, t, dur, .22 * vol * rnd(.8, 1.1), 'bandpass', f, f * rnd(1.2, 1.6), .9, dur * .45);
+}
+// 山から引く：すべらせて、軽く「カチッ」
+function sndDraw(side = 0, delay = 0) { sndSlide(side, delay, .8); sndClack(side, delay + rnd(.1, .15), .55); }
+
+// 別のタブ・アプリに移ったら、作った音（牌の音）を止める
+document.addEventListener('visibilitychange', () => { if (!tac) return; if (document.hidden) tac.suspend(); else if (document.body.classList.contains('game-active')) tac.resume(); });
+
 // 歌の読み上げ。iPhone でも鳴るように、1つの Audio を使い回す（「始める」を押したときに unlockVoice で一度動かしておく）
 const voice = new Audio();
 let voiceDone = null, voiceOn = false;                 // 読み終わりを待っている人・いま実際に鳴っているか
@@ -110,12 +164,14 @@ voice.onplaying = () => { voiceOn = true; };
 voice.onended = voice.onerror = stopVoice;
 voice.onpause = () => { if (voiceOn && voice.paused) stopVoice(); };   // 電話などで止まったとき
 function unlockVoice() {
+  if (!soundOn()) return;
   voice.muted = true; voice.src = `sound/${SND.tap[0]}.mp3`;
   voice.play().then(() => voice.pause()).catch(() => {});
 }
 // 読み終わるか、stopVoice で止めるか、音が出せないと分かったら終わる
 const readPoem = n => new Promise(done => {
-  stopVoice(); voiceDone = done;
+  stopVoice(); if (!soundOn()) { done(); return; }   // 音声なし：読み上げない（読み込みもしない）
+  voiceDone = done;
   voice.muted = false; voice.volume = .8; voice.src = `sound/d_${String(n).padStart(3, '0')}.mp3?v=20260527`;
   const give = () => { if (voiceDone === done) stopVoice(); };
   voice.play().catch(give);
@@ -549,7 +605,7 @@ function fitCamera(v) {
   cam.aspect = asp; cam.updateProjectionMatrix();
   const pts = [[-11.7, 0, 11.7], [11.7, 0, 11.7], [-11.7, 0, -11.7], [11.7, 0, -11.7], [0, 1.6, -10.6]].map(p => new THREE.Vector3(...p));
   const put = (d, ty) => {
-    cam.position.set(0, Math.sin(pitch) * d, Math.cos(pitch) * d + ty); cam.lookAt(0, 0, ty); cam.updateMatrixWorld();
+    cam.position.set(0, Math.sin(pitch) * d, Math.cos(pitch) * d + ty); cam.lookAt(0, 0, ty); cam.updateMatrixWorld(); camTy = ty;
     const q = pts.map(p => p.clone().project(cam));
     return { t: Math.max(...q.map(p => p.y)), b: Math.min(...q.map(p => p.y)), x: Math.max(...q.map(p => Math.abs(p.x))) };
   };
@@ -561,6 +617,8 @@ function fitCamera(v) {
   let lo = 24, hi = 200;
   for (let k = 0; k < 24; k++) { const d = (lo + hi) / 2, e = centred(d); if (e.x < .985 && e.t < .97 && e.b > -.97) hi = d; else lo = d; }
   centred(hi);
+  camBase = { p: cam.position.clone(), look: new THREE.Vector3(0, 0, camTy) };   // 視点を寄せるときの、もとの位置（向きは fitCamera のまま）
+  if (typeof applyLean === 'function') applyLean(0);
 }
 // 画面の点から卓へのびる線
 function rayAt(x, y) {
@@ -627,6 +685,7 @@ function frame(now) {
     if (k === 1) { tweens.delete(t); t.done(); }
   });
   movePetals(dt, now / 1000);
+  applyLean(dt);
   const v = view.main;
   drawLens(dt);
   renderer.setViewport(0, 0, view.w, view.h); renderer.clear();
@@ -892,7 +951,7 @@ function burst(x, y) {
   for (let i = Math.floor(38 + scale * 52); i > 0; i--) add(x + (R1() - .5) * 6, y + (R1() - .5) * 6, R1() * Math.PI * 2, (.35 + R1() * .9) * max, Math.max(1, (1.2 + R1() * 1.8) * Math.min(scale * .7, 1.8)), col[Math.floor(R1() * 3)], .95, .0045 + R1() * .007);
   const ring = Math.floor(7 + scale * 5);              // 白いきらめきの輪
   for (let i = 0; i < ring; i++) add(x, y, i / ring * Math.PI * 2, max * (1.15 + R1() * .35), 1 + R1() * .8, '#ffffff', .88, .009 + R1() * .006);
-  const a = new Audio('sound/hanabi.mp3'); a.volume = .55; a.play().catch(() => {});
+  if (soundOn()) { const a = new Audio('sound/hanabi.mp3'); a.volume = .55; a.play().catch(() => {}); }
   return { x, y, r: Math.max(8, 18 * scale), age: 0, dots };
 }
 function fireworks() {
@@ -1008,6 +1067,65 @@ function quickFx(x, y) {
   });
 }
 
+// ===== ロボットが生きている感じ：考え中の「…」と、ひとことの吹き出し =====
+const LINES = EN ? {
+  meld: ['Yes!', 'Got a pair!', 'Mine!', 'Nice!'], claim: ['I\'ll take that!', 'Quick grab!', 'Just what I needed!'],
+  robbed: ['Oh no!', 'Hey, that was mine!', 'Too slow…'], reach: ['One more!', 'Hehehe…', 'Almost there…'],
+  praise: ['Nice one!', 'Well spotted!', 'Hmm…', 'Not bad!'], toss: ['Don\'t need this.', 'Hmm…', 'Here goes!', 'Take that!'], win: ['I win!', 'Finished!'],
+} : {
+  meld: ['やった！', 'そろった！', 'いただき！', 'よしっ！'], claim: ['もらった！', '早取り！', 'それ、ほしかった！'],
+  robbed: ['しまった！', 'あっ、それは…', 'くやしい〜'], reach: ['あと1種類！', 'ふっふっふ', 'もうすぐだ…'],
+  praise: ['おみごと', 'やるね！', 'うーん…', 'なかなか！'], toss: ['これはいらない', 'うーん…', 'これでどうだ', 'えいっ'], win: ['上がり！', 'やったー！'],
+};
+const bubbleEls = [];
+function bubbleEl(i) {
+  if (bubbleEls[i]) return bubbleEls[i];
+  let box = $('um-bubbles');
+  if (!box) { box = document.createElement('div'); box.id = 'um-bubbles'; $('game-section').appendChild(box); }
+  const b = document.createElement('div'); b.className = 'um-bubble'; b.dataset.i = i; box.appendChild(b);
+  return (bubbleEls[i] = b);
+}
+function placeBubble(i, b) {   // 名札のすぐ下に出す
+  const pl = $(`um-plate-${i}`), sec = $('game-section'); if (!pl) return;
+  const r = pl.getBoundingClientRect(), o = sec.getBoundingClientRect();
+  const cx = r.left - o.left + r.width / 2, half = b.offsetWidth / 2, x = Math.max(half + 4, Math.min(o.width - half - 4, cx));
+  b.style.left = `${x}px`; b.style.top = `${r.bottom - o.top + 7}px`;
+  b.style.setProperty('--tail', `${cx - x}px`);   // 画面のはしで吹き出しをずらしても、しっぽは名札を指す
+}
+// ひとこと。kind は LINES のどれか
+function speak(i, kind, ms = 1500) {
+  if (!i || !round) return;
+  const l = LINES[kind], b = bubbleEl(i);
+  b.textContent = l[Math.floor(Math.random() * l.length)]; b.className = 'um-bubble';
+  placeBubble(i, b); void b.offsetWidth; b.classList.add('on');
+  clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), ms / speed);
+}
+// 考え中の「…」（ひとことを言うと消える）
+function think(i, on) {
+  if (!i) return;
+  const b = bubbleEl(i); clearTimeout(b._t);
+  if (on) { b.innerHTML = '<i></i><i></i><i></i>'; b.className = 'um-bubble dots'; placeBubble(i, b); void b.offsetWidth; b.classList.add('on'); }
+  else if (b.classList.contains('dots')) b.classList.remove('on');
+}
+function hushAll() { bubbleEls.forEach(b => { if (b) { clearTimeout(b._t); b.classList.remove('on'); } }); }
+
+// 視点を、捨てる人のほうへ少しだけ寄せる（side：1 右・2 向かい・3 左、null でもとへ）
+const lean = { goal: new THREE.Vector3(), cur: new THREE.Vector3() };
+let camBase = null, camTy = 0;
+function leanTo(side) {
+  if (!side || window.matchMedia('(prefers-reduced-motion: reduce)').matches) lean.goal.set(0, 0, 0);
+  else lean.goal.copy(at(side, 0, 0, 1));
+}
+// 卓が傾いて見えないように、カメラの向きは変えず、平行に少しずらして、少し近づくだけ
+function applyLean(dt) {
+  if (!camBase) return;
+  lean.cur.lerp(lean.goal, 1 - Math.exp(-dt * 3.2 * speed));
+  const k = lean.cur.length();
+  cam.position.copy(camBase.p).addScaledVector(lean.cur, 1.8);
+  cam.position.lerp(camBase.look.clone().addScaledVector(lean.cur, 1.8), .07 * k);
+  cam.updateMatrixWorld();
+}
+
 // ===== 歌がそろったとき =====
 async function celebrate(who, n, before, how, my) {
   const s = round.score(who), gain = s.total - before.total, me = who === 0, cat = R.catOf(n);
@@ -1019,6 +1137,8 @@ async function celebrate(who, n, before, how, my) {
   });
   $('um-toast').classList.remove('on');               // 前のお知らせを歌に重ねない
   play(how === 'claim' ? 'claim' : 'meld');
+  if (!me) { think(who, false); speak(who, how === 'claim' ? 'claim' : 'meld', 1700); }
+  else if (Math.random() < .5) { const r = 1 + Math.floor(Math.random() * 3); speak(r, 'praise', 1600); }   // ほかのロボットがほめる（または、うなる）
   layoutHand();
   await Promise.all(tiles.map((g, i) => tween(g, showPose(i ? -.53 : .53), 380, { arc: 1 })));   // 上の句が右、下の句が左
   alive(my);
@@ -1032,15 +1152,15 @@ async function celebrate(who, n, before, how, my) {
     sakura((p.x + 1) / 2 * v.w, (1 - p.y) / 2 * v.h + view.h - v.y - v.h, special ? 2 : me ? 1 : 0);
     await sleep(special ? 900 : me ? 650 : 250); alive(my);
   }
-  el.innerHTML = `${special ? `<div class="um-special">★ ${ruby(T.special)} ★</div>` : ''}${me ? `<div class="um-self">🌸 ${T.self} 🌸</div>` : ''}<div class="um-poem-who">${FACES[who]} ${called(who)}${how === 'claim' ? ` ${T.claimed}` : ''} <b>${T.plus(gain)}</b></div>${how === 'claim' ? `<div class="um-quick">${T.quickNew(R.QUICK_BONUS)}</div>` : ''}<div class="um-poem-text" lang="ja">${a}<br>${b}</div><div class="um-poem-poet">${dot(cat)}${n}. ${poetName(n)}${T.paren(catName(cat))}</div>${EN ? `<div class="um-poem-en">${POEMS[n].modern_en}</div>` : ''}${stamp ? `<div class="um-yaku" style="--c:${CAT_COLOR[cat]};background:${CAT_COLOR[cat]}"><span class="um-seal ${cat}" aria-hidden="true">${T.short[cat]}</span><span>${T.stampNew(catName(cat))}<small>${T.kindsLeft(R.WIN_KINDS - s.kinds)}</small></span></div>` : ''}${me ? `<button type="button" class="um-btn um-skip">${T.skip}</button>` : ''}`;
+  el.innerHTML = `${special ? `<div class="um-special">★ ${ruby(T.special)} ★</div>` : ''}${me ? `<div class="um-self">🌸 ${T.self} 🌸</div>` : ''}<div class="um-poem-who">${FACES[who]} ${called(who)}${how === 'claim' ? ` ${T.claimed}` : ''} <b>${T.plus(gain)}</b></div>${how === 'claim' ? `<div class="um-quick">${T.quickNew(R.QUICK_BONUS)}</div>` : ''}<div class="um-poem-text" lang="ja">${a}<br>${b}</div><div class="um-poem-poet">${dot(cat)}${n}. ${poetName(n)}${T.paren(catName(cat))}</div>${EN ? `<div class="um-poem-en">${POEMS[n].modern_en}</div>` : ''}${stamp ? `<div class="um-yaku" style="--c:${CAT_COLOR[cat]};background:${CAT_COLOR[cat]}"><span class="um-seal ${cat}" aria-hidden="true">${T.short[cat]}</span><span>${T.stampNew(catName(cat))}<small>${T.kindsLeft(R.WIN_KINDS - s.kinds)}</small></span></div>` : ''}${me && soundOn() ? `<button type="button" class="um-btn um-skip">${T.skip}</button>` : ''}`;   // 音声なしは読み上げないので、「歌をスキップ」は出さない
   el.classList.add('on');
   plates();
   const least = sleep((me ? 2300 : 950) + (stamp ? 400 : 0) + (special ? 900 : 0) + (EN && me ? 1200 : 0));
-  if (me) {                                            // 自分の歌：最後まで読み上げる。「歌をスキップ」で先へ進む
+  if (me && soundOn()) {                               // 自分の歌：最後まで読み上げる。「歌をスキップ」で先へ進む
     const skipped = new Promise(r => el.querySelector('.um-skip').addEventListener('click', r));
     await Promise.race([Promise.all([readPoem(n), least]), skipped]);
     stopVoice();
-  } else {                                             // 相手の歌：短く見せる。画面をタップすると先へ進む
+  } else {                                             // 相手の歌（と、音声なしの自分の歌）：決まった間だけ見せる。画面をタップすると先へ進む
     let skip; const tapped = new Promise(r => { skip = r; });
     $('game-section').addEventListener('pointerdown', skip);
     await Promise.race([least, tapped]);
@@ -1049,9 +1169,10 @@ async function celebrate(who, n, before, how, my) {
   el.classList.remove('on');
   alive(my);
   layoutTable(280);
+  sndClack(who, .22); sndClack(who, .3, .8);         // 2枚が、そろった歌の列に置かれる
   await sleep(me ? 220 : 140); alive(my);
   const away = round.oneAway(who);
-  if (away && !reached.has(who)) { reached.add(who); play('reach'); toast(T.reachOf(called(who)), 2200); }
+  if (away && !reached.has(who)) { reached.add(who); play('reach'); toast(T.reachOf(called(who)), 2200); if (who) setTimeout(() => speak(who, 'reach', 1800), 500); }
   else if (!away) reached.delete(who);
   plates();
 }
@@ -1062,7 +1183,7 @@ async function playRound(my) {
     alive(my);
     const who = round.turn, me = who === 0;
     if (round.phase === 'draw') {
-      if (!me && R.cpuWins(round, who, opt.level)) { round.win(who); break; }
+      if (!me && R.cpuWins(round, who, opt.level)) { round.win(who); think(who, false); speak(who, 'win', 2600); break; }
       if (me && round.canWin(0) && round.players[0].poems.length !== keep) {   // 歌がそろって、あがれるようになった
         const a = await waitFor('win'); alive(my);
         if (a.type === 'win') { round.win(0); break; }
@@ -1071,9 +1192,11 @@ async function playRound(my) {
       const had = round.wall.length, got = round.draw();
       if (had && !round.wall.length) toast(T.wallOut, 2600);
       syncWall(); plates();
-      if (me) { fresh = [...fresh.filter(id => round.players[0].hand.includes(id)), ...got]; layoutHand(240); if (got.length) play('tap'); }
+      if (me) { leanTo(null); fresh = [...fresh.filter(id => round.players[0].hand.includes(id)), ...got]; layoutHand(240); got.forEach((id, k) => sndDraw(0, k * .09)); }
       else {
-        say(T.thinking(called(who)));
+        say(T.thinking(called(who))); leanTo(who);
+        if (round.phase === 'discard') think(who, true);   // 手牌がなくて番が回るだけのときは、考えない
+        got.forEach((id, k) => sndDraw(who, k * .09));
         got.forEach(id => addTable(id, false, wallPose())); layoutTable(220);
         await sleep(230);
       }
@@ -1083,11 +1206,13 @@ async function playRound(my) {
       let a;
       if (me) a = await waitFor('turn');
       else {
-        await sleep(180 + Math.random() * 220);
+        await sleep(280 + Math.random() * 380);
         const may = n => R.cpuMay(round, who, n, opt.level), ps = round.pairsIn(who).filter(may), pk = round.pickable(who).filter(id => may(R.poemOf(id)));
         if (ps.length && R.cpuNotices(round, opt.level, 'hand')) a = { type: 'meld', id: ps[0] * 2 };
         else if (pk.length && R.cpuNotices(round, opt.level, 'pick')) a = { type: 'pick', id: pk[0] };
         else a = { type: 'discard', id: R.cpuDiscard(round, who, opt.level, LIKES[who]) };
+        think(who, false);
+        if (a.type === 'discard' && Math.random() < .22) speak(who, 'toss', 1100);
       }
       alive(my);
       if (a.type === 'win') { round.win(0); break; }
@@ -1099,7 +1224,7 @@ async function playRound(my) {
       // 捨てる：卓の上へ大きく見せる（場へ置くのは、だれももらわなかったとき）
       const g = me ? handToTable(a.id) : meshes.get(a.id);
       showFace(g); g.userData.flat = false;
-      round.discard(a.id); lastSpot = g; play('tap');
+      round.discard(a.id); lastSpot = g; sndSlide(who);
       if (me) { fresh = []; layoutHand(); } else { grab = { hit: false, done: null }; say(T.dropped(called(who))); layoutTable(); }
       await tween(g, showPose(), me ? 220 : 260, { arc: 1 }); alive(my);
       continue;
@@ -1116,21 +1241,23 @@ async function playRound(my) {
     if (c > 0) take = R.cpuMay(round, c, n, opt.level) && R.cpuNotices(round, opt.level, 'claim');
     alive(my);
     lastSpot = null;
-    if (take) { round.claim(c); await celebrate(c, n, before, 'claim', my); }
-    else { round.pass(); layoutTable(240); plates(); lensHint(); await sleep(90); }
+    const from = round.last.from;
+    if (take) { round.claim(c); if (c === 0) speak(from, 'robbed', 1700); await celebrate(c, n, before, 'claim', my); }
+    else { round.pass(); layoutTable(240); sndClack(from, .2); plates(); lensHint(); await sleep(90); }
+    leanTo(null);
   }
 }
 function clearTable() {
   tweens.forEach(t => t.done()); tweens.clear();
   meshes.forEach(g => scene.remove(g)); meshes.clear(); hand.forEach(g => hud.remove(g)); hand.clear();
-  fresh = []; sel = null; ask = null; grab = null; lastSpot = null; reached.clear(); hideLens(); press = null; stampKey = ''; stopFx();
+  fresh = []; sel = null; ask = null; grab = null; lastSpot = null; reached.clear(); hideLens(); press = null; stampKey = ''; stopFx(); hushAll(); leanTo(null);
   buttons([]); $('um-poem').classList.remove('on'); closePanel(); stopVoice();
 }
 async function deal(my) {
   clearTable();
   round = new R.Round({ poems: R.pickPoems(opt.order), dealer: game.dealer });
   setScenery(); syncWall(); plates(); showStamps();
-  if (!audio.bolt) { audio.bolt = new Audio(`sound/${SND.bolt[0]}.mp3`); audio.bolt.preload = 'auto'; }   // 大きい音なので、先に読んでおく
+  if (soundOn() && !audio.bolt) { audio.bolt = new Audio(`sound/${SND.bolt[0]}.mp3`); audio.bolt.preload = 'auto'; }   // 大きい音なので、先に読んでおく
   say(''); resize(); play('start');
   $('um-poem').innerHTML = `<div class="um-round-title">${THEME[game.season].icon}</div><div class="um-poem-en">${T.deck(round.deck.length)}　${T.kindsLeft(R.WIN_KINDS)}</div>`;
   $('um-poem').classList.add('on');
@@ -1178,7 +1305,7 @@ let ready = null;
 async function start() {
   const btn = $('start-btn'), label = btn.dataset.label || (btn.dataset.label = btn.textContent);
   btn.disabled = true; btn.textContent = T.loading;
-  unlockVoice();
+  unlockVoice(); tileAudio();
   try {
     if (!renderer) { try { initGL(); } catch (e) { console.error(e); renderer = null; alert(T.noWebgl); return; } requestAnimationFrame(frame); }
     await (ready || (ready = loadData()));
@@ -1249,6 +1376,23 @@ $('um-field').addEventListener('click', showField);
 $('um-rule').textContent = T.ruleBtn; $('um-rule').addEventListener('click', () => panel(T.ruleBtn, $('um-rule-src').innerHTML, [[T.close, closePanel]]));
 const showSpeed = () => { $('um-speed').innerHTML = `<span class="um-speed-name">${T.speed} </span>${speed === 1 ? T.normal : T.fast}`; $('um-speed').setAttribute('aria-label', `${T.speed} ${speed === 1 ? T.normal : T.fast}`); };
 showSpeed(); $('um-speed').addEventListener('click', () => { speed = opt.speed = speed === 1 ? 2 : 1; saveOpt(); showSpeed(); });
+// ゲーム中の音声あり・なし（スタート画面の「音声」と同じ設定）
+const showSound = () => {
+  const on = soundOn(), b = $('um-sound');
+  b.innerHTML = `${on ? '🔊' : '🔇'}<i class="um-speed-name"> ${T.sound}</i>`;
+  b.setAttribute('aria-label', `${T.sound} ${on ? T.soundOnL : T.soundOffL}`); b.setAttribute('aria-pressed', String(on));
+  document.querySelectorAll('[data-opt="sound"] button').forEach(x => { const sel = x.dataset.v === (on ? 'on' : 'off'); x.classList.toggle('selected', sel); x.setAttribute('aria-pressed', sel); });
+};
+showSound();
+$('um-sound').addEventListener('click', () => {
+  opt.sound = soundOn() ? 'off' : 'on'; saveOpt(); showSound();
+  if (soundOn()) {                                     // あり：音を鳴らせるようにする（押したときに準備するので、iPhone でも鳴る）
+    unlockVoice(); tileAudio();
+  } else {                                             // なし：読み上げ・鳴っている効果音を止める
+    stopVoice(); Object.values(audio).forEach(a => a && a.pause());
+  }
+});
+document.querySelectorAll('[data-opt="sound"] button').forEach(x => x.addEventListener('click', showSound));   // スタート画面で変えたら、ゲーム中のボタンにも
 [0, 1, 2, 3].forEach(i => $(`um-plate-${i}`).addEventListener('click', () => showSeat(i)));
 $('um-canvas').addEventListener('pointerdown', pointerDown);
 $('um-canvas').addEventListener('pointermove', pointerMove);

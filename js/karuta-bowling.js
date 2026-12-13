@@ -23,7 +23,7 @@ const T = {
   timeHint: std => `1問${std.limit}秒（3問で${std.limit * 3}秒）。早く答えた残りの時間は次の問題へくりこし。`,
   speedNote: std => `1問・2問正解のときのピンの数は、答えた速さで決まります（2問正解は2問の平均）。いまの設定では、${std.fast}秒以内なら一番多く、${std.slow}秒以内なら真ん中、それより遅いと一番少なくなります。1問${std.limit}秒（前の問題からくりこした時間を足した時間）以内に答えないと、時間切れで不正解です。`,
   best: n => `これまでの最高点：<b>${n}</b>点`, noBest: 'はじめてのゲームです。ストライクをねらおう！',
-  soundOn: '🔊 音', soundOff: '🔇 音', quitAsk: 'ゲームをやめますか？',
+  soundOn: '🔊 音声', soundOff: '🔇 音声', quitAsk: 'ゲームをやめますか？',
   loading: '読み込み中…', loadErr: '読み込みに失敗しました。ページを読み込み直してください。', noWebgl: 'この端末では3Dの画面を表示できません。',
   total: '合計', strikes: 'ストライク', correct: '正解', rate: '正解率', avgTime: '平均の回答時間', times: n => `${n}回`, of: (a, b) => `${a} / ${b}`,
   pts: '点', newBest: '最高点！', missed: '間違えた歌（タップで歌のページへ）', noMiss: '全問正解！ お見事！',
@@ -56,12 +56,19 @@ let ac = null, master = null, noiseBuf = null;
 const SFX = { applause: ['applause', .8], miss: ['miss', .45], start: ['hyoushigi', .5], hanabiRen: ['hanabi_renzoku', .8], hanabi: ['hanabi', .55], end: ['wadaiko', .6], gutter: ['defeat', .35] };
 const sfxBuf = {};
 function initAudio() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  if (ac) { if (ac.state === 'suspended') ac.resume(); loadSounds(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   ac = new AC(); master = ac.createGain(); master.gain.value = opt.sound === 'on' ? 1 : 0; master.connect(ac.destination);
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
   const d = noiseBuf.getChannelData(0); let b = 0;
   for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = (b + .02 * w) / 1.02; d[i] = w * .5 + b * 3; }   // 白と茶色のまじった雑音
+  loadSounds();
+}
+// 音のファイル（効果音・音楽）を読み込む。音声なしのときは読み込まない（音声ありにしたときに読み込む）
+let soundsLoaded = false;
+function loadSounds() {
+  if (soundsLoaded || !ac || opt.sound !== 'on') return;
+  soundsLoaded = true;
   Object.entries(SFX).forEach(([k, [f]]) => {
     fetch(`sound/${f}.mp3`).then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(buf => { sfxBuf[k] = buf; }).catch(() => {});
   });

@@ -85,7 +85,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
-  <link rel="stylesheet" href="css/uta-mahjong.css?20261213-62">
+  <link rel="stylesheet" href="css/uta-mahjong.css?20261213-69">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
@@ -148,6 +148,14 @@
             </div>
             <p class="um-hint">Changes the seasonal mood of the game.</p>
           </div>
+          <div class="diff-section">
+            <p class="diff-label">Sound</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+            <p class="um-hint">With “Off”, there is no poem reading or sound effects, and no sound files are downloaded.</p>
+          </div>
 
           <button id="um-study-btn" class="um-btn" type="button">Study the 20 poems first</button>
           <button id="start-btn" class="action-btn" type="button">Start</button>
@@ -192,6 +200,7 @@
           <span id="um-wall"></span>
           <div class="um-tools">
             <button type="button" id="um-rule"></button>
+            <button type="button" id="um-sound"></button>
             <button type="button" id="um-speed"></button>
             <button type="button" id="um-quit"></button>
           </div>
@@ -262,7 +271,7 @@
   <script src="js/popper.min.js"></script>
   <script src="js/tippy.umd.min.js"></script>
   <script src="js/uta-mahjong-tips.js?20261213-06"></script>
-  <script type="module" src="js/uta-mahjong.js?20261213-53"></script>
+  <script type="module" src="js/uta-mahjong.js?20261213-73"></script>
 </body>
 
 </html>
