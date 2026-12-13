@@ -54,8 +54,6 @@
   </script>
   <link rel="stylesheet" href="../css/style.css?20261105-05">
   <link rel="stylesheet" href="../css/loading.css?20240228">
-  <!-- 「百首から選ぶ」に list.html の一覧（検索・並べ替え・色フィルター・表）を移植 -->
-  <link rel="stylesheet" href="../css/list.css?20261206-05">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -270,7 +268,7 @@
     }
 
     /* ===============================
-       トップページ：コンテンツハブ（目的から探す・検索・今日の一首・百首・全コンテンツ）
+       トップページ：コンテンツハブ（全コンテンツ）
        =============================== */
     :root {
       --home-washi: #F7F1E0;
@@ -332,14 +330,18 @@
     }
 
     /* 見出し共通 */
+    /* 「CONTENTS」：見出しの下に、紅の四角に白文字。display:table で文字幅に合わせて中央に置く */
     .home-kicker {
-      margin: 0 0 4px;
+      display: table;
+      margin: 0 auto 28px;
+      padding: 3px 8px 3px calc(8px + 0.3em);
       text-align: center;
       font-family: "Noto Serif JP", serif;
       font-size: 0.72rem;
       letter-spacing: 0.3em;
       text-transform: uppercase;
-      color: var(--home-beni);
+      color: #fff;
+      background: var(--home-beni);
     }
 
     .home-heading {
@@ -352,802 +354,38 @@
       color: var(--home-ink);
     }
 
-    .home-heading::after {
-      content: "";
-      display: block;
-      width: 32px;
-      height: 2px;
-      margin: 12px auto 0;
-      background: var(--home-beni);
-    }
-
-    .home-lead {
-      margin: 0 auto 28px;
-      max-width: 40em;
-      text-align: center;
-      font-size: 0.9rem;
-      color: var(--home-sub);
-    }
-
-    /* 目的から探す */
-    .quick-nav {
-      background: var(--home-paper);
-      border-bottom: 1px solid var(--home-line);
-      padding: 56px 16px 48px;
-    }
-
-    .quick-nav .home-heading {
-      margin-bottom: 28px;
-    }
-
-    /* PCは3列×3段（9項目）のグリッド。ボタンはセルいっぱいに広げて端をそろえる */
-    .quick-nav ul {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 0;
-      list-style: none;
-    }
-
-    .quick-nav a {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      height: 100%;
-      box-sizing: border-box;
-      padding: 6px 16px 6px 6px;
-      border: 1px solid var(--home-line);
-      border-radius: 999px;
-      background: #fff;
-      font-family: "Noto Sans JP", sans-serif;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--home-ink);
-      text-decoration: none;
-      transition: border-color 0.15s, color 0.15s, background 0.15s;
-    }
-
-    .quick-nav a:hover {
-      border-color: var(--home-beni);
-      color: var(--home-beni);
-    }
-
-    .quick-nav__mon {
-      display: inline-grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--home-beni);
-      color: #fff;
-      font-family: "Kaisei HarunoUmi", serif;
-      font-size: 0.8rem;
-      font-weight: 500;
-    }
-
-    /* 今日の一首 */
-    .quick-nav + .today {
-      border-top: 0;
-    }
-
-    .today {
-      scroll-margin-top: 16px;
-      padding: 64px 16px;
-      background: #F7F1E0;
-      border-top: 1px solid var(--home-line);
-      border-bottom: 1px solid var(--home-line);
-    }
-
-    .today__inner {
-      margin: 0 auto;
-    }
-
-    /* ===== 今日の一首（おみくじ）：css/omikuji.css の箱・棒・結果の紙の見た目とアニメーションを
-       #omikuji 配下に限定してコピー（omikuji.css を丸ごと読むと h2/p 等のグローバル指定がトップに効くため）。
-       omikuji.css を変えたときはここも合わせること ===== */
-    /* おみくじ箱のコンテナを中央寄せ */
-    #omikuji #omikuji-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      transition: padding-bottom 0.6s ease-out;
-    }
-
-    #omikuji #omikuji-container.stick-out {
-      padding-bottom: 86px; /* 20px(元) + 66px(棒の突出量) */
-    }
-
-
-    /* おみくじ箱 */
-    #omikuji #omikuji-box {
-      margin-bottom: 20px;
-      position: relative;
-      display: inline-block;
-      transform-origin: center;
-    }
-
-    /* 背面画像（z-index: 0）*/
-    #omikuji #omikuji-image-back {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 200px;
-      height: auto;
-      display: block;
-      z-index: 0;
-    }
-
-    /* 前面画像（z-index: 2）。この画像がボックスの高さを決める */
-    #omikuji #omikuji-image-front {
-      display: block;
-      width: 200px;
-      height: auto;
-      position: relative;
-      z-index: 2;
-    }
-
-
-    @media (max-width: 760px) {
-      #omikuji #omikuji-image-back,
-      #omikuji #omikuji-image-front {
-        width: 150px;
-      }
-    }
-
-    /*
-      180°回転後の座標変換:
-        top: 0 (LOCAL上端) → 回転後はビジュアル下端（穴の位置）になる
-        translateY(+N)    → LOCAL下方向 = ビジュアル上方向 = 箱の内部（非表示）
-        translateY(-N)    → LOCAL上方向 = ビジュアル下方向 = 箱の外（表示）
-    */
-    #omikuji #omikuji-stick-wrap {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      margin-left: -8px;
-      transform: translateY(120px);  /* 初期状態: 箱の内部に隠れている */
-      z-index: 1;
-    }
-
-    #omikuji #omikuji-stick {
-      width: 16px;
-      height: 120px;
-      background: linear-gradient(to right, #a07818, #f0d060, #d4a830, #a07818);
-      border-radius: 5px 5px 2px 2px;  /* LOCAL上端（=ビジュアル先端）を丸く */
-      box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.35);
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding-top: 6px;
-    }
-
-    #omikuji #omikuji-stick-number {
-      font-size: 9px;
-      font-weight: bold;
-      color: #3a1800;
-      writing-mode: vertical-rl;
-      line-height: 1.2;
-      letter-spacing: 1px;
-      display: inline-block;
-      transform: rotate(180deg);  /* 親の180°回転を打ち消して文字を正立させる */
-    }
-
-    /* 180°反転 → コトコト揺れ → ピタッと静止 */
-    @keyframes boxFlipShake {
-      0%   { transform: rotate(0deg); }
-      18%  { transform: rotate(180deg); }
-      28%  { transform: rotate(174deg); }
-      38%  { transform: rotate(186deg); }
-      48%  { transform: rotate(174deg); }
-      58%  { transform: rotate(186deg); }
-      68%  { transform: rotate(174deg); }
-      78%  { transform: rotate(186deg); }
-      88%  { transform: rotate(174deg); }
-      96%  { transform: rotate(180deg); }
-      100% { transform: rotate(180deg); }
-    }
-
-    #omikuji .is-flipping {
-      animation: boxFlipShake 1.5s ease-in-out forwards;
-    }
-
-    /* 棒がするっと下に出てくるアニメーション（引っ込みなし） */
-    @keyframes stickPop {
-      from { transform: translateY(120px); }  /* 箱の内部 */
-      to   { transform: translateY(-66px); }  /* 66px分がビジュアル下に出る */
-    }
-
-    #omikuji #omikuji-stick-wrap.stick-out {
-      animation: stickPop 0.6s ease-out forwards;
-    }
-
-    /* ボタンのスタイル（任意） */
-    #omikuji #draw-button,
-    #omikuji #reset-button,
-    #omikuji #poem-link-btn {
-      padding: 8px 15px;
-      font-size: 1em;
-      cursor: pointer;
-      border: none;
-      border-radius: 5px;
-      background-color: #b82343;
-      color: white;
-      box-shadow: 0 4px #8e1c35;
-      transition: background-color 0.3s;
-    }
-
-    #omikuji #draw-button:hover,
-    #omikuji #reset-button:hover {
-      background-color: #8e1c35;
-    }
-
-    #omikuji .result-btn-group {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      margin-top: 1em;
-    }
-
-    #omikuji #poem-link-btn {
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      background-color: #007e5e;
-      box-shadow: 0 4px #005e46;
-    }
-
-    #omikuji #poem-link-btn:hover {
-      background-color: #005e46;
-    }
-
-    #omikuji #draw-button:disabled {
-      background-color: #aaa;
-      box-shadow: none;
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
-
-    /* 結果表示エリア（紙のスタイル） */
-    #omikuji #result-area {
-      width: 97%;
-      max-width: 800px;
-      margin: 10px auto;
-      padding: 32px 28px;
-      border: 1px solid #c8a96e;
-      border-radius: 2px;
-      background-color: #fffef8;
-      text-align: center;
-      box-shadow: 3px 8px 24px rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.08);
-      position: relative;
-    }
-
-    /* するする：紙が上から伸びてくる */
-    @keyframes paperSlide {
-      from { clip-path: inset(0 0 100% 0); }
-      to   { clip-path: inset(0 0 0% 0); }
-    }
-
-    /* ふわっ：紙がわずかに膨らんで落ち着く */
-    @keyframes paperBloom {
-      0%   { transform: scale(1); }
-      45%  { transform: scale(1.018); }
-      100% { transform: scale(1); }
-    }
-
-    #omikuji #result-area.paper-sliding {
-      animation: paperSlide 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
-
-    #omikuji #result-area.paper-blooming {
-      animation: paperBloom 0.5s ease-out forwards;
-    }
-
-    /* 和歌の画像（カード） */
-    #omikuji .waka-card-image {
-      display: block;
-      width: 100%;
-      height: auto;
-      margin: 15px 0 0;
-      border-radius: 4px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    }
-
-    @media (min-width: 750px) {
-      /* PC: 画像を和歌の左側に並べる。高さは#waka-poemの実測値をJSで.waka-card-imageに反映する */
-      #omikuji #waka-row {
-        display: flex;
-        flex-direction: row-reverse;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 24px;
-      }
-
-      #omikuji #waka-content {
-        flex: 0 1 480px;
-      }
-
-      #omikuji .waka-card-image {
-        width: 260px;
-        height: auto;
-        margin: 10px 0 0;
-        flex-shrink: 0;
-        object-fit: contain;
-        background-color: #fffaf0;
-      }
-    }
-
-    /* 和歌の表示 */
-    #omikuji #waka-poem {
-      background-color: #fffaf0;
-      padding: 20px;
-      border: 1px solid #333;
-      margin-top: 10px;
-      position: relative;
-      width: 100%;
-      box-sizing: border-box;
-    }
-
-    #omikuji .poem-number {
-      position: absolute;
-      bottom: 6px;
-      left: 8px;
-      font-size: 0.65em;
-      color: #999;
-      writing-mode: horizontal-tb;
-      font-family: "Noto Sans JP", sans-serif;
-      line-height: 1;
-    }
-
-    #omikuji .poem {
-      font-family: "Kaisei HarunoUmi", serif;
-      margin: 15px auto;
-      line-height: 1.8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    #omikuji .waka-body {
-      writing-mode: vertical-rl;
-      text-align: start;
-      font-size: 1.3em;
-    }
-
-    #omikuji .poet-name {
-      font-size: 0.75em;
-      margin: 0 0 0 5px;
-      writing-mode: vertical-rl;
-      text-align: center;
-      margin-bottom: 8px;
-    }
-
-    #omikuji .meaning {
-      font-size: 0.95em;
-      color: #333;
-      margin-bottom: 20px;
-      white-space: pre-wrap;
-      text-align: left;
-    }
-
-    /* 解釈のセクション */
-    #omikuji .interpretation-section {
-      margin: 0.5em 0 2em;
-      padding: 10px;
-      border-left: 5px solid #b82343;
-      text-align: left;
-      background-color: #fffaf0;
-    }
-
-    #omikuji .interpretation-section h4,
-    #omikuji .interpretation-section .was-h4 {
-      color: #b82343;
-      margin-top: 0;
-      font-size: 1.1em;
-    }
-
-    /* 非表示にするクラス */
-    #omikuji .hidden {
-      display: none !important;
-    }
-
-    /* 結果表示エリア内の各要素の初期状態（透明）。#waka-poem は別途管理 */
-    #omikuji #result-area h2,
-    #omikuji #result-area hr,
-    #omikuji #result-area .interpretation-section,
-    #omikuji #result-area .result-btn-group,
-    #omikuji #result-area .waka-card-image {
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
-    }
-
-    /* JavaScriptでこのクラスを付与し、要素を表示させる */
-    #omikuji .show-item {
-      opacity: 1 !important;
-      transform: translateY(0) !important;
-    }
-
-    /* 和歌：初期状態（中央に巻かれた状態） */
-    #omikuji #waka-poem {
-      opacity: 0;
-      clip-path: inset(0 50% 0 50%);
-      transition: none;
-    }
-
-    /* 巻物がするすると開いてふわっと落ち着くアニメーション */
-    @keyframes scrollUnroll {
-      0% {
-        clip-path: inset(0 50% 0 50%);
-        opacity: 0;
-        transform: scale(1);
-      }
-      12% {
-        opacity: 1;
-      }
-      62% {
-        clip-path: inset(0 0% 0 0%);
-        transform: scale(1);
-      }
-      78% {
-        clip-path: inset(0 0% 0 0%);
-        transform: scale(1.018);
-      }
-      100% {
-        clip-path: inset(0 0% 0 0%);
-        transform: scale(1);
-        opacity: 1;
-      }
-    }
-
-    #omikuji #waka-poem.show-item {
-      animation: scrollUnroll 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards !important;
-      opacity: 1 !important;
-      transform: none !important;
-    }
-
-    #omikuji #result-area h2 {
-      font-family: "Kaisei HarunoUmi", serif;
-      font-weight: normal;
-      color: #b82343;
-    }
-
-    #omikuji #waka-title {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    #omikuji #poet-image {
-      width: 56px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 1px solid #c8a96e;
-      flex-shrink: 0;
-    }
-
-    #omikuji #result-area p {
-      font-size: 1em;
-      margin-top: 0.5em;
-    }
-
-    #omikuji #interp-love,
-    #omikuji #interp-work {
-      white-space: pre-wrap;
-    }
-
-
-    /* トップページ用の調整 */
-    #omikuji .today__inner {
-      max-width: 860px;
-    }
-
-    #omikuji #omikuji-container {
-      padding-top: 8px;
-    }
-
-    /* 「百人一首一覧を見る」と同じ見た目（紅色の丸いボタン・白文字。ホバーで墨色）。ふわふわ上下に動きながら少し拡大・縮小する */
-    #omikuji #draw-button {
-      min-width: 12em;
-      padding: 12px 24px;
-      border: 1px solid var(--home-beni);
-      border-radius: 999px;
-      background: var(--home-beni);
-      box-shadow: 0 3px 6px rgba(46, 42, 32, 0.38);
-      font-family: "Noto Sans JP", sans-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.5;
-      letter-spacing: 0.1em;
-      color: #fff;
-      animation: hyakushu-more-float 2.4s ease-in-out infinite;
-    }
-
-    #omikuji #draw-button:hover {
-      border-color: var(--home-ink);
-      background: var(--home-ink);
-    }
-
-    #omikuji #draw-button:hover,
-    #omikuji #draw-button:focus-visible {
-      animation-play-state: paused;
-    }
-
-    #omikuji #draw-button:disabled {
-      border-color: #aaa;
-      animation: none;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #omikuji #draw-button {
-        animation: none;
-      }
-    }
-
-    /* 画像は切らず、縮めず、元の縦横比のまま全体を表示する
-       （omikuji.js がPCで和歌の高さに合わせて付けるインラインの height を打ち消す） */
-    #omikuji .waka-card-image {
-      max-width: 100%;
-      height: auto !important;
-      object-fit: contain;
-    }
-
-    /* PC: 画像と和歌の枠を同じ高さにそろえる（高い方に合わせて両方を伸ばす。
-       画像は切らずに object-fit: contain で全体を表示し、余白は背景色で埋める） */
-    @media (min-width: 750px) {
-      #omikuji #waka-row {
-        align-items: stretch;
-      }
-
-      #omikuji #waka-content {
-        display: flex;
-        flex-direction: column;
-      }
-
-      #omikuji #waka-poem {
-        flex: 1 1 auto;
-        margin-bottom: 0;
-      }
-
-      #omikuji .waka-card-image {
-        align-self: stretch;
-      }
-    }
-
-    #omikuji #result-area {
-      box-sizing: border-box;
-      width: 100%;
-    }
-
-    #omikuji #result-area h3 {
-      font-size: 1rem;
-      margin: 0 0 4px;
-    }
-
-    /* 百首から選ぶ */
-    /* 背景色は画面幅いっぱいに敷き、中身は最大1120pxで中央寄せ */
-    .hyakushu {
-      /* bodyがflex columnなので、width指定がないとmargin:autoで内容幅まで縮んでしまう */
-      width: 100%;
-      padding: 64px 40px 56px;
-      box-sizing: border-box;
-      background: #FFFDF8;
-    }
-
-    .hyakushu > * {
-      max-width: 1120px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    /* list.html から移植した一覧（見た目は css/list.css。ここはトップページ用の調整だけ） */
-    .hyakushu__search {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .hyakushu #homeSearchInput {
-      flex: 1;
-      min-width: 0;
-      box-sizing: border-box;
-      height: 45px;
-      padding: 10px 10px 8px;
-      border: 2px solid var(--home-line);
-      border-radius: 8px;
-      background: #fff;
-      font-size: 16px;
-    }
-
-    .hyakushu #homeSearchInput:focus {
-      outline: none;
-      border-color: var(--home-beni);
-    }
-
-    .hyakushu__search button {
-      flex: none;
-      height: 45px;
-      padding: 0 18px;
-      border: 1px solid var(--home-beni);
-      border-radius: 8px;
-      background: var(--home-beni);
-      font-family: "Noto Sans JP", sans-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-    }
-
-    .hyakushu__search button:hover {
-      border-color: var(--home-ink);
-      background: var(--home-ink);
-    }
-
-    /* 検索欄に文字が入ったら、検索ボタンに気付くよう文字色と背景色を0.5秒ごとに入れ替えて点滅させる（押すときは止める） */
-    .hyakushu #homeSearchInput:not(:placeholder-shown) + button {
-      animation: hyakushu-search-blink 1s step-end infinite;
-    }
-
-    .hyakushu #homeSearchInput:not(:placeholder-shown) + button:hover,
-    .hyakushu #homeSearchInput:not(:placeholder-shown) + button:focus-visible {
-      animation: none;
-    }
-
-    @keyframes hyakushu-search-blink {
-      0% {
-        background: var(--home-beni);
-        color: #fff;
-      }
-      50% {
-        background: #fff;
-        color: var(--home-beni);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .hyakushu #homeSearchInput:not(:placeholder-shown) + button {
-        animation: none;
-      }
-    }
-
-    .hyakushu #table {
-      background: #fff;
-    }
-
-    /* 2列目（和歌）の背景。list.js がインラインで #F7F1E0 を付けるので !important で上書き（トップページのみ） */
-    .hyakushu #table td:nth-child(2) {
-      background-color: #fffdf8 !important;
-    }
-
-    /* 「▼ 現代語訳」はセルの右上に置き、途中で折り返さないように（list.html・index_en.html と同じ） */
-    .hyakushu .modern-toggle {
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      font-size: 0.75em;
-      color: #b82343;
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-    }
-    .hyakushu .modern-text {
-      font-size: 0.85em;
-      color: #7a6655;
-      margin-top: 5px;
-      line-height: 1.7;
-      border-top: 1px solid #e0d8c8;
-      padding-top: 4px;
-    }
-    .hyakushu #table td[data-has-modern]:hover {
-      background-color: #f0e8d8 !important;
-    }
-
-    .hyakushu__more {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      padding-top: 16px;
-    }
-
-    .hyakushu__more::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 100%;
-      height: 80px;
-      background: linear-gradient(rgba(255, 253, 248, 0), #FFFDF8);
-      pointer-events: none;
-    }
-
-    /* 大きさは「おみくじを引く」（#omikuji #draw-button）とそろえる */
-    .hyakushu__more a {
-      display: inline-block;
-      text-decoration: none;
-      min-width: 12em;
-      padding: 12px 24px;
-      border: 1px solid var(--home-beni);
-      border-radius: 999px;
-      background: var(--home-beni);
-      font-family: "Noto Sans JP", sans-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.5;
-      letter-spacing: 0.1em;
-      color: #fff;
-      box-shadow: 0 3px 6px rgba(46, 42, 32, 0.38);
-      cursor: pointer;
-    }
-
-    .hyakushu__more a:hover {
-      border-color: var(--home-ink);
-      background: var(--home-ink);
-      color: #fff;
-    }
-
-    /* 「百人一首一覧を見る」は、ふわふわ上下に動きながら少しだけ拡大・縮小する（押すときは止める） */
-    .hyakushu__more a {
-      animation: hyakushu-more-float 2.4s ease-in-out infinite;
-    }
-
-    .hyakushu__more a:hover,
-    .hyakushu__more a:focus-visible {
-      animation-play-state: paused;
-    }
-
-    /* 影は浮き上がるほど下にずれて、薄く広がる（ボタンが地面から離れて見えるように） */
-    @keyframes hyakushu-more-float {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-        box-shadow: 0 3px 6px rgba(46, 42, 32, 0.38);
-      }
-      50% {
-        transform: translateY(-6px) scale(1.05);
-        box-shadow: 0 12px 16px rgba(46, 42, 32, 0.24);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .hyakushu__more a {
-        animation: none;
-      }
-    }
-
-    /* 左列の番号：上の行から順番に拡大・縮小が波のようにつながっていく（マウスを乗せている間は止めて、list.css の拡大表示にする）。
-       --wave-i は js/list.js・list_en.js が表示中の行に上から 0,1,2… と付ける。1行ずつ 0.2s 遅らせ、
-       周期 3s なので 15行ごとに次の波が来る */
-    .hyakushu #table td:nth-child(1) .num-badge {
-      animation: num-badge-pulse 3s ease-in-out infinite;
-      animation-delay: calc(var(--wave-i, 0) * 0.2s);
-    }
-    .hyakushu #table td:nth-child(1) .num-badge:hover,
-    .hyakushu #table td:nth-child(1) .num-badge:focus-visible {
-      animation: none;
-    }
-    @keyframes num-badge-pulse {
-      0%, 30%, 100% {
-        transform: scale(1);
-      }
-      15% {
-        transform: scale(1.2);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .hyakushu #table td:nth-child(1) .num-badge {
-        animation: none;
-      }
-    }
-
     /* すべてのコンテンツ */
     .hub {
-      padding: 64px 40px 72px;
-      background: #F7F1E0;
+      padding: 40px;
+      /* 畳の画像を敷く（main の背景と同じ img/tatami.webp をそのまま繰り返す） */
+      background: #CDBF8A url(img/tatami.webp);
       border-top: 1px solid var(--home-line);
+    }
+
+    /* 畳の上でも読めるよう、見出しの文字に白い光彩を入れる */
+    .hub .home-heading {
+      /* 細い光彩を何重にも重ねて、文字のまわりをしっかり白く縁取る */
+      text-shadow:
+        0 0 1px #fff,
+        0 0 1px #fff,
+        0 0 1px #fff,
+        0 0 1px #fff,
+        0 0 2px #fff,
+        0 0 2px #fff,
+        0 0 2px #fff,
+        0 0 2px #fff,
+        0 0 3px #fff,
+        0 0 3px #fff,
+        0 0 3px #fff,
+        0 0 5px #fff,
+        0 0 5px #fff,
+        0 0 5px #fff,
+        0 0 8px #fff,
+        0 0 8px #fff,
+        0 0 12px #fff,
+        0 0 12px #fff,
+        0 0 18px #fff,
+        0 0 26px rgba(255, 255, 255, 0.9);
     }
 
     .hub-grid {
@@ -1189,8 +427,7 @@
     }
 
     /* 紋章の中身は漢字ではなく家紋風の線画SVG（24x24、stroke=currentColor なので
-       ナビの塗り円では白、見出しの枠線円では紅になる）。日英共通、index.html と index_en.html で同じ */
-    .quick-nav__mon svg,
+       見出しの枠線円では紅になる）。日英共通、index.html と index_en.html で同じ */
     .hub-panel__mon svg {
       display: block;
       fill: none;
@@ -1198,17 +435,11 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .quick-nav__mon svg {
-      width: 65%;
-      height: 65%;
-      stroke-width: 2;
-    }
     .hub-panel__mon svg {
       width: 58%;
       height: 58%;
       stroke-width: 1.7;
     }
-    .quick-nav__mon .mon-dot,
     .hub-panel__mon .mon-dot {
       fill: currentColor;
       stroke: none;
@@ -1384,39 +615,8 @@
         bottom: 84px;
       }
 
-      /* 目的ナビはスマホでは2列のグリッド（9つ目の「百首から選ぶ」も1列分の幅） */
-      .quick-nav {
-        padding: 44px 16px 36px;
-      }
-
-      .quick-nav ul {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .quick-nav a {
-        gap: 6px;
-        padding: 4px 10px 4px 4px;
-        font-size: 0.78rem;
-        line-height: 1.35;
-      }
-
-      .quick-nav__mon {
-        width: 24px;
-        height: 24px;
-        font-size: 0.75rem;
-      }
-
       .home-heading {
         font-size: 1.45em;
-      }
-
-      .today {
-        padding: 48px 16px;
-      }
-
-      .hyakushu {
-        padding: 48px 16px 40px;
       }
 
       .hub {
@@ -1438,22 +638,6 @@
       }
     }
 
-    /* 幅の狭いスマホ（〜359px） */
-    @media (max-width: 359px) {
-      /* 目的ナビ：狭い画面でもラベルが途中で折れにくいように少し詰める */
-      .quick-nav a {
-        gap: 5px;
-        padding-right: 6px;
-        font-size: 0.72rem;
-        letter-spacing: 0;
-      }
-
-      .quick-nav__mon {
-        width: 22px;
-        height: 22px;
-        font-size: 0.7rem;
-      }
-    }
   </style>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
@@ -1551,119 +735,10 @@
 
   </section>
 
-  <!-- ★ 目的から探す（各カテゴリへのジャンプ） -->
-  <nav class="quick-nav" id="start" aria-label="目的から探す">
-    <p class="home-kicker">Explore</p>
-    <h2 class="home-heading">目的から探す</h2>
-    <ul>
-      <li><a href="#hyakushu"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="6.5" y="3" width="11" height="18" rx="1.6"/><path d="M10.3 7v10M13.7 7v6.5"/></svg></span>百首から選ぶ</a></li>
-      <li><a href="#kajin"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 11.2C8.7 7.6 9.8 4.4 12.9 3.2c1.6 2.1 2.6 5 2.4 8"/><circle cx="12.2" cy="13.6" r="3.2"/><path d="M5 21c1.2-2.9 3.9-4.3 7.2-4.3S18.3 18.1 19.5 21"/></svg></span>歌と歌人を知る</a></li>
-      <li><a href="#oboeru"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="7" width="11" height="14" rx="1.6"/><path d="M8.5 7V5.2c0-.9.7-1.6 1.6-1.6h8.3c.9 0 1.6.7 1.6 1.6v11.6c0 .9-.7 1.6-1.6 1.6H15"/><path d="M6.8 14.2l2 2 3.4-4"/></svg></span>覚える・暗記する</a></li>
-      <li><a href="#kyogi"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="11.2" y="4.6" width="8.6" height="14" rx="1.6" transform="rotate(14 15.5 11.6)"/><path d="M3 8.5h5M2 12h6.3M3 15.5h5"/></svg></span>競技かるたを鍛える</a></li>
-      <li><a href="#asobu"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.2"/><circle class="mon-dot" cx="8.5" cy="8.5" r="1.4"/><circle class="mon-dot" cx="12" cy="12" r="1.4"/><circle class="mon-dot" cx="15.5" cy="15.5" r="1.4"/></svg></span>ゲームで遊ぶ</a></li>
-      <li><a href="#gihou"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 3.8l-8.6 8.6"/><path d="M11.4 12.4c-1.6-.9-4.3-.2-5.3 2.2-.8 1.9-1.6 3-3.1 3.8 3.4.8 7.3-.1 8.6-2.6.7-1.3.6-2.5-.2-3.4z"/><path d="M13.2 10.6l-1.8 1.8"/></svg></span>和歌の技法</a></li>
-      <li><a href="#yomu"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4.5" width="3.4" height="15" rx="1.7"/><rect x="17.6" y="4.5" width="3.4" height="15" rx="1.7"/><path d="M6.4 6.5h11.2M6.4 17.5h11.2M10 9.3v5.6M13.8 9.3v3.8"/></svg></span>歴史と物語を読む</a></li>
-      <li><a href="#kanshoku"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 18c0-4.6 3.2-7.4 7.5-7.4s7.5 2.8 7.5 7.4z"/><path d="M12.6 10.6V5.4c0-1 .9-1.7 1.9-1.4.8.2 1.3.9 1.3 1.7v5.7"/><path d="M15.8 6.4c2.2-.3 3.7-1.5 4.7-3.1"/></svg></span>平安時代の位階・官職</a></li>
-      <li><a href="#miru"><span class="quick-nav__mon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 6.5l5-2 7 2 5-2v13l-5 2-7-2-5 2z"/><path d="M8.5 4.5v13M15.5 6.5v13"/></svg></span>地図とデータで見る</a></li>
-    </ul>
-  </nav>
-
-  <!-- ★ 今日の一首（百人一首おみくじ。js/omikuji.js をそのまま使い、omikuji.html と結果を共有する） -->
-  <section class="today" id="omikuji" aria-labelledby="today-title">
-    <div class="today__inner">
-      <p class="home-kicker">Omikuji</p>
-      <h2 id="today-title" class="home-heading">今日の一首</h2>
-      <p class="home-lead">百首の歌が、今日のあなたの運勢を占います。<br>同じ日に引くと、同じ歌（結果）が出ます。</p>
-
-      <div id="omikuji-container">
-        <div id="omikuji-box">
-          <img id="omikuji-image-back" src="img/omikuji_back.webp" alt="" width="435" height="800">
-          <div id="omikuji-stick-wrap">
-            <div id="omikuji-stick">
-              <span id="omikuji-stick-number"></span>
-            </div>
-          </div>
-          <img id="omikuji-image-front" src="img/omikuji_front.webp" alt="おみくじ箱" width="435" height="800">
-        </div>
-        <button type="button" id="draw-button">おみくじを引く</button>
-      </div>
-
-      <div id="result-area" class="hidden">
-        <h2 id="waka-title">今日の歌<img id="poet-image" alt="歌人のイラスト" width="100" height="100"></h2>
-        <div id="waka-row">
-          <div id="waka-content">
-            <p id="waka-poem" class="poem"></p>
-          </div>
-          <img id="waka-card-image" class="waka-card-image" alt="" width="640" height="516">
-        </div>
-
-        <div class="interpretation-section">
-          <h3 class="was-h4">歌の意味</h3>
-          <p id="waka-meaning" class="meaning"></p>
-        </div>
-
-        <div class="interpretation-section">
-          <h3 class="was-h4">歌人と歌の背景</h3>
-          <p id="waka-story"></p>
-        </div>
-
-        <h2 id="waka-luck" class="luck-result"></h2>
-
-        <hr style="margin:0.5em 0 1em">
-
-        <div class="interpretation-section">
-          <h3 class="was-h4">恋愛・対人関係の運勢</h3>
-          <p id="interp-love"></p>
-        </div>
-
-        <div class="interpretation-section">
-          <h3 class="was-h4">仕事・人生の運勢</h3>
-          <p id="interp-work"></p>
-        </div>
-
-        <div class="result-btn-group">
-          <button type="button" id="reset-button">戻る</button>
-          <a id="poem-link-btn" href="#">歌のページ</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ★ 百首から選ぶ（最初の5首と、全100首の「百人一首一覧」list.html への入口） -->
-  <section class="hyakushu" id="hyakushu" aria-labelledby="hyakushu-title">
-    <p class="home-kicker">100 poems</p>
-    <h2 id="hyakushu-title" class="home-heading">百首から選ぶ</h2>
-    <p class="home-lead">和歌をクリックすると現代語訳、歌番号からはその歌の解説ページへ。<br>歌人名や和歌の一部（ひらがなOK）で検索すると、百人一首一覧に結果を表示します。</p>
-    <div class="hyakushu__list" id="hyakushu-list">
-      <!-- 検索すると、入力した語を持って list.html?q=… に移る（絞り込みは list.js が行う） -->
-      <form class="hyakushu__search" action="list.html" method="get" role="search">
-        <input type="search" id="homeSearchInput" name="q" placeholder="歌人名・和歌で検索（ひらがなOK）" aria-label="歌・歌人を検索" autocomplete="off">
-        <button type="submit">検索</button>
-      </form>
-      <div id="table" class="active">
-        <!-- POEM-TABLE:START -->
-        <table>
-          <tbody>
-            <tr data-number="1" data-color="ピンク" data-theme="autumn" data-hiragana="あきのたのかりおのいおのとまをあらみわがころもではつゆにぬれつつ" data-search="あきのたのかりほのいほのとまをあらみわがころもではつゆにぬれつつ 秋の田のかりほの庵の苫をあらみ我が衣手は露にぬれつつ 天智天皇"><td style="background-color: #fde8f3;"><a class="num-badge" href="/1.html" data-number="1" data-tooltip="解説ページへ">1</a></td><td style="background-color: #F7F1E0; cursor: pointer; position: relative;" data-has-modern="1"><span class="waka-kanji"><ruby>秋<rt>あき</rt></ruby>の<ruby>田<rt>た</rt></ruby>の かりほの<ruby>庵<rt>いお</rt></ruby>の <ruby>苫<rt>とま</rt></ruby>をあらみ <br class="waka-br"><ruby>我<rt>わ</rt></ruby>が<ruby>衣手<rt>ころもで</rt></ruby>は <ruby>露<rt>つゆ</rt></ruby>にぬれつつ</span><span class="waka-yomi" hidden><span class="ku">あきのたの</span> <span class="ku">かりおのいおの</span> <span class="ku">とまをあらみ</span> <br class="waka-br"><span class="ku">わがころもでは</span> <span class="ku">つゆにぬれつつ</span></span><span class="waka-fuda" hidden><span class="ku">あきのたの</span> <span class="ku">かりほのいほの</span> <span class="ku">とまをあらみ</span> <br class="waka-br"><span class="ku">わがころもでは</span> <span class="ku">つゆにぬれつつ</span></span><span class="modern-toggle">▼ 現代語訳</span><span class="modern-text" style="display:none;">秋の田のほとりにある仮小屋は、屋根の苫の編み目が粗くて、私の袖は夜露に濡れているよ。</span><div class="waka-game-links"><span class="kimariji-label" title="決まり字"><span class="visually-hidden">決まり字：</span>あきの</span><span class="small"><ruby>天智天皇<rt>てんじてんのう</rt></ruby></span></div></td></tr>
-            <tr data-number="2" data-color="黄" data-theme="summer" data-hiragana="はるすぎてなつきにけらししろたえのころもほすちょうあまのかぐやま" data-search="はるすぎてなつきにけらししろたへのころもほすてふあまのかぐやま 春過ぎて夏来にけらし白妙の衣ほすてふ天の香具山 持統天皇"><td style="background-color: #fefbe0;"><a class="num-badge" href="/2.html" data-number="2" data-tooltip="解説ページへ">2</a></td><td style="background-color: #F7F1E0; cursor: pointer; position: relative;" data-has-modern="1"><span class="waka-kanji"><ruby>春<rt>はる</rt></ruby><ruby>過<rt>す</rt></ruby>ぎて <ruby>夏<rt>なつ</rt></ruby><ruby>来<rt>き</rt></ruby>にけらし <ruby>白妙<rt>しろたえ</rt></ruby>の <br class="waka-br"><ruby>衣<rt>ころも</rt></ruby>ほす<ruby>てふ<rt>ちょう</rt></ruby> <ruby>天<rt>あま</rt></ruby>の<ruby>香具山<rt>かぐやま</rt></ruby></span><span class="waka-yomi" hidden><span class="ku">はるすぎて</span> <span class="ku">なつきにけらし</span> <span class="ku">しろたえの</span> <br class="waka-br"><span class="ku">ころもほすちょう</span> <span class="ku">あまのかぐやま</span></span><span class="waka-fuda" hidden><span class="ku">はるすぎて</span> <span class="ku">なつきにけらし</span> <span class="ku">しろたへの</span> <br class="waka-br"><span class="ku">ころもほすてふ</span> <span class="ku">あまのかぐやま</span></span><span class="modern-toggle">▼ 現代語訳</span><span class="modern-text" style="display:none;">春は過ぎ去り、夏が来たようだ。夏になると衣が干されるという天の香具山に白い衣が干されているよ。</span><div class="waka-game-links"><span class="kimariji-label" title="決まり字"><span class="visually-hidden">決まり字：</span>はるす</span><span class="small"><ruby>持統天皇<rt>じとうてんのう</rt></ruby></span></div></td></tr>
-            <tr data-number="3" data-color="青" data-theme="love" data-hiragana="あしびきのやまどりのおのしだりおのながながしよをひとりかもねん" data-search="あしびきのやまどりのをのしだりをのながながしよをひとりかもねむ あしびきの山鳥の尾のしだり尾のながながし夜をひとりかも寝む 柿本人麻呂"><td style="background-color: #e8f0fe;"><a class="num-badge" href="/3.html" data-number="3" data-tooltip="解説ページへ">3</a></td><td style="background-color: #F7F1E0; cursor: pointer; position: relative;" data-has-modern="1"><span class="waka-kanji">あしびきの <ruby>山鳥<rt>やまどり</rt></ruby>の<ruby>尾<rt>お</rt></ruby>の しだり<ruby>尾<rt>お</rt></ruby>の <br class="waka-br">ながながし<ruby>夜<rt>よ</rt></ruby>を ひとりかも<ruby>寝<rt>ね</rt></ruby><ruby>む<rt>ん</rt></ruby></span><span class="waka-yomi" hidden><span class="ku">あしびきの</span> <span class="ku">やまどりのおの</span> <span class="ku">しだりおの</span> <br class="waka-br"><span class="ku">ながながしよを</span> <span class="ku">ひとりかもねん</span></span><span class="waka-fuda" hidden><span class="ku">あしびきの</span> <span class="ku">やまどりのをの</span> <span class="ku">しだりをの</span> <br class="waka-br"><span class="ku">ながながしよを</span> <span class="ku">ひとりかもねむ</span></span><span class="modern-toggle">▼ 現代語訳</span><span class="modern-text" style="display:none;">山鳥の垂れ下がる尾のような長い長い夜を独りさびしく寝るのだろうか。</span><div class="waka-game-links"><span class="kimariji-label" title="決まり字"><span class="visually-hidden">決まり字：</span>あし</span><span class="small"><ruby>柿本人麻呂<rt>かきのもとひとまろ</rt></ruby></span></div></td></tr>
-            <tr data-number="4" data-color="ピンク" data-theme="winter" data-hiragana="たごのうらにうちいでてみればしろたえのふじのたかねにゆきはふりつつ" data-search="たごのうらにうちいでてみればしろたへのふじのたかねにゆきはふりつつ 田子の浦にうちいでてみれば白妙の富士の高嶺に雪は降りつつ 山部赤人"><td style="background-color: #fde8f3;"><a class="num-badge" href="/4.html" data-number="4" data-tooltip="解説ページへ">4</a></td><td style="background-color: #F7F1E0; cursor: pointer; position: relative;" data-has-modern="1"><span class="waka-kanji"><ruby>田子<rt>たご</rt></ruby>の<ruby>浦<rt>うら</rt></ruby>に うちいでてみれば <ruby>白妙<rt>しろたえ</rt></ruby>の <br class="waka-br"><ruby>富士<rt>ふじ</rt></ruby>の<ruby>高嶺<rt>たかね</rt></ruby>に <ruby>雪<rt>ゆき</rt></ruby>は<ruby>降<rt>ふ</rt></ruby>りつつ</span><span class="waka-yomi" hidden><span class="ku">たごのうらに</span> <span class="ku">うちいでてみれば</span> <span class="ku">しろたえの</span> <br class="waka-br"><span class="ku">ふじのたかねに</span> <span class="ku">ゆきはふりつつ</span></span><span class="waka-fuda" hidden><span class="ku">たごのうらに</span> <span class="ku">うちいでてみれば</span> <span class="ku">しろたへの</span> <br class="waka-br"><span class="ku">ふじのたかねに</span> <span class="ku">ゆきはふりつつ</span></span><span class="modern-toggle">▼ 現代語訳</span><span class="modern-text" style="display:none;">田子の浦に出てみたら、富士の高嶺に真っ白な布を被せたように雪がしきりに降っているよ。</span><div class="waka-game-links"><span class="kimariji-label" title="決まり字"><span class="visually-hidden">決まり字：</span>たご</span><span class="small"><ruby>山部赤人<rt>やまべのあかひと</rt></ruby></span></div></td></tr>
-            <tr data-number="5" data-color="青" data-theme="autumn" data-hiragana="おくやまにもみじふみわけなくしかのこえきくときぞあきはかなしき" data-search="おくやまにもみぢふみわけなくしかのこゑきくときぞあきはかなしき 奥山に紅葉踏み分け鳴く鹿の声聞く時ぞ秋はかなしき 猿丸太夫"><td style="background-color: #e8f0fe;"><a class="num-badge" href="/5.html" data-number="5" data-tooltip="解説ページへ">5</a></td><td style="background-color: #F7F1E0; cursor: pointer; position: relative;" data-has-modern="1"><span class="waka-kanji"><ruby>奥山<rt>おくやま</rt></ruby>に <ruby>紅葉<rt>もみじ</rt></ruby><ruby>踏<rt>ふ</rt></ruby>み<ruby>分<rt>わ</rt></ruby>け <ruby>鳴<rt>な</rt></ruby>く<ruby>鹿<rt>しか</rt></ruby>の <br class="waka-br"><ruby>声<rt>こえ</rt></ruby><ruby>聞<rt>き</rt></ruby>く<ruby>時<rt>とき</rt></ruby>ぞ <ruby>秋<rt>あき</rt></ruby>はかなしき</span><span class="waka-yomi" hidden><span class="ku">おくやまに</span> <span class="ku">もみじふみわけ</span> <span class="ku">なくしかの</span> <br class="waka-br"><span class="ku">こえきくときぞ</span> <span class="ku">あきはかなしき</span></span><span class="waka-fuda" hidden><span class="ku">おくやまに</span> <span class="ku">もみぢふみわけ</span> <span class="ku">なくしかの</span> <br class="waka-br"><span class="ku">こゑきくときぞ</span> <span class="ku">あきはかなしき</span></span><span class="modern-toggle">▼ 現代語訳</span><span class="modern-text" style="display:none;">人里離れた奥山に紅葉を踏み分け入っていくと、鹿の鳴き声が響く。その声を聞くとき、秋はひとしお悲しく感じられる。</span><div class="waka-game-links"><span class="kimariji-label" title="決まり字"><span class="visually-hidden">決まり字：</span>おく</span><span class="small"><ruby>猿丸太夫<rt>さるまるだゆう</rt></ruby></span></div></td></tr>
-          </tbody>
-        </table>
-        <!-- POEM-TABLE:END -->
-      </div>
-      <div class="hyakushu__more">
-        <a href="list.html">百人一首一覧を見る</a>
-      </div>
-    </div>
-  </section>
-
   <!-- ★ コンテンツ一覧（サイト内の全コンテンツをカテゴリ別に） -->
-  <section class="hub" aria-labelledby="hub-title">
-    <p class="home-kicker">Contents</p>
+  <section class="hub" id="start" aria-labelledby="hub-title">
     <h2 id="hub-title" class="home-heading">すべてのコンテンツ</h2>
-    <p class="home-lead">読む・覚える・遊ぶ・見る。気になるものをお選びください。</p>
+    <p class="home-kicker">Contents</p>
     <div class="hub-grid">
       <section class="hub-panel" id="kajin" aria-labelledby="kajin-title">
         <div class="hub-panel__head">
@@ -1851,9 +926,6 @@
     </div>
   </footer>
 
-  <script src="../js/list-rows.js?20261206-04"></script>
-  <script src="../js/list.js?20261212-01"></script>
-
   <!-- Vanta.js 初期化（スマホのみ） -->
   <script>
     (function () {
@@ -1872,55 +944,6 @@
   </script>
 
 
-  <script>
-/* ===== 今日の一首（百人一首おみくじ） =====
-   箱の反転・棒・結果の紙のアニメーションまで js/omikuji.js をそのまま使用。 */
-(function () {
-  const OMIKUJI_SRC = "/js/omikuji.js?20261104-03";
-  const section = document.getElementById("omikuji");
-  const drawBtn = document.getElementById("draw-button");
-  if (!section || !drawBtn) return;
-
-  let ready = false;
-  let loading = null;
-
-  function loadOmikuji() {
-    if (!loading) {
-      loading = new Promise(function (resolve, reject) {
-        const sc = document.createElement("script");
-        sc.src = OMIKUJI_SRC;
-        sc.onload = function () { ready = true; resolve(); };
-        sc.onerror = function () { loading = null; reject(); };
-        document.body.appendChild(sc);
-      });
-    }
-    return loading;
-  }
-
-  // 読み込み前に押された場合は、読み込み後に改めてクリックして omikuji.js 側の処理を動かす
-  drawBtn.addEventListener("click", function () {
-    if (ready) return;
-    drawBtn.disabled = true;
-    loadOmikuji().then(function () {
-      drawBtn.disabled = false;
-      drawBtn.click();
-    }).catch(function () {
-      drawBtn.disabled = false;
-    });
-  });
-
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) {
-        io.disconnect();
-        loadOmikuji().catch(function () {});
-      }
-    }, { rootMargin: "600px 0px" });
-    io.observe(section);
-  }
-})();
-
-</script>
 </body>
 
 </html>

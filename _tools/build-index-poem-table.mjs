@@ -1,7 +1,6 @@
-// list.html「百人一首一覧」・list_en.html の表（全100首）と、index.html・index_en.html「百首から選ぶ」の表（最初の5首）を
-// HTML に直書きするためのスクリプト。検索エンジンがリンクを確実に辿れるよう、JavaScript で作らず静的に埋め込んでいる。
-// トップページは5首だけにして、全100首の一覧は list.html・list_en.html に一本化している（「百人一首 一覧」の検索で
-// 同じ表のページが2つ並ばないように）。
+// list.html「百人一首一覧」・list_en.html の表（全100首）を HTML に直書きするためのスクリプト。
+// 検索エンジンがリンクを確実に辿れるよう、JavaScript で作らず静的に埋め込んでいる。
+// （以前は index.html・index_en.html の「百首から選ぶ」にも最初の5首を載せていたが、トップページからそのセクションを削除した）
 //
 // 使い方（リポジトリのルートで）:
 //   node _tools/build-index-poem-table.mjs
@@ -35,9 +34,9 @@ const LIST_HEAD_EN =
 const TARGETS = [
   {
     template: "js/list-rows.js",
-    pages: [{ page: "index.html", limit: 5 }, { page: "list.html", head: LIST_HEAD }],
+    pages: [{ page: "list.html", head: LIST_HEAD }],
   },
-  { template: "js/list-rows_en.js", pages: [{ page: "index_en.html", limit: 5 }, { page: "list_en.html", head: LIST_HEAD_EN }] },
+  { template: "js/list-rows_en.js", pages: [{ page: "list_en.html", head: LIST_HEAD_EN }] },
 ];
 
 const data = JSON.parse(read("js/hyakunin.json"));
