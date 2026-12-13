@@ -237,6 +237,11 @@
 .kb-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
 .kb-study-uta span { display: inline-block; }   /* 上の句・下の句の途中では折り返さない */
 .kb-study-poet a { color: #b82343; }
+/* 苦手札（js/karuta-analysis.js の記録）。かるた麻雀の「使う20首」と同じ見せ方・同じオレンジ */
+#kb-study .kb-study-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+#kb-study .kb-study-card p.kb-weak-tag { margin: 0 0 6px; color: #b45f00; font-size: 12px; line-height: 1.5; }
+#kb-study .kb-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
+#kb-study p.kb-weak-in { grid-column: 1 / -1; margin: 0; color: #b45f00; font-size: 14px; font-weight: 700; }
 /* 英語版：歌の英訳 */
 .kb-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
 .kb-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
@@ -256,3 +261,5 @@
 @keyframes kb-dance { from { rotate: -6deg; translate: 0 0; } to { rotate: 6deg; translate: 0 -4%; } }
 @media (prefers-reduced-motion: reduce) { .kb-turkey { animation: none !important; } }
 #kb-call .sub.perfect { background: linear-gradient(90deg, #ff5f8f, #ffd85a, #5fd0ff); color: #3a1200; font-size: clamp(16px, 4.4vw, 26px); animation: kb-in .5s .6s cubic-bezier(.3, 1.6, .5, 1) both; }   /* 全問正解 */
+/* 結果の「あなたの苦手札」（js/karuta-analysis.js の weakBox）。札は、間違えた歌と同じ一覧（.kb-missed）で並べる */
+#kb-weak .ka-weak-cards { display: block; padding: 0; background: none; }

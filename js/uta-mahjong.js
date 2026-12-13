@@ -4,11 +4,14 @@
    ・手牌（hud）：プレイヤーの手牌。画面の下に、読める大きさで重ねて描く（1単位 ＝ 1px）
    牌の絵：上の句の牌 … 歌人の絵（img/zNN.webp）と上の句／下の句の牌 … 取り札と同じひらがな。色 ＝ 歌人の種類 */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import * as R from './uta-mahjong-core.js?20261213-13';
+import * as R from './uta-mahjong-core.js?20261214-01';
 
 const EN = document.documentElement.lang === 'en';
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).has('debug');   // 確認用：?debug で window.UM から中身を見られる
+// 苦手札（js/karuta-analysis.js。この端末のブラウザだけに保存。かるた対戦・決まり字弓矢・かるたボウリングなどと共通の記録）
+const KA = () => window.KarutaAnalysis;
+const weakNums = () => { const ka = KA(); return ka && ka.weakList ? ka.weakList().map(x => Number(x.n)) : []; };
 
 // ===== 文言 =====
 // 種類の色と、牌の地の色
@@ -34,7 +37,7 @@ const T = EN ? {
   noWebgl: '3D display (WebGL) is not available on this device or browser.', loadErr: 'Could not load the data. Please reload the page.', quitAsk: 'Quit this game?', loading: 'Loading…',
   stampHead: (n, m) => `Stamps ${n}/${m}`, stampNew: c => `New stamp: ${c}!`, kindsLeft: n => n > 0 ? `${n} more kind${n > 1 ? 's' : ''} to finish` : 'Ready to finish!',
   stampNote: (c, n, all) => `${n} of the ${all} poems in this game. Match both halves of any one of them to color in this box.`, got: 'Completed',
-  deckHead: (c, n, p) => `${c}: ${n} poem${n > 1 ? 's' : ''}, ${p} pt${p > 1 ? 's' : ''} each`, skip: 'Skip the poem', swapped: 'Swapped for 20 different poems.', met: n => n >= 100 ? '🎉 You have met all 100 poems!' : `Poems you have met: <b>${n}</b>/100`,
+  deckHead: (c, n, p) => `${c}: ${n} poem${n > 1 ? 's' : ''}, ${p} pt${p > 1 ? 's' : ''} each`, weakTag: 'Weak card', weakIn: n => `${n} of these poem${n > 1 ? 's are' : ' is'} your weak card${n > 1 ? 's' : ''} (orange frame).`, skip: 'Skip the poem', swapped: 'Swapped for 20 different poems.', met: n => n >= 100 ? '🎉 You have met all 100 poems!' : `Poems you have met: <b>${n}</b>/100`,
   lensMouse: 'Point at a tile on the table to magnify it.', lensTouch: 'Press and slide on the table to magnify tiles.',
 } : {
   cat: STAMP, short: { editor: '編', tenno: '天', rokkasen: '六', hime: '姫', bozu: '坊', other: '他' },
@@ -53,7 +56,7 @@ const T = EN ? {
   noWebgl: 'この端末・ブラウザでは 3D 表示（WebGL）が使えません。', loadErr: 'データを読み込めませんでした。ページを読み込み直してください。', quitAsk: 'ゲームをやめますか？', loading: '準備中…',
   stampHead: (n, m) => `スタンプ ${n}/${m}`, stampNew: c => `「${c}」のスタンプ！`, kindsLeft: n => n > 0 ? `あと${n}種類で上がり` : '上がれます！',
   stampNote: (c, n, all) => `今の${all}首のうち ${n}首。どれか1首の上の句と下の句をそろえると、この欄に色が付きます`, got: 'そろえました',
-  deckHead: (c, n, p) => `${c}　${n}首（1首${p}点）`, skip: '歌をスキップ', swapped: '別の20首に入れ替えました。', met: n => n >= 100 ? '🎉 百首すべての歌に出会いました！' : `これまでに出会った歌 <b>${n}</b>/100首`,
+  deckHead: (c, n, p) => `${c}　${n}首（1首${p}点）`, weakTag: '苦手札', weakIn: n => `このうち${n}首が、あなたの苦手札です（オレンジの枠）。`, skip: '歌をスキップ', swapped: '別の20首に入れ替えました。', met: n => n >= 100 ? '🎉 百首すべての歌に出会いました！' : `これまでに出会った歌 <b>${n}</b>/100首`,
   lensMouse: '卓の牌にマウスを乗せると、虫眼鏡で見られます', lensTouch: '卓を指で押さえてなぞると、虫眼鏡で見られます',
 };
 const LIKES = [null, 'hime', 'bozu', 'tenno'];       // 相手（ロボット）の好み
@@ -765,6 +768,8 @@ const tileImg = (id, w = 84) => { const im = new Image(); im.src = faceMat(id).m
 // ロボットが牌を捨ててから、場に置かれるまでの間 { hit, done }。その間に相方の手牌をタップすれば、もらえる。
 // 相方を持っていてもいなくても、待つ時間も文も同じ（知らせない）。見逃しても、自分の番に捨て牌の一覧から拾える
 let grab = null;
+// この回、相方が捨てられたのに、もらわずに見送った歌（苦手札の記録用。画面には出さない）
+let passed = new Set();
 function tapHand(id) {
   if (grab) {
     if (R.mateOf(id) === round.last.id) { grab.hit = true; if (grab.done) grab.done(); } else toast(T.notMate, 900);
@@ -1237,6 +1242,7 @@ async function playRound(my) {
       const g = grab;
       await Promise.race([sleep(R.CLAIM_MS[opt.level]), new Promise(r => { g.done = r; if (g.hit) r(); })]);
       alive(my); take = c === 0 && g.hit; grab = null;
+      if (c === 0 && !take) passed.add(n);
     }
     if (c > 0) take = R.cpuMay(round, c, n, opt.level) && R.cpuNotices(round, opt.level, 'claim');
     alive(my);
@@ -1250,7 +1256,7 @@ async function playRound(my) {
 function clearTable() {
   tweens.forEach(t => t.done()); tweens.clear();
   meshes.forEach(g => scene.remove(g)); meshes.clear(); hand.forEach(g => hud.remove(g)); hand.clear();
-  fresh = []; sel = null; ask = null; grab = null; lastSpot = null; reached.clear(); hideLens(); press = null; stampKey = ''; stopFx(); hushAll(); leanTo(null);
+  fresh = []; sel = null; ask = null; grab = null; passed = new Set(); lastSpot = null; reached.clear(); hideLens(); press = null; stampKey = ''; stopFx(); hushAll(); leanTo(null);
   buttons([]); $('um-poem').classList.remove('on'); closePanel(); stopVoice();
 }
 async function deal(my) {
@@ -1276,6 +1282,7 @@ async function match(my) {
     await playRound(my); alive(my);
     const res = round.result(), champs = round.champions(), won = champs.includes(0), lost = !won && champs.length > 0, mine = res.find(r => r.who === 0).total;
     round.deck.forEach(n => { if (!opt.met.includes(n)) opt.met.push(n); }); saveOpt();
+    recordWeak();
     let best = 0; try { best = Number(localStorage.getItem(BEST)) || 0; if (mine > best) localStorage.setItem(BEST, mine); } catch (e) { /* 保存できなくてもよい */ }
     plates(); say(''); buttons([]); stopVoice();
     play(won ? 'win' : lost ? 'bolt' : 'start');
@@ -1293,9 +1300,19 @@ async function match(my) {
     await sleep(500); alive(my);
     const table = [...res].sort((a, b) => b.total - a.total || (b.who === round.winner) - (a.who === round.winner)).map(r => `<section class="${r.who === 0 ? 'me' : ''}"><h3>${FACES[r.who]} ${T.names[r.who]} <b>${T.pts(r.total)}</b></h3>${breakdown(r)}</section>`).join('');
     panel(won ? T.youWon : lost ? T.youLost : T.drawn,
-      `${won || lost ? `<p class="um-note">${round.ended === 'win' ? T.won(called(round.winner)) : T.drawn}${T.topIs(champs.map(called))}</p>` : ''}<p class="um-note">${mine > best ? `🎉 ${T.newBest}` : T.best(best)}</p><div class="um-results">${table}</div><h3 class="um-sub">${T.yours}</h3>${poemList([...round.players[0].poems].sort((a, b) => a - b))}<p class="um-met">${T.met(opt.met.length)}</p>`,
+      `${won || lost ? `<p class="um-note">${round.ended === 'win' ? T.won(called(round.winner)) : T.drawn}${T.topIs(champs.map(called))}</p>` : ''}<p class="um-note">${mine > best ? `🎉 ${T.newBest}` : T.best(best)}</p><div class="um-results">${table}</div><h3 class="um-sub">${T.yours}</h3>${poemList([...round.players[0].poems].sort((a, b) => a - b))}<p class="um-met">${T.met(opt.met.length)}</p><div id="um-weak"></div>`,
       [[T.again, start, 'main'], [T.back, quit]], true);
+    const ka = KA();
+    if (ka && ka.weakBox) ka.weakBox($('um-weak'), { lang: EN ? 'en' : 'ja', cards: (ns, box) => { box.innerHTML = poemList(ns); } });
   } catch (e) { if (!(e instanceof Stop)) throw e; }
+}
+// 苦手札の記録（js/karuta-analysis.js の record。最後まで遊んだ回だけ）。
+// 取れた：自分でそろえた歌。取れなかった：そろえられなかった歌のうち、相方が捨てられたのに見送った歌と、
+// 終わったときに手牌どうし・手牌と捨て牌でそろえられたのに、そろえていなかった歌。相手がそろえた歌・出てこなかった歌は数えない
+function recordWeak() {
+  const ka = KA(); if (!ka || !ka.record) return;
+  const mine = round.players[0].poems, could = new Set([...round.pairsIn(0), ...round.pickable(0).map(R.poemOf)]);
+  ka.record({ took: [...mine], lost: round.deck.filter(n => !mine.includes(n) && (passed.has(n) || could.has(n))) });
 }
 const BEST = 'uta-mahjong-best-20-one';                // 自己最高の点を覚えておく場所
 
@@ -1319,7 +1336,7 @@ async function start() {
 }
 // 別の20首に入れ替える（まだ出会っていない歌が先）。ボタンは「使う20首を見て覚えよう」の中
 function swapPoems() {
-  opt.order = R.nextOrder(opt.order, opt.met); saveOpt(); renderStudy();
+  opt.order = R.nextOrder(opt.order, opt.met, Math.random, weakNums()); saveOpt(); renderStudy();
   const p = $('um-swap-msg'); p.textContent = ''; setTimeout(() => { p.textContent = T.swapped; }, 80);   // 続けて押しても、変わったことが分かるように
 }
 // ふりがな付きの歌 [上の句, 下の句]
@@ -1334,11 +1351,17 @@ async function openStudy() {
 }
 function renderStudy() {
   const list = $('um-study-list'), ns = R.pickPoems(opt.order); list.textContent = '';
+  // 苦手札（js/karuta-analysis.js。ほかのゲームと共通の記録）は枠の色を変え、印と最近の成績を出す
+  const ka = KA(), weak = new Map(ka && ka.weakList ? ka.weakList().map(x => [Number(x.n), x]) : []), note = ka && ka.weakText ? ka.weakText(EN ? 'en' : 'ja').note : null;
+  const nWeak = ns.filter(n => weak.has(n)).length;
+  if (nWeak) list.insertAdjacentHTML('beforeend', `<p class="um-note um-weak-in">${T.weakIn(nWeak)}</p>`);
   R.CATS.forEach(c => {
     const l = ns.filter(n => R.catOf(n) === c), h = document.createElement('h3'), grid = document.createElement('div');
     h.className = 'um-sub'; h.innerHTML = dot(c) + T.deckHead(catName(c), l.length, R.POINTS[c]); grid.className = 'um-study-grid';
     l.forEach(n => {
       const card = document.createElement('div'), tiles = document.createElement('div'), [a, b] = rubyLines(n); card.className = 'um-study-card'; tiles.className = 'um-study-tiles';
+      const w = weak.get(n);
+      if (w) { card.classList.add('weak'); card.insertAdjacentHTML('beforeend', `<p class="um-weak-tag"><b>${T.weakTag}</b>${note ? note(w.ok, w.recent) : ''}</p>`); }
       [n * 2 + 1, n * 2].forEach(id => { const f = drawFace(id); f.setAttribute('aria-hidden', 'true'); tiles.appendChild(f); });   // 歌は下に文字でも出すので、読み上げソフトには出さない
       card.appendChild(tiles);
       card.insertAdjacentHTML('beforeend', `<p class="um-study-uta" lang="ja"><span class="um-ku">${a}</span><span class="um-ku">${b}</span></p>${EN ? `<p class="um-study-en">${POEMS[n].modern_en}</p>` : ''}<p class="um-study-poet"><a href="${n}${EN ? '_en' : ''}.html" target="_blank" rel="noopener">${n}${EN ? '. ' : '：'}${poetName(n)}</a></p>`);

@@ -17,6 +17,7 @@ const EN = document.documentElement.lang === 'en';
 const T = EN ? {
   frame: n => `Frame ${n}`, left: s => `${s.toFixed(1)}s left`, timeUp: 'Time’s up!', carry: s => `+${s.toFixed(1)}s carried over`, qno: (i, n) => `Q${i} / ${n}`, sec: s => `${s.toFixed(1)}s`,
   ok: 'Correct!', ng: 'Oops!', bonusPts: n => `Bonus +${n} pts`, perfectPts: n => `🎉 Perfect bonus +${n} pts`, met: n => n >= 100 ? '🎉 You have met all 100 poems!' : `Poems you have met: <b>${n}</b>/100`,
+  weakTag: 'Weak card', weakIn: n => `${n} of these poem${n > 1 ? 's are' : ' is'} your weak card${n > 1 ? 's' : ''} (orange frame).`,
   studyNote: { shimo: 'Look at the right card (upper verse) and choose the left card (lower verse).', kimariji: 'Look at the right card (the lower verse, as on the grabbing card) and choose the kimariji on the left.' }, swapped: 'Switched to 15 different poems.',
   answerIs: 'The answer was', kimarijiIs: 'The kimariji was',
   pins: n => `${n} pin${n === 1 ? '' : 's'}!`, gutter: 'Gutter…', strike: 'Strike!', run: { 2: 'Double!', 3: 'Turkey!' }, runN: n => `${n} strikes in a row!`,
@@ -34,6 +35,7 @@ const T = EN ? {
 } : {
   frame: n => `第${n}フレーム`, left: s => `残り${s.toFixed(1)}秒`, timeUp: '時間切れ！', carry: s => `＋${s.toFixed(1)}秒 くりこし`, qno: (i, n) => `${i}問目 / ${n}`, sec: s => `${s.toFixed(1)}秒`,
   ok: '正解！', ng: '残念！', bonusPts: n => `ボーナス ＋${n}点`, perfectPts: n => `🎉 パーフェクトボーナス ＋${n}点`, met: n => n >= 100 ? '🎉 百首すべての歌に出会いました！' : `これまでに出会った歌 <b>${n}</b>/100首`,
+  weakTag: '苦手札', weakIn: n => `このうち${n}首が、あなたの苦手札です（オレンジの枠）。`,
   studyNote: { shimo: '右の札（上の句）を見て、左の札（下の句）を選びます。', kimariji: '右の取り札（下の句）を見て、左の決まり字を選びます。' }, swapped: '別の15首に入れ替えました。',
   answerIs: '正解は', kimarijiIs: '決まり字は',
   pins: n => `${n}ピン！`, gutter: 'ガター…', strike: 'ストライク！', run: { 2: 'ダブル！', 3: 'ターキー！' }, runN: n => `${n}連続ストライク！`,
@@ -54,17 +56,25 @@ const poemPage = n => `${n}${EN ? '_en' : ''}.html`;
 
 /* ── 設定（localStorage） ── */
 const OPT_KEY = 'karuta-bowling-opt', BEST_KEY = 'karuta-bowling-best';
-const opt = Object.assign({ mode: 'shimo', time: 'normal', sound: 'on' }, readJSON(OPT_KEY, {}));
+const OPT_DEFAULT = { mode: 'shimo', time: 'normal', sound: 'on' };
+const saved = readJSON(OPT_KEY, {});
+const opt = Object.assign({ ...OPT_DEFAULT }, saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {});
 delete opt.frames;   // フレーム数を選べたころの設定
+// 保存された値が選べるもの以外（古い設定・壊れた値）なら、既定に戻す。そのままだと C.TIME[opt.time] などが見つからず、スタート画面が止まる
+const OPT_VALUES = { mode: ['shimo', 'kimariji'], time: Object.keys(C.TIME), sound: ['on', 'off'] };
+Object.entries(OPT_VALUES).forEach(([k, vs]) => { if (!vs.includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
 // set … 出題する15首。「別の15首に入れ替える」まで、いつも同じ歌が出る（かるた麻雀と同じ。覚えてから遊べるように）
 const ALL = Array.from({ length: 100 }, (_, i) => i + 1);
 // met … これまでに出会った歌（最後まで遊んだ回の15首。かるた麻雀と同じ）
 if (!Array.isArray(opt.met)) opt.met = [];
 opt.met = [...new Set(opt.met.filter(n => ALL.includes(n)))];
-// 新しい15首：まだ出会っていない歌 → 出会った歌 → 今の15首 の順に選ぶ（入れ替えていけば、7回で100首すべてに出会える）
+// 苦手札（js/karuta-analysis.js。この端末のブラウザだけに保存。かるた対戦・決まり字弓矢・かるた麻雀などと共通の記録）
+const KA = () => window.KarutaAnalysis;
+const weakNums = () => { const ka = KA(); return ka && ka.weakList ? ka.weakList().map(x => Number(x.n)).filter(n => ALL.includes(n)) : []; };
+// 新しい15首：苦手札 → まだ出会っていない歌 → 出会った歌 → 今の15首 の順に選ぶ（入れ替えていけば、7回で100首すべてに出会える）
 const newSet = (now = []) => {
-  const rest = ALL.filter(n => !now.includes(n));
-  return [...C.shuffle(rest.filter(n => !opt.met.includes(n))), ...C.shuffle(rest.filter(n => opt.met.includes(n))), ...C.shuffle([...now])].slice(0, C.QUESTIONS);
+  const weak = weakNums(), rest = ALL.filter(n => !now.includes(n) && !weak.includes(n));
+  return [...weak, ...C.shuffle(rest.filter(n => !opt.met.includes(n))), ...C.shuffle(rest.filter(n => opt.met.includes(n))), ...C.shuffle(now.filter(n => !weak.includes(n)))].slice(0, C.QUESTIONS);
 };
 if (!Array.isArray(opt.set) || opt.set.length !== C.QUESTIONS || new Set(opt.set).size !== C.QUESTIONS || !opt.set.every(n => ALL.includes(n))) opt.set = newSet();
 saveJSON(OPT_KEY, opt);
@@ -1153,6 +1163,9 @@ async function playGame(my) {
   }
   // 終わり
   game.asked.forEach(n => { if (!opt.met.includes(n)) opt.met.push(n); }); saveJSON(OPT_KEY, opt);   // 最後まで遊んだら「出会った歌」に入れる
+  // 苦手札の記録（js/karuta-analysis.js の record）：正解した歌は「取れた」、不正解・時間切れの歌は「取れなかった」
+  const ka = KA();
+  if (ka && ka.record) ka.record({ took: game.answers.filter(a => a.ok).map(a => a.n), lost: game.answers.filter(a => !a.ok).map(a => a.n) });
   const perfect = game.throws.length >= C.FRAMES && game.throws.slice(0, C.FRAMES).every(p => p === C.STRIKE);
   if (perfect && !REDUCED) {   // パーフェクト：大花火（打ち上げ・二重の輪・金のしだれ）を見せてから結果
     perfectFireworks(); await wait(4600); if (run !== my) return;
@@ -1163,6 +1176,11 @@ async function playGame(my) {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
+// 歌の一覧（番号：歌人、その下に歌。タップで歌のページ）。結果の「間違えた歌」と「あなたの苦手札」に使う
+const songList = ns => `<ul class="kb-missed">${ns.map(nm => {
+  const s = songOf(nm);
+  return `<li><a href="${poemPage(nm)}" target="_blank" rel="noopener"><img src="img/z${String(nm).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${T.noL(nm, poetOf(s))}</small><span class="uta" lang="ja">${plain(s.first).replace(/<br>/g, ' ')}　${plain(s.second).replace(/<br>/g, ' ')}</span>${EN ? `<span class="en">${s.modern_en}</span>` : ''}</span></a></li>`;
+}).join('')}</ul>`;
 const rateOf = () => game.answers.length ? Math.round(game.answers.filter(a => a.ok).length / game.answers.length * 100) : 0;
 function showResult() {
   const sc = C.scoreOf(game.throws), total = sc.total;
@@ -1173,14 +1191,14 @@ function showResult() {
   const bests = readJSON(BEST_KEY, {}), old = bests[bestKey()] ?? null, isBest = old == null || total > old;
   if (isBest) { bests[bestKey()] = total; saveJSON(BEST_KEY, bests); }
   const missed = [...new Set(game.missed)];
-  const list = missed.length ? `<h3 class="kb-sub">${T.missed}</h3><ul class="kb-missed">${missed.map(nm => {
-    const s = songOf(nm);
-    return `<li><a href="${poemPage(nm)}" target="_blank" rel="noopener"><img src="img/z${String(nm).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${T.noL(nm, poetOf(s))}</small><span class="uta" lang="ja">${plain(s.first).replace(/<br>/g, ' ')}　${plain(s.second).replace(/<br>/g, ' ')}</span>${EN ? `<span class="en">${s.modern_en}</span>` : ''}</span></a></li>`;
-  }).join('')}</ul>` : `<p class="kb-verdict">${T.noMiss}</p>`;
+  const list = missed.length ? `<h3 class="kb-sub">${T.missed}</h3>${songList(missed)}` : `<p class="kb-verdict">${T.noMiss}</p>`;
   $('kb-result-body').innerHTML = `<p class="kb-total"><b>${total}</b><small>${T.pts}</small>${isBest && total > 0 ? `<span class="kb-newbest">${T.newBest}</span>` : ''}</p>
     <p class="kb-verdict">${T.verdict[C.verdict(total)]}</p>
     <div class="kb-stats"><div><small>${T.strikes}</small><b>${T.times(strikes)}</b></div><div><small>${T.correct}</small><b>${T.of(right.length, n)}</b></div><div><small>${T.rate}</small><b>${rate}%</b></div><div><small>${T.avgTime}</small><b>${avg == null ? '-' : T.sec(avg)}</b></div></div>
-    ${list}`;
+    ${list}<div id="kb-weak"></div>`;
+  // あなたの苦手札（これまでの記録から。js/karuta-analysis.js の weakBox）。間違えた歌と同じ一覧で並べる
+  const ka = KA();
+  if (ka && ka.weakBox) ka.weakBox($('kb-weak'), { lang: EN ? 'en' : 'ja', cards: (ns, box) => { box.innerHTML = songList(ns.filter(n => songOf(n))); } });
   $('kb-result').classList.remove('hidden'); $('kb-result-body').scrollTop = 0;
   bgmStop(1.2); play('end');
   if (total >= 50) confetti(200);
@@ -1250,9 +1268,15 @@ function renderStudy() {
   const kima = opt.mode === 'kimariji', list = $('kb-study-list');
   $('kb-study-note').textContent = T.studyNote[opt.mode];
   list.textContent = '';
+  // 苦手札（js/karuta-analysis.js。ほかのゲームと共通の記録）は枠の色を変え、印と最近の成績を出す（かるた麻雀と同じ）
+  const ka = KA(), weak = new Map(ka && ka.weakList ? ka.weakList().map(x => [Number(x.n), x]) : []), note = ka && ka.weakText ? ka.weakText(EN ? 'en' : 'ja').note : null;
+  const nWeak = opt.set.filter(n => weak.has(n)).length;
+  if (nWeak) list.insertAdjacentHTML('beforeend', `<p class="kb-weak-in">${T.weakIn(nWeak)}</p>`);
   [...opt.set].sort((a, b) => a - b).forEach(nm => {
     const s = songOf(nm), card = document.createElement('div'), pair = document.createElement('div');
     card.className = 'kb-study-card'; pair.className = 'kb-study-pair'; pair.setAttribute('aria-hidden', 'true');   // 歌は下に文字でも出すので、読み上げソフトには出さない
+    const w = weak.get(nm);
+    if (w) { card.classList.add('weak'); card.insertAdjacentHTML('beforeend', `<p class="kb-weak-tag"><b>${T.weakTag}</b>${note ? note(w.ok, w.recent) : ''}</p>`); }
     const tori = () => { const d = document.createElement('div'), p = document.createElement('p'); d.className = 'karuta_card kb-sfuda'; d.appendChild(p); if (window.FudaFace) window.FudaFace.render(p, s.torihuda); else p.innerHTML = s.torihuda; return d; };
     let q, ans;
     if (kima) {

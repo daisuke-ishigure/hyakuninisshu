@@ -507,6 +507,8 @@ html body .um-poem-text, html body .um-poems span[lang] { font-family: "Noto Ser
 #start-section .action-btn:disabled { opacity: .6; }
 /* これまでに出会った歌 */
 .um-met { margin: 12px 0 0; font-size: 14px; text-align: center; }
+/* 結果の「あなたの苦手札」（js/karuta-analysis.js の weakBox）。札は、そろえた歌と同じ一覧（.um-poems）で並べる */
+#um-weak .ka-weak-cards { display: block; padding: 0; background: none; }
 .um-met b { color: #b82343; font-size: 1.2em; }
 #um-met-text { margin: 0 0 4px; }
 .um-met-track { width: min(260px, 80%); height: 10px; margin: 0 auto 10px; border-radius: 5px; background: #eadfca; overflow: hidden; }
@@ -534,4 +536,9 @@ html body .um-poem-text, html body .um-poems span[lang] { font-family: "Noto Ser
 #um-study .um-study-uta .um-ku { display: block; line-height: 2; }
 #um-study .um-study-uta rt { color: #666; font-family: "Noto Sans JP", sans-serif !important; font-size: 9px; font-weight: 400; letter-spacing: 0; }
 #um-study .um-study-poet a { color: #b82343; }
+/* 苦手札（js/karuta-analysis.js の記録）。色は「あなたの苦手札」の見出し（css/karuta-analysis.css）と同じオレンジ */
+#um-study .um-study-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+#um-study .um-study-card p.um-weak-tag { margin: 0 0 6px; color: #b45f00; font-size: 12px; }
+#um-study .um-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
+#um-study-body .um-weak-in { color: #b45f00; font-weight: 700; }
 .um-study-btns { display: flex; flex: none; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px 12px; border-top: 1px solid #e2d5bd; background: #fffaf0; }

@@ -1001,7 +1001,7 @@
     </div>
   </header>
 <script src="../js/back-to-top.js?20261122-01"></script>
-<script src="../js/karuta-analysis.js?20261212-01"></script>
+<script src="../js/karuta-analysis.js?20261214-03"></script>
 <script src="../js/karuta-flame.js?20261129-01"></script>
 <script src="../js/karuta-hear.js?20261125-03"></script>
 <script src="../js/karuta-share.js?20261127-09"></script>
@@ -1041,7 +1041,7 @@
             <li style="text-align: left;">To heighten immersion, the screen shakes when you swipe a card away. If the shaking makes you feel unwell, select "Off" under "Screen shake when swiping a card".</li>
             <li style="text-align: left;">Set "Read dead cards" to "On" to mix 1–2 poems with no card on the field (dead cards) into the reading.</li>
             <li style="text-align: left;">Choose a "Card range" such as "Nos. 1–10" to have the field cards picked from those 10 poems. Handy when you want to memorize a few at a time.</li>
-            <li style="text-align: left;">Cards you fail to take in robot matches are recorded as "weak cards" (cards read 3 or more times that you took less than half the time in the last 5). You can see them in the review after the game, and choosing "Your weak cards" under "Card range" puts them on the field first. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.) and is shared with the Competitive Karuta Game (with Penalty Cards), Kimariji Yumiya, Kimariji Fireworks, Hyakunin Isshu Karuta Game and Hyakunin Isshu Karuta Quiz.</li>
+            <li style="text-align: left;">Cards you fail to take in robot matches are recorded as "weak cards" (cards read 3 or more times that you took less than half the time in the last 5). You can see them in the review after the game, and choosing "Your weak cards" under "Card range" puts them on the field first. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.). It is shared by these 8 games, so a card you miss in one of them also shows up as a weak card in the others: Hyakunin Isshu Online Battle (robot matches), <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a> and <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>.</li>
           </ul>
           <div class="cpu-difficulty-selector">
             <button class="difficulty-btn" data-level="easy">Easy</button>
@@ -1848,7 +1848,7 @@
       f.id = 'cpu3d_frame';
       f.title = 'Battle a Robot';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261211-31&embed=1&lang=en&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${rangeParam()}${cardNumberOn() ? '' : '&num=0'}`;
+      f.src = `karuta-taisen-3d.html?v=20261214-03&embed=1&lang=en&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${rangeParam()}${cardNumberOn() ? '' : '&num=0'}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)' });
       document.body.appendChild(f);
       document.documentElement.style.overflow = 'hidden';
@@ -1892,7 +1892,7 @@
       f.id = 'online3d_frame';
       f.title = 'Online battle';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261211-31&embed=1&mode=online&lang=en${cardNumberOn() ? '' : '&num=0'}`;
+      f.src = `karuta-taisen-3d.html?v=20261214-03&embed=1&mode=online&lang=en${cardNumberOn() ? '' : '&num=0'}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)', visibility: 'hidden', pointerEvents: 'none' });
       document.body.appendChild(f);
       online3dFrame = f;

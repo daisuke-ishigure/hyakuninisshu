@@ -52,10 +52,11 @@ export function shuffle(a, rng = Math.random) {
 export const newOrder = (rng = Math.random) => shuffle(Array.from({ length: 100 }, (_, i) => i + 1), rng);
 // 使う歌。order（1〜100 を並べ替えたもの）の前から、種類ごとに決まった数だけ取る
 export const pickPoems = order => CATS.flatMap(c => order.filter(n => catOf(n) === c).slice(0, DECK[c])).sort((a, b) => a - b);
-// 別の歌に入れ替える：まだ出会っていない歌 → 出会った歌 → いまの20首 の順に並べ直す（7回ほどで100首すべてに出会える）。met … 出会った歌
-export function nextOrder(order, met, rng = Math.random) {
-  const now = new Set(pickPoems(order)), rest = order.filter(n => !now.has(n));
-  return [...rest.filter(n => !met.includes(n)), ...rest.filter(n => met.includes(n)), ...shuffle([...now], rng)];
+// 別の歌に入れ替える：苦手札 → まだ出会っていない歌 → 出会った歌 → いまの20首 の順に並べ直す（7回ほどで100首すべてに出会える）。
+// met … 出会った歌。weak … 苦手札（js/karuta-analysis.js の weakList の順。ほかのゲームと共通の記録）。種類ごとの数（DECK）を超える分は入らない
+export function nextOrder(order, met, rng = Math.random, weak = []) {
+  const w = weak.filter(n => order.includes(n)), now = new Set(pickPoems(order)), rest = order.filter(n => !now.has(n) && !w.includes(n));
+  return [...w, ...rest.filter(n => !met.includes(n)), ...rest.filter(n => met.includes(n)), ...shuffle([...now].filter(n => !w.includes(n)), rng)];
 }
 
 export function scoreOf(poems) {
