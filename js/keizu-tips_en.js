@@ -2,7 +2,7 @@
 English version of the 相関図 (family charts) on the English poem pages (N_en.html), used by js/keizu-diagram.js.
 A chart is drawn in English when its data has "lang": "en".
 Keys are the n (or key) of the chart data, i.e. the Japanese name, so an English page can reuse the Japanese chart data.
-  n:   name shown in the chart (keep it short; for emperors, without "Emperor" — the brown text already means emperor)
+  n:   name shown in the chart (keep it short; for emperors, without "Emperor", the brown text already means emperor)
   tip: tooltip lines [heading, "Label: text", ...] (same format as js/keizu-tips.js)
 People without an entry here are shown with their Japanese name. After editing, run node _tools/build-keizu.mjs.
 -------------------------------------------- */

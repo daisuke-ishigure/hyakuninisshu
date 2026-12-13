@@ -304,7 +304,7 @@ function createSelectionScreen() {
         <div id="karuta-auth-area"></div>
         <div id="karuta-leaderboard"></div>
         <details class="title-accordion" open>
-                <summary>🎖 称号一覧</summary>
+                <summary>称号一覧</summary>
                 <table class="title-table">
                     <thead><tr><th>累積スコア</th><th>称号</th><th>説明</th></tr></thead>
                     <tbody>
@@ -627,7 +627,7 @@ function showResults() {
 
     const missedSection = missedSongs.length > 0 ? `
         <div id="missed_cards_section" style="margin-top:24px; text-align:left;">
-            <p class="missed-cards-heading">❌ 間違えた札</p>
+            <p class="missed-cards-heading">間違えた札</p>
             <div id="missed_cards_list"></div>
             <p class="missed-card-hint">タップで裏返すと和歌全体を確認できます</p>
         </div>` : '';

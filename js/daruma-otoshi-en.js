@@ -450,105 +450,105 @@
 };
   const MEANING_EN = {
   "1": "By the rice fields, in a makeshift hut with a loosely woven roof, my sleeves are wet with the night dew.",
-  "2": "Spring has passed and summer seems to have come — white robes are said to be hung out to dry on the heavenly Mount Kagu.",
-  "3": "As long as the trailing tail feathers of the mountain bird — through these long, long nights, must I sleep alone?",
+  "2": "Spring has passed and summer seems to have come, white robes are said to be hung out to dry on the heavenly Mount Kagu.",
+  "3": "As long as the trailing tail feathers of the mountain bird, through these long, long nights, must I sleep alone?",
   "4": "Going out to Tago Bay and looking around, I see snow falling ceaselessly on the high peak of Fuji, white as freshly woven cloth.",
   "5": "Deep in the mountains, treading through the scattered autumn leaves, I hear a deer cry. Listening to that voice, I feel the sadness of autumn all the more.",
-  "6": "Looking up at the Milky Way that magpies wing across — its white shimmer seems to be scattered frost. The night deepens.",
+  "6": "Looking up at the Milky Way that magpies wing across, its white shimmer seems to be scattered frost. The night deepens.",
   "7": "Looking up at the vast sky, I see the moon. Is that the same moon that rose over Mount Mikasa in Kasuga, so long ago?",
-  "8": "My home is in the southeast of the capital, and I live here at peace. People say I moved to Mount Uji because I found the world hard to bear — but that is only what others say.",
+  "8": "My home is in the southeast of the capital, and I live here at peace. People say I moved to Mount Uji because I found the world hard to bear, but that is only what others say.",
   "9": "How the beauty of the cherry blossoms faded away, soaked by the long spring rains. And just like them, my own looks have faded too, lost in a haze of endless longing.",
-  "10": "So this is it — the Barrier of Ōsaka, where those who leave and those who return, those who know each other and those who do not, all meet and part.",
+  "10": "So this is it, the Barrier of Ōsaka, where those who leave and those who return, those who know each other and those who do not, all meet and part.",
   "11": "I have set out rowing across the vast sea, heading for the many islands far away. Tell the people back home.",
   "12": "Heavenly wind, please close the path through the clouds! I want to keep the celestial maidens here a little longer.",
   "13": "Just as the streams from the peak of Tsukuba flow down to fill the deep pools of the Mina River, so my love for you has gathered deep within me.",
   "14": "For whose sake has my heart become as disordered as the tangled patterns of Shinobu-mojizuri cloth of Mutsu? It is certainly not my own doing.",
-  "15": "Going out into the spring fields to pick young greens for you — the snow falls on my sleeves.",
+  "15": "Going out into the spring fields to pick young greens for you, the snow falls on my sleeves.",
   "16": "I am leaving for the province of Inaba, where the pines grow on the mountain peak. If I hear that you are waiting for me, I will come back right away.",
-  "17": "Even the ancient gods never heard of this — the Tatsuta River, dyeing its waters a deep crimson with fallen maple leaves.",
-  "18": "Even in my dreams, I find myself longing to go to you along the path of dreams — but do I hide from others' eyes even in the night?",
+  "17": "Even the ancient gods never heard of this, the Tatsuta River, dyeing its waters a deep crimson with fallen maple leaves.",
+  "18": "Even in my dreams, I find myself longing to go to you along the path of dreams, but do I hide from others' eyes even in the night?",
   "19": "In this short life, even as brief as a joint of reed at Naniwa Bay, must I pass through this world without ever meeting you?",
   "20": "Since things have come to this, it no longer matters. Even if I must sacrifice everything, I still want to meet you.",
-  "21": "Just because you said \"I will come right away\" — I waited all night for you, watching the moon of the long autumn month until it set at dawn.",
-  "22": "The moment the autumn wind blows, the grasses and trees wither. Now I understand why the mountain wind is called \"arashi\" — storm.",
+  "21": "Just because you said \"I will come right away\", I waited all night for you, watching the moon of the long autumn month until it set at dawn.",
+  "22": "The moment the autumn wind blows, the grasses and trees wither. Now I understand why the mountain wind is called \"arashi\", storm.",
   "23": "When I look at the moon, a thousand thoughts rise up and fill me with sadness. Yet this autumn is not mine alone.",
   "24": "This time, setting out in haste, I could not bring any offerings. O god of Mount Tamuke, please accept instead this brocade of autumn leaves, as you will.",
-  "25": "If the name of Ōsaka carries its meaning — then let me secretly follow the vine I draw toward me, and come to you unseen.",
-  "26": "O maple leaves of Ogura Mountain, if you have a heart — hold on a little longer, until the emperor's visit.",
-  "27": "Like the Izumi River that wells up and flows through Mika Plain — when did I first see you, that I should long for you so?",
-  "28": "In a mountain village, loneliness deepens in winter. Not only people disappear — the grass too withers away.",
+  "25": "If the name of Ōsaka carries its meaning, then let me secretly follow the vine I draw toward me, and come to you unseen.",
+  "26": "O maple leaves of Ogura Mountain, if you have a heart, hold on a little longer, until the emperor's visit.",
+  "27": "Like the Izumi River that wells up and flows through Mika Plain. When did I first see you, that I should long for you so?",
+  "28": "In a mountain village, loneliness deepens in winter. Not only people disappear, the grass too withers away.",
   "29": "Shall I pick it or not? The white chrysanthemum lies hidden beneath the first frost, and I cannot tell them apart.",
   "30": "Ever since that cold dawn when we parted, I have come to dread the break of day more than anything in the world.",
-  "31": "In the early morning light, the village of Yoshino is blanketed in white — it looks just like the pale glow of the dawn moon.",
-  "32": "The weir of fallen maple leaves, caught by the mountain wind across the stream — the water cannot flow through.",
+  "31": "In the early morning light, the village of Yoshino is blanketed in white. It looks just like the pale glow of the dawn moon.",
+  "32": "The weir of fallen maple leaves, caught by the mountain wind across the stream, the water cannot flow through.",
   "33": "In the peaceful light of a spring day, why do the cherry blossoms scatter so restlessly?",
   "34": "Who can I call a true friend now? Even the old pine of Takasago knew the friends of long ago no longer.",
   "35": "I cannot know what is in your heart. But here in the old village, the plum blossoms still carry the same fragrance as before.",
   "36": "On a summer night, the day has already dawned while it still feels like early evening. Where in the clouds is the moon hiding?",
   "37": "In the autumn fields, where the wind keeps blowing on the white dew, the drops look like pearls with no string to hold them, scattering everywhere.",
-  "38": "I do not grieve for myself, though I am forgotten. But I worry for you — you who swore an oath. What will become of you?",
+  "38": "I do not grieve for myself, though I am forgotten. But I worry for you, you who swore an oath. What will become of you?",
   "39": "Though I try to hide it, my longing spills over. Why is it that I cannot stop thinking of that person?",
-  "40": "Though I tried to keep it secret, my love showed itself on my face — to the point where people asked if something was on my mind.",
+  "40": "Though I tried to keep it secret, my love showed itself on my face, to the point where people asked if something was on my mind.",
   "41": "They say my name as a lover is already known far and wide, even before the affair began. I had kept it so quietly in my heart.",
   "42": "We promised each other, wringing out our tear-soaked sleeves, that our love would last forever, never to be swept away like the waves beyond Suenomatsu.",
   "43": "Compared to this feeling after meeting you, the longing I felt before seems like nothing at all.",
   "44": "If there were no meetings at all, I would not have to suffer. It is because we meet that parting brings such pain.",
   "45": "There is no one who might show even a little compassion. I feel as though my life will simply fade away, just like that.",
-  "46": "Like a boatman who has lost his rudder on the swift straits of Yura — I drift, not knowing where my love is taking me.",
-  "47": "Weeds grow thick around the deserted house. No one comes to visit. And yet — autumn has arrived.",
+  "46": "Like a boatman who has lost his rudder on the swift straits of Yura. I drift, not knowing where my love is taking me.",
+  "47": "Weeds grow thick around the deserted house. No one comes to visit. And yet, autumn has arrived.",
   "48": "Like the waves crashing against the rocks in the fierce wind, I alone am broken to pieces by this sorrow.",
-  "49": "Like the fire tended by the palace guards, I burn at night and fade in the day — lost in endless longing.",
-  "50": "A life I once did not mind losing — now, for your sake, I wish it would last forever.",
-  "51": "I cannot even tell you how I feel — like the smoldering fire of ibuki wormwood, my hidden love quietly burns.",
-  "52": "I know that after dawn comes dusk — and yet how I resent this pale morning sky.",
-  "53": "Lying alone, waiting for the long night to end — how endless it feels. Does the person who left me even know?",
-  "54": "The promise that you would never forget me — that is too much to ask forever. I only wish my life would end today, while the vow still holds.",
+  "49": "Like the fire tended by the palace guards, I burn at night and fade in the day, lost in endless longing.",
+  "50": "A life I once did not mind losing, now, for your sake, I wish it would last forever.",
+  "51": "I cannot even tell you how I feel, like the smoldering fire of ibuki wormwood, my hidden love quietly burns.",
+  "52": "I know that after dawn comes dusk, and yet how I resent this pale morning sky.",
+  "53": "Lying alone, waiting for the long night to end. How endless it feels. Does the person who left me even know?",
+  "54": "The promise that you would never forget me. That is too much to ask forever. I only wish my life would end today, while the vow still holds.",
   "55": "The sound of the waterfall has long since faded, but its name flows on and is still heard by the world.",
-  "56": "I may not be long for this world. As a memory to take beyond — let me meet you just one more time.",
-  "57": "We met for just a moment, yet I could not be sure it was really you — and then you vanished behind the clouds, like the midnight moon.",
-  "58": "When the wind blows through the bamboo groves of Arima and Ina — of course I have not forgotten you.",
+  "56": "I may not be long for this world. As a memory to take beyond, let me meet you just one more time.",
+  "57": "We met for just a moment, yet I could not be sure it was really you, and then you vanished behind the clouds, like the midnight moon.",
+  "58": "When the wind blows through the bamboo groves of Arima and Ina, of course I have not forgotten you.",
   "59": "I waited and waited without sleep, watching the moon sink slowly toward the horizon in the deepening night. How I regret it.",
-  "60": "The road to Oe Mountain and Ikuno is so long and far — I have not yet set foot on it, nor received a letter from my mother.",
-  "61": "The ancient eightfold cherry blossoms of Nara — today they bloom gloriously in the ninefold imperial palace.",
-  "62": "Even if you try to fool me with a crowing rooster in the night — I will not open the Barrier of Ōsaka for you.",
+  "60": "The road to Oe Mountain and Ikuno is so long and far. I have not yet set foot on it, nor received a letter from my mother.",
+  "61": "The ancient eightfold cherry blossoms of Nara, today they bloom gloriously in the ninefold imperial palace.",
+  "62": "Even if you try to fool me with a crowing rooster in the night. I will not open the Barrier of Ōsaka for you.",
   "63": "If only I could say it directly: all I want is to end this love. But there is no way to tell you in person.",
   "64": "In the early dawn mist over the Uji River, here and there the wooden stakes of fish weirs begin to appear through the haze.",
-  "65": "My sleeves are never dry — and I grieve not for myself, but that my name as a lover will be ruined before it is known.",
-  "66": "O mountain cherry — feel moved together with me. There is no one else here who knows me but you.",
-  "67": "In the spring night, resting my head on an arm for just a brief dream — how I grieve that my name might spread for such a fleeting thing.",
+  "65": "My sleeves are never dry, and I grieve not for myself, but that my name as a lover will be ruined before it is known.",
+  "66": "O mountain cherry, feel moved together with me. There is no one else here who knows me but you.",
+  "67": "In the spring night, resting my head on an arm for just a brief dream. How I grieve that my name might spread for such a fleeting thing.",
   "68": "If I live on in this painful world without purpose, I am sure I will come to miss this night and its lonely moon.",
   "69": "The storm blows through Mimuro Mountain, and the scattered maple leaves become a brocade on the Tatsuta River.",
-  "70": "Feeling lonely, I stepped outside to gaze at the view — and everywhere I looked, it was the same twilight of autumn.",
+  "70": "Feeling lonely, I stepped outside to gaze at the view, and everywhere I looked, it was the same twilight of autumn.",
   "71": "As evening falls, the breeze comes rustling through the rice stalks by the gate, and the autumn wind blows through the reed-thatched hut.",
-  "72": "I have heard how fickle the waves at Takashi Beach are. I will not let them wet my sleeves — I will keep my heart guarded.",
+  "72": "I have heard how fickle the waves at Takashi Beach are. I will not let them wet my sleeves. I will keep my heart guarded.",
   "73": "The cherry blossoms on the high peaks of Takasago have already bloomed. Let the mist not rise over the foothills and hide them from view.",
-  "74": "I prayed to the storm wind of Hatsuse — but I never prayed for it to grow fiercer. Why has this person become so cold to me?",
+  "74": "I prayed to the storm wind of Hatsuse, but I never prayed for it to grow fiercer. Why has this person become so cold to me?",
   "75": "You promised me, and I staked my life on it like the morning dew on the wormwood. But another autumn is passing, alas.",
-  "76": "Rowing out onto the open sea and looking around — the white waves far off on the water seem to blur into the clouds.",
-  "77": "Like the river that is split by rocks and flows apart — though we are separated now, I believe we will meet again in the end.",
-  "78": "The plovers cry as they fly over from Awaji Island — how many nights has the guard of the Suma Barrier been woken by them?",
+  "76": "Rowing out onto the open sea and looking around, the white waves far off on the water seem to blur into the clouds.",
+  "77": "Like the river that is split by rocks and flows apart, though we are separated now, I believe we will meet again in the end.",
+  "78": "The plovers cry as they fly over from Awaji Island. How many nights has the guard of the Suma Barrier been woken by them?",
   "79": "Through the gaps in the clouds trailing in the autumn wind, the moonlight filters through, so clear and still.",
-  "80": "Not knowing whether your heart will last — I woke this morning with my long black hair in tangles, lost in thought.",
-  "81": "I looked toward where the cuckoo had just called — and all that remained was the pale moon at dawn.",
-  "82": "I am exhausted with sorrow, yet somehow I am still alive. What cannot endure is not my life — but my tears.",
+  "80": "Not knowing whether your heart will last. I woke this morning with my long black hair in tangles, lost in thought.",
+  "81": "I looked toward where the cuckoo had just called, and all that remained was the pale moon at dawn.",
+  "82": "I am exhausted with sorrow, yet somehow I am still alive. What cannot endure is not my life, but my tears.",
   "83": "There is no escape from this world. Even deep in the mountains, the deer cry out.",
   "84": "If I live on long enough, perhaps even these painful days will become dear to me, as something I once longed to leave behind.",
   "85": "All through the night, lost in thought, the dawn will not come. Even the crack of light through the bedroom door seems cold and distant.",
-  "86": "Did the moon ask me to grieve? These tears on my face — it is as if I am blaming the moon for making me feel this way.",
+  "86": "Did the moon ask me to grieve? These tears on my face. It is as if I am blaming the moon for making me feel this way.",
   "87": "After the passing shower, the mist rises slowly through the rain-drenched leaves of the cedar. An autumn evening.",
-  "88": "For just one brief night together, like the cut end of a reed at Naniwa — must I go on longing for you forever?",
+  "88": "For just one brief night together, like the cut end of a reed at Naniwa, must I go on longing for you forever?",
   "89": "Let my life end now, if it must. For if I go on living, my power to endure this secret love may weaken.",
-  "90": "I wish I could show you — these sleeves of mine, soaked through and through with tears that never change color, never dry.",
-  "91": "On a cold, frosty night, the cricket cries. Lying alone with one sleeve folded beneath me — how lonely it is.",
-  "92": "My sleeves are like a rock hidden beneath the tides — unseen by others, they are never dry.",
+  "90": "I wish I could show you, these sleeves of mine, soaked through and through with tears that never change color, never dry.",
+  "91": "On a cold, frosty night, the cricket cries. Lying alone with one sleeve folded beneath me. How lonely it is.",
+  "92": "My sleeves are like a rock hidden beneath the tides, unseen by others, they are never dry.",
   "93": "I wish the world could stay just as it is forever. How moving it is to watch the small fishing boats being towed along the shore.",
   "94": "On an autumn night, the mountain wind of Yoshino blows cold. In the old village, I can hear the sound of someone beating cloth.",
-  "95": "How bold it is of me — yet I spread my ink-black sleeves to shelter the people of this troubled world.",
-  "96": "It is not the snow of blossoms scattered by the storm in the garden — it is I myself who am fading with the years.",
-  "97": "Waiting for someone who will not come, at the quiet evening shore — like salt burned from the seaweed, I too am consumed by longing.",
+  "95": "How bold it is of me, yet I spread my ink-black sleeves to shelter the people of this troubled world.",
+  "96": "It is not the snow of blossoms scattered by the storm in the garden. It is I myself who am fading with the years.",
+  "97": "Waiting for someone who will not come, at the quiet evening shore, like salt burned from the seaweed, I too am consumed by longing.",
   "98": "The breeze rustles through the leaves of the sacred oak trees by the river at dusk. The purification rite is the only sign that summer is here.",
   "99": "I find people both dear and hateful. It is because I care so deeply about this troubled world that I am always lost in thought.",
-  "100": "Even the ancient ferns on the old eaves of the palace — there is more than enough of the past that they call to mind."
+  "100": "Even the ancient ferns on the old eaves of the palace. There is more than enough of the past that they call to mind."
 };
 
   /* ===== hyakunin.json が利用可能なら POET_EN / MEANING_EN を上書き ===== */
@@ -571,7 +571,7 @@
   ],
   "3": [
     "This poem captures the loneliness of a night spent apart from one's beloved, using the drooping tail of the copper pheasant as a symbol of the long hours ahead.",
-    "It was believed at the time that a pair of copper pheasants would spend their days together but sleep on separate mountains, divided by a valley, each night — an image the poet uses to reflect his own solitary situation.",
+    "It was believed at the time that a pair of copper pheasants would spend their days together but sleep on separate mountains, divided by a valley, each night, an image the poet uses to reflect his own solitary situation.",
     "Kakinomoto no Hitomaro is widely known as a representative poet of the Man'yōshū, but in this poem we can glimpse not the court poet, but the feelings of an ordinary man troubled by love."
   ],
   "4": [
@@ -594,36 +594,36 @@
     "Priest Kisen retreated to Mount Uji, to the southeast of the Heian capital, to lead a life of quiet contemplation.",
     "Rumor had it, however, that he had escaped to the mountains out of a weariness with the world.",
     "Perhaps the poem holds a quiet resolve to live true to himself, undisturbed by the world's opinions.",
-    "The <em>uji</em> of Mount Uji also suggests <em>ushi</em>, \"weary of the world\" — a kakekotoba, or pivot word. So the name can also be read as \"the mountain where one lives weary of the world.\""
+    "The <em>uji</em> of Mount Uji also suggests <em>ushi</em>, \"weary of the world\", a kakekotoba, or pivot word. So the name can also be read as \"the mountain where one lives weary of the world.\""
   ],
   "9": [
     "Ono no Komachi spent her days in search of a true and faithful love.",
     "But as her heart was consumed by longing, the months and years slipped by, and she found her youth slipping away with them.",
     "In this poem she overlays her own fading beauty upon the cherry blossoms beaten pale by long spring rains.",
-    "<em>Furu</em> means both \"to fall\" (of rain) and \"to pass the time,\" and <em>nagame</em> means both \"long rains\" and \"gazing lost in thought\" — both are kakekotoba. The blossoms fading in the long rain and the poet growing old while lost in thought are overlaid in the same words."
+    "<em>Furu</em> means both \"to fall\" (of rain) and \"to pass the time,\" and <em>nagame</em> means both \"long rains\" and \"gazing lost in thought\", both are kakekotoba. The blossoms fading in the long rain and the poet growing old while lost in thought are overlaid in the same words."
   ],
   "10": [
     "Semimaru is said to have been a blind lute-priest who lived near the Barrier of Ōsaka.",
     "The Barrier of Ōsaka was a busy crossroads where many travelers passed. It is thought that Semimaru, witnessing the endless cycle of meetings and partings there, felt the impermanence of life and poured that feeling into this poem."
   ],
   "11": [
-    "Ono no Takamura was deputy envoy to Tang China. He defied his superior's orders, refused to board the mission's ship, and composed a Chinese poem critical of the embassy — earning the wrath of retired Emperor Saga, who had him exiled to the island of Oki.",
+    "Ono no Takamura was deputy envoy to Tang China. He defied his superior's orders, refused to board the mission's ship, and composed a Chinese poem critical of the embassy, earning the wrath of retired Emperor Saga, who had him exiled to the island of Oki.",
     "This poem was composed just before his exile. It is thought to carry the anguish of being forced to leave the capital, and the feelings he harbored for those he was leaving behind."
   ],
   "12": [
-    "This poem was composed when the poet watched the \"Dance of the Five Maidens\" performed at the Harvest Festival — a sacred court dance in which young women served as heavenly maidens. He imagined the dancers as celestial beings and longed to keep watching them forever.",
+    "This poem was composed when the poet watched the \"Dance of the Five Maidens\" performed at the Harvest Festival, a sacred court dance in which young women served as heavenly maidens. He imagined the dancers as celestial beings and longed to keep watching them forever.",
     "Archbishop Henjō is best known as a Buddhist monk, but at the time he composed this poem he had not yet taken holy orders; he was still a nobleman serving at court."
   ],
   "13": [
     "This poem was sent by Emperor Yōzei as a proposal of love to Princess Suishi, a daughter of Emperor Kōkō.",
-    "He compares the way his love has grown little by little — like the waters of the River Mina cascading down from Mount Tsukuba and deepening into a pool — to express how his feelings have deepened over time."
+    "He compares the way his love has grown little by little, like the waters of the River Mina cascading down from Mount Tsukuba and deepening into a pool, to express how his feelings have deepened over time."
   ],
   "14": [
     "\"Shinobu-Mojizuri\" (信夫文知摺) refers to a cloth-dyeing technique from the Shinobu district of Fukushima, in which plants were rubbed onto stone to transfer their colors onto fabric, creating a random, tangled pattern.",
     "The poet likens the confusion of his helpless longing to the disordered pattern of this cloth, suggesting that his heart is not his own to control."
   ],
   "15": [
-    "In the Heian period there was a custom at the New Year of going out to pick young herbs — the first shoots of spring — a practice known as wakana-tsumi.",
+    "In the Heian period there was a custom at the New Year of going out to pick young herbs, the first shoots of spring, a practice known as wakana-tsumi.",
     "This poem was composed when Emperor Kōkō was still a prince. It is said he attached the poem to a gift of young herbs, though to whom it was sent remains unknown. The phrase \"for your sake\" (kimi ga tame) expresses a wish for the recipient's health and happiness."
   ],
   "16": [
@@ -638,7 +638,7 @@
   "18": [
     "This poem expresses the anguish of waiting for a lover who no longer visits.",
     "In the Heian period it was believed that if someone you loved appeared in your dream, it was a sign that they were thinking of you. And yet the lover appears in neither waking life nor in dreams.",
-    "The grief of not meeting and the fear that love has grown cold — both feelings are woven into this poem.",
+    "The grief of not meeting and the fear that love has grown cold, both feelings are woven into this poem.",
     "The opening phrase, \"the waves that draw near (<em>yoru</em>) the shore of Suminoe,\" is a <em>jokotoba</em>, a preface that leads through its sound to <em>yoru</em>, \"night.\""
   ],
   "19": [
@@ -647,43 +647,43 @@
   ],
   "20": [
     "This poem is said to have been sent to Fujiwara no Hōshi, a consort of the Retired Emperor Uda, after news of their affair became public gossip.",
-    "The word \"miwotsukushi\" means a channel marker (a post set in shallow water to guide boats), but it also sounds like \"mio wo tsukushi\" — \"to give all of oneself.\" The poet uses this wordplay to express his resolve to sacrifice himself for a forbidden love."
+    "The word \"miwotsukushi\" means a channel marker (a post set in shallow water to guide boats), but it also sounds like \"mio wo tsukushi\", \"to give all of oneself.\" The poet uses this wordplay to express his resolve to sacrifice himself for a forbidden love."
   ],
   "21": [
-    "This poem was composed as a \"topic poem\" — written in response to a given theme rather than from personal experience. Though Priest Sosei was a man, he wrote from a woman's perspective.",
+    "This poem was composed as a \"topic poem\", written in response to a given theme rather than from personal experience. Though Priest Sosei was a man, he wrote from a woman's perspective.",
     "The \"moon that lingers until dawn\" (ariake no tsuki) is the moon that remains in the sky through the night until morning breaks. The poem captures a woman who waits and waits for her lover, and finds that without realizing it, the night has turned to day.",
     "Did she wait one night, or for months? Readings differ, but Fujiwara no Sadaie, compiler of the Hyakunin Isshu, read it as \"autumn ended while I waited month after month.\""
   ],
   "22": [
     "The poem plays with written characters: 山 (mountain) and 風 (wind) put together make 嵐, <em>arashi</em> (storm).",
     "In the poet's day, \"arashi\" referred not to a violent rainstorm, as we use the word now, but to a strong wind sweeping down from the mountains.",
-    "The poem is also notable for its use of a technique from Chinese poetry — the splitting and combining of characters to form new ones — applied here within the Japanese waka form."
+    "The poem is also notable for its use of a technique from Chinese poetry, the splitting and combining of characters to form new ones, applied here within the Japanese waka form."
   ],
   "23": [
     "This poem was inspired by a verse in Bai Juyi's <em>Collected Works</em> (Bai shi wenji), in the section known as \"The Swallow Tower.\"",
-    "The pairing of \"chiji ni\" (a thousand-fold, or manifold) with \"hitori\" (alone, or one) creates a contrast between the multitude of sorrows and the solitude of a single self — a technique drawn from the antithetical phrasing of Chinese verse, here adapted into a Japanese waka."
+    "The pairing of \"chiji ni\" (a thousand-fold, or manifold) with \"hitori\" (alone, or one) creates a contrast between the multitude of sorrows and the solitude of a single self, a technique drawn from the antithetical phrasing of Chinese verse, here adapted into a Japanese waka."
   ],
   "24": [
     "This poem was composed by Sugawara no Michizane, who accompanied Retired Emperor Uda on his journey to Yoshino. Known today as the god of learning, he is listed in the Hyakunin Isshu under the name <em>Kanke</em>.",
-    "In the Heian period, travelers would offer strips of paper or hemp — called <em>nusa</em> — to the roadside deities when passing through mountain passes. Michizane had none, but with a quick wit he offered the beautiful autumn leaves in their place."
+    "In the Heian period, travelers would offer strips of paper or hemp, called <em>nusa</em>, to the roadside deities when passing through mountain passes. Michizane had none, but with a quick wit he offered the beautiful autumn leaves in their place."
   ],
   "25": [
     "Because the poet held the high office of Minister of the Right, it is thought that he could not freely visit his beloved. This poem is filled with a heartfelt, earnest longing to meet in secret. In those days, it was customary to enclose a flower or plant with a love poem as a token of one's feelings. The sanekazura mentioned in this poem may well have been tucked in alongside it as just such an offering of the heart.",
-    "The poem is full of wordplay. The <em>ō</em> of Ōsaka means \"to meet a lover,\" the <em>sane</em> of <em>sanekazura</em> suggests <em>sa-ne</em>, \"sleeping together,\" and <em>kuru</em> means both \"to reel in (the vine)\" and \"to come (to you)\" — kakekotoba."
+    "The poem is full of wordplay. The <em>ō</em> of Ōsaka means \"to meet a lover,\" the <em>sane</em> of <em>sanekazura</em> suggests <em>sa-ne</em>, \"sleeping together,\" and <em>kuru</em> means both \"to reel in (the vine)\" and \"to come (to you)\", kakekotoba."
   ],
   "26": [
     "This poem was composed when the Retired Emperor Uda, deeply moved by the autumn foliage of Ogura Mountain, expressed a wish to show the beautiful scenery to his son, Emperor Daigo. The poet, who was in the royal retinue, responded by putting his lord's wish into verse.",
     "It is in this graceful act of transforming another's heartfelt longing into poetry that we can glimpse the author's remarkable sensitivity."
   ],
   "27": [
-    "Falling in love with someone you have never actually met may seem strange by modern standards. Yet in the Heian period, opportunities for aristocratic men and women to meet face to face were extremely limited. It was entirely possible — and quite common — to fall deeply in love based on a chance glimpse, a rumor, or a reputation alone.",
+    "Falling in love with someone you have never actually met may seem strange by modern standards. Yet in the Heian period, opportunities for aristocratic men and women to meet face to face were extremely limited. It was entirely possible, and quite common, to fall deeply in love based on a chance glimpse, a rumor, or a reputation alone.",
     "Mika Plain lies near the northern bank of the Kizu River in the southern part of present-day Kyoto Prefecture, and Izumi River was an ancient name for that same Kizu River. Just as the spring waters never cease to flow, Kanesuke's feelings toward his unseen beloved flowed on without pause or end.",
-    "There is something openly and honestly romantic in the way Kanesuke pours his ardent longing — for someone he has never even met — directly into verse. It reveals a deeply passionate and tender side of his character.",
+    "There is something openly and honestly romantic in the way Kanesuke pours his ardent longing, for someone he has never even met, directly into verse. It reveals a deeply passionate and tender side of his character.",
     "The first half, \"the Izumi River that wells up and flows through Mika Plain,\" is a jokotoba, a preface that leads through its similar sound to <em>itsu mi</em>, \"when did I see you?\""
   ],
   "28": [
     "Minamoto no Muneyuki Ason lived in the glittering world of the court, but he is said never to have risen as far as he hoped. So the lonely winter village in this poem seems to be more than a nature scene: it carries the poet's own feelings.",
-    "In winter no one visits the mountain village, and the grass withers. The word <em>karu</em> means both \"to wither\" (of plants) and \"to grow distant\" (of people) — a kakekotoba, or pivot word. In this lonely scene the poet seems to see his own life, forgotten by others. Entrusting his feelings to nature this way shows a sensitive, thoughtful man."
+    "In winter no one visits the mountain village, and the grass withers. The word <em>karu</em> means both \"to wither\" (of plants) and \"to grow distant\" (of people), a kakekotoba, or pivot word. In this lonely scene the poet seems to see his own life, forgotten by others. Entrusting his feelings to nature this way shows a sensitive, thoughtful man."
   ],
   "29": [
     "On the morning of the first frost, the white chrysanthemums shine so white that they can hardly be told apart from the frost. The key to this poem is the phrase <em>kokoro-ate ni</em>. Read as \"by guesswork,\" it is a poem about trying to find the flowers hidden in the frost; read as \"with care,\" it is about someone so taken by their beauty that he hesitates to pick them. \"By guesswork\" is the more common reading. Which reading do you prefer?",
@@ -725,7 +725,7 @@
     "Asayasu compares the white dew spilling from the grass in a strong autumn wind to \"pearls with no thread through them, scattering.\" The fragile dew blown about by the wind may have been an image of his own life, tossed about by a harsh world."
   ],
   "38": [
-    "In those days people believed that breaking a vow made to the gods brought divine punishment. The poet's lover had sworn before the gods to love her forever, yet his heart changed — and she worries that he may lose his life as punishment.",
+    "In those days people believed that breaking a vow made to the gods brought divine punishment. The poet's lover had sworn before the gods to love her forever, yet his heart changed, and she worries that he may lose his life as punishment.",
     "The poem can be read as resentment toward a faithless lover, or as the words of a woman who still cares for him after being betrayed, so interpretations differ.",
     "Ukon was a lady-in-waiting who served Empress Onshi, consort of Emperor Daigo, and many tales of her loves appear in the Tales of Yamato. The poem reveals a woman passionate in love yet firm in the face of betrayal."
   ],
@@ -739,19 +739,19 @@
     "The poem shows a sensitive poet who looked closely at the feelings of love and turned them into beautiful words."
   ],
   "41": [
-    "The poem was composed on the theme \"love for someone not yet met.\" He has only just begun, in secret, to love her — and already rumors have spread. The poem expresses that dismay.",
+    "The poem was composed on the theme \"love for someone not yet met.\" He has only just begun, in secret, to love her, and already rumors have spread. The poem expresses that dismay.",
     "Mibu no Tadami was the son of the poet Mibu no Tadamine (poem 30) and showed a gift for poetry from childhood. At the Tentoku Palace Poetry Contest he fought a famous match against Taira no Kanemori, but is said to have narrowly lost.",
     "The poem reveals a delicate person who took both love and poetry seriously. His charm lies in watching the movements of his heart closely and refining them into beautiful verse."
   ],
   "42": [
     "The poem uses Sue no Matsuyama, a hill the waves could never cross, as an image of unshakable love: \"my feelings for you will never change.\" Drawing skillfully on the landscape, it expresses a sincere heart with strength.",
     "Kiyohara no Motosuke was one of the leading poets of his day and took part in compiling the Gosen Wakashū. He is also famous as the father of Sei Shōnagon, author of The Pillow Book. That his daughter deeply admired his talent shows how highly he was regarded as a poet.",
-    "The poem suggests an honest man of firm conviction who would not be swept away by passing feelings — a fine poet who also valued promises and bonds between people."
+    "The poem suggests an honest man of firm conviction who would not be swept away by passing feelings, a fine poet who also valued promises and bonds between people."
   ],
   "43": [
     "This is a <em>kinuginu no uta</em>, a \"morning-after poem\" sent to a woman after a night together. Even after parting, his love does not cool, and he longs for the night when they can meet again. It beautifully captures the afterglow and ache of love.",
-    "Middle Counselor Atsutada was the third son of Fujiwara no Tokihira, Minister of the Left — a young noble gifted at waka and the biwa. Many stories of his loves were told, and his glamour was widely known. But he died at only 38, a shock to everyone.",
-    "The poem reveals a delicate man who did not treat love lightly but savored every moment of it. Elegant and passionate, yet with an air of transience — that is Atsutada's charm."
+    "Middle Counselor Atsutada was the third son of Fujiwara no Tokihira, Minister of the Left, a young noble gifted at waka and the biwa. Many stories of his loves were told, and his glamour was widely known. But he died at only 38, a shock to everyone.",
+    "The poem reveals a delicate man who did not treat love lightly but savored every moment of it. Elegant and passionate, yet with an air of transience. That is Atsutada's charm."
   ],
   "44": [
     "The poem is about a love so painful that he wishes they had never met, yet he cannot forget her. The memory of once having shared their hearts only deepens his suffering, and he wavers between longing and regret.",
@@ -760,7 +760,7 @@
   ],
   "45": [
     "The poem pleads with a woman who will not return his love: at least understand how I suffer. Though he was a man at the height of power and glory, before love he becomes just one weak human being and lays bare his feelings.",
-    "Kentoku-kō, Fujiwara no Koretada, stood at the center of the great Fujiwara clan and rose to Regent and Chancellor of the Realm. Yet, against his father's dying instructions, he lived in luxury — a very human side of him.",
+    "Kentoku-kō, Fujiwara no Koretada, stood at the center of the great Fujiwara clan and rose to Regent and Chancellor of the Realm. Yet, against his father's dying instructions, he lived in luxury, a very human side of him.",
     "What emerges from the poem is a sensitive man who, even with power and rank in hand, still loved and was hurt by love. That he did not hide his weakness but put it into verse shows his frank and warm character."
   ],
   "46": [
@@ -772,16 +772,16 @@
     "The poet, Priest Egyō, was a close friend of Priest Anpō, who lived at the Kawara-in, and often visited the mansion. So the poem is more than a description: it savors the charm of the ruined house and finds beauty and poetry in it. It is typical of Egyō, a lover of elegance who could feel charm even in things in decline."
   ],
   "48": [
-    "The poem likens the woman he loves to a rock that never moves, and his love to waves that strike it again and again and break. However strongly he loves her, his feelings never reach her and are dashed in vain — a painful love vividly drawn through a rough seascape.",
+    "The poem likens the woman he loves to a rock that never moves, and his love to waves that strike it again and again and break. However strongly he loves her, his feelings never reach her and are dashed in vain, a painful love vividly drawn through a rough seascape.",
     "The poet, Minamoto no Shigeyuki, traveled widely while serving as a provincial official and left many poems. He kept his passion for waka all his life, presenting the <em>Shigeyuki Hyakushu</em>, thought to be the oldest surviving hundred-poem sequence. Here, too, he patiently expresses a love he cannot give up through the motion of the waves, showing the depth of feeling of a man who faced things earnestly."
   ],
   "49": [
-    "The poem compares the poet's love to the watch fires of the palace guards, which blaze at night and die down by day. At night his longing to see her flares up, but by day he cannot meet her and must keep his feelings hidden — a pain the poem expresses skillfully.",
+    "The poem compares the poet's love to the watch fires of the palace guards, which blaze at night and die down by day. At night his longing to see her flares up, but by day he cannot meet her and must keep his feelings hidden, a pain the poem expresses skillfully.",
     "The poet, Ōnakatomi no Yoshinobu, came from a distinguished family in charge of Shinto rites and himself served the court as chief priest of Ise Shrine. He is also known as one of the Five Men of the Pear Pavilion, who compiled the Gosen Wakashū. Using the familiar image of a watch fire to express love with refinement, the poem shows the polished sensibility of a poet deeply rooted in court culture."
   ],
   "50": [
     "This is a <em>kinuginu no uta</em>, a \"morning-after poem\" sent to a woman after a night together. Before they met, he thought, \"If I can meet her even once, I would not mind losing my life.\" But once they had met, he wanted to live long so that he could be with her a little longer. The poem frankly expresses this change of heart brought by love.",
-    "The poet, Fujiwara no Yoshitaka, was a tragic young noble, handsome and gifted, who died at only 21. He is also said to have been deeply devout and sincere. Rather than fierce passion, the poem shows gentleness and a delicate sensitivity that treasures time with the one he loves — the pure love of a man who lived his short life to the full."
+    "The poet, Fujiwara no Yoshitaka, was a tragic young noble, handsome and gifted, who died at only 21. He is also said to have been deeply devout and sincere. Rather than fierce passion, the poem shows gentleness and a delicate sensitivity that treasures time with the one he loves, the pure love of a man who lived his short life to the full."
   ],
   "51": [
     "The poem expresses the ache of a love he cannot confess: \"I love you this much, yet I cannot tell you.\" <em>Sashimogusa</em> is mugwort used for moxibustion, a famous product of Mount Ibuki. <em>Ibuki</em> also suggests <em>iu</em>, \"to say,\" and the <em>hi</em> in <em>omohi</em> (love) also means \"fire\" (kakekotoba). Like moxa smoldering on the skin, his love burns within him, and the poem skillfully conveys his frustration at being unable to reveal it.",
@@ -796,7 +796,7 @@
     "Though she was the wife of Kaneie, who rose to Kampaku, she suffered from the presence of his principal wife and his repeated affairs. Yet she had the intelligence and pride to record her feelings calmly in the Kagerō Nikki. She is known as a woman strong enough not just to be swept away by emotion but to put it into words and transform it."
   ],
   "54": [
-    "Her lover has said, \"I will never forget you.\" She wants to believe him, but she knows how easily hearts change — so she says how happy she would be if her life ended today, at the moment she heard those words. Because she fears the future, she longs to lock this happiness away forever.",
+    "Her lover has said, \"I will never forget you.\" She wants to believe him, but she knows how easily hearts change, so she says how happy she would be if her life ended today, at the moment she heard those words. Because she fears the future, she longs to lock this happiness away forever.",
     "The poet, the Mother of the Honorary Grand Minister, was a noblewoman of great learning with a gift for Chinese poetry. Through her marriage to Fujiwara no Michitaka and her daughter Teishi becoming empress, her family reached the height of glory; later, her husband's death and her children's fall from power brought it great hardship. Knowing her turbulent life, her wish to hold today's happiness forever feels all the more urgent."
   ],
   "55": [
@@ -804,7 +804,7 @@
     "The poet, Fujiwara no Kintō, was a man of such learning and artistic skill that he was praised for his &quot;talent for all three boats&quot;. The poem shows the sensibility of a cultured man who sees the value of what has been lost and savors its lingering echo. At the same time, he was very proud of his talent and family, and his careless remarks sometimes made enemies. Having lived surrounded by glory and fame, Kintō may have felt something special in the idea that \"the form is gone, but the name remains.\""
   ],
   "56": [
-    "The poem says: \"I may soon leave this world. If so, let me see you just once more, as a last memory to take with me to the next world.\" Aware of death, she speaks first of her love rather than of fear or grief — a sign of Izumi Shikibu's passionate heart. It is a strong, sensual poem that colors even the end of life with love.",
+    "The poem says: \"I may soon leave this world. If so, let me see you just once more, as a last memory to take with me to the next world.\" Aware of death, she speaks first of her love rather than of fear or grief, a sign of Izumi Shikibu's passionate heart. It is a strong, sensual poem that colors even the end of life with love.",
     "Izumi Shikibu was famous for her many love affairs, but she was also one of the most gifted poets of the Heian period. She lived for love, suffered for love, and frankly turned the movements of her heart into poetry; this poem, too, reflects her refusal to stop loving until the very end. Because she lived true to her passion, unbound by what the world thought, she could wish so directly to see him once more even at death's door."
   ],
   "57": [
@@ -812,19 +812,19 @@
     "Murasaki Shikibu excelled in learning from childhood and had a gift for looking deeply into the subtleties of the heart. In The Tale of Genji she delicately portrayed missed connections and fleeting bonds between people, and the same sensibility appears here. Not merely regretting the parting but entrusting a moment's feeling to the moon shows her intelligence and warmth, never missing the emotions beneath the surface."
   ],
   "58": [
-    "A man who had not been in touch for a long time sent word suggesting that she might have forgotten him. This poem answers, gently but clearly, \"How could I forget you?\" The rustling of the wind through the bamboo grass on Mount Arima, <em>soyo</em>, is linked to <em>soyo</em>, \"that's right\" — a skillful turn that shows learning and wit.",
+    "A man who had not been in touch for a long time sent word suggesting that she might have forgotten him. This poem answers, gently but clearly, \"How could I forget you?\" The rustling of the wind through the bamboo grass on Mount Arima, <em>soyo</em>, is linked to <em>soyo</em>, \"that's right\", a skillful turn that shows learning and wit.",
     "The poet, Daini no Sanmi, inherited the literary gift of her mother, Murasaki Shikibu. She served Empress Shōshi and later became wet nurse to an emperor, rising to high rank. Instead of letting her feelings run into reproach, she answers his worry with poise and grace. Reassuring him while quietly conveying her unchanging feelings, she shows the charm of a wise and dignified woman."
   ],
   "59": [
-    "Akazome Emon wrote this poem on behalf of her sister, after Fujiwara no Michitaka promised to visit and never came. It voices a sad reproach: \"Had I known you would not come, I would not have waited like this.\" Yet instead of venting anger, she conveys her feelings through a scene: as she waited, the night deepened, and she watched the moon sinking in the west. Without blaming him too much, she still makes him feel her loneliness — therein lies the poem's grace.",
+    "Akazome Emon wrote this poem on behalf of her sister, after Fujiwara no Michitaka promised to visit and never came. It voices a sad reproach: \"Had I known you would not come, I would not have waited like this.\" Yet instead of venting anger, she conveys her feelings through a scene: as she waited, the night deepened, and she watched the moon sinking in the west. Without blaming him too much, she still makes him feel her loneliness, therein lies the poem's grace.",
     "Akazome Emon was a highly intelligent woman active at the center of court society. She knew Murasaki Shikibu and Izumi Shikibu and understood well the human relationships of the glittering court. Rather than throwing her feelings at him, she leaves him room and conveys her thoughts with wit and dignity. Hurt yet never harsh in her words, she expresses herself with the elegance of a mature woman."
   ],
   "60": [
-    "Teased that \"surely your mother wrote your poem for you,\" Koshikibu no Naishi made up this witty poem on the spot: \"I have never been to Tango, nor have I had a letter from my mother — how could she have written it for me?\" Weaving in place names, she turned the tables brilliantly, and it is said that the man who teased her was left speechless.",
+    "Teased that \"surely your mother wrote your poem for you,\" Koshikibu no Naishi made up this witty poem on the spot: \"I have never been to Tango, nor have I had a letter from my mother. How could she have written it for me?\" Weaving in place names, she turned the tables brilliantly, and it is said that the man who teased her was left speechless.",
     "Koshikibu no Naishi was often seen simply as the daughter of her great mother, Izumi Shikibu, but this poem conveys an independent pride: \"I am myself.\" Recognized for her talent while still young, she had not only her mother's gift for poetry but also the quick wit to rise to any moment at court. This is her best-known poem, showing her youthful intelligence and grace and the strength to answer anyone who looked down on her."
   ],
   "61": [
-    "The poem was composed when double-flowered cherry blossoms from Kōfuku-ji Temple in Nara were presented to the palace. Ise no Taifu was suddenly asked for a poem, a difficult moment. She used beautiful contrasts — <em>inishie</em> (the old capital of Nara) and <em>kefu</em> (today's Heian capital), <em>yae</em> (eightfold) cherry and <em>kokonoe</em> (ninefold), meaning the palace — and in the blossoms celebrated the prosperity of the emperor's reign. It is an elegant court poem full of splendor and celebration.",
+    "The poem was composed when double-flowered cherry blossoms from Kōfuku-ji Temple in Nara were presented to the palace. Ise no Taifu was suddenly asked for a poem, a difficult moment. She used beautiful contrasts, <em>inishie</em> (the old capital of Nara) and <em>kefu</em> (today's Heian capital), <em>yae</em> (eightfold) cherry and <em>kokonoe</em> (ninefold), meaning the palace, and in the blossoms celebrated the prosperity of the emperor's reign. It is an elegant court poem full of splendor and celebration.",
     "The anecdote shows that Ise no Taifu was not just a poet but a woman of quick wit and intelligence. Her talent for composing a dignified poem on the spot, unshaken by a sudden command, astonished the court, and the story is recorded in the <em>Fukuro Zōshi</em>. Known as a gifted woman who associated with Izumi Shikibu and Murasaki Shikibu, she was one of the leading women poets of the Heian period, with great learning and rich sensitivity."
   ],
   "62": [
@@ -832,11 +832,11 @@
     "Sei Shōnagon led the brilliant salon culture of Empress Teishi's court and is known as the author of The Pillow Book. She did not merely show off her learning; she used it deftly as spice to liven up the game between men and women. Turning learning into a charming weapon, she was clever, proud and very attractive."
   ],
   "63": [
-    "Torn from a forbidden love and forbidden to see the woman he loved, Fujiwara no Michimasa put his unbearable longing and pain into this poem. Michimasa and Princess Masako, a daughter of Emperor Sanjō, loved each other in secret, but when this came to light the emperor was furious and set guards so that the two could not meet. Faced with never seeing her again, he wishes, \"If only I could tell you myself, not through others, that I am giving you up\" — words full of love he cannot give up, and of despair.",
+    "Torn from a forbidden love and forbidden to see the woman he loved, Fujiwara no Michimasa put his unbearable longing and pain into this poem. Michimasa and Princess Masako, a daughter of Emperor Sanjō, loved each other in secret, but when this came to light the emperor was furious and set guards so that the two could not meet. Faced with never seeing her again, he wishes, \"If only I could tell you myself, not through others, that I am giving you up\", words full of love he cannot give up, and of despair.",
     "Michimasa was the heir of the Naka-no-Kampaku family, which had once held power at court, but after the fall of his father, Fujiwara no Korechika, he was forced into a life of decline. Known for his violent behavior, he was called <em>Ara-Sanmi</em>, \"the Rough Third-Rank Noble.\" Yet this poem reveals a pure, vulnerable side of a man suffering over the loss of the one woman he loved."
   ],
   "64": [
-    "This masterpiece of scenic poetry vividly captures the freezing air of an early winter morning and the moment the morning mist lifts. The thick fog over the river breaks up in the wind, and through the gaps the <em>ajirogi</em> — stakes of the fish weirs that were a winter sight of the Uji River — appear one after another, pale in the dawn. Nature's breath, moving from stillness to motion, is drawn with great poise.",
+    "This masterpiece of scenic poetry vividly captures the freezing air of an early winter morning and the moment the morning mist lifts. The thick fog over the river breaks up in the wind, and through the gaps the <em>ajirogi</em>, stakes of the fish weirs that were a winter sight of the Uji River, appear one after another, pale in the dawn. Nature's breath, moving from stillness to motion, is drawn with great poise.",
     "The poet, Fujiwara no Sadayori, was the son of the great man of culture Fujiwara no Kintō. A story in which Koshikibu no Naishi got the better of him (poem 60) gives him a reputation for being careless, but he was a fine poet. With a refined sensibility inherited from his father, he portrays the cold beauty of Uji in winter."
   ],
   "65": [
@@ -848,7 +848,7 @@
     "The poet, Gyōson, was a monk of the Tendai school in the late Heian period who rose to Senior High Priest. He also excelled at waka and left many poems. He is known for his visits to Ōmine, a center of mountain asceticism, and that experience is reflected in his poetry. This poem shows his rich sensitivity in cherishing nature deep in the mountains and simply savoring its beauty."
   ],
   "67": [
-    "At a night gathering at court, she murmured that she would like a pillow, and Fujiwara no Tadaie slipped his arm in under the blinds, offering it as one. This poem is said to be her on-the-spot reply, gently turning him down: \"Because of your playful offer, as fleeting as a spring night's dream, groundless rumors would spread — I can't have that.\" Her quick wit, answering with humor yet with dignity, shines.",
+    "At a night gathering at court, she murmured that she would like a pillow, and Fujiwara no Tadaie slipped his arm in under the blinds, offering it as one. This poem is said to be her on-the-spot reply, gently turning him down: \"Because of your playful offer, as fleeting as a spring night's dream, groundless rumors would spread. I can't have that.\" Her quick wit, answering with humor yet with dignity, shines.",
     "Suō no Naishi was one of the leading women poets of the late Heian period. She served at court, left many poems, and many of them were included in imperial anthologies. She excelled at witty poems and polished expression and was highly regarded by her contemporaries. This poem shows her talent for responding deftly while easing the mood of the moment."
   ],
   "68": [
@@ -856,32 +856,32 @@
     "Sanjō became emperor at 36. During his reign he suffered many hardships, including fires at the Imperial Palace and failing eyesight. He is also known to have struggled in his relationship with Michinaga, who held enormous power. Yet he loved waka and had a delicate sensibility drawn to the moon and the seasons; the poem shows a rich heart that savors quiet beauty."
   ],
   "69": [
-    "The poem was composed on the theme \"autumn leaves\" at a palace poetry contest held by Emperor Go-Reizei. \"The autumn leaves of Mount Mimuro, blown down by the storm wind, scatter over the Tatsuta River like a richly colored brocade\" — it paints the vivid colors before his eyes on a grand scale.",
-    "The poet, Priest Nōin, studied as a scholar but became a monk at 26 and traveled the country visiting <em>utamakura</em> (famous places in poetry) — a passionate <em>sukimono</em>, a devotee of elegance. To make a perfect poem, he is said to have stayed in Kyoto and deliberately tanned himself so that he would seem to have just returned from a journey — showing both his dedication and his humor. There is also a legend that he offered a poem praying for rain for people suffering from drought, and rain fell. He was a stylish, very human and lovable man."
+    "The poem was composed on the theme \"autumn leaves\" at a palace poetry contest held by Emperor Go-Reizei. \"The autumn leaves of Mount Mimuro, blown down by the storm wind, scatter over the Tatsuta River like a richly colored brocade\", it paints the vivid colors before his eyes on a grand scale.",
+    "The poet, Priest Nōin, studied as a scholar but became a monk at 26 and traveled the country visiting <em>utamakura</em> (famous places in poetry), a passionate <em>sukimono</em>, a devotee of elegance. To make a perfect poem, he is said to have stayed in Kyoto and deliberately tanned himself so that he would seem to have just returned from a journey, showing both his dedication and his humor. There is also a legend that he offered a poem praying for rain for people suffering from drought, and rain fell. He was a stylish, very human and lovable man."
   ],
   "70": [
     "The poem is said to have been composed by Priest Ryōzen while he lived in a mountain village at Ōhara. Longing for company, he stepped outside, but everywhere he looked he saw only the same lonely autumn dusk. Longing for people and loneliness overlap, and he finds a deep beauty in them. Known as a masterpiece that portrays the mood of autumn in simple words, it greatly influenced later waka.",
     "Ryōzen was a Tendai monk of the mid-Heian period. He is known for having served as superintendent of the Gion Shrine, and also showed great talent in waka. His style is marked by a delicate grasp of nature and the changing seasons, and this poem shows his rich sensitivity in savoring the stillness of a mountain village and the loneliness of autumn."
   ],
   "71": [
-    "The poem was composed at a poetry gathering at the Umezu villa of his relative Minamoto no Morokata, on the theme \"autumn wind at a farmhouse.\" At the time, nobles had a taste for simple country scenes. At dusk the rice leaves by the gate rustle, and the same wind blows on into his reed-thatched hut — the poem vividly captures country life and the loneliness of autumn's arrival through both sound and sight.",
-    "The poet, Minamoto no Tsunenobu, came of a noble line descended from the Uda Genji, and was a man of wide learning gifted in waka, Chinese poetry and music alike. Once, arriving late for a boating party held by Emperor Shirakawa, he is said to have declared, \"I'll board any of the boats\" — so confident was he in his talent. Like Fujiwara no Kintō before him, he was praised for his &quot;talent for all three boats&quot;, a brilliant and self-assured man of culture."
+    "The poem was composed at a poetry gathering at the Umezu villa of his relative Minamoto no Morokata, on the theme \"autumn wind at a farmhouse.\" At the time, nobles had a taste for simple country scenes. At dusk the rice leaves by the gate rustle, and the same wind blows on into his reed-thatched hut, the poem vividly captures country life and the loneliness of autumn's arrival through both sound and sight.",
+    "The poet, Minamoto no Tsunenobu, came of a noble line descended from the Uda Genji, and was a man of wide learning gifted in waka, Chinese poetry and music alike. Once, arriving late for a boating party held by Emperor Shirakawa, he is said to have declared, \"I'll board any of the boats\", so confident was he in his talent. Like Fujiwara no Kintō before him, he was praised for his &quot;talent for all three boats&quot;, a brilliant and self-assured man of culture."
   ],
   "72": [
-    "This poem was composed at the Horikawa-in Love Letter Contest, a poetry contest in which men sent love poems and women replied. It is Kii's answer to a passionate proposal from Fujiwara no Toshitada, a rising young noble of 29, when she was over 70: \"I won't be taken in by the idle waves of Takashi Beach, so famous in rumor (your fickle advances) — it's plain I would only end up wetting my sleeves with tears.\" It is a masterpiece that turns aside an amorous game with bright humor and metaphor.",
-    "The poet, Kii of Princess Yūshi's Household, was a veteran lady-in-waiting poet active for many years in court salons. Faced with a young man's ardent approach, she showed a youthfulness that belied her age and lightly brushed him off with mature poise — a stylish and wise character. Named Kii after her husband's official post, she seems to have enjoyed the game of love more than anyone, a witty woman who could astonish the young with her seasoned way with words."
+    "This poem was composed at the Horikawa-in Love Letter Contest, a poetry contest in which men sent love poems and women replied. It is Kii's answer to a passionate proposal from Fujiwara no Toshitada, a rising young noble of 29, when she was over 70: \"I won't be taken in by the idle waves of Takashi Beach, so famous in rumor (your fickle advances). It's plain I would only end up wetting my sleeves with tears.\" It is a masterpiece that turns aside an amorous game with bright humor and metaphor.",
+    "The poet, Kii of Princess Yūshi's Household, was a veteran lady-in-waiting poet active for many years in court salons. Faced with a young man's ardent approach, she showed a youthfulness that belied her age and lightly brushed him off with mature poise, a stylish and wise character. Named Kii after her husband's official post, she seems to have enjoyed the game of love more than anyone, a witty woman who could astonish the young with her seasoned way with words."
   ],
   "73": [
     "The poem was composed at a lavish banquet at the residence of the Palace Minister Fujiwara no Moromichi, on the theme \"looking at mountain cherry blossoms far away.\" It expresses the poet's delight at finding mountain cherries in full bloom on a high, distant ridge. Calling out, \"Mist on the hills near the village, please do not rise and hide this beautiful view,\" it is a polished masterpiece that shows pure love for the blossoms and a fine sense of composition, capturing the spring scene in depth.",
     "The poet, Acting Middle Counselor Masafusa (Ōe no Masafusa), was a great-grandson of the legendary poet Akazome Emon (poem 59) and a scholar called a \"child prodigy\" from an early age. He served as tutor and adviser to three emperors and was one of the most learned men of his day, well versed in court ceremony and precedent. The poem shows his skill: even at a banquet he could draw on rich knowledge and keen sensibility to compose a poem perfectly suited to the occasion."
   ],
   "74": [
-    "The poem was composed at a poetry gathering at the residence of Fujiwara no Toshitada, on the theme \"love that prayer cannot win.\" He prayed hard at Hase-dera Temple, famous for its Kannon, that his cold lover would turn to him; but far from winning her, he is treated even more coldly, as if by the fierce winter wind blowing down from the mountains of Hatsuse. \"Mountain wind, I never prayed for her to become as harsh as you!\" — taking it out on the force of nature, the poem shines with exquisite humor.",
+    "The poem was composed at a poetry gathering at the residence of Fujiwara no Toshitada, on the theme \"love that prayer cannot win.\" He prayed hard at Hase-dera Temple, famous for its Kannon, that his cold lover would turn to him; but far from winning her, he is treated even more coldly, as if by the fierce winter wind blowing down from the mountains of Hatsuse. \"Mountain wind, I never prayed for her to become as harsh as you!\", taking it out on the force of nature, the poem shines with exquisite humor.",
     "The poet, Minamoto no Toshiyori, was an innovative poet who led the poetry world of the late Heian period. Though he clashed fiercely with traditionalists, he brought in new expressions and unconventional ideas one after another, and was skilled enough to be chosen by Retired Emperor Shirakawa as compiler of the imperial anthology Kin'yō Wakashū. His free thinking, unbound by convention, shows clearly in this unusual love poem."
   ],
   "75": [
     "The poem is said to have been written by Fujiwara no Mototoshi while he hoped for his son's advancement. Mototoshi asked Fujiwara no Tadamichi to help his son, a monk, win promotion. Tadamichi agreed by quoting a poem said to be by the Kannon of Kiyomizu Temple: \"Still trust in me, like the mugwort of Shimeji Plain.\" The \"dew on the mugwort\" in this poem refers to those words of promise. But the wish was not granted, and the poem is said to express: \"I waited, trusting your promise, and yet another autumn has passed.\" Sadness and disappointment at betrayed hopes seem to seep through.",
-    "Mototoshi came from a distinguished family — he was a great-grandson of Fujiwara no Michinaga — but his career as an official was not always fortunate. In the poetry world of the cloistered-rule era, however, he was an influential poet who valued traditional waka. The story of his efforts for his son's future shows not only a poet's pride but also his deep love for his family."
+    "Mototoshi came from a distinguished family, he was a great-grandson of Fujiwara no Michinaga, but his career as an official was not always fortunate. In the poetry world of the cloistered-rule era, however, he was an influential poet who valued traditional waka. The story of his efforts for his son's future shows not only a poet's pride but also his deep love for his family."
   ],
   "76": [
     "The poem was composed on the theme \"a distant view over the sea\" at a palace poetry contest held by Emperor Sutoku. Rowing out to sea and gazing far into the distance, he sees white waves rising on the horizon, so white they might be mistaken for clouds. Turning his eyes not to what is near but to the far distance, he vividly conveys the endless expanse of the sea and the beauty of nature.",
@@ -892,7 +892,7 @@
     "Retired Emperor Sutoku became the 75th emperor and spent his life amid the complex politics of the cloistered-rule era. His passion for waka was especially deep: he was a fine poet himself and did much for poetry, ordering the compilation of the imperial anthology Shika Wakashū. Even after his defeat in the Hōgen Rebellion and exile to Sanuki, he never lost his love of waka and left many poems. The poem conveys a heart that treasured bonds with people, never lost even in adversity."
   ],
   "78": [
-    "The poem was composed on the theme \"plovers at a barrier.\" On winter nights the cries of plovers come on the cold wind from Awaji Island, and the guard of the Suma Barrier must have been woken by them again and again — that is the scene. Suma was long loved as an <em>utamakura</em>, and is known from The Tale of Genji as the place where Hikaru Genji spent his days in exile. The plovers' cries echoing along the hushed winter shore leave a deep impression of travel and loneliness.",
+    "The poem was composed on the theme \"plovers at a barrier.\" On winter nights the cries of plovers come on the cold wind from Awaji Island, and the guard of the Suma Barrier must have been woken by them again and again. That is the scene. Suma was long loved as an <em>utamakura</em>, and is known from The Tale of Genji as the place where Hikaru Genji spent his days in exile. The plovers' cries echoing along the hushed winter shore leave a deep impression of travel and loneliness.",
     "The poet, Minamoto no Kanemasa, was a poet of the late Heian period. Little is known of his life, but many of his poems were included in imperial anthologies, and he was highly regarded. He excelled especially at portraying the moods of nature and the seasons, and this poem shows that talent well, joining the stillness of a winter night with the plaintive cry of plovers."
   ],
   "79": [
@@ -900,7 +900,7 @@
     "The poet, Fujiwara no Akisuke, was one of the leading poets of the late Heian period and a central figure of the Rokujō Fujiwara house, a distinguished family of poets. He compiled the imperial anthology Shika Wakashū and had a great influence on the poetry of his day. He valued the waka tradition but also actively took in new expressions, and many poets respected his insight. This poem, too, shows his polished style, portraying the beauty of nature in graceful words."
   ],
   "80": [
-    "The poem was composed on the theme \"a heart in love\" for the Kyūan Hyakushu held by Retired Emperor Sutoku. It portrays a woman who wants to believe her lover's words, \"I will love you forever,\" yet cannot shake off her anxiety. This morning, after their night together, she sees her own troubled heart in her tangled black hair — a striking image. Mixing the joy of love with fear for the future, it is loved as a delicate love poem with a lingering echo.",
+    "The poem was composed on the theme \"a heart in love\" for the Kyūan Hyakushu held by Retired Emperor Sutoku. It portrays a woman who wants to believe her lover's words, \"I will love you forever,\" yet cannot shake off her anxiety. This morning, after their night together, she sees her own troubled heart in her tangled black hair, a striking image. Mixing the joy of love with fear for the future, it is loved as a delicate love poem with a lingering echo.",
     "The poet, Horikawa, attendant to Empress Taiken, was one of the leading women poets of the late Heian period. She served Taikenmon-in (Fujiwara no Shōshi) and is known as a poet active in her circle. Many of her poems were included in imperial anthologies, and she showed a special gift for love poetry."
   ],
   "81": [
@@ -913,7 +913,7 @@
   ],
   "83": [
     "Toshinari composed this poem in a troubled age, as the end of the Heian period drew near. As many of his generation became monks one after another, he too went into the mountains to escape the pains of the world; but hearing the sorrowful cry of a stag there, he realized that life is full of troubles wherever one flees. The deer's cry echoing in the silent mountains merges with the loneliness and inner struggle deep in his heart, leaving a profound sadness.",
-    "The poet, Fujiwara no Toshinari, father of Sadaie, was a great poet who set out new ideals of beauty for waka, such as <em>yūgen</em> and <em>en</em>. Rather than simply turning away from reality and rushing into the priesthood, he listened even to a deer's cry deep in the mountains to grasp deep human sorrow — a man of truly delicate and sincere sensibility. Not content merely to lament, he sought to turn even suffering into artistic beauty, and that devotion and depth of spirit can be felt in this poem."
+    "The poet, Fujiwara no Toshinari, father of Sadaie, was a great poet who set out new ideals of beauty for waka, such as <em>yūgen</em> and <em>en</em>. Rather than simply turning away from reality and rushing into the priesthood, he listened even to a deer's cry deep in the mountains to grasp deep human sorrow, a man of truly delicate and sincere sensibility. Not content merely to lament, he sought to turn even suffering into artistic beauty, and that devotion and depth of spirit can be felt in this poem."
   ],
   "84": [
     "The poem is said to have been sent to Fujiwara no Kinnori at a time when he was out of favor. It expresses a truth of life: \"If I live long, the pain of today will someday be remembered with fondness.\" Just as the hard times of the past are now only memories, today's troubles will one day become gentle memories. The poem carries warm comfort and hope, speaking quietly of the subtleties of life.",
@@ -929,22 +929,22 @@
   ],
   "87": [
     "The poem depicts a quiet mountain scene at dusk in autumn. After a passing shower, mist rises from around the still-wet leaves of the cedars and cypresses. By turning not to the brilliance of autumn leaves but to a pale landscape woven of water and mist, it beautifully expresses the hushed mood of autumn.",
-    "The poet, Priest Jakuren, was adopted by Fujiwara no Toshinari but became a monk, and afterwards traveled to many places, devoting himself to the way of poetry. He was known for a style that valued stillness and lingering feeling over showiness, and this poem reflects his character well — a delicate, gentle poet who looked at the beauty hidden in nature."
+    "The poet, Priest Jakuren, was adopted by Fujiwara no Toshinari but became a monk, and afterwards traveled to many places, devoting himself to the way of poetry. He was known for a style that valued stillness and lingering feeling over showiness, and this poem reflects his character well, a delicate, gentle poet who looked at the beauty hidden in nature."
   ],
   "88": [
     "The poem was composed on the theme \"love met at a traveler's inn.\" She cannot forget someone with whom she spent just one night on a journey, and loves him deeply. By linking the short joints of the reeds of Naniwa to <em>hitoyo</em>, \"one night,\" and joining <em>miotsukushi</em>, the channel markers of Naniwa, to <em>mi o tsukushi</em>, \"giving all of oneself,\" the poem skillfully portrays the poignancy of a brief encounter unexpectedly turning into a great love.",
     "The poet, the Attendant to Empress Kōka, was a lady-in-waiting poet who served Kōkamon-in. Little is known of her life, but she excelled at composing delicate love poems close to women's feelings. This poem, too, shows a deep understanding of the very human feeling of giving one's whole heart to a love that may never be returned."
   ],
   "89": [
-    "The poem was composed on the theme \"hidden love.\" <em>Tama no o</em> — originally the cord on which jewels are strung — here means \"life.\" The poem expresses the pain of keeping love locked in the heart, unable to tell anyone. The longer she lives, the weaker her strength to hide her love becomes, so she would rather her life ended — an intensity of feeling that cannot be held back.",
+    "The poem was composed on the theme \"hidden love.\" <em>Tama no o</em>, originally the cord on which jewels are strung, here means \"life.\" The poem expresses the pain of keeping love locked in the heart, unable to tell anyone. The longer she lives, the weaker her strength to hide her love becomes, so she would rather her life ended, an intensity of feeling that cannot be held back.",
     "The poet, Princess Shikishi, was born a daughter of Retired Emperor Go-Shirakawa and as a young woman became the Kamo Priestess, serving the gods. So her freedom to love was limited, and she also met many hardships, yet she left many delicate, graceful poems. This poem, too, reflects her deep feelings, quietly holding on to thoughts she could never show."
   ],
   "90": [
-    "The poem expresses a love whose pain has reached its limit. She wants to show the one she loves her sleeves, soaked again and again by her tears, to show how deep her sorrow is. The sleeves of the fishermen of Ojima are soaked with seawater yet do not change color, but hers have changed color from so many tears — in this contrast lies the ache of growing love. In those days, it was said that when grief became extreme, people wept \"tears of blood.\" Her sleeves changed color because they were stained with those tears of blood.",
+    "The poem expresses a love whose pain has reached its limit. She wants to show the one she loves her sleeves, soaked again and again by her tears, to show how deep her sorrow is. The sleeves of the fishermen of Ojima are soaked with seawater yet do not change color, but hers have changed color from so many tears, in this contrast lies the ache of growing love. In those days, it was said that when grief became extreme, people wept \"tears of blood.\" Her sleeves changed color because they were stained with those tears of blood.",
     "The poet, the Attendant to Empress Inpu, was a lady-in-waiting poet who served Inpumon-in, a daughter of Emperor Go-Shirakawa. She composed so many poems that she was also called \"Thousand-Poem Taifu.\" Rather than pouring out her feelings directly, she excelled at conveying deep thoughts through skillful expression, and this poem reveals her delicate yet passionate character."
   ],
   "91": [
-    "Kujō Yoshitsune had lost his wife, and this poem seems to express the loneliness of sleeping alone on an autumn night as he thought of her. On a cold, frosty night, listening to the crickets, he lies down with only his own robe spread beneath him. <em>Koromo katashiki</em> means spreading just one sleeve of one's own robe to sleep on — that is, sleeping alone. In the quiet scene lies the loneliness of having no one beside him.",
+    "Kujō Yoshitsune had lost his wife, and this poem seems to express the loneliness of sleeping alone on an autumn night as he thought of her. On a cold, frosty night, listening to the crickets, he lies down with only his own robe spread beneath him. <em>Koromo katashiki</em> means spreading just one sleeve of one's own robe to sleep on, that is, sleeping alone. In the quiet scene lies the loneliness of having no one beside him.",
     "The poet, the Gokyōgoku Regent and former Chancellor of the Realm (Kujō Yoshitsune), was a noble who rose to Regent and Chancellor of the Realm, and also a fine poet. Though he held a glittering position, in waka he skillfully expressed delicate feelings. This poem, too, frankly conveys his loneliness after losing her."
   ],
   "92": [
@@ -960,23 +960,23 @@
     "The poet, Councillor Masatsune, was known as a master of <em>kemari</em> (court football), and was also a fine poet who studied under Fujiwara no Toshinari and was chosen as one of the compilers of the Shin Kokin Wakashū. Though he had brilliant talents, he looked at the delicate beauty in nature and in people's lives. This poem shows his refined sensibility, listening to a quiet sound and savoring the mood of autumn."
   ],
   "95": [
-    "The poem expresses compassion for people living in a world full of suffering. In an uneasy age of continuing disasters and conflict, he wishes to wrap people in the sleeves of his black monk's robe. Though he humbles himself — \"presumptuous as it may be\" — the poem carries a strong wish to stand by those who suffer, and a deep compassion can be felt.",
+    "The poem expresses compassion for people living in a world full of suffering. In an uneasy age of continuing disasters and conflict, he wishes to wrap people in the sleeves of his black monk's robe. Though he humbles himself, \"presumptuous as it may be\", the poem carries a strong wish to stand by those who suffer, and a deep compassion can be felt.",
     "The poet, Former Senior High Priest Jien, became a monk as a child and served four times as Head Priest of the Tendai school at Enryaku-ji on Mount Hiei. He is also known as a scholar who wrote the Gukanshō. He looked calmly at a time of turmoil and never stopped praying for people's peace, and this poem shows his warm heart, pained by the world's suffering."
   ],
   "96": [
-    "Watching a spring garden where the storm wind scatters cherry blossoms like snow, the poet turns his thoughts to his own old age. <em>Furiyuku</em> means both \"falling\" (of the blossoms) and \"growing old\" (of himself) — a kakekotoba. Falling blossoms bloom again every year, but human life does not. Overlaying the beauty of the splendid scene with the loneliness of being the only one growing older, he looks deeply at the transience of life.",
-    "The poet, the Lay Novice and former Chancellor of the Realm (Saionji Kintsune), was a senior noble who built close ties with the Kamakura shogunate and rose to Chancellor of the Realm. He achieved great success in politics and lived in splendor, building the magnificent Saionji. Yet this poem shows his gaze toward old age, which neither power nor wealth can escape — a man who, beyond his glory, looked calmly at the truth of life."
+    "Watching a spring garden where the storm wind scatters cherry blossoms like snow, the poet turns his thoughts to his own old age. <em>Furiyuku</em> means both \"falling\" (of the blossoms) and \"growing old\" (of himself), a kakekotoba. Falling blossoms bloom again every year, but human life does not. Overlaying the beauty of the splendid scene with the loneliness of being the only one growing older, he looks deeply at the transience of life.",
+    "The poet, the Lay Novice and former Chancellor of the Realm (Saionji Kintsune), was a senior noble who built close ties with the Kamakura shogunate and rose to Chancellor of the Realm. He achieved great success in politics and lived in splendor, building the magnificent Saionji. Yet this poem shows his gaze toward old age, which neither power nor wealth can escape, a man who, beyond his glory, looked calmly at the truth of life."
   ],
   "97": [
     "The poem overlays the burning longing of a woman waiting for her lover on the scenery of Matsuho Bay. On the quiet shore in the evening calm, she burns with love, body and soul, like the seaweed burned to make salt. Based on an old poem from the Man'yōshū, it shifts the viewpoint to the yearning of the one who waits, expressing a more delicate love.",
     "The poet, Acting Middle Counselor Sadaie (Fujiwara no Sadaie, also known as Teika), was a leading poet of the Kamakura period, known as a compiler of the Shin Kokin Wakashū. Deeply versed in the classics, he put great effort into copying and annotating many classic works. This poem, too, shows his intellectual craft, building on an old poem while adding a new viewpoint, and his delicate sensibility that quietly deepens the feeling of love."
   ],
   "98": [
-    "From oak leaves rustling in the wind and an evening riverside scene, the poem delicately captures the turning of the seasons. <em>Nara</em> means both the <em>nara</em> (oak) tree and the Nara Stream (<em>Nara no Ogawa</em>), which flows through the grounds of Kamigamo Shrine — a kakekotoba. The Minazuki purification was a rite held on the last day of the sixth month of the old calendar, the last day of summer, to cleanse away the impurities of the past half year. The scene already feels like autumn, but the rite reminds him that it is still summer. By noticing the gap between what the senses feel and the calendar season, the poem quietly expresses the depth of time's passing.",
+    "From oak leaves rustling in the wind and an evening riverside scene, the poem delicately captures the turning of the seasons. <em>Nara</em> means both the <em>nara</em> (oak) tree and the Nara Stream (<em>Nara no Ogawa</em>), which flows through the grounds of Kamigamo Shrine, a kakekotoba. The Minazuki purification was a rite held on the last day of the sixth month of the old calendar, the last day of summer, to cleanse away the impurities of the past half year. The scene already feels like autumn, but the rite reminds him that it is still summer. By noticing the gap between what the senses feel and the calendar season, the poem quietly expresses the depth of time's passing.",
     "The poet, Junior Second Rank Ietaka (Fujiwara no Ietaka), was, along with Sadaie, one of the leading poets of the Shin Kokin Wakashū era, and was valued by Retired Emperor Go-Toba. Even amid political turmoil he kept to the way of poetry, pursuing delicate, dignified expression. This poem, too, shows his calm, refined sensibility, never missing the slightest change in nature and finding deep meaning in it."
   ],
   "99": [
-    "The poem frankly expresses wavering feelings toward people. Sometimes he holds them dear, sometimes he resents them, and his complicated feelings settle on neither. Frustrated that he cannot make the world go as he wishes, he puts into words the unsteadiness of a mind sunk in brooding — a deeply introspective poem.",
+    "The poem frankly expresses wavering feelings toward people. Sometimes he holds them dear, sometimes he resents them, and his complicated feelings settle on neither. Frustrated that he cannot make the world go as he wishes, he puts into words the unsteadiness of a mind sunk in brooding, a deeply introspective poem.",
     "Retired Emperor Go-Toba was an emperor of many talents, in waka, martial arts and more, combining a strong will with deep sensitivity. He also cared deeply about politics, and his efforts to realize his ideals made him part of a major turning point in history (the Jōkyū War). In this poem we feel both his sensitivity and his passion, wavering amid a reality that would not go as he wished."
   ],
   "100": [
@@ -2086,7 +2086,7 @@ const TOWER_TOP = 155;             // 最上段ブロック top Y
       poetImg.src = 'img/z' + String(poem.num).padStart(2, '0') + '.webp';
       poetImg.alt = poem.poet;
     }
-    instrEl.innerHTML  = 'Knock the odd phrase block to the left or right! <br class="br-pc">It will be swapped for the correct phrase — complete the poem to reveal its meaning and commentary.';
+    instrEl.innerHTML  = 'Knock the odd phrase block to the left or right! <br class="br-pc">It will be swapped for the correct phrase, complete the poem to reveal its meaning and commentary.';
 
     renderCat();
     for (let i = 0; i < N; i++) {
@@ -2322,7 +2322,7 @@ const TOWER_TOP = 155;             // 最上段ブロック top Y
   async function playFail(idx) {
     catGroup.querySelector('image').setAttribute('href', 'img/daruma-head-shock.webp');
     if (nekoImg) nekoImg.src = 'img/neko_sad.webp';
-    instrEl.textContent = 'Oops, wrong one — the tower is going to tumble!';
+    instrEl.textContent = 'Oops, wrong one, the tower is going to tumble!';
     // 誤タップしたブロックを横にブルッと揺らす
     const g = blockGroups[idx];
     await an(g,

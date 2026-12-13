@@ -26,7 +26,7 @@
         "price": "0",
         "priceCurrency": "JPY"
       },
-      "description": "A free Hyakunin Isshu karuta game with audio reading. Features a timer, adjustable card count, and fault penalties — suitable for beginners through competitive karuta practice.",
+      "description": "A free Hyakunin Isshu karuta game with audio reading. Features a timer, adjustable card count, and fault penalties, suitable for beginners through competitive karuta practice.",
       "author": {
         "@type": "Person",
         "name": "石槫大輔"
@@ -41,7 +41,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hyakunin Isshu Karuta Game | Free solo practice with audio reading">
-  <meta property="og:description" content="A free Hyakunin Isshu karuta game with audio reading. Listen to the poem and grab the right card as fast as you can. Includes a timer, adjustable card count, and fault penalties — great for solo practice from beginner to competitive level.">
+  <meta property="og:description" content="A free Hyakunin Isshu karuta game with audio reading. Listen to the poem and grab the right card as fast as you can. Includes a timer, adjustable card count, and fault penalties, great for solo practice from beginner to competitive level.">
   <meta property="og:image" content="https://hyakuninisshu.com/img/thumb_karuta2.webp">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta_en.html">
   <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
@@ -152,7 +152,7 @@
 
     /* On phones, hide the bottom link bar (.sp-appbar) only during the game.
        #game_header goes display:none when the game starts; #karuta_container goes display:none
-       when it ends — so the window between those two states is "in game". */
+       when it ends, so the window between those two states is "in game". */
     @media screen and (max-width: 1000px) {
       body:has(#game_header[style*="none"]):has(#karuta_container:not([style*="none"])) .sp-appbar { display: none !important; }
       body:has(#game_header[style*="none"]):has(#karuta_container:not([style*="none"])).has-sp-appbar { padding-bottom: 0; }
@@ -256,11 +256,11 @@
           <li>When you sign in, we receive your Google account's display name, email address, and profile photo URL. This information is stored by Firebase (Google) Authentication to verify your sign-in, but it is not shown on the leaderboard or saved in the ranking data (the leaderboard shows the nickname you set). It will not be shared with third parties except as required by law. See our <a href="policy_en.html">Privacy Policy</a> for details.</li>
           <li>Once you sign in, a "Delete my data" button appears next to "Log Out." It deletes all your ranking data and your sign-in information (your Google account email address, display name, etc.). This cannot be undone.</li>
           <li>You can enjoy the game without signing in, but your score will not be recorded in the ranking.</li>
-          <li>A title badge is displayed next to your name based on your cumulative score. Click "🎖 Title List" below for details.</li>
+          <li>A title badge is displayed next to your name based on your cumulative score. Click "Title List" below for details.</li>
         </ul>
         <!-- Title list accordion -->
         <details class="title-accordion" open>
-          <summary>🎖 Title List</summary>
+          <summary>Title List</summary>
           <table class="title-table">
             <thead>
               <tr>

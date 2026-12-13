@@ -230,7 +230,7 @@ function createSelectionScreen() {
     contentEl.innerHTML = `
         <ul id="karuta_ul" style="margin-bottom:1em">
             <li>Read the upper verse shown and choose the matching lower verse from three options.</li>
-            <li>You can filter by color group — each color covers 20 poems from the Five-Color Hyakunin Isshu set.</li>
+            <li>You can filter by color group, each color covers 20 poems from the Five-Color Hyakunin Isshu set.</li>
             <li>In <strong>Kimariji mode</strong>, the cards display hiragana and the <em>kimariji</em> (deciding syllables) are highlighted in red.</li>
             <li>Cards you get wrong on the first try are recorded as "weak cards" (cards that came up 3 or more times that you got right on the first try less than half the time in the last 5). You can see them on the screen after the game, and choosing "Your weak cards" in step 1 lets you practice just those cards. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.) and is shared with Hyakunin Isshu Online Battle, the Competitive Karuta Game (with Penalty Cards), Hyakunin Isshu Karuta Game, Kimariji Yumiya and Kimariji Fireworks.</li>
         </ul>
@@ -307,7 +307,7 @@ function createSelectionScreen() {
         <div id="karuta-auth-area"></div>
         <div id="karuta-leaderboard"></div>
         <details class="title-accordion" open>
-                <summary>🎖 Title List</summary>
+                <summary>Title List</summary>
                 <table class="title-table">
                     <thead><tr><th>Cumulative Score</th><th>Title</th><th>Description</th></tr></thead>
                     <tbody>
@@ -513,7 +513,7 @@ function handleAnswer(button, selectedChoice, currentSong, selectedColor, event)
         isFirstAttempt = false;
         button.classList.add('incorrect-image');
         button.disabled = true;
-        messageContainer.innerHTML = `<span class="incorrect-message">Not quite — try again!</span>`;
+        messageContainer.innerHTML = `<span class="incorrect-message">Not quite, try again!</span>`;
     }
 }
 
@@ -602,12 +602,12 @@ function showResults() {
 
     const scoreRatio = score / currentSongs.length;
     let comment = "Give it another go!";
-    if (scoreRatio === 1) { comment = "Perfect score — congratulations!"; showConfettiBlast(); }
+    if (scoreRatio === 1) { comment = "Perfect score, congratulations!"; showConfettiBlast(); }
     else if (scoreRatio >= 0.8) { comment = "So close! Just one more push to a perfect score!"; }
 
     const missedSection = missedSongs.length > 0 ? `
         <div id="missed_cards_section" style="margin-top:24px; text-align:left;">
-            <p class="missed-cards-heading">❌ Cards you missed</p>
+            <p class="missed-cards-heading">Cards you missed</p>
             <div id="missed_cards_list"></div>
             <p class="missed-card-hint">Tap a card to flip it and see the full poem</p>
         </div>` : '';

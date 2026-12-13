@@ -357,21 +357,21 @@
   <main class="main_about-main">
     <div class="ranking-wrap">
       <div class="ranking-title">
-        <h1>🏆 勝利数ランキング</h1>
+        <h1>勝利数ランキング</h1>
         <div class="date-label" id="date_label">読み込み中...</div>
       </div>
 
       <!-- タブ -->
       <div class="tab-row">
-        <button class="tab-btn active" data-tab="online">🌐 オンライン対戦</button>
-        <button class="tab-btn" data-tab="cpu">👾 ロボット対戦</button>
+        <button class="tab-btn active" data-tab="online">オンライン対戦</button>
+        <button class="tab-btn" data-tab="cpu">ロボット対戦</button>
       </div>
       <div class="tab-desc" id="tab_desc">人間同士のリアルタイム対戦での勝利数</div>
 
       <!-- 期間トグル -->
       <div class="period-toggle">
-        <button class="period-btn active" data-period="today">📅 本日</button>
-        <button class="period-btn" data-period="cumulative">📊 累計</button>
+        <button class="period-btn active" data-period="today">本日</button>
+        <button class="period-btn" data-period="cumulative">累計</button>
       </div>
 
       <!-- 未ログイン -->
@@ -401,13 +401,12 @@
       <p class="ranking-privacy-note" style="font-size:0.78rem;line-height:1.6;color:#555;background:#faf6ea;border-left:3px solid #D4AF37;border-radius:4px;padding:6px 10px;margin:12px 0 10px;text-align:left;">個人情報保護のため、ランキングにはGoogleのお名前・写真を表示せず、ご自身で付けたニックネームを表示しています。ログイン後の「名前変更」からニックネームを設定できます（これまでの成績はそのまま引き継がれます）。</p>
       <div class="refresh-row">
         <h2>順位</h2>
-        <button id="refresh_btn">🔄 更新</button>
+        <button id="refresh_btn">更新</button>
       </div>
 
       <div id="loading_state">読み込み中...</div>
       <div id="ranking_list" style="display:none;"></div>
       <div id="empty_state" style="display:none;">
-        <div class="empty-icon">📜</div>
         <p id="empty_msg">本日はまだランキングデータがありません。<br>対戦に勝利してランキングに載ろう！</p>
       </div>
 
@@ -415,7 +414,7 @@
 
       <!-- 称号一覧アコーディオン -->
       <details class="title-accordion">
-        <summary>🎖 称号一覧（累計勝利数で獲得）</summary>
+        <summary>称号一覧（累計勝利数で獲得）</summary>
         <table class="title-table">
               <thead>
                 <tr>
@@ -674,7 +673,7 @@
         currentPeriod = this.dataset.period;
         document.getElementById('tab_desc').innerText = TAB_META[currentTab][currentPeriod].desc;
         const h1 = document.querySelector('.ranking-title h1');
-        if (h1) h1.textContent = currentPeriod === 'cumulative' ? '🏆 累計勝利数ランキング' : '🏆 本日の勝利数ランキング';
+        if (h1) h1.textContent = currentPeriod === 'cumulative' ? '累計勝利数ランキング' : '本日の勝利数ランキング';
         loadRanking();
       });
     });

@@ -7,7 +7,7 @@
         "markname": "Mt. Ogura",
         "kajin": "Teishin-kō (Mt. Ogura)",
         "type": "type1",
-        "name": "<a href='../img/ogurayama_large.webp' data-lightbox='map' data-title='Ukyo Ward, Kyoto: Mt. Ogura'><img src='../img/ogurayama.webp' alt='Mt. Ogura' width='300'></a><h2 class='utamakura-name'>Utamakura: Mt. Ogura</h2><p>Mt. Ogura, a 296m peak in Kyoto's Ukyo Ward, is one of the city's most celebrated spots for autumn foliage — and is also known as the place where the Hyakunin Isshu was compiled.</p><hr><a href='/26_en.html'>Link to Poem 26: Teishin-kō</a>"
+        "name": "<a href='../img/ogurayama_large.webp' data-lightbox='map' data-title='Ukyo Ward, Kyoto: Mt. Ogura'><img src='../img/ogurayama.webp' alt='Mt. Ogura' width='300'></a><h2 class='utamakura-name'>Utamakura: Mt. Ogura</h2><p>Mt. Ogura, a 296m peak in Kyoto's Ukyo Ward, is one of the city's most celebrated spots for autumn foliage, and is also known as the place where the Hyakunin Isshu was compiled.</p><hr><a href='/26_en.html'>Link to Poem 26: Teishin-kō</a>"
       },
       "geometry": { "type": "Point", "coordinates": [135.65913, 35.02348] }
     },
@@ -77,7 +77,7 @@
         "markname": "Mt. Tsukuba",
         "kajin": "Retired Emperor Yōzei (Mt. Tsukuba)",
         "type": "type1",
-        "name": "<a href='../img/tsukubayama.webp' data-lightbox='map' data-title='Tsukuba, Ibaraki: Mt. Tsukuba'><img src='../img/tsukubayama_small.webp' width='300' alt='Mt. Tsukuba'></a><br><small>Photo courtesy of Tsukuba City</small><h2 class='utamakura-name'>Utamakura: Mt. Tsukuba</h2><p>An 877m peak at the northern edge of Tsukuba, Ibaraki Prefecture. Its eastern peak is called Nyotai-san (\"female body\") and its western peak Nantai-san (\"male body\"), and the mountain is often understood as a symbol of male and female union — making it a frequently cited utamakura in poems about love.</p><hr><a href='/13_en.html'>Link to Poem 13: Retired Emperor Yōzei</a>"
+        "name": "<a href='../img/tsukubayama.webp' data-lightbox='map' data-title='Tsukuba, Ibaraki: Mt. Tsukuba'><img src='../img/tsukubayama_small.webp' width='300' alt='Mt. Tsukuba'></a><br><small>Photo courtesy of Tsukuba City</small><h2 class='utamakura-name'>Utamakura: Mt. Tsukuba</h2><p>An 877m peak at the northern edge of Tsukuba, Ibaraki Prefecture. Its eastern peak is called Nyotai-san (\"female body\") and its western peak Nantai-san (\"male body\"), and the mountain is often understood as a symbol of male and female union, making it a frequently cited utamakura in poems about love.</p><hr><a href='/13_en.html'>Link to Poem 13: Retired Emperor Yōzei</a>"
       },
       "geometry": { "type": "Point", "coordinates": [140.10749, 36.22537] }
     },
@@ -347,7 +347,7 @@
         "markname": "Tatsuta River",
         "kajin": "Ariwara no Narihira Ason (Tatsuta River)",
         "type": "type1",
-        "name": "<a href='../img/tatsutagawa_large.webp' data-lightbox='map' data-title='Tatsuta River'><img src='../img/tatsutagawa.webp' width='300' alt='Tatsuta River'></a><h2 class='utamakura-name'>Utamakura: Tatsuta River</h2><p>Ikoma District, Nara Prefecture — Ikaruga and Sango. Frequently featured in Heian-period poems about autumn foliage.</p><hr><a href='/17_en.html'>Link to Poem 17: Ariwara no Narihira Ason</a><hr><a href='/69_en.html'>Link to Poem 69: Priest Nōin</a>"
+        "name": "<a href='../img/tatsutagawa_large.webp' data-lightbox='map' data-title='Tatsuta River'><img src='../img/tatsutagawa.webp' width='300' alt='Tatsuta River'></a><h2 class='utamakura-name'>Utamakura: Tatsuta River</h2><p>Ikoma District, Nara Prefecture | Ikaruga and Sango. Frequently featured in Heian-period poems about autumn foliage.</p><hr><a href='/17_en.html'>Link to Poem 17: Ariwara no Narihira Ason</a><hr><a href='/69_en.html'>Link to Poem 69: Priest Nōin</a>"
       },
       "geometry": { "type": "Point", "coordinates": [135.71797796638276, 34.60569500944204] }
     },
@@ -387,7 +387,7 @@
         "markname": "Amanohashidate",
         "kajin": "Koshikibu no Naishi (Amanohashidate)",
         "type": "type1",
-        "name": "<a href='../img/amanohashidate_large.webp' data-lightbox='map' data-title='Mt. Fuji'><img src='../img/amanohashidate.webp' width='300' alt='Amanohashidate'></a><h2 class='utamakura-name'>Utamakura: Amanohashidate</h2><p>Amanohashidate, in Miyazu Bay on the Sea of Japan coast in northern Kyoto Prefecture, is counted among Japan's Three Scenic Views. The 3.6km sandbar is lined with beautiful pines, with white sandy beaches along its eastern side — a picture-perfect scene of white sand and green pines.<hr><a href='/60_en.html'>Link to Poem 60: Koshikibu no Naishi</a>"
+        "name": "<a href='../img/amanohashidate_large.webp' data-lightbox='map' data-title='Mt. Fuji'><img src='../img/amanohashidate.webp' width='300' alt='Amanohashidate'></a><h2 class='utamakura-name'>Utamakura: Amanohashidate</h2><p>Amanohashidate, in Miyazu Bay on the Sea of Japan coast in northern Kyoto Prefecture, is counted among Japan's Three Scenic Views. The 3.6km sandbar is lined with beautiful pines, with white sandy beaches along its eastern side, a picture-perfect scene of white sand and green pines.<hr><a href='/60_en.html'>Link to Poem 60: Koshikibu no Naishi</a>"
       },
       "geometry": { "type": "Point", "coordinates": [135.19182, 35.5698] }
     },
@@ -507,7 +507,7 @@
         "markname": "Dazaifu Tenmangū",
         "kajin": "Kanke (Dazaifu Tenmangū)",
         "type": "type2",
-        "name": "<img src='../img/dazaihutenmangu.webp' width='300' alt='Dazaifu Tenmangū'><br><small></small><h2 class='utamakura-name'>Dazaifu Tenmangū</h2><p>A shrine in Dazaifu, Fukuoka Prefecture — one of the Tenmangū shrines dedicated to Sugawara no Michizane. Through Fujiwara no Tokihira's scheming, Michizane was exiled to Dazaifu, where he died in bitter regret.</p><hr><a href='/24_en.html'>Link to Poem 24: Kanke</a>"
+        "name": "<img src='../img/dazaihutenmangu.webp' width='300' alt='Dazaifu Tenmangū'><br><small></small><h2 class='utamakura-name'>Dazaifu Tenmangū</h2><p>A shrine in Dazaifu, Fukuoka Prefecture | one of the Tenmangū shrines dedicated to Sugawara no Michizane. Through Fujiwara no Tokihira's scheming, Michizane was exiled to Dazaifu, where he died in bitter regret.</p><hr><a href='/24_en.html'>Link to Poem 24: Kanke</a>"
       },
       "geometry": { "type": "Point", "coordinates": [130.53479707413106, 33.521575394659074] }
     },
@@ -597,7 +597,7 @@
         "markname": "Tomb of Ono no Takamura and Murasaki Shikibu",
         "kajin": "Murasaki Shikibu, Ono no Takamura",
         "type": "type2",
-        "name": "<a href='../img/tomb_ononotakamura-murasakishikibu_large.webp' data-lightbox='map' data-title='Murasaki Shikibu, Ono no Takamura'><img src='../img/tomb_ononotakamura-murasakishikibu_small.webp' width='300' alt='Murasaki Shikibu, Ono no Takamura'></a><br><small>Photographed August 8, 2026</small><h2 class='utamakura-name'>Murasaki Shikibu, Ono no Takamura</h2><p>The graves of Murasaki Shikibu and Ono no Takamura, the poet of Poem 11 of the Ogura Hyakunin Isshu, stand side by side. In the late Heian period, Murasaki Shikibu, author of The Tale of Genji, a work depicting worldly passions, was feared by many to have fallen into hell after her death. According to tradition, her grave was moved next to Takamura's grave — who was believed to serve in the court of Enma, King of Hell — in hopes that his power might help save her, and the two graves still stand quietly side by side today.</p><hr><a href='/11_en.html'>Link to Poem 11: Ono no Takamura</a><hr><a href='/57_en.html'>Link to Poem 57: Murasaki Shikibu</a>"
+        "name": "<a href='../img/tomb_ononotakamura-murasakishikibu_large.webp' data-lightbox='map' data-title='Murasaki Shikibu, Ono no Takamura'><img src='../img/tomb_ononotakamura-murasakishikibu_small.webp' width='300' alt='Murasaki Shikibu, Ono no Takamura'></a><br><small>Photographed August 8, 2026</small><h2 class='utamakura-name'>Murasaki Shikibu, Ono no Takamura</h2><p>The graves of Murasaki Shikibu and Ono no Takamura, the poet of Poem 11 of the Ogura Hyakunin Isshu, stand side by side. In the late Heian period, Murasaki Shikibu, author of The Tale of Genji, a work depicting worldly passions, was feared by many to have fallen into hell after her death. According to tradition, her grave was moved next to Takamura's grave (who was believed to serve in the court of Enma, King of Hell) in hopes that his power might help save her, and the two graves still stand quietly side by side today.</p><hr><a href='/11_en.html'>Link to Poem 11: Ono no Takamura</a><hr><a href='/57_en.html'>Link to Poem 57: Murasaki Shikibu</a>"
       },
       "geometry": { "type": "Point", "coordinates": [135.75145533891094, 35.03986304256366] }
     },
@@ -687,7 +687,7 @@
         "markname": "Hosshō-ji",
         "kajin": "Lay Novice of Hosshō-ji Temple, former Kampaku and Chancellor (Hosshō-ji)",
         "type": "type2",
-        "name": "<a href='../img/hosshoji_large.webp' data-lightbox='map' data-title='Higashiyama Ward, Kyoto: Hosshō-ji'><img src='../img/hosshoji.webp' width='300' alt='Hosshō-ji'></a><br><small><a href='https://commons.wikimedia.org/wiki/File:Hosshoji-temple.jpg' target='_blank' rel='noopener'>Undōkai Protein Power, CC BY-SA 4.0, via Wikimedia Commons</a></small><h2 class='utamakura-name'>Hosshō-ji</h2><p>A temple of the Jōdo-shū Seizan Zenrin-ji school in Higashiyama Ward, Kyoto. Traditionally said to have been founded by Teishin-kō (Fujiwara no Tadahira). Fujiwara no Tadamichi — the \"Lay Novice of Hosshō-ji Temple, former Kampaku and Chancellor\" — took up residence within the temple after taking holy orders, and became known as the Hosshō-ji Novice.</p><hr><a href='/26_en.html'>Link to Poem 26: Teishin-kō</a><br><hr><a href='/76_en.html'>Link to Poem 76: Lay Novice of Hosshō-ji Temple, former Kampaku and Chancellor</a>"
+        "name": "<a href='../img/hosshoji_large.webp' data-lightbox='map' data-title='Higashiyama Ward, Kyoto: Hosshō-ji'><img src='../img/hosshoji.webp' width='300' alt='Hosshō-ji'></a><br><small><a href='https://commons.wikimedia.org/wiki/File:Hosshoji-temple.jpg' target='_blank' rel='noopener'>Undōkai Protein Power, CC BY-SA 4.0, via Wikimedia Commons</a></small><h2 class='utamakura-name'>Hosshō-ji</h2><p>A temple of the Jōdo-shū Seizan Zenrin-ji school in Higashiyama Ward, Kyoto. Traditionally said to have been founded by Teishin-kō (Fujiwara no Tadahira). Fujiwara no Tadamichi (the \"Lay Novice of Hosshō-ji Temple, former Kampaku and Chancellor\") took up residence within the temple after taking holy orders, and became known as the Hosshō-ji Novice.</p><hr><a href='/26_en.html'>Link to Poem 26: Teishin-kō</a><br><hr><a href='/76_en.html'>Link to Poem 76: Lay Novice of Hosshō-ji Temple, former Kampaku and Chancellor</a>"
       },
       "geometry": { "type": "Point", "coordinates": [135.773200, 35.028299] }
     },
@@ -867,7 +867,7 @@
         "_comment": "744: during Emperor Shōmu's \"five wandering years,\" the court moved on to Naniwa Palace (the Early Naniwa Palace dates from 653)",
         "markname": "Naniwa Palace Site",
         "kajin": "",
-        "name": "<br><small></small><h2 class='utamakura-name'>Naniwa Palace Site</h2><p>The Naniwa Palace Site, in Chūō Ward, Osaka City, is the remains of an ancient palace complex. Two overlapping palace sites have been found here — the Early Naniwa Palace of the Asuka period and the Later Naniwa Palace of the Nara period — and the platform of the Daigokuden (Great Audience Hall) has been restored and preserved.</p>",
+        "name": "<br><small></small><h2 class='utamakura-name'>Naniwa Palace Site</h2><p>The Naniwa Palace Site, in Chūō Ward, Osaka City, is the remains of an ancient palace complex. Two overlapping palace sites have been found here | the Early Naniwa Palace of the Asuka period and the Later Naniwa Palace of the Nara period, and the platform of the Daigokuden (Great Audience Hall) has been restored and preserved.</p>",
         "color": "#42AED3",
         "fillColor": "#FFFFFF",
         "fillOpacity": 0.5,
@@ -915,7 +915,7 @@
         "_comment": "794: Emperor Kanmu relocated the court from Nagaoka-kyō to Heian-kyō (extent of the whole capital)",
         "markname": "Heian-kyō",
         "kajin": "",
-        "name": "<h2 class='utamakura-name'>Heian-kyō</h2><p>Kyoto City, Kyoto Prefecture. Heian-kyō, the capital to which Emperor Kanmu relocated the court in 794, was modeled on China's \"jōbōsei\" urban planning system, laid out in a precise grid — a hallmark of its orderly cityscape.</p>",
+        "name": "<h2 class='utamakura-name'>Heian-kyō</h2><p>Kyoto City, Kyoto Prefecture. Heian-kyō, the capital to which Emperor Kanmu relocated the court in 794, was modeled on China's \"jōbōsei\" urban planning system, laid out in a precise grid, a hallmark of its orderly cityscape.</p>",
         "color": "#42AED3",
         "fillColor": "#FFFFFF",
         "fillOpacity": 0.5,
@@ -939,7 +939,7 @@
         "_comment": "The imperial palace precinct of Heian-kyō (inside Heian-kyō; the Ōten-mon gate stood here)",
         "markname": "Daidairi (Greater Imperial Palace)",
         "kajin": "",
-        "name": "<img src='../img/outenmon.webp' width='300' alt='Daidairi'><h2 class='utamakura-name'>Daidairi (Greater Imperial Palace)</h2><p>The Ōten-mon gate once towered over the Daidairi, the imperial palace precinct of Heian-kyō. Pictured is the Ōten-mon gate at Heian Jingū shrine in Sakyo Ward, Kyoto — a five-eighths-scale reconstruction of the original Ōten-mon that conveys something of its former grandeur.</p>",
+        "name": "<img src='../img/outenmon.webp' width='300' alt='Daidairi'><h2 class='utamakura-name'>Daidairi (Greater Imperial Palace)</h2><p>The Ōten-mon gate once towered over the Daidairi, the imperial palace precinct of Heian-kyō. Pictured is the Ōten-mon gate at Heian Jingū shrine in Sakyo Ward, Kyoto, a five-eighths-scale reconstruction of the original Ōten-mon that conveys something of its former grandeur.</p>",
         "color": "#42AED3",
         "fillColor": "#FFFFFF",
         "fillOpacity": 0.5,

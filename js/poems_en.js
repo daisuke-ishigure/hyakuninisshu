@@ -8,8 +8,8 @@
 // ============================================================
 
 // Poet name (English) and theme by poem number.
-// name is sourced from js/kokoro-chart-data-en.js?20261104-03's "poet" field;
-// theme is sourced from js/zukan_en.js?20261104-01's POETS_RAW "theme" field.
+// name is sourced from js/kokoro-chart-data-en.js?20261213-01's "poet" field;
+// theme is sourced from js/zukan_en.js?20261213-01's POETS_RAW "theme" field.
 const POET_DATA_EN = {
   1: { name: "Emperor Tenji", theme: "autumn" },
   2: { name: "Empress Jitō", theme: "summer" },
@@ -291,7 +291,7 @@ $("#play-pause-btn-en").click(function () {
 const TECH_DEFS_EN = {
   kakekotoba: {
     title: "Kakekotoba",
-    def: "A kakekotoba is a technique that layers homophonous words — one drawn from the surrounding scenery, one from the poet's feelings — expanding the poem's world through the associations the wordplay evokes.",
+    def: "A kakekotoba is a technique that layers homophonous words (one drawn from the surrounding scenery, one from the poet's feelings) expanding the poem's world through the associations the wordplay evokes.",
   },
   engo: {
     title: "Engo",
@@ -303,7 +303,7 @@ const TECH_DEFS_EN = {
   },
   makurakotoba: {
     title: "Makurakotoba",
-    def: "A makurakotoba is a five-syllable word used to lead into a specific following word, placed just before the word it introduces — smoothing the rhythm of a poem or lending it a certain mood.",
+    def: "A makurakotoba is a five-syllable word used to lead into a specific following word, placed just before the word it introduces, smoothing the rhythm of a poem or lending it a certain mood.",
   },
   honkadori: {
     title: "Honkadori",

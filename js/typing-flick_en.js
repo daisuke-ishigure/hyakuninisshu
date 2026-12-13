@@ -392,7 +392,7 @@ function renderBoard() {
 
       <div id="card-display" style="border: 4px solid ${targetSong.cardColor}; padding: 10px; border-radius: 12px; display: inline-block; width: 90%; max-width: 350px; background: #fff; box-shadow: 0 10px 20px rgba(0,0,0,0.05); position:relative; z-index:1;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-          <p style="color:#888; font-size:0.8rem; margin:0;">${reviewMode ? 'Review — ' : ''}Question ${solvedCount + 1} / ${TOTAL_QUESTIONS}</p>
+          <p style="color:#888; font-size:0.8rem; margin:0;">${reviewMode ? 'Review, ' : ''}Question ${solvedCount + 1} / ${TOTAL_QUESTIONS}</p>
           <p style="color:${targetSong.cardColor}; font-size:0.75rem; margin:0; font-weight:bold;">${targetSong.displayLabel}</p>
         </div>
         <div style="font-size:1.4rem; font-family:'Kaisei HarunoUmi', serif; margin:6px 0 0; line-height:1.8; color: #333;">
@@ -577,7 +577,7 @@ function showResults() {
     <div style="border:1px solid #e0d8c8; border-radius:8px; padding:10px 14px; margin:8px 0; background:#fdf8f2;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 6px; font-family:'Noto Sans JP',sans-serif;">
         <p style="color:#888; font-size:0.78rem; margin:0;">
-          Question ${i + 1} — ${q.timeTaken.toFixed(2)}s${q.hintUsed ? ' / hint used' : ''}
+          Question ${i + 1}, ${q.timeTaken.toFixed(2)}s${q.hintUsed ? ' / hint used' : ''}
         </p>
         <span class="rec-wrap" data-id="${q.song.id}" style="white-space:nowrap;">${recordButtonsHtml(q.song.id)}</span>
       </div>

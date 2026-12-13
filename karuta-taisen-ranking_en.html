@@ -357,21 +357,21 @@
   <main class="main_about-main">
     <div class="ranking-wrap">
       <div class="ranking-title">
-        <h1>🏆 Wins Leaderboard</h1>
+        <h1>Wins Leaderboard</h1>
         <div class="date-label" id="date_label">Loading...</div>
       </div>
 
       <!-- Tabs -->
       <div class="tab-row">
-        <button class="tab-btn active" data-tab="online">🌐 Online Battle</button>
-        <button class="tab-btn" data-tab="cpu">👾 Robot Battle</button>
+        <button class="tab-btn active" data-tab="online">Online Battle</button>
+        <button class="tab-btn" data-tab="cpu">Robot Battle</button>
       </div>
       <div class="tab-desc" id="tab_desc">Wins in real-time battles between human players</div>
 
       <!-- Period toggle -->
       <div class="period-toggle">
-        <button class="period-btn active" data-period="today">📅 Today</button>
-        <button class="period-btn" data-period="cumulative">📊 All-time</button>
+        <button class="period-btn active" data-period="today">Today</button>
+        <button class="period-btn" data-period="cumulative">All-time</button>
       </div>
 
       <!-- Not logged in -->
@@ -401,13 +401,12 @@
       <p class="ranking-privacy-note" style="font-size:0.78rem;line-height:1.6;color:#555;background:#faf6ea;border-left:3px solid #D4AF37;border-radius:4px;padding:6px 10px;margin:12px 0 10px;text-align:left;">To protect your privacy, the leaderboard shows the nickname you choose instead of your Google name or photo. After signing in, use "Change name" to set your nickname (your previous scores carry over).</p>
       <div class="refresh-row">
         <h2>Rankings</h2>
-        <button id="refresh_btn">🔄 Refresh</button>
+        <button id="refresh_btn">Refresh</button>
       </div>
 
       <div id="loading_state">Loading...</div>
       <div id="ranking_list" style="display:none;"></div>
       <div id="empty_state" style="display:none;">
-        <div class="empty-icon">📜</div>
         <p id="empty_msg">No ranking data yet today.<br>Win a match and get on the leaderboard!</p>
       </div>
 
@@ -415,7 +414,7 @@
 
       <!-- Title list accordion -->
       <details class="title-accordion">
-        <summary>🎖 Title List (earned by cumulative wins)</summary>
+        <summary>Title List (earned by cumulative wins)</summary>
         <table class="title-table">
               <thead>
                 <tr>
@@ -659,7 +658,7 @@
         currentPeriod = this.dataset.period;
         document.getElementById('tab_desc').innerText = TAB_META[currentTab][currentPeriod].desc;
         const h1 = document.querySelector('.ranking-title h1');
-        if (h1) h1.textContent = currentPeriod === 'cumulative' ? '🏆 All-time Wins Leaderboard' : "🏆 Today's Wins Leaderboard";
+        if (h1) h1.textContent = currentPeriod === 'cumulative' ? 'All-time Wins Leaderboard' : "Today's Wins Leaderboard";
         loadRanking();
       });
     });

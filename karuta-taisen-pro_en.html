@@ -302,7 +302,7 @@
       </div>
       <!-- ランキング -->
       <div>
-        <div style="font-size:0.85rem;font-weight:bold;color:#B82343;margin-bottom:6px;text-align:center;">📊 All-Time
+        <div style="font-size:0.85rem;font-weight:bold;color:#B82343;margin-bottom:6px;text-align:center;">All-Time
           Ranking
         </div>
         <div style="font-size:0.75rem;color:#aaa;text-align:center;margin-bottom:8px;">All difficulty levels count
@@ -316,7 +316,7 @@
         <div id="login_area">
           <!-- 未ログイン時 -->
           <div id="login_prompt_box">
-            <p>🏆 Sign in with Google to automatically<br class="br-sp">record your wins in the ranking!</p>
+            <p>Sign in with Google to automatically<br class="br-sp">record your wins in the ranking!</p>
             <button id="google_login_btn">
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
               Sign in with Google
@@ -349,14 +349,14 @@
             details.
           </li>
           <li>After logging in, a "Delete Data" button appears next to "Sign out." Clicking it permanently removes your
-            ranking records and your sign-in information (your Google account email address, display name, etc.) — this cannot be undone.
+            ranking records and your sign-in information (your Google account email address, display name, etc.), this cannot be undone.
           </li>
           <li>A title badge is displayed next to your name based on total wins. Click "Title List" below to see details.
           </li>
         </ul>
         <!-- 称号一覧アコーディオン -->
         <details class="title-accordion" open>
-          <summary>🎖 Title List</summary>
+          <summary>Title List</summary>
           <table class="title-table">
             <thead>
               <tr>
@@ -464,7 +464,7 @@
     <div id="ranking_overlay" onclick="if(event.target===this)closeRankingOverlay()">
       <div id="ranking_overlay_inner">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <b style="font-size:1rem;">📊 All-Time Ranking (vs Robot)</b>
+          <b style="font-size:1rem;">All-Time Ranking (vs Robot)</b>
           <button onclick="closeRankingOverlay()"
             style="background:none;border:none;font-size:20px;cursor:pointer;line-height:1;">✕</button>
         </div>
@@ -537,7 +537,7 @@
       arrangeHintText: '★ Drag cards to rearrange your field (during memorization phase only)',
       statusSendCardPrompt: 'Send 1 card from your field to the opponent.',
       statusPostSendDone: 'Sent',
-      statusPostSendCountdown: (label, remaining) => `${label} — ${remaining}s left (rearrange your field)`,
+      statusPostSendCountdown: (label, remaining) => `${label}, ${remaining}s left (rearrange your field)`,
       statusCardDisplay: (idx, total) => `Poem ${idx + 1} / ${total}`,
       statusReceiveSentCard: 'Place the sent card in your field.',
       statusCardReceived: 'Sent card received',
