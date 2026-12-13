@@ -476,7 +476,7 @@
   "25": "If the name of Ōsaka carries its meaning, then let me secretly follow the vine I draw toward me, and come to you unseen.",
   "26": "O maple leaves of Ogura Mountain, if you have a heart, hold on a little longer, until the emperor's visit.",
   "27": "Like the Izumi River that wells up and flows through Mika Plain. When did I first see you, that I should long for you so?",
-  "28": "In a mountain village, loneliness deepens in winter. Not only people disappear, the grass too withers away.",
+  "28": "In a mountain village, loneliness deepens in winter. The people stop coming, and the grass too withers away.",
   "29": "Shall I pick it or not? The white chrysanthemum lies hidden beneath the first frost, and I cannot tell them apart.",
   "30": "Ever since that cold dawn when we parted, I have come to dread the break of day more than anything in the world.",
   "31": "In the early morning light, the village of Yoshino is blanketed in white. It looks just like the pale glow of the dawn moon.",
@@ -704,7 +704,7 @@
   ],
   "33": [
     "A headnote in the <em>Tomonori-shū</em> says the poem was written for \"the Empress's poetry contest in the Kanpyō era,\" so it is thought to have been composed on the theme \"falling blossoms.\" On a calm spring day with no wind, the cherry blossoms flutter down; the poet speaks of them as if they were people in a hurry to fall.",
-    "Ki no Tomonori was one of the compilers of the Kokin Wakashū. The poem shows a gentle sensitivity that cares not only for blossoms in full bloom but also for their fleeting fall, and sees in an everyday spring scene the passing of life."
+    "Ki no Tomonori was one of the compilers of the Kokin Wakashū. The poem shows a gentle sensitivity that cares for blossoms in full bloom and just as much for their fleeting fall, and sees in an everyday spring scene the passing of life."
   ],
   "34": [
     "Since ancient times the pine, ever green and stately, has been a symbol of long life. Takasago was famous for its pines; here the poet compares himself to those long-lived pines as he looks at his own old age.",
@@ -755,8 +755,8 @@
   ],
   "44": [
     "The poem is about a love so painful that he wishes they had never met, yet he cannot forget her. The memory of once having shared their hearts only deepens his suffering, and he wavers between longing and regret.",
-    "Middle Counselor Asatada was the fifth son of Fujiwara no Sadakata, the Sanjō Minister of the Right (poem 25), and was known not only for waka but as a master of the <em>shō</em>, a mouth organ. A refined man of culture, he seems to have had a keen sense for the subtleties of the heart.",
-    "The poem shows a warm-hearted man who looked not only at the joy of love but also at the ache and longing it leaves behind, and frankly put into verse the feelings he could not forget."
+    "Middle Counselor Asatada was the fifth son of Fujiwara no Sadakata, the Sanjō Minister of the Right (poem 25), and was known for waka and also as a master of the <em>shō</em>, a mouth organ. A refined man of culture, he seems to have had a keen sense for the subtleties of the heart.",
+    "The poem shows a warm-hearted man who looked at the joy of love and also at the ache and longing it leaves behind, and frankly put into verse the feelings he could not forget."
   ],
   "45": [
     "The poem pleads with a woman who will not return his love: at least understand how I suffer. Though he was a man at the height of power and glory, before love he becomes just one weak human being and lays bare his feelings.",
@@ -821,7 +821,7 @@
   ],
   "60": [
     "Teased that \"surely your mother wrote your poem for you,\" Koshikibu no Naishi made up this witty poem on the spot: \"I have never been to Tango, nor have I had a letter from my mother. How could she have written it for me?\" Weaving in place names, she turned the tables brilliantly, and it is said that the man who teased her was left speechless.",
-    "Koshikibu no Naishi was often seen simply as the daughter of her great mother, Izumi Shikibu, but this poem conveys an independent pride: \"I am myself.\" Recognized for her talent while still young, she had not only her mother's gift for poetry but also the quick wit to rise to any moment at court. This is her best-known poem, showing her youthful intelligence and grace and the strength to answer anyone who looked down on her."
+    "Koshikibu no Naishi was often seen simply as the daughter of her great mother, Izumi Shikibu, but this poem conveys an independent pride: \"I am myself.\" Recognized for her talent while still young, she had her mother's gift for poetry, and the quick wit to rise to any moment at court. This is her best-known poem, showing her youthful intelligence and grace and the strength to answer anyone who looked down on her."
   ],
   "61": [
     "The poem was composed when double-flowered cherry blossoms from Kōfuku-ji Temple in Nara were presented to the palace. Ise no Taifu was suddenly asked for a poem, a difficult moment. She used beautiful contrasts, <em>inishie</em> (the old capital of Nara) and <em>kefu</em> (today's Heian capital), <em>yae</em> (eightfold) cherry and <em>kokonoe</em> (ninefold), meaning the palace, and in the blossoms celebrated the prosperity of the emperor's reign. It is an elegant court poem full of splendor and celebration.",
@@ -840,7 +840,7 @@
     "The poet, Fujiwara no Sadayori, was the son of the great man of culture Fujiwara no Kintō. A story in which Koshikibu no Naishi got the better of him (poem 60) gives him a reputation for being careless, but he was a fine poet. With a refined sensibility inherited from his father, he portrays the cold beauty of Uji in winter."
   ],
   "65": [
-    "The poem expresses complicated feelings: sorrow over a heartless lover, and concern for her own reputation. For women of the time, rumors deeply affected how society saw them. She laments not only that he shows no sincerity, but that their love has become the talk of others. Beyond sorrow, the poem shows a strong will to protect her position and honor.",
+    "The poem expresses complicated feelings: sorrow over a heartless lover, and concern for her own reputation. For women of the time, rumors deeply affected how society saw them. She laments that he shows no sincerity, and that their love has become the talk of others. Beyond sorrow, the poem shows a strong will to protect her position and honor.",
     "Sagami was one of the leading women poets of the mid-Heian period. She was called \"Sagami\" after Sagami Province, where her husband served as governor, and she left many fine love poems. Known for keen observation and frank expression of feeling, she was highly regarded at poetry contests. This poem, too, shows her gift for vividly portraying the pain of a heart in love."
   ],
   "66": [
@@ -881,7 +881,7 @@
   ],
   "75": [
     "The poem is said to have been written by Fujiwara no Mototoshi while he hoped for his son's advancement. Mototoshi asked Fujiwara no Tadamichi to help his son, a monk, win promotion. Tadamichi agreed by quoting a poem said to be by the Kannon of Kiyomizu Temple: \"Still trust in me, like the mugwort of Shimeji Plain.\" The \"dew on the mugwort\" in this poem refers to those words of promise. But the wish was not granted, and the poem is said to express: \"I waited, trusting your promise, and yet another autumn has passed.\" Sadness and disappointment at betrayed hopes seem to seep through.",
-    "Mototoshi came from a distinguished family, he was a great-grandson of Fujiwara no Michinaga, but his career as an official was not always fortunate. In the poetry world of the cloistered-rule era, however, he was an influential poet who valued traditional waka. The story of his efforts for his son's future shows not only a poet's pride but also his deep love for his family."
+    "Mototoshi came from a distinguished family, he was a great-grandson of Fujiwara no Michinaga, but his career as an official was not always fortunate. In the poetry world of the cloistered-rule era, however, he was an influential poet who valued traditional waka. The story of his efforts for his son's future shows a poet's pride, and also his deep love for his family."
   ],
   "76": [
     "The poem was composed on the theme \"a distant view over the sea\" at a palace poetry contest held by Emperor Sutoku. Rowing out to sea and gazing far into the distance, he sees white waves rising on the horizon, so white they might be mistaken for clouds. Turning his eyes not to what is near but to the far distance, he vividly conveys the endless expanse of the sea and the beauty of nature.",
@@ -905,7 +905,7 @@
   ],
   "81": [
     "The poem was composed on the theme \"hearing the <em>hototogisu</em> at dawn.\" Startled by the long-awaited first sharp call of the bird, he looks up at the dawn sky, but it is already gone; only the pale dawn moon remains, left alone. To nobles of the time, hearing the bird that announced summer was the height of elegance, and the poem vividly expresses the silence after a night of listening and the beauty of what remains to be seen.",
-    "The poet, the Later Tokudaiji Minister of the Left (Fujiwara no Sanesada), was a cousin of Fujiwara no Sadaie and was famous at court not only for waka but as a master musician, a man of fine artistic sensibility. Though a noble of a distinguished house, he loved elegance with all his heart and would gladly stay up all night just to hear one bird. The stillness after the sound and the afterglow of the moonlight come from the delicate taste of a man who loved music deeply."
+    "The poet, the Later Tokudaiji Minister of the Left (Fujiwara no Sanesada), was a cousin of Fujiwara no Sadaie and was famous at court for waka and as a master musician, a man of fine artistic sensibility. Though a noble of a distinguished house, he loved elegance with all his heart and would gladly stay up all night just to hear one bird. The stillness after the sound and the afterglow of the moonlight come from the delicate taste of a man who loved music deeply."
   ],
   "82": [
     "The poem expresses a heart deeply wounded by a lover's coldness. He is surprised to find himself still alive despite such pain, and looks at how easily his tears spill at the slightest thing. It speaks frankly of the sorrow of lost love, yet instead of venting it violently, it accepts it quietly. Amid deep grief, it carries a calm echo that looks at the transience of life.",

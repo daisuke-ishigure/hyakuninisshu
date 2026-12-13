@@ -91,7 +91,7 @@
     },
     {
       poemNum: 16, poet: "Middle Counselor Yukihira", quizzes: [
-        { q: "Middle Counselor Yukihira (Ariwara no Yukihira) excelled only at waka and took little part in politics.", answer: false, explain: "Ariwara no Yukihira excelled not only at waka but also in scholarship and Chinese poetry, and he served actively as a provincial governor in Inaba Province. After returning to the capital he took part in national government and rose to Middle Counselor." },
+        { q: "Middle Counselor Yukihira (Ariwara no Yukihira) excelled only at waka and took little part in politics.", answer: false, explain: "Ariwara no Yukihira excelled at waka, and also in scholarship and Chinese poetry, and he served actively as a provincial governor in Inaba Province. After returning to the capital he took part in national government and rose to Middle Counselor." },
       ]
     },
     {
@@ -101,7 +101,7 @@
     },
     {
       poemNum: 18, poet: "Fujiwara no Toshiyuki Ason", quizzes: [
-        { q: "Fujiwara no Toshiyuki was good only at waka and was poor at calligraphy.", answer: false, explain: "Fujiwara no Toshiyuki was known not only for his waka but also as a master calligrapher, and he left his name in Heian history." },
+        { q: "Fujiwara no Toshiyuki was good only at waka and was poor at calligraphy.", answer: false, explain: "Fujiwara no Toshiyuki was known for his waka and also as a master calligrapher, and he left his name in Heian history." },
       ]
     },
     {
@@ -547,7 +547,7 @@
     25: { first: '<ruby>名<rt>な</rt></ruby>にし<ruby>負<rt>お</rt></ruby>はば<br><ruby>逢坂山<rt>おうさかやま</rt></ruby>の<br>さねか<ruby>づ<rt>ず</rt></ruby>ら', second: '<ruby>人<rt>ひと</rt></ruby>にしられで<br>くるよしもがな', romaji: "nanishiohaba afusakayamano sanekazura\nhitonishirarede kuruyoshimogana", translation: "If the name of Ōsaka carries its meaning, then let me secretly follow the vine I draw toward me, and come to you unseen." },
     26: { first: '<ruby>小倉山<rt>おぐらやま</rt></ruby><br><ruby>峰<rt>みね</rt></ruby>のもみ<ruby>ぢ<rt>じ</rt></ruby><ruby>葉<rt>は</rt></ruby><br><ruby>心<rt>こころ</rt></ruby>あらば', second: '<ruby>今<rt>いま</rt></ruby>ひとたびの<br>みゆき<ruby>待<rt>ま</rt></ruby>たな<ruby>む<rt>ん</rt></ruby>', romaji: "ogurayama minenomomijiba kokoroaraba\nimahitotabino miyukimatanamu", translation: "O maple leaves of Ogura Mountain, if you have a heart, hold on a little longer, until the emperor's visit." },
     27: { first: 'みかの<ruby>原<rt>はら</rt></ruby><br>わきて<ruby>流<rt>なが</rt></ruby>るる<br>い<ruby>づ<rt>ず</rt></ruby>み<ruby>川<rt>がわ</rt></ruby>', second: 'いつ<ruby>見<rt>み</rt></ruby>きとてか<br><ruby>恋<rt>こい</rt></ruby>しかるら<ruby>む<rt>ん</rt></ruby>', romaji: "mikanohara wakitenagaruru izumigaha\nitsumikitoteka kohishikaruramu", translation: "Like the Izumi River that wells up and flows through Mika Plain. When did I first see you, that I should long for you so?" },
-    28: { first: '<ruby>山里<rt>やまざと</rt></ruby>は<br><ruby>冬<rt>ふゆ</rt></ruby>ぞさびしさ<br>まさりける', second: '<ruby>人目<rt>ひとめ</rt></ruby>も<ruby>草<rt>くさ</rt></ruby>も<br>かれぬと<ruby>思<rt>おも</rt></ruby><ruby>へ<rt>え</rt></ruby>ば', romaji: "yamazatoha fuyuzosabishisa masarikeru\nhitomemokusamo karenutoomoheba", translation: "In a mountain village, loneliness deepens in winter. Not only people disappear, the grass too withers away." },
+    28: { first: '<ruby>山里<rt>やまざと</rt></ruby>は<br><ruby>冬<rt>ふゆ</rt></ruby>ぞさびしさ<br>まさりける', second: '<ruby>人目<rt>ひとめ</rt></ruby>も<ruby>草<rt>くさ</rt></ruby>も<br>かれぬと<ruby>思<rt>おも</rt></ruby><ruby>へ<rt>え</rt></ruby>ば', romaji: "yamazatoha fuyuzosabishisa masarikeru\nhitomemokusamo karenutoomoheba", translation: "In a mountain village, loneliness deepens in winter. The people stop coming, and the grass too withers away." },
     29: { first: '<ruby>心当<rt>こころあ</rt></ruby>てに<br><ruby>折<rt>お</rt></ruby>らばや<ruby>折<rt>お</rt></ruby>ら<ruby>む<rt>ん</rt></ruby><br><ruby>初霜<rt>はつしも</rt></ruby>の', second: 'おきまど<ruby>は<rt>わ</rt></ruby>せる<br><ruby>白菊<rt>しらぎく</rt></ruby>の<ruby>花<rt>はな</rt></ruby>', romaji: "kokoroateni orabayaoramu hatsushimono\nokimadohaseru shiragikunohana", translation: "Shall I pick it or not? The white chrysanthemum lies hidden beneath the first frost, and I cannot tell them apart." },
     30: { first: '<ruby>有明<rt>ありあけ</rt></ruby>の<br>つれなく<ruby>見<rt>み</rt></ruby>えし<br><ruby>別<rt>わか</rt></ruby>れより', second: 'あかつきばかり<br><ruby>憂<rt>う</rt></ruby>きものはなし', romaji: "ariakeno tsurenakumieshi wakareyori\nakatsukibakari ukimonohanashi", translation: "Ever since that cold dawn when we parted, I have come to dread the break of day more than anything in the world." },
     31: { first: '<ruby>朝<rt>あさ</rt></ruby>ぼらけ<br><ruby>有明<rt>ありあけ</rt></ruby>の<ruby>月<rt>つき</rt></ruby>と<br><ruby>見<rt>み</rt></ruby>るまでに', second: '<ruby>吉野<rt>よしの</rt></ruby>の<ruby>里<rt>さと</rt></ruby>に<br><ruby>降<rt>ふ</rt></ruby>れる<ruby>白雪<rt>しらゆき</rt></ruby>', romaji: "asaborake ariakenotsukito mirumadeni\nyoshinonosatoni furerushirayuki", translation: "In the early morning light, the village of Yoshino is blanketed in white. It looks just like the pale glow of the dawn moon." },
@@ -1046,7 +1046,7 @@
       el.poemTranslationLabel.classList.add('sgr-hidden');
     } else {
       el.poemSource.textContent = '🚩 Start';
-      el.poemText.textContent = 'Roll the die and set off on your Hyakunin Isshu journey!';
+      el.poemText.textContent = 'Roll the die to start!';
       el.poemRomaji.textContent = '';
       el.poemTranslation.textContent = '';
       el.poemTranslationLabel.classList.add('sgr-hidden');

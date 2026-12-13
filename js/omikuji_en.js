@@ -275,7 +275,7 @@ const hyakuninIsshu = [
     },
     {
         poem: "<ruby>山里<rt>やまざと</rt></ruby>は <ruby>冬<rt>ふゆ</rt></ruby>ぞさびしさ まさりける <ruby>人目<rt>ひとめ</rt></ruby>も<ruby>草<rt>くさ</rt></ruby>も かれぬと<ruby>思<rt>おも</rt></ruby><ruby>へ<rt>え</rt></ruby>ば",
-        meaning: "In a mountain village, loneliness deepens in winter. Not only people disappear, the grass too withers away.",
+        meaning: "In a mountain village, loneliness deepens in winter. The people stop coming, and the grass too withers away.",
         story: "Born a grandson of Emperor Kōkō, Minamoto no Muneyuki left the imperial family and took the Minamoto surname. A story tells how, unable to win promotion, he expressed his frustration in a poem to Emperor Uda, but his feelings never got through. This poem describes the loneliness of a mountain village in winter, when no one visits and the grasses and trees have withered.",
         love: "The real ones are the people who stay by your side when you are lonely, even without glamour. Value a quiet relationship where your hearts connect over a showy one.",
         work: "Even when you are not getting the recognition you hoped for, what you keep doing without growing bitter becomes your strength. Like Muneyuki, who returned to the capital after years in the provinces, steady steps will open the way.",
