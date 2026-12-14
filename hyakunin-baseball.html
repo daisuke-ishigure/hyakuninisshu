@@ -87,7 +87,9 @@
   <!-- 選択肢の取り札：かるたボウリング・かるたクイズと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261214-22">
+  <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
+  <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261215-05">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -174,24 +176,24 @@
 
           <section class="hb-box">
             <h2 class="hb-h2">打撃の結果</h2>
-            <table class="hb-table"><tbody>
+            <div class="js-table hb-scroll"><table class="hb-table"><tbody>
               <tr><th><b>とても速い</b><br><small>バッターの時間の1/5以内</small></th><td class="hr">ホームラン<br>チャレンジ</td><td>飛んでいる間（初級6秒・中級4秒・上級3秒）にあと<b>3問</b>。<br>全部正解 → <b>ホームラン</b><br>1・2問正解 → <b>ヒット</b><br>0問 → <b>フライアウト</b></td></tr>
               <tr><th><b>速い</b><br><small>バッターの時間の1/3以内</small></th><td class="hit">ヒット</td><td>ランナーはみんな1つ進む</td></tr>
               <tr><th><b>おそい</b><br><small>それより遅く正解</small></th><td class="go">ゴロ</td><td>1塁へ投げられてアウト</td></tr>
               <tr><th><b>まちがい</b><br><small>時間切れも</small></th><td class="so">ストライク</td><td><b>3ストライクで三振</b>（1アウト）。それまでは、同じバッターにもう1球（別の歌）</td></tr>
-            </tbody></table>
+            </tbody></table></div>
           </section>
 
           <section class="hb-box">
-            <h2 class="hb-h2">ピッチャーの速さとバッターの時間</h2>
+            <h2 class="hb-h2">ピッチャーの速さと<br class="br-sp">バッターの時間</h2>
             <div class="diff-row hb-time-tabs" id="hb-time-tabs" role="group" aria-label="表示する難易度">
               <button type="button" class="mode-btn" data-v="easy">初級</button>
               <button type="button" class="mode-btn selected" data-v="normal" aria-pressed="true">中級</button>
               <button type="button" class="mode-btn" data-v="hard">上級</button>
             </div>
-            <table class="hb-table hb-time"><thead>
+            <div class="js-table hb-scroll"><table class="hb-table hb-time"><thead>
               <tr><th>ピッチャーが<br>答えた秒数</th><th>球速</th><th>バッターの時間</th><th>ホームラン<br>チャレンジ</th><th>ヒット</th></tr>
-            </thead><tbody id="hb-time-table"></tbody></table>
+            </thead><tbody id="hb-time-table"></tbody></table></div>
             <p class="hb-note" id="hb-time-note"></p>
           </section>
 
@@ -294,6 +296,8 @@
     </div>
   </footer>
 
+  <script src="https://unpkg.com/scroll-hint@1.2.9/js/scroll-hint.min.js"></script>
+  <script>new ScrollHint(".js-table", { suggestiveShadow: true, i18n: { scrollable: 'スクロールできます' } });</script>
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261214-06"></script>

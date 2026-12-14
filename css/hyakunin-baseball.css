@@ -10,7 +10,7 @@ main { display: block; padding: 0; }
 .hidden { display: none !important; }
 
 /* ── スタート画面 ── */
-#start-section { max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }
+#start-section { width: 100%; max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }   /* width：style.css の main の中央寄せ（justify-items）で中身の幅に広がらないように（横スクロールの表がはみ出す） */
 .game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
 .intro-body { padding: 0 22px 24px; }
 @media (max-width: 400px) { .intro-body { padding: 0 12px 20px; } }
@@ -298,3 +298,11 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .hb-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
 #hb-study .hb-study-card p.hb-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
 html[lang="en"] #hb-call .big { max-width: 94vw; font-size: clamp(32px, 8vw, 84px); white-space: normal; }
+
+/* スマホ：2つの表は横スクロール（左の列はつぶさず、表の幅を保つ）。案内は scroll-hint（指のアイコン「スクロールできます」と端の影） */
+@media (max-width: 600px) {
+  .hb-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .hb-scroll .hb-table { min-width: 560px; }
+  .hb-scroll .hb-table.hb-time { min-width: 520px; }
+  .hb-scroll .hb-table.hb-time th { white-space: nowrap; }
+}

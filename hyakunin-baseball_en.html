@@ -87,7 +87,9 @@
   <!-- 選択肢の取り札：かるたボウリング・かるたクイズと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261214-22">
+  <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
+  <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261215-05">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -174,12 +176,12 @@
 
           <section class="hb-box">
             <h2 class="hb-h2">Batting Results</h2>
-            <table class="hb-table"><tbody>
+            <div class="js-table hb-scroll"><table class="hb-table"><tbody>
               <tr><th><b>Very fast</b><br><small>within 1/5 of the batter’s time</small></th><td class="hr">Home run<br>challenge</td><td><b>3 more</b> questions while the ball flies (Easy 6s, Normal 4s, Hard 3s).<br>All correct → <b>home run</b><br>1 or 2 correct → <b>hit</b><br>None → <b>fly out</b></td></tr>
               <tr><th><b>Fast</b><br><small>within 1/3 of the batter’s time</small></th><td class="hit">Hit</td><td>Every runner moves up one base</td></tr>
               <tr><th><b>Slow</b><br><small>correct, but slower</small></th><td class="go">Grounder</td><td>Thrown out at first</td></tr>
               <tr><th><b>Wrong</b><br><small>or time’s up</small></th><td class="so">Strike</td><td><b>3 strikes is a strikeout</b> (1 out). Until then, the same batter gets another pitch (a different poem).</td></tr>
-            </tbody></table>
+            </tbody></table></div>
           </section>
 
           <section class="hb-box">
@@ -189,9 +191,9 @@
               <button type="button" class="mode-btn selected" data-v="normal" aria-pressed="true">Normal</button>
               <button type="button" class="mode-btn" data-v="hard">Hard</button>
             </div>
-            <table class="hb-table hb-time"><thead>
+            <div class="js-table hb-scroll"><table class="hb-table hb-time"><thead>
               <tr><th>Pitcher’s<br>answer time</th><th>Pitch<br>speed</th><th>Batter’s<br>time</th><th>Home run<br>challenge</th><th>Hit</th></tr>
-            </thead><tbody id="hb-time-table"></tbody></table>
+            </thead><tbody id="hb-time-table"></tbody></table></div>
             <p class="hb-note" id="hb-time-note"></p>
           </section>
 
@@ -294,6 +296,8 @@
     </div>
   </footer>
 
+  <script src="https://unpkg.com/scroll-hint@1.2.9/js/scroll-hint.min.js"></script>
+  <script>new ScrollHint(".js-table", { suggestiveShadow: true, i18n: { scrollable: 'Scroll sideways' } });</script>
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す） -->
   <script src="js/karuta-analysis.js?20261214-06"></script>
