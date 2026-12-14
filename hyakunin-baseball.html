@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 かるた野球 — 下の句の札で打って投げる野球ゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ナイターの3D球場で、百人一首と野球の勝負！ 上の句を見て、ピッチャーもバッターも下の句の札を選びます。ピッチャーが答えにかかった時間の2倍がバッターの時間。その1/5以内に正解でホームランチャレンジ（打球が飛んでいる間に3問全部正解でホームラン）、1/3以内でヒット、遅いとゴロでアウト。まちがいはストライク、3ストライクで三振。1回の勝負で、同点なら延長1回。出題される20首を先に見て覚えられます。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ホーム",
+      "item": "https://hyakuninisshu.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "百人一首のアプリ",
+      "item": "https://hyakuninisshu.com/introduction-app.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "百人一首 かるた野球",
+      "item": "https://hyakuninisshu.com/hyakunin-baseball.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 かるた野球",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "ナイターの3D球場で、百人一首と野球の勝負！ 上の句を見て、ピッチャーもバッターも下の句の札を選びます。ピッチャーが答えにかかった時間の2倍がバッターの時間。その1/5以内に正解でホームランチャレンジ（打球が飛んでいる間に3問全部正解でホームラン）、1/3以内でヒット、遅いとゴロでアウト。まちがいはストライク、3ストライクで三振。1回の勝負で、同点なら延長1回。出題される20首を先に見て覚えられます。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/hyakunin-baseball.html",
+  "image": "https://hyakuninisshu.com/img/ogp_hyakunin_baseball.webp?20261214-02"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 かるた野球 — 下の句の札で打って投げる野球ゲーム">
+  <meta property="og:description" content="ナイターの3D球場で、百人一首と野球の勝負！ ピッチャーが答えにかかった時間の2倍がバッターの時間。その1/5以内に正解でホームランチャレンジ、1/3以内でヒット、遅いとゴロでアウト。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_hyakunin_baseball.webp?20261214-02">
+  <meta property="og:url" content="https://hyakuninisshu.com/hyakunin-baseball.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 かるた野球 — 下の句の札で打って投げる野球ゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/hyakunin-baseball.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/hyakunin-baseball.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/hyakunin-baseball_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/hyakunin-baseball.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：かるたボウリング・かるたクイズと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261214-22">
+  <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-03" alt="アプリ" class="icon" width="67" height="22"></a>
+      <a href="hyakunin-baseball_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261122-01"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">アプリ</a></li>
+              <li>百人一首 かるた野球</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首 かるた野球</h1>
+          <p class="hb-lead">上の句を見て、下の句の札を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！</p>
+
+          <div class="diff-section">
+            <p class="diff-label">難易度</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">初級</button>
+              <button type="button" class="mode-btn" data-v="normal">中級</button>
+              <button type="button" class="mode-btn" data-v="hard">上級</button>
+            </div>
+            <p class="hb-hint" id="hb-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">あなたのチーム（🐼パンダチーム）</p>
+            <div class="diff-row" data-opt="first">
+              <button type="button" class="mode-btn" data-v="first">先攻（表）</button>
+              <button type="button" class="mode-btn" data-v="second">後攻（裏）</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音声</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">あり</button>
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+            </div>
+          </div>
+
+          <p class="hb-device-note">※スマホでは、動きがかくつくことがあります。<br>パソコンで遊ぶのがおすすめです。</p>
+          <p class="hb-record" id="hb-record"></p>
+          <button id="hb-study-btn" class="hb-btn" type="button" disabled>先に20首を見て覚える</button>
+          <button id="hb-start" class="action-btn" type="button" disabled>プレイボール！</button>
+          <p class="hb-hint" id="hb-load" role="status"></p>
+
+          <h2 class="hb-h2">遊び方</h2>
+          <p class="hb-you">あなたは<b>🐼パンダチーム</b>。守りのときは<b>ピッチャー</b>、攻めのときは<b>バッター</b>になります。</p>
+          <ol class="rules-list hb-steps">
+            <li>上の句が出たら、下の句の札を<b>3枚</b>から選びます。</li>
+            <li><b>ピッチャーのとき</b>：速く正解するほど、速いボールが投げられて、相手は打ちにくくなります。</li>
+            <li><b>バッターのとき</b>：ボールが来るまでに答えます。速く正解するほど、遠くへ飛びます。<br>
+              とても速い → <b>ホームランチャレンジ</b>（飛んでいる間にあと3問。全部正解でホームラン）<br>
+              速い → <b>ヒット</b><br>
+              おそい → <b>ゴロでアウト</b><br>
+              まちがい → <b>ストライク</b>（<b>3ストライク</b>で三振）</li>
+            <li><b>1回</b>（表と裏）を戦って、点の多いほうが勝ち。同点なら<b>延長</b>をもう1回。</li>
+          </ol>
+
+          <section class="hb-box">
+            <h2 class="hb-h2">打撃の結果</h2>
+            <table class="hb-table"><tbody>
+              <tr><th><b>とても速い</b><br><small>バッターの時間の1/5以内</small></th><td class="hr">ホームラン<br>チャレンジ</td><td>飛んでいる間（初級6秒・中級4秒・上級3秒）にあと<b>3問</b>。<br>全部正解 → <b>ホームラン</b><br>1・2問正解 → <b>ヒット</b><br>0問 → <b>フライアウト</b></td></tr>
+              <tr><th><b>速い</b><br><small>バッターの時間の1/3以内</small></th><td class="hit">ヒット</td><td>ランナーはみんな1つ進む</td></tr>
+              <tr><th><b>おそい</b><br><small>それより遅く正解</small></th><td class="go">ゴロ</td><td>1塁へ投げられてアウト</td></tr>
+              <tr><th><b>まちがい</b><br><small>時間切れも</small></th><td class="so">ストライク</td><td><b>3ストライクで三振</b>（1アウト）。それまでは、同じバッターにもう1球（別の歌）</td></tr>
+            </tbody></table>
+          </section>
+
+          <section class="hb-box">
+            <h2 class="hb-h2">ピッチャーの速さとバッターの時間</h2>
+            <div class="diff-row hb-time-tabs" id="hb-time-tabs" role="group" aria-label="表示する難易度">
+              <button type="button" class="mode-btn" data-v="easy">初級</button>
+              <button type="button" class="mode-btn selected" data-v="normal" aria-pressed="true">中級</button>
+              <button type="button" class="mode-btn" data-v="hard">上級</button>
+            </div>
+            <table class="hb-table hb-time"><thead>
+              <tr><th>ピッチャーが<br>答えた秒数</th><th>球速</th><th>バッターの時間</th><th>ホームラン<br>チャレンジ</th><th>ヒット</th></tr>
+            </thead><tbody id="hb-time-table"></tbody></table>
+            <p class="hb-note" id="hb-time-note"></p>
+          </section>
+
+          <h2 class="hb-h2">くわしいきまり</h2>
+          <ul class="rules-list">
+            <li>相手（コンピューター）は<b>🦁ライオンチーム</b>です。ピッチャーが<b>ふりかぶる</b>と、キャッチャーのサインで上の句が出ます。</li>
+            <li><b>ピッチャーが答えにかかった時間の2倍</b>が、バッターの答えられる時間です（くわしくは上の「ピッチャーの速さとバッターの時間」の表）。</li>
+            <li>ピッチャーとバッターには、別の歌が出ます（同じ歌だと、ピッチャーが答えている間にバッターが考えられてしまうため）。</li>
+            <li>3アウトで攻守交代。ホームランが続いて回が終わらないことがないよう、<b>打者一巡（9人）</b>したら3アウトでなくても交代します。</li>
+            <li><b>1回裏まで</b>で勝敗を決めます。裏に後攻が勝ち越したら、そこでサヨナラ勝ち。同点のときは<b>延長2回</b>を1回だけ行い、それでも同点なら引き分けです。</li>
+            <li>出題されるのは<b>決まった20首</b>だけで、まちがいの札（2枚）もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見て覚えられます。「別の20首に入れ替える」を押すまで、同じ20首で遊べます。入れ替えると、<b>苦手札</b>が先に入り、次にまだ出会っていない歌が選ばれます。</li>
+            <li>最後まで遊ぶと、あなたが答えて（ピッチャー・バッター・ホームランチャレンジ）まちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は試合の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・百人一首 かるた野球の9つのゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li>同じ歌は続けて出ません。20首をひととおり出し終えるまで、同じ歌は出ません。</li>
+            <li>難易度で変わるもの：<b>初級</b>はあなたがバッターのときの時間が長め（1.3倍）、<b>上級</b>は短め（0.85倍）。相手（コンピューター）の答える速さと正しさも、難易度で変わります。</li>
+            <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>でも札を選べます（左の札から1・2・3）。</li>
+            <li>試合の成績（勝ち・負け・引き分け）は、お使いの機器のブラウザだけに記録されます。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="game-section" class="hidden">
+      <!-- 3D の球場（js/hyakunin-baseball.js が #hb-canvas に描く）・花火（#hb-fx） -->
+      <canvas id="hb-canvas"></canvas>
+      <div id="hb-flash"></div>
+      <div id="hb-speed" aria-hidden="true"></div>
+      <!-- 上：スコアボード -->
+      <div id="hb-top">
+        <div class="hb-inning"><b id="hb-inning"></b></div>
+        <table id="hb-score" aria-label="得点"><tbody></tbody></table>
+        <div class="hb-count">
+          <div id="hb-diamond" aria-label="ランナー"><i class="b2"></i><i class="b3"></i><i class="b1"></i></div>
+          <p id="hb-strikes" aria-label="ストライク"></p>
+          <p id="hb-outs" aria-label="アウト"></p>
+        </div>
+        <div class="hb-tools">
+          <button type="button" id="hb-sound" aria-label="音"></button>
+          <button type="button" id="hb-quit">やめる</button>
+        </div>
+      </div>
+      <!-- 出題パネル（かるたボウリングと同じ見せ方：上の句の札と、下の句の取り札3枚） -->
+      <div id="hb-quiz">
+        <div class="hb-qhead">
+          <span id="hb-role"></span>
+          <span id="hb-lamps" aria-label="この打席の正解の数"></span>
+          <span id="hb-timer"></span>
+        </div>
+        <div id="hb-bar"></div>
+        <div class="hb-qbody">
+          <div id="hb-question" class="empty"><p id="hb-kami" lang="ja"></p></div>
+          <div id="hb-choices" role="group" aria-label="下の句の札を選ぶ"></div>
+        </div>
+        <div id="hb-msg" aria-live="polite"></div>
+      </div>
+      <div id="hb-call" aria-live="assertive"></div>
+      <canvas id="hb-fx"></canvas>
+      <!-- 試合結果 -->
+      <div id="hb-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="hb-result-title">
+        <div class="hb-result-in">
+          <h2 id="hb-result-title">ゲームセット</h2>
+          <div id="hb-result-body"></div>
+          <div class="hb-result-btns">
+            <button type="button" class="hb-btn main" id="hb-again">もう一試合</button>
+            <button type="button" class="hb-btn" id="hb-back">設定にもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/hyakunin-baseball.js が入れる。かるたボウリングと同じ） -->
+    <dialog id="hb-study" aria-labelledby="hb-study-title">
+      <h2 id="hb-study-title">出題される20首を見て覚えよう</h2>
+      <div id="hb-study-body" tabindex="0">
+        <p class="hb-study-note">右の札（上の句）を見て、左の札（下の句）を選びます。</p>
+        <button id="hb-swap" class="hb-btn" type="button">別の20首に入れ替える</button>
+        <p id="hb-swap-msg" class="hb-hint" role="status"></p>
+        <div class="hb-study-grid" id="hb-study-list"></div>
+      </div>
+      <div class="hb-result-btns">
+        <button type="button" class="hb-btn main" id="hb-study-start">覚えたので始める</button>
+        <button type="button" class="hb-btn" id="hb-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261211-31"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
+  <script src="js/karuta-analysis.js?20261214-06"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261214-36"></script>
+</body>
+
+</html>

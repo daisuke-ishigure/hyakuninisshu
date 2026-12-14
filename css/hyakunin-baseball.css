@@ -1,0 +1,300 @@
+@charset "UTF-8";
+/* 百人一首野球（hyakunin-baseball.html）。
+   スタート画面は かるたボウリング・かるた麻雀（css/dango-jokotoba.css）と同じ見た目（必要な分だけここに書く。dango-jokotoba.css は全体のリセットを含むので読まない）。
+   ゲーム画面も かるたボウリング（css/karuta-bowling.css）と同じ作り：3D の球場を画面いっぱいに描き、上にスコアボード、
+   縦長の画面では下に・横長の画面では右に出題パネル（上の句の札・下の句の取り札3枚・時間・ランプ）を重ねる。
+   パネルの大きさ（--ph・--pw）と札の大きさ（--qh・--cw）は js/hyakunin-baseball.js の layout() が決める。 */
+
+:root { --vh100: 100dvh; }
+main { display: block; padding: 0; }
+.hidden { display: none !important; }
+
+/* ── スタート画面 ── */
+#start-section { max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }
+.game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
+.intro-body { padding: 0 22px 24px; }
+@media (max-width: 400px) { .intro-body { padding: 0 12px 20px; } }
+.intro-body .breadcrumb { display: flex; flex-wrap: wrap; margin: 0 0 .6em; padding: 12px 0 0; list-style: none; color: #666; font-size: 16px; }
+.intro-body .breadcrumb li:not(:last-of-type)::after { content: "》"; margin: 0 .4em; color: #aaa; }
+.game-title { margin: 0 0 .8em; padding: 1rem .5rem .75rem; border-top: 3px solid #b82343; border-bottom: 3px solid #b82343; background: #fff; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.3rem; font-weight: bold; }
+.hb-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.8; text-align: center; }
+.diff-section { margin-bottom: 16px; }
+.diff-label { margin-bottom: 7px; color: #555; font-size: 13px; font-weight: bold; text-align: center; }
+.diff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
+.mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
+.mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
+.mode-btn:hover:not(.selected) { transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+.hb-hint { min-height: 1.6em; margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+.hb-record { margin: 4px 0 10px; color: #555; font-size: 14px; text-align: center; }
+.hb-record b { color: #b82343; font-size: 1.2em; }
+.action-btn { display: block; margin: 4px auto 6px; padding: 10px 40px; border: none; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.action-btn:hover { opacity: .85; }
+.action-btn:disabled { opacity: .6; cursor: wait; }
+#start-section h2.hb-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.hb-h2::before, #start-section h2.hb-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: center / contain no-repeat; }
+#start-section h2.hb-h2::before { background-image: url(../img/double_arrow_right.svg); }
+#start-section h2.hb-h2::after { background-image: url(../img/double_arrow_left.svg); }
+@media screen and (max-width: 1000px) { #start-section h2.hb-h2 { font-size: 1.2rem; } }
+.rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
+.rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
+.hb-you { margin: 0 0 .8em; padding: 10px 12px; border-radius: 8px; background: #fff4e0; font-size: 1rem; line-height: 1.7; }
+.hb-table th small { font-weight: 400; font-size: 12px; color: #666; }
+.hb-steps { counter-reset: hb-step; }
+.hb-steps li { position: relative; background: none; }
+.hb-steps li::before { counter-increment: hb-step; content: counter(hb-step); position: absolute; left: 0; top: .35em; display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: #b82343; color: #fff; font-size: .8em; font-weight: 700; line-height: 1; }
+.hb-box { margin: 20px 0; padding: 12px 14px; border: 2px solid #b82343; border-radius: 10px; background: #fff; }
+#start-section .hb-box h2.hb-h2 { margin-top: 0; }
+.hb-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.hb-table th, .hb-table td { padding: 8px 6px; border-bottom: 1px solid #666; text-align: left; vertical-align: middle; }
+.hb-table th { white-space: nowrap; }
+.hb-table td.hr, .hb-table td.hit, .hb-table td.go, .hb-table td.so { font-weight: 700; white-space: nowrap; }
+.hb-table td.go { color: #7a5a2a; }
+.hb-table td.hr { color: #b82343; }
+.hb-table td.hit { color: #1f5fb8; }
+.hb-table td.so { color: #666; }
+.hb-time th, .hb-time td { text-align: center; white-space: normal; }
+.hb-time thead th { background: #f6ecd8; font-size: 13px; }
+.hb-time-tabs { margin: 0 0 10px; }
+.hb-device-note { margin: 4px auto 10px; max-width: 30em; padding: 8px 12px; border-radius: 8px; background: #f4f1ea; color: #555; font-size: 13px; line-height: 1.7; text-align: center; }
+.hb-note { margin: 8px 0 0; font-size: 13px; line-height: 1.7; }
+kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #f4f4f4; font-size: .9em; }
+@media (max-width: 400px) { .hb-box { padding: 10px 8px; } .hb-table { font-size: 14px; } }
+
+/* ── ゲーム画面（ゲーム中はヘッダー・フッター・スマホの下のバーを隠して画面いっぱい） ── */
+body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
+body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
+/* style.css の body.has-sp-appbar（スマホ幅で下のバーの分 padding を足す）をゲーム中は打ち消す（css/dango-jokotoba.css と同じ理由） */
+body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bottom: 0; }
+
+#game-section {
+  position: relative; overflow: hidden; width: 100%; height: var(--vh100);
+  background: #0b1020; color: #333; font-family: "Noto Sans JP", sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  --hb-top: 52px;
+}
+#game-section.hidden { display: none !important; }
+#game-section button, #game-section span { letter-spacing: 0; }
+#hb-canvas, #hb-fx { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#hb-canvas { touch-action: none; }
+#hb-fx { z-index: 8; pointer-events: none; }
+#hb-flash { position: absolute; inset: 0; z-index: 3; background: #fff; opacity: 0; pointer-events: none; }
+/* 球速（3D の画面の左上）。投げた瞬間に弾む */
+#hb-speed { position: absolute; top: calc(var(--hb-top) + 8px); left: 10px; z-index: 4; padding: 2px 10px; border-radius: 99px; background: rgba(8, 10, 24, .72); color: #ffd84a; font-size: 15px; font-weight: 900; font-style: italic; pointer-events: none; }
+#hb-speed:empty { display: none; }
+#hb-speed.pop { animation: hb-speedpop .5s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes hb-speedpop { 0% { transform: scale(1.9); color: #fff; } 100% { transform: scale(1); } }
+
+/* 上：スコアボード */
+#hb-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; gap: 8px; margin: 6px 6px 0; padding: 5px 8px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; background: rgba(8, 10, 24, .8); color: #fff; font-size: 14px; line-height: 1.25; }
+.hb-inning { flex: none; }
+#hb-inning { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #b82343; font-size: 15px; white-space: nowrap; }
+#hb-score { flex: 1; min-width: 0; border-collapse: collapse; font-size: 14px; }
+#hb-score td { padding: 0 4px; white-space: nowrap; line-height: 1.35; }
+#hb-score td.tm { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#hb-score td.tm i { display: inline-block; margin-right: 4px; font-style: normal; }
+#hb-score tr.p0 td.tm i::before { content: "🐼"; }   /* パンダチーム（あなた） */
+#hb-score tr.p1 td.tm i::before { content: "🦁"; }   /* ライオンチーム（CPU） */
+#hb-score td.run { color: #ffd84a; font-size: 18px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+#hb-score td.bat { width: 1em; padding-right: 0; color: #ffd84a; font-size: 11px; }
+#hb-score tr:not(.batting) td.tm { color: #c9cfe6; }
+.hb-count { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+/* ランナーのダイヤモンド（2塁が上、3塁が左、1塁が右） */
+#hb-diamond { position: relative; width: 34px; height: 26px; }
+#hb-diamond i { position: absolute; width: 9px; height: 9px; border: 2px solid #c9cfe6; border-radius: 1px; transform: rotate(45deg); }
+#hb-diamond .b2 { left: 11px; top: 1px; }
+#hb-diamond .b3 { left: 1px; top: 12px; }
+#hb-diamond .b1 { left: 21px; top: 12px; }
+#hb-diamond i.on { border-color: #ffd84a; background: #ffd84a; box-shadow: 0 0 6px rgba(255, 216, 74, .8); }
+#hb-outs, #hb-strikes { margin: 0; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; }
+#hb-outs b { color: #ff5a4a; }
+#hb-strikes b { color: #ffd84a; }
+.hb-tools { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.hb-tools button { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; line-height: 1.3; cursor: pointer; }
+
+/* 大きな文字（ストライク！・ヒット！・ホームラン！！ など。かるたボウリングの #kb-call と同じ作り） */
+#hb-call { position: absolute; inset: 0; z-index: 7; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+#hb-call .big { color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: clamp(38px, 11vw, 96px); font-weight: 900; line-height: 1.05; white-space: nowrap; text-shadow: 0 4px 0 #b82343, 0 8px 18px rgba(0, 0, 0, .6); animation: hb-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+#hb-call .sub { margin-top: 10px; padding: 4px 14px; border-radius: 99px; background: rgba(8, 10, 24, .72); color: #fff; font-size: clamp(14px, 3.6vw, 20px); font-weight: 700; animation: hb-in .45s .12s cubic-bezier(.3, 1.6, .5, 1) both; }
+#hb-call.strike .big, #hb-call.out .big { color: #fff; text-shadow: 0 4px 0 #3a4060, 0 8px 18px rgba(0, 0, 0, .6); }
+#hb-call.out .big { color: #c9cfe6; animation: hb-sag 1s ease-out both; }
+#hb-call.hit .big { font-style: italic; text-shadow: 0 4px 0 #1f5fb8, 0 8px 18px rgba(0, 0, 0, .6); }
+#hb-call.inning .big, #hb-call.change .big, #hb-call.gameset .big { text-shadow: 0 4px 0 #2a6b2f, 0 8px 18px rgba(0, 0, 0, .6); }
+#hb-call.score .big { color: #ffd84a; }
+/* ホームラン：かるたボウリングのストライクと同じ、金色の文字・回る光の筋・はじける光の輪 */
+#hb-call.homerun .big {
+  font-size: clamp(40px, 12vw, 120px); font-style: italic; letter-spacing: -.02em;
+  background: linear-gradient(180deg, #fff9d6 0%, #ffd84a 40%, #f39c12 62%, #ffe27a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 2px #7a1e00; text-shadow: none; filter: drop-shadow(0 6px 0 #b82343) drop-shadow(0 12px 24px rgba(0, 0, 0, .7));
+  animation: hb-strike .7s cubic-bezier(.2, 1.7, .4, 1) both, hb-quake .4s .45s ease-out;
+}
+#hb-call.homerun::before {
+  content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 216, 74, .42) 0deg 7deg, rgba(255, 216, 74, 0) 7deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, .7) 18%, transparent 46%); mask-image: radial-gradient(circle, #000 0, rgba(0, 0, 0, .7) 18%, transparent 46%);
+  animation: hb-raysflash 1.4s ease-out both;
+}
+#hb-call.homerun::after {
+  content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 220, .95) 0, rgba(255, 200, 60, .55) 35%, rgba(255, 120, 40, 0) 70%);
+  animation: hb-boom .7s ease-out both;
+}
+#hb-call.homerun .sub { background: #b82343; }
+#hb-call.sky { justify-content: flex-end; padding-bottom: 16%; }   /* ホームランの花火のとき：夜空の花火が見えるよう、文字は下のほうに */
+#hb-call.sky::before, #hb-call.sky::after { display: none; }   /* 放射の光も花火のじゃまになるので出さない */
+@keyframes hb-in { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes hb-sag { 0% { transform: translateY(-30px); opacity: 0; } 30% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px) rotate(3deg); } }
+@keyframes hb-strike { 0% { transform: scale(3.2) rotate(-8deg); opacity: 0; } 60% { transform: scale(.92) rotate(-3deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); } }
+@keyframes hb-quake { 0%, 100% { translate: 0 0; } 20% { translate: -8px 4px; } 40% { translate: 7px -5px; } 60% { translate: -5px 3px; } 80% { translate: 3px -2px; } }
+@keyframes hb-raysflash { 0% { opacity: 0; transform: scale(.6); } 12%, 45% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15) rotate(60deg); } }
+@keyframes hb-boom { 0% { transform: scale(.1); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+
+/* ── 出題パネル（かるたボウリングの #kb-quiz と同じ見た目）。縦長の画面では下、横長の画面では右（.side） ── */
+#hb-quiz {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  display: flex; flex-direction: column; gap: 8px; height: var(--ph, 56%); padding: 8px 10px 10px;
+  border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 0, 0, .45);
+  transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
+}
+#hb-quiz.side { left: auto; top: calc(var(--hb-top) + 8px); right: 8px; bottom: 8px; width: var(--pw, 480px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+#hb-quiz.away { transform: translateY(105%); opacity: .6; pointer-events: none; }
+#hb-quiz.side.away { transform: translateX(110%); }
+.hb-qhead { display: flex; flex: none; align-items: center; gap: 8px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#hb-role { min-width: 0; padding: 2px 10px; border-radius: 99px; background: #b82343; color: #fff; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+#hb-role.cpu { background: #2f5fa8; }
+#hb-role.none { background: #4a2a16; }
+#hb-lamps { display: flex; gap: 5px; margin-left: auto; }
+#hb-lamps i { display: block; width: 20px; height: 20px; border: 2px solid #cdbb98; border-radius: 50%; background: #fff; }
+#hb-lamps i.now { border-color: #b82343; animation: hb-blink 1s ease-in-out infinite; }
+#hb-lamps i.ok { border-color: #e0a100; background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc61a 45%, #d48a00); box-shadow: 0 0 8px rgba(255, 190, 0, .8); }
+#hb-lamps i.ng { position: relative; border-color: #9aa0ad; background: #c6cad3; }
+#hb-lamps i.ng::after { content: "×"; position: absolute; inset: 0; color: #fff; font-size: 14px; font-style: normal; line-height: 16px; text-align: center; }
+@keyframes hb-blink { 50% { box-shadow: 0 0 0 4px rgba(184, 35, 67, .25); } }
+#hb-timer { min-width: 4.6em; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 2px #2e9d5b; color: #1f7a43; font-variant-numeric: tabular-nums; text-align: right; }
+#hb-timer:empty { visibility: hidden; }
+#hb-timer.up { box-shadow: inset 0 0 0 2px #2f5fa8; color: #2f5fa8; }
+#hb-timer.s1 { box-shadow: inset 0 0 0 2px #e0a100; color: #9a6a00; }
+#hb-timer.s2 { box-shadow: inset 0 0 0 2px #c0392b; color: #b02a1e; }
+#hb-timer.stop { opacity: .7; }
+/* 時間の棒（帯の幅は js/hyakunin-baseball-core.js の homerunWithin・hitWithin と合わせる）。ピッチャーのときは左から伸びる。バッターのときは「ホームラン・ヒット・ゴロ」の帯の上を針が進む（答えた速さで結果が決まる） */
+#hb-bar { position: relative; flex: none; display: flex; height: 8px; margin: -2px 0 0; overflow: hidden; border-radius: 4px; background: #e6dcc6; }
+#hb-bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: #2f5fa8; }
+#hb-bar:not(.up)::before { display: none; }
+#hb-bar .z, #hb-bar .needle { display: none; }
+#hb-bar.zone { height: 18px; overflow: visible; background: none; }
+#hb-bar.zone .z { display: block; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; white-space: nowrap; overflow: hidden; }
+#hb-bar .z.hr { flex: 0 0 20%; border-radius: 4px 0 0 4px; background: linear-gradient(180deg, #ffd34a, #e0a100); color: #5a3a00; }
+#hb-bar .z.hit { flex: 0 0 13.333%; background: linear-gradient(180deg, #5fa8ff, #2f7de1); }
+#hb-bar .z.go { flex: 1; border-radius: 0 4px 4px 0; background: linear-gradient(180deg, #a9aeb9, #858b98); }
+#hb-bar.zone .needle { display: block; position: absolute; top: -3px; bottom: -3px; left: calc(var(--p, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px; background: #16130f; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .5); }
+#hb-bar.zone.stop .needle { background: #c8102e; }
+.hb-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
+#hb-quiz.row .hb-qbody { flex-direction: row; justify-content: center; gap: 12px; }
+/* 問題の札（上の句。読み札のように縦書き） */
+#hb-question {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none;
+  height: var(--qh, 170px); aspect-ratio: .7; border: 3px solid #4e3052; border-radius: 4px; background: #fffdf5; box-shadow: 1px 3px 8px rgba(0, 0, 0, .25);
+}
+#hb-question.empty { visibility: hidden; }
+#hb-question.cpu { border-color: #2f5fa8; }
+#hb-question .tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+#hb-question.cpu .tag { background: #2f5fa8; }
+#hb-kami { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: calc(var(--qh, 170px) * .104); line-height: 1.55; letter-spacing: .04em; white-space: nowrap; color: #16130f; }
+#hb-question.pop { animation: hb-qpop .3s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes hb-qpop { 0% { transform: scale(.7); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+/* 選択肢：下の句の取り札（js/fuda-face.js） */
+#hb-choices { display: flex; flex: none; justify-content: center; gap: 8px; }
+#hb-choices.wait { visibility: hidden; }
+.hb-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
+.hb-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+@media (hover: hover) { .hb-choice:hover:not(:disabled) { transform: translateY(-4px); } }
+.hb-choice:disabled { cursor: default; }
+.hb-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
+.hb-choice.ng { animation: hb-shake .35s; opacity: .55; }
+.hb-choice.answer { box-shadow: 0 0 0 4px #2e9d5b, 0 0 16px 4px rgba(46, 157, 91, .6) !important; }
+.hb-choice.dim { opacity: .35; }
+.hb-choice .hb-stamp { position: absolute; left: 50%; top: 50%; z-index: 2; padding: 4px 8px; border: 3px solid currentColor; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #c8102e; font-size: calc(var(--cw, 80px) * .2); font-weight: 900; white-space: nowrap; transform: translate(-50%, -50%) rotate(-12deg); animation: hb-stamp .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+@keyframes hb-stamp { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
+@keyframes hb-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+#hb-msg { display: flex; flex: none; align-items: center; justify-content: center; gap: .6em; min-height: 2.8em; color: #333; font-size: 14px; line-height: 1.45; text-align: center; }
+#hb-msg b.ok { margin-right: .3em; color: #c8102e; font-size: 1.2em; }
+#hb-msg b.ng { margin-right: .3em; color: #2b4c9b; font-size: 1.2em; }
+#hb-msg b.y { color: #b82343; }
+#hb-msg .ans { font-family: "Kaisei HarunoUmi", serif; font-weight: 700; }
+#hb-msg small { color: #666; font-size: 12px; }
+
+/* ── 試合結果（かるたボウリングの終わりの画面と同じ見た目） ── */
+#hb-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
+.hb-result-in { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; overflow: hidden; border-radius: 14px; background: #fffaf0; color: #333; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+#hb-result-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#hb-result-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.hb-outcome { margin: 4px 0 8px; color: #4a2a16; font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 900; line-height: 1.25; text-align: center; }
+.hb-outcome.win { color: #b82343; }
+.hb-outcome small { display: block; margin-top: 2px; color: #333; font-family: "Noto Sans JP", sans-serif; font-size: 18px; font-weight: 700; }
+.hb-line-wrap { overflow-x: auto; margin: 0 0 12px; }
+.hb-line { margin: 0 auto; border-collapse: collapse; background: #fff; font-size: 15px; }
+.hb-line th, .hb-line td { min-width: 1.9em; padding: 3px 6px; border: 1px solid #eadfca; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hb-line th { background: #f6ecd8; color: #4a2a16; font-weight: 700; }
+.hb-line td.tm { text-align: left; font-weight: 700; }
+.hb-line td.r { color: #b82343; font-weight: 900; }
+.hb-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 12px; }
+.hb-stats div { padding: 6px 2px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #eadfca; text-align: center; }
+.hb-stats small { display: block; color: #777; font-size: 11px; }
+.hb-stats b { font-size: 18px; }
+@media (max-width: 400px) { .hb-stats { grid-template-columns: repeat(2, 1fr); } }
+.hb-rec { margin: 0 0 10px; color: #555; font-size: 14px; text-align: center; }
+.hb-sub { margin: 10px 0 4px; padding: 0; border: 0; background: none; color: #b82343; font-size: 14px; }
+.hb-missed { margin: 0; padding: 0; list-style: none; }
+.hb-missed li { margin: 0; padding: 0; border-bottom: 1px solid #eadfca; background: none; }
+.hb-missed a { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: #333; text-decoration: none; }
+.hb-missed a:hover { background: #fff; }
+.hb-missed img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.hb-missed small { display: block; color: #b82343; font-size: 12px; font-weight: 700; }
+.hb-missed .uta { display: block; font-family: "Kaisei HarunoUmi", serif; font-size: 14px; line-height: 1.6; }
+.hb-result-btns { display: flex; justify-content: center; gap: 10px; padding: 10px; border-top: 1px solid #eadfca; }
+.hb-btn { padding: 8px 18px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 15px; font-weight: 700; cursor: pointer; }
+.hb-btn.main { background: #b82343; color: #fff; }
+
+@media (max-width: 400px) {
+  #hb-top { gap: 5px; padding: 4px 6px; }
+  #hb-score { font-size: 13px; }
+  .hb-tools button { padding: 2px 5px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hb-call .big, #hb-call .sub, #hb-call::before, #hb-call::after, .hb-choice .hb-stamp, #hb-lamps i.now, #hb-question.pop { animation: none !important; }
+}
+
+/* ── 先に20首を見て覚える（スタート画面のボタンと、開く一覧。かるたボウリングの #kb-study と同じ） ── */
+#hb-study-btn { display: block; margin: 6px auto 12px; min-height: 44px; }
+#hb-study-btn:disabled { opacity: .6; }
+#hb-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#hb-study[open] { display: flex; flex-direction: column; }
+#hb-study::backdrop { background: rgba(0, 0, 0, .6); }
+#hb-study-title { flex: none; margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#hb-study-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; text-align: center; }
+#hb-study .hb-study-note { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+#hb-study .hb-btn { min-height: 44px; }
+#hb-swap-msg { min-height: 1.4em; margin: 4px 0; }
+.hb-study-grid { --sw: 92px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.hb-study-card { padding: 10px 8px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+.hb-study-pair { display: flex; justify-content: center; gap: 10px; }
+.hb-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+/* 上の句の札（ゲームの問題の札と同じ見た目） */
+.hb-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
+.hb-skami p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#hb-study .hb-study-card p.hb-study-uta, #hb-study .hb-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.hb-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
+.hb-study-uta span { display: inline-block; }   /* 上の句・下の句の途中では折り返さない */
+.hb-study-poet a { color: #b82343; }
+/* 苦手札（js/karuta-analysis.js の記録）。かるたボウリング・かるた麻雀と同じ見せ方・同じオレンジ */
+#hb-study .hb-study-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+#hb-study .hb-study-card p.hb-weak-tag { margin: 0 0 6px; color: #b45f00; font-size: 12px; line-height: 1.5; }
+#hb-study .hb-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
+#hb-study p.hb-weak-in { grid-column: 1 / -1; margin: 0; color: #b45f00; font-size: 14px; font-weight: 700; }
+/* ホームランチャレンジの残り時間（金色のバーが減っていく） */
+#hb-bar.hrc { height: 10px; }
+#hb-bar.hrc::before { background: linear-gradient(180deg, #ffd34a, #e0a100); }
+
+/* 英語版（hyakunin-baseball_en.html）：歌の英訳と、英語の長い掛け声 */
+.hb-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
+#hb-study .hb-study-card p.hb-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
+html[lang="en"] #hb-call .big { max-width: 94vw; font-size: clamp(32px, 8vw, 84px); white-space: normal; }

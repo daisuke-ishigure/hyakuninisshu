@@ -37,7 +37,7 @@
       th: ['番号', '和歌・作者'], open: '▼ 現代語訳', shut: '▲ 閉じる',
       mode: { easy: 'やさしい', normal: 'ふつう', hard: 'つよい', master: '鬼' }, modeLabel: 'ロボットの強さ：',
       weakTitle: 'あなたの苦手札',
-      weakDesc: '3回以上出て、最近5回のうち取れた（正解した）のが半分に満たない札を、取れなかった順に並べています。苦手札の記録は、対戦型かるたゲーム（ロボット対戦）・競技かるた 対戦ゲーム（ロボット対戦）・かるたゲーム・かるたクイズ・決まり字弓矢・決まり字花火・かるたボウリング・かるた麻雀の8つのゲームで共通です。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。',
+      weakDesc: '3回以上出て、最近5回のうち取れた（正解した）のが半分に満たない札を、取れなかった順に並べています。苦手札の記録は、対戦型かるたゲーム（ロボット対戦）・競技かるた 対戦ゲーム（ロボット対戦）・かるたゲーム・かるたクイズ・決まり字弓矢・決まり字花火・かるたボウリング・かるた麻雀・百人一首 かるた野球の9つのゲームで共通です。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。',
       weakNote: (ok, n) => `最近${n}回で${ok}回取れた`,
       weakNone: 'まだ苦手札はありません。同じ札が3回以上出ると、取れなかった札がここに出ます。',
       weakClear: '苦手札の記録を消す', weakConfirm: 'これまでの苦手札の記録を消しますか？（元に戻せません）', weakCleared: '記録を消しました。',
@@ -50,7 +50,7 @@
       th: ['No.', 'Poem / Poet'], open: '▼ translation', shut: '▲ close',
       mode: { easy: 'Easy', normal: 'Normal', hard: 'Hard', master: 'Oni' }, modeLabel: 'Robot level: ',
       weakTitle: 'Your Weak Cards',
-      weakDesc: 'Cards that came up 3 or more times that you got less than half the time in the last 5, listed from the ones you missed most. The record is shared by these 8 games: Hyakunin Isshu Online Battle (robot matches), Competitive Karuta Game (with Penalty Cards, robot matches), Karuta Game, Karuta Quiz, Kimariji Yumiya, Kimariji Fireworks, Karuta Bowling and Hyakunin Isshu Mahjong. It is kept only in the browser on your device (PC, tablet, smartphone, etc.).',
+      weakDesc: 'Cards that came up 3 or more times that you got less than half the time in the last 5, listed from the ones you missed most. The record is shared by these 9 games: Hyakunin Isshu Online Battle (robot matches), Competitive Karuta Game (with Penalty Cards, robot matches), Karuta Game, Karuta Quiz, Kimariji Yumiya, Kimariji Fireworks, Karuta Bowling, Hyakunin Isshu Mahjong and Hyakunin Isshu Karuta Baseball. It is kept only in the browser on your device (PC, tablet, smartphone, etc.).',
       weakNote: (ok, n) => `Took ${ok} of last ${n}`,
       weakNone: 'No weak cards yet. Cards you miss will appear here once they have come up 3 or more times.',
       weakClear: 'Clear weak-card record', weakConfirm: 'Clear your weak-card record? This cannot be undone.', weakCleared: 'The record has been cleared.',
@@ -172,7 +172,8 @@
   // 形：{ g: 記録した試合数, p: { 歌番号: { t: 取った回数, l: 取られた回数, r: 最近の結果（'o' 取った／'x' 取られた。新しいものが右、最大 WEAK_RECENT 字） } } }
   // 苦手札：読まれて取り合った回数（t + l）が WEAK_MIN 回以上で、最近の結果のうち取れたのが半分に満たない札
   // 記録するゲーム：karuta-taisen.html・karuta-taisen-pro.html のロボット対戦、決まり字弓矢（取った／ロボットに取られた）、決まり字花火（正解／不正解・落ちた）、
-  // かるた麻雀（自分でそろえた／相方が出ていたのにそろえなかった。js/uta-mahjong.js）、かるたボウリング（正解／不正解・時間切れ。js/karuta-bowling.js）
+  // かるた麻雀（自分でそろえた／相方が出ていたのにそろえなかった。js/uta-mahjong.js）、かるたボウリング（正解／不正解・時間切れ。js/karuta-bowling.js）、
+  // 百人一首 かるた野球（あなたが答えた歌の正解／不正解・時間切れ。js/hyakunin-baseball.js）
   const WEAK_KEY = 'karuta_weak_v1';
   const WEAK_RECENT = 5, WEAK_MIN = 3;
   function loadWeak() {
@@ -293,7 +294,7 @@
     });
   }
 
-  // 結果画面に「あなたの苦手札」の欄を作る（かるたゲーム karuta.html・かるたクイズ kimariji.html・かるた麻雀・かるたボウリングと各英語版）。
+  // 結果画面に「あなたの苦手札」の欄を作る（かるたゲーム karuta.html・かるたクイズ kimariji.html・かるた麻雀・かるたボウリングと各英語版、百人一首 かるた野球）。
   // 見出し・説明・札・「苦手札の記録を消す」を el に入れる。札の並べ方は各ゲームの cards(歌番号の配列, 札を入れる要素, weakList の結果)。
   // 見た目は css/karuta-analysis.css の .ka-weak-box（ページで読み込んでおく）
   function weakBox(el, { lang = 'ja', cards } = {}) {

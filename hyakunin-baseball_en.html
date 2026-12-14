@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Karuta Baseball | Answer Fast for a Home Run! A 3D Night Game | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Play baseball with Hyakunin Isshu cards in a 3D night stadium! Look at the upper verse and choose the card with its lower verse, both as pitcher and as batter. The batter gets twice the time the pitcher took to answer. Answer within 1/5 of it for a home run challenge (get 3 more right while the ball flies), within 1/3 for a hit; slower is a grounder. A wrong answer is a strike, and 3 strikes is a strikeout. One inning, plus one extra inning if tied. You can study the 20 poems first.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://hyakuninisshu.com/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Hyakunin Isshu Apps",
+      "item": "https://hyakuninisshu.com/introduction-app_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hyakunin Isshu Karuta Baseball",
+      "item": "https://hyakuninisshu.com/hyakunin-baseball_en.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Karuta Baseball",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "Play baseball with Hyakunin Isshu cards in a 3D night stadium! Look at the upper verse and choose the card with its lower verse, both as pitcher and as batter. The batter gets twice the time the pitcher took to answer. Answer within 1/5 of it for a home run challenge (get 3 more right while the ball flies), within 1/3 for a hit; slower is a grounder. A wrong answer is a strike, and 3 strikes is a strikeout. One inning, plus one extra inning if tied. You can study the 20 poems first.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/hyakunin-baseball_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_hyakunin_baseball_en.webp?20261214-01"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Karuta Baseball | Answer Fast for a Home Run! A 3D Night Game">
+  <meta property="og:description" content="Play baseball with Hyakunin Isshu cards in a 3D night stadium! The batter gets twice the time the pitcher took to answer. Answer within 1/5 of it for a home run challenge, within 1/3 for a hit; slower is a grounder.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_hyakunin_baseball_en.webp?20261214-01">
+  <meta property="og:url" content="https://hyakuninisshu.com/hyakunin-baseball_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Karuta Baseball | Answer Fast for a Home Run! A 3D Night Game">
+  <link rel="canonical" href="https://hyakuninisshu.com/hyakunin-baseball_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/hyakunin-baseball.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/hyakunin-baseball_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/hyakunin-baseball.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：かるたボウリング・かるたクイズと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261214-22">
+  <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-01" alt="Apps" class="icon" width="59" height="22"></a>
+      <a href="hyakunin-baseball.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261122-01"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Apps</a></li>
+              <li>Karuta Baseball</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Karuta Baseball</h1>
+          <p class="hb-lead">Look at the upper verse and choose the card with its lower verse.<br>The faster you answer, the farther the ball flies!</p>
+
+          <div class="diff-section">
+            <p class="diff-label">Difficulty</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">Easy</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal</button>
+              <button type="button" class="mode-btn" data-v="hard">Hard</button>
+            </div>
+            <p class="hb-hint" id="hb-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Your team (🐼 Pandas)</p>
+            <div class="diff-row" data-opt="first">
+              <button type="button" class="mode-btn" data-v="first">Bat first (top)</button>
+              <button type="button" class="mode-btn" data-v="second">Bat second (bottom)</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Sound</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+
+          <p class="hb-device-note">* On smartphones, the animation may be choppy.<br>We recommend playing on a computer.</p>
+          <p class="hb-record" id="hb-record"></p>
+          <button id="hb-study-btn" class="hb-btn" type="button" disabled>Study the 20 poems first</button>
+          <button id="hb-start" class="action-btn" type="button" disabled>Play ball!</button>
+          <p class="hb-hint" id="hb-load" role="status"></p>
+
+          <h2 class="hb-h2">How to Play</h2>
+          <p class="hb-you">You are the <b>🐼 Pandas</b>. On defense you are the <b>pitcher</b>, and on offense you are the <b>batter</b>.</p>
+          <ol class="rules-list hb-steps">
+            <li>When an upper verse appears, choose the card with its lower verse from <b>3 cards</b>.</li>
+            <li><b>As the pitcher</b>: the faster you answer correctly, the faster the ball, and the harder it is to hit.</li>
+            <li><b>As the batter</b>: answer before the ball arrives. The faster you answer correctly, the farther it flies.<br>
+              Very fast → <b>home run challenge</b> (3 more questions while the ball flies; all correct for a home run)<br>
+              Fast → <b>hit</b><br>
+              Slow → <b>grounder (out)</b><br>
+              Wrong → <b>strike</b> (<b>3 strikes</b> and you’re out)</li>
+            <li>Play <b>1 inning</b> (top and bottom). The team with more runs wins. If tied, play <b>one extra inning</b>.</li>
+          </ol>
+
+          <section class="hb-box">
+            <h2 class="hb-h2">Batting Results</h2>
+            <table class="hb-table"><tbody>
+              <tr><th><b>Very fast</b><br><small>within 1/5 of the batter’s time</small></th><td class="hr">Home run<br>challenge</td><td><b>3 more</b> questions while the ball flies (Easy 6s, Normal 4s, Hard 3s).<br>All correct → <b>home run</b><br>1 or 2 correct → <b>hit</b><br>None → <b>fly out</b></td></tr>
+              <tr><th><b>Fast</b><br><small>within 1/3 of the batter’s time</small></th><td class="hit">Hit</td><td>Every runner moves up one base</td></tr>
+              <tr><th><b>Slow</b><br><small>correct, but slower</small></th><td class="go">Grounder</td><td>Thrown out at first</td></tr>
+              <tr><th><b>Wrong</b><br><small>or time’s up</small></th><td class="so">Strike</td><td><b>3 strikes is a strikeout</b> (1 out). Until then, the same batter gets another pitch (a different poem).</td></tr>
+            </tbody></table>
+          </section>
+
+          <section class="hb-box">
+            <h2 class="hb-h2">Pitch Speed and Batter’s Time</h2>
+            <div class="diff-row hb-time-tabs" id="hb-time-tabs" role="group" aria-label="Difficulty to show">
+              <button type="button" class="mode-btn" data-v="easy">Easy</button>
+              <button type="button" class="mode-btn selected" data-v="normal" aria-pressed="true">Normal</button>
+              <button type="button" class="mode-btn" data-v="hard">Hard</button>
+            </div>
+            <table class="hb-table hb-time"><thead>
+              <tr><th>Pitcher’s<br>answer time</th><th>Pitch<br>speed</th><th>Batter’s<br>time</th><th>Home run<br>challenge</th><th>Hit</th></tr>
+            </thead><tbody id="hb-time-table"></tbody></table>
+            <p class="hb-note" id="hb-time-note"></p>
+          </section>
+
+          <h2 class="hb-h2">Detailed Rules</h2>
+          <ul class="rules-list">
+            <li>Your opponent (the computer) is the <b>🦁 Lions</b>. When the pitcher <b>winds up</b>, an upper verse appears as the catcher’s sign.</li>
+            <li>The batter gets <b>twice the time the pitcher took to answer</b> (see the table “Pitch Speed and Batter’s Time” above).</li>
+            <li>The pitcher and the batter get different poems (with the same poem, the batter could think while the pitcher is answering).</li>
+            <li>The sides change after 3 outs. So that a string of home runs can’t make an inning go on forever, the sides also change once <b>all 9 batters</b> have batted, even without 3 outs.</li>
+            <li>The game is decided after <b>the bottom of the 1st</b>. If the team batting second takes the lead in the bottom half, it’s a walk-off win. If tied, <b>one extra inning</b> (the 2nd) is played; if still tied, it’s a draw.</li>
+            <li>Only a <b>fixed set of 20 poems</b> comes up, and the 2 wrong cards also come from these 20. With “Study the 20 poems first” you can look at them before playing. You keep the same 20 until you press “Switch to 20 different poems”. When you switch, your <b>weak cards</b> go in first, then poems you haven’t met yet.</li>
+            <li>When you play to the end, poems you answered (as pitcher, batter or in a home run challenge) and got wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the game. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.). It is shared by these 9 games, so a card you miss in one of them also shows up as a weak card in the others: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a> and Hyakunin Isshu Karuta Baseball.</li>
+            <li>The same poem never comes up twice in a row. No poem repeats until all 20 have come up once.</li>
+            <li>What the difficulty changes: on <b>Easy</b> you get more time when you bat (×1.3), on <b>Hard</b> less (×0.85). How fast and how accurately the opponent (the computer) answers also depends on the difficulty.</li>
+            <li>On a computer, you can also choose a card with the number keys <kbd>1</kbd>–<kbd>3</kbd> (1, 2, 3 from the left card).</li>
+            <li>Your record (wins, losses and draws) is kept only in the browser on your device.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="game-section" class="hidden">
+      <!-- 3D の球場（js/hyakunin-baseball.js が #hb-canvas に描く）・花火（#hb-fx） -->
+      <canvas id="hb-canvas"></canvas>
+      <div id="hb-flash"></div>
+      <div id="hb-speed" aria-hidden="true"></div>
+      <!-- 上：スコアボード -->
+      <div id="hb-top">
+        <div class="hb-inning"><b id="hb-inning"></b></div>
+        <table id="hb-score" aria-label="Score"><tbody></tbody></table>
+        <div class="hb-count">
+          <div id="hb-diamond" aria-label="Runners"><i class="b2"></i><i class="b3"></i><i class="b1"></i></div>
+          <p id="hb-strikes" aria-label="Strikes"></p>
+          <p id="hb-outs" aria-label="Outs"></p>
+        </div>
+        <div class="hb-tools">
+          <button type="button" id="hb-sound" aria-label="Sound"></button>
+          <button type="button" id="hb-quit">Quit</button>
+        </div>
+      </div>
+      <!-- 出題パネル（かるたボウリングと同じ見せ方：上の句の札と、下の句の取り札3枚） -->
+      <div id="hb-quiz">
+        <div class="hb-qhead">
+          <span id="hb-role"></span>
+          <span id="hb-lamps" aria-label="Correct answers in this at-bat"></span>
+          <span id="hb-timer"></span>
+        </div>
+        <div id="hb-bar"></div>
+        <div class="hb-qbody">
+          <div id="hb-question" class="empty"><p id="hb-kami" lang="ja"></p></div>
+          <div id="hb-choices" role="group" aria-label="Choose the lower verse card" lang="ja"></div>
+        </div>
+        <div id="hb-msg" aria-live="polite"></div>
+      </div>
+      <div id="hb-call" aria-live="assertive"></div>
+      <canvas id="hb-fx"></canvas>
+      <!-- 試合結果 -->
+      <div id="hb-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="hb-result-title">
+        <div class="hb-result-in">
+          <h2 id="hb-result-title">Game Set</h2>
+          <div id="hb-result-body"></div>
+          <div class="hb-result-btns">
+            <button type="button" class="hb-btn main" id="hb-again">Play again</button>
+            <button type="button" class="hb-btn" id="hb-back">Back to settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/hyakunin-baseball.js が入れる。かるたボウリングと同じ） -->
+    <dialog id="hb-study" aria-labelledby="hb-study-title">
+      <h2 id="hb-study-title">Study the 20 poems that will come up</h2>
+      <div id="hb-study-body" tabindex="0">
+        <p class="hb-study-note">Look at the right card (upper verse) and choose the left card (lower verse).</p>
+        <button id="hb-swap" class="hb-btn" type="button">Switch to 20 different poems</button>
+        <p id="hb-swap-msg" class="hb-hint" role="status"></p>
+        <div class="hb-study-grid" id="hb-study-list"></div>
+      </div>
+      <div class="hb-result-btns">
+        <button type="button" class="hb-btn main" id="hb-study-start">I’m ready, start!</button>
+        <button type="button" class="hb-btn" id="hb-study-close">Close</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261211-31"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す） -->
+  <script src="js/karuta-analysis.js?20261214-06"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261214-36"></script>
+</body>
+
+</html>
