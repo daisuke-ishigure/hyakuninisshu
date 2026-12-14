@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261215-05">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261215-07">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -129,8 +129,22 @@
             </ol>
           </nav>
           <h1 class="game-title">百人一首 かるた野球</h1>
-          <p class="hb-lead">上の句を見て、下の句の札を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！</p>
+          <p class="hb-lead" id="hb-lead">上の句を見て、下の句の札を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！</p>
 
+          <div class="diff-section">
+            <p class="diff-label">出題</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">上の句 → 下の句</button>
+              <button type="button" class="mode-btn" data-v="shimo">下の句 → 上の句</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">上の句の決まり字を赤くする</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">オン</button>
+              <button type="button" class="mode-btn" data-v="off">オフ</button>
+            </div>
+          </div>
           <div class="diff-section">
             <p class="diff-label">難易度</p>
             <div class="diff-row" data-opt="diff">
@@ -164,7 +178,7 @@
           <h2 class="hb-h2">遊び方</h2>
           <p class="hb-you">あなたは<b>🐼パンダチーム</b>。守りのときは<b>ピッチャー</b>、攻めのときは<b>バッター</b>になります。</p>
           <ol class="rules-list hb-steps">
-            <li>上の句が出たら、下の句の札を<b>3枚</b>から選びます。</li>
+            <li>上の句が出たら、下の句の札を<b>3枚</b>から選びます。<br>「下の句 → 上の句」を選ぶと、下の句の札を見て上の句を選びます。</li>
             <li><b>ピッチャーのとき</b>：速く正解するほど、速いボールが投げられて、相手は打ちにくくなります。</li>
             <li><b>バッターのとき</b>：ボールが来るまでに答えます。速く正解するほど、遠くへ飛びます。<br>
               とても速い → <b>ホームランチャレンジ</b>（飛んでいる間にあと3問。全部正解でホームラン）<br>
@@ -199,7 +213,7 @@
 
           <h2 class="hb-h2">くわしいきまり</h2>
           <ul class="rules-list">
-            <li>相手（コンピューター）は<b>🦁ライオンチーム</b>です。ピッチャーが<b>ふりかぶる</b>と、キャッチャーのサインで上の句が出ます。</li>
+            <li>相手（コンピューター）は<b>🦁ライオンチーム</b>です。ピッチャーが<b>ふりかぶる</b>と、キャッチャーのサインで問題の歌が出ます。</li>
             <li><b>ピッチャーが答えにかかった時間の2倍</b>が、バッターの答えられる時間です（くわしくは上の「ピッチャーの速さとバッターの時間」の表）。</li>
             <li>ピッチャーとバッターには、別の歌が出ます（同じ歌だと、ピッチャーが答えている間にバッターが考えられてしまうため）。</li>
             <li>3アウトで攻守交代。ホームランが続いて回が終わらないことがないよう、<b>打者一巡（9人）</b>したら3アウトでなくても交代します。</li>
@@ -245,7 +259,7 @@
         <div id="hb-bar"></div>
         <div class="hb-qbody">
           <div id="hb-question" class="empty"><p id="hb-kami" lang="ja"></p></div>
-          <div id="hb-choices" role="group" aria-label="下の句の札を選ぶ"></div>
+          <div id="hb-choices" role="group" aria-label="答えの札を選ぶ"></div>
         </div>
         <div id="hb-msg" aria-live="polite"></div>
       </div>
@@ -268,7 +282,7 @@
     <dialog id="hb-study" aria-labelledby="hb-study-title">
       <h2 id="hb-study-title">出題される20首を見て覚えよう</h2>
       <div id="hb-study-body" tabindex="0">
-        <p class="hb-study-note">右の札（上の句）を見て、左の札（下の句）を選びます。</p>
+        <p class="hb-study-note" id="hb-study-note">右の札（上の句）を見て、左の札（下の句）を選びます。</p>
         <button id="hb-swap" class="hb-btn" type="button">別の20首に入れ替える</button>
         <p id="hb-swap-msg" class="hb-hint" role="status"></p>
         <div class="hb-study-grid" id="hb-study-list"></div>
@@ -301,7 +315,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261214-06"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261214-36"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261215-03"></script>
 </body>
 
 </html>

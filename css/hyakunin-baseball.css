@@ -198,7 +198,14 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-question.cpu { border-color: #2f5fa8; }
 #hb-question .tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
 #hb-question.cpu .tag { background: #2f5fa8; }
-#hb-kami { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: calc(var(--qh, 170px) * .104); line-height: 1.55; letter-spacing: .04em; white-space: nowrap; color: #16130f; }
+/* 文字は札に入るかぎり大きく：高さは一番長い行の字数（--n。js で入れる）、幅は3行で決まる小さいほう。
+   Kaisei HarunoUmi の字形は字の枠より少し上に描かれるので、見た目で天地の真ん中になるよう少し下げる（js/fuda-face.js の center と同じ考え） */
+#hb-kami { position: relative; text-align: start; top: calc(var(--qh, 170px) * .012); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 170px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 170px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+/* 下の句 → 上の句のモード：問題は下の句の取り札（js/fuda-face.js）。札のふち・背景は取り札の表が描く */
+#hb-question.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
+#hb-question .hb-qfuda { display: none; }
+#hb-question.shimo .hb-qfuda { display: block; position: absolute; inset: 0; border-radius: 4px; box-shadow: none; cursor: default; }
+#hb-question.shimo #hb-kami { display: none; }
 #hb-question.pop { animation: hb-qpop .3s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes hb-qpop { 0% { transform: scale(.7); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
 /* 選択肢：下の句の取り札（js/fuda-face.js） */
@@ -206,6 +213,9 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-choices.wait { visibility: hidden; }
 .hb-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
 .hb-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+/* 下の句 → 上の句のモードの選択肢：上の句の札（問題の札と同じ見た目。文字の大きさの決め方も同じ） */
+.hb-choice.hb-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
+.hb-choice.hb-ckami p { position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
 @media (hover: hover) { .hb-choice:hover:not(:disabled) { transform: translateY(-4px); } }
 .hb-choice:disabled { cursor: default; }
 .hb-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
@@ -306,3 +316,5 @@ html[lang="en"] #hb-call .big { max-width: 94vw; font-size: clamp(32px, 8vw, 84p
   .hb-scroll .hb-table.hb-time { min-width: 520px; }
   .hb-scroll .hb-table.hb-time th { white-space: nowrap; }
 }
+/* 設定「上の句の決まり字を赤くする」（js の kamiHTML）。出題札・上の句の選択肢・覚える画面の上の句の札 */
+.hb-kmr { color: #c8102e; }

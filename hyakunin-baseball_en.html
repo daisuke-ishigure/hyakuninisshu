@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261215-05">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261215-07">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -129,8 +129,22 @@
             </ol>
           </nav>
           <h1 class="game-title">Hyakunin Isshu Karuta Baseball</h1>
-          <p class="hb-lead">Look at the upper verse and choose the card with its lower verse.<br>The faster you answer, the farther the ball flies!</p>
+          <p class="hb-lead" id="hb-lead">Look at the upper verse and choose the card with its lower verse.<br>The faster you answer, the farther the ball flies!</p>
 
+          <div class="diff-section">
+            <p class="diff-label">Questions</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">Upper → lower verse</button>
+              <button type="button" class="mode-btn" data-v="shimo">Lower → upper verse</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Show the kimariji of the upper verse in red</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
           <div class="diff-section">
             <p class="diff-label">Difficulty</p>
             <div class="diff-row" data-opt="diff">
@@ -164,7 +178,7 @@
           <h2 class="hb-h2">How to Play</h2>
           <p class="hb-you">You are the <b>🐼 Pandas</b>. On defense you are the <b>pitcher</b>, and on offense you are the <b>batter</b>.</p>
           <ol class="rules-list hb-steps">
-            <li>When an upper verse appears, choose the card with its lower verse from <b>3 cards</b>.</li>
+            <li>When an upper verse appears, choose the card with its lower verse from <b>3 cards</b>.<br>With “Lower → upper verse”, you see the lower-verse card and choose its upper verse.</li>
             <li><b>As the pitcher</b>: the faster you answer correctly, the faster the ball, and the harder it is to hit.</li>
             <li><b>As the batter</b>: answer before the ball arrives. The faster you answer correctly, the farther it flies.<br>
               Very fast → <b>home run challenge</b> (3 more questions while the ball flies; all correct for a home run)<br>
@@ -199,7 +213,7 @@
 
           <h2 class="hb-h2">Detailed Rules</h2>
           <ul class="rules-list">
-            <li>Your opponent (the computer) is the <b>🦁 Lions</b>. When the pitcher <b>winds up</b>, an upper verse appears as the catcher’s sign.</li>
+            <li>Your opponent (the computer) is the <b>🦁 Lions</b>. When the pitcher <b>winds up</b>, a poem appears as the catcher’s sign.</li>
             <li>The batter gets <b>twice the time the pitcher took to answer</b> (see the table “Pitch Speed and Batter’s Time” above).</li>
             <li>The pitcher and the batter get different poems (with the same poem, the batter could think while the pitcher is answering).</li>
             <li>The sides change after 3 outs. So that a string of home runs can’t make an inning go on forever, the sides also change once <b>all 9 batters</b> have batted, even without 3 outs.</li>
@@ -245,7 +259,7 @@
         <div id="hb-bar"></div>
         <div class="hb-qbody">
           <div id="hb-question" class="empty"><p id="hb-kami" lang="ja"></p></div>
-          <div id="hb-choices" role="group" aria-label="Choose the lower verse card" lang="ja"></div>
+          <div id="hb-choices" role="group" aria-label="Choose the answer card" lang="ja"></div>
         </div>
         <div id="hb-msg" aria-live="polite"></div>
       </div>
@@ -268,7 +282,7 @@
     <dialog id="hb-study" aria-labelledby="hb-study-title">
       <h2 id="hb-study-title">Study the 20 poems that will come up</h2>
       <div id="hb-study-body" tabindex="0">
-        <p class="hb-study-note">Look at the right card (upper verse) and choose the left card (lower verse).</p>
+        <p class="hb-study-note" id="hb-study-note">Look at the right card (upper verse) and choose the left card (lower verse).</p>
         <button id="hb-swap" class="hb-btn" type="button">Switch to 20 different poems</button>
         <p id="hb-swap-msg" class="hb-hint" role="status"></p>
         <div class="hb-study-grid" id="hb-study-list"></div>
@@ -301,7 +315,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す） -->
   <script src="js/karuta-analysis.js?20261214-06"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261214-36"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261215-03"></script>
 </body>
 
 </html>

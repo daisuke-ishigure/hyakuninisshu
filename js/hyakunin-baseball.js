@@ -18,8 +18,8 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'hyakunin-baseball-opt', REC_KEY = 'hyakunin-baseball-record';
-const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on' };
-const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'] };
+const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', dir: 'kami', kmr: 'off' };   // dir：出題 'kami'＝上の句を見て下の句の札を選ぶ／'shimo'＝下の句の札を見て上の句を選ぶ
+const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };   // kmr：上の句の決まり字を赤くする
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -27,6 +27,16 @@ Object.entries(OPT_VALUES).forEach(([k, vs]) => { if (!vs.includes(opt[k])) opt[
 delete opt.innings;   // イニング数を選べたころの設定
 const D = () => C.CONFIG.difficulty[opt.diff];
 const DL = k => T.diffLabel[k || opt.diff];   // 難易度の名前（core の label は日本語なので、画面にはこちらを使う）
+const REV = () => opt.dir === 'shimo';   // 下の句を見て上の句を選ぶモード
+const ansOf = n => plain(REV() ? songOf(n).first : songOf(n).second);   // 答えの句（まちがえたときに出す）
+const kamiLines = n => songOf(n).yomihuda.split('<br>').slice(0, 3);   // 上の句の札の3行
+// 上の句の札の HTML。設定「決まり字を赤く」がオンなら、頭から決まり字の字数（hyakunin.json の kimariji。行をまたぐこともある）を赤くする
+// （字数だけを使う：決まり字は音で書いてあるので、札の字と違うことがある。かるたボウリングの kimarijiOf と同じ）
+function kamiHTML(n) {
+  let k = opt.kmr === 'on' ? [...(songOf(n).kimariji || '')].length : 0;
+  return kamiLines(n).map(l => { const cs = [...l], m = Math.min(k, cs.length); k -= m; return m ? `<span class="hb-kmr">${cs.slice(0, m).join('')}</span>${cs.slice(m).join('')}` : l; }).join('<br>');
+}
+const longest = ls => Math.max(...ls.map(l => [...l].length));   // 一番長い行の字数（それに合わせて、できるだけ大きく書く）
 
 /* ── 文言（英語版 hyakunin-baseball_en.html は <html lang="en">。札は日本語のまま、説明・表示は英語。かるたボウリングと同じしくみ） ── */
 const EN = document.documentElement.lang === 'en';
@@ -38,6 +48,8 @@ const T = EN ? {
   inning: (i, h) => `${h ? 'Bot' : 'Top'} ${ORD(i)}`, soundOn: '🔊 Sound', soundOff: '🔇 Sound', speed: k => `⚡ ${k} km/h`,
   youPitch: 'You are pitching', yourPoem: 'Your pitch', okIn: t => `Correct in ${t}s!`, late: 'Too slow', wrong: 'Wrong',
   answerIs: x => ` The answer: “<span class="ans" lang="ja">${x}</span>”`,
+  lead: { kami: 'Look at the upper verse and choose the card with its lower verse.<br>The faster you answer, the farther the ball flies!', shimo: 'Look at the lower-verse card and choose its upper verse.<br>The faster you answer, the farther the ball flies!' },
+  studyNote: { kami: 'Look at the right card (upper verse) and choose the left card (lower verse).', shimo: 'Look at the right card (lower verse) and choose the left card (upper verse).' },
   cpuPitchThink: 'The pitcher is thinking…', sign: 'Catcher’s sign', cpuPitchMsg: '<span>The pitcher is looking for the lower verse from the catcher’s sign</span>',
   res: { homerun: 'Home run challenge!', hit: 'Hit!', groundout: 'Grounder…', strikeout: 'Strikeout' }, ratio: p => `${p}% of the time`,
   youBat: 'You are batting', batter: 'Batter', batMsg: '<span>Here comes the ball! The faster you answer, the farther it flies!</span>',
@@ -80,6 +92,8 @@ const T = EN ? {
   inning: (i, h) => `${i}回${h ? '裏' : '表'}`, soundOn: '🔊 音声', soundOff: '🔇 音声', speed: k => `⚡ 球速 ${k}km/h`,
   youPitch: 'あなたはピッチャー', yourPoem: 'あなたが投げる歌', okIn: t => `${t}秒で正解！`, late: '投げ遅れ', wrong: 'まちがい',
   answerIs: x => `　正解は「<span class="ans">${x}</span>」`,
+  lead: { kami: '上の句を見て、下の句の札を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！', shimo: '下の句の札を見て、上の句を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！' },
+  studyNote: { kami: '右の札（上の句）を見て、左の札（下の句）を選びます。', shimo: '右の札（下の句）を見て、左の札（上の句）を選びます。' },
   cpuPitchThink: '相手ピッチャーが考え中…', sign: 'ピッチャーへのサイン', cpuPitchMsg: '<span>キャッチャーのサインを見て、ピッチャーが下の句を考えています</span>',
   res: { homerun: 'ホームランチャレンジへ！', hit: 'ヒット！', groundout: 'ゴロ…', strikeout: '三振' }, ratio: p => `時間の${p}%`,
   youBat: 'あなたはバッター', batter: 'バッター', batMsg: '<span>ボールが来る！ 速く答えるほど遠くへ飛ぶ！</span>',
@@ -130,7 +144,7 @@ async function loadData() {
   const r = await fetch('js/hyakunin.json?20261212-01');
   if (!r.ok) throw new Error(r.status);
   const d = await r.json();
-  SONGS = ALL.map(n => { const s = d[String(n)]; return { n, first: s.first, second: s.second, yomihuda: s.yomihuda, torihuda: s.torihuda, name: plain(s.name), name_en: s.name_en || plain(s.name), modern_en: s.modern_en || '' }; });
+  SONGS = ALL.map(n => { const s = d[String(n)]; return { n, first: s.first, second: s.second, yomihuda: s.yomihuda, torihuda: s.torihuda, kimariji: s.kimariji || '', name: plain(s.name), name_en: s.name_en || plain(s.name), modern_en: s.modern_en || '' }; });
 }
 // set … 出題する20首（CONFIG.setSize）。「別の20首に入れ替える」まで、いつも同じ歌が出る（かるたボウリングと同じ。先に覚えてから遊べるように）。
 const SET_N = C.CONFIG.setSize;
@@ -919,12 +933,12 @@ function layout() {
   const gap = 8, K = C.CONFIG.choices; let cw, qh;
   if (row) {
     const innerH = ph - 16 - 26 - 46 - 16, innerW = pw - 20 - 36;
-    qh = Math.floor(Math.max(80, Math.min(innerH, (innerW - K * gap) / (.7 + K * 312 / 438), 220))); cw = Math.floor(qh * 312 / 438);
+    qh = Math.floor(Math.max(80, Math.min(innerH, (innerW - K * gap) / (.7 + K * 312 / 438), 260))); cw = Math.floor(qh * 312 / 438);
   } else {
     const innerH = ph - 16 - 26 - 46 - 24, innerW = pw - 20 - 16;
-    const cwByW = Math.floor((innerW - (K - 1) * gap) / K), cwByH = Math.floor(innerH * .5 * 312 / 438);
+    const cwByW = Math.floor((innerW - (K - 1) * gap) / K), cwByH = Math.floor(innerH * .46 * 312 / 438);   // .46：出題札（上の句）に少し多く高さを回す
     cw = Math.max(56, Math.min(cwByW, cwByH, 160));
-    qh = Math.max(96, Math.min(innerH - cw * 438 / 312, side ? 230 : 200));
+    qh = Math.max(96, Math.min(innerH - cw * 438 / 312, side ? 280 : 240));   // 出題札はできるだけ大きく（文字も札に合わせて大きくなる）
   }
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`);
   if (window.FudaFace) window.FudaFace.fit($('hb-choices'));
@@ -1088,7 +1102,16 @@ function lamps() { $('hb-lamps').innerHTML = ''; }   // （2問だったころ�
 function showQuestion(n, tag, cpu = false) {
   const q = $('hb-question');
   if (n == null) { q.classList.add('empty'); $('hb-kami').innerHTML = ''; q.querySelector('.tag')?.remove(); return; }
-  $('hb-kami').innerHTML = songOf(n).yomihuda.split('<br>').slice(0, 3).join('<br>');
+  q.classList.toggle('shimo', REV());
+  if (REV()) {   // 下の句を見て上の句を選ぶ：問題は下の句の取り札（js/fuda-face.js）
+    let f = q.querySelector('.hb-qfuda');
+    if (!f) { f = document.createElement('div'); f.className = 'karuta_card hb-qfuda'; f.innerHTML = '<p></p>'; q.prepend(f); }
+    $('hb-kami').innerHTML = '';
+    if (window.FudaFace) window.FudaFace.render(f.querySelector('p'), songOf(n).torihuda, { vcenter: true }); else f.querySelector('p').innerHTML = songOf(n).torihuda;
+  } else {
+    const ls = kamiLines(n);
+    $('hb-kami').innerHTML = kamiHTML(n); q.style.setProperty('--n', longest(ls));
+  }
   q.classList.remove('empty'); q.classList.toggle('cpu', cpu);
   let t = q.querySelector('.tag'); if (!t) { t = document.createElement('span'); t.className = 'tag'; q.appendChild(t); }
   t.textContent = tag;
@@ -1098,9 +1121,15 @@ function renderChoices(nums, { hidden = false, clickable = true } = {}) {
   const box = $('hb-choices'); box.innerHTML = ''; box.classList.toggle('wait', hidden);
   nums.forEach((n, i) => {
     const s = songOf(n), b = document.createElement('button');
-    b.type = 'button'; b.className = 'hb-choice karuta_card'; b.dataset.n = n; b.innerHTML = '<p></p>';
-    b.setAttribute('aria-label', `${i + 1}${EN ? ': ' : '：'}${plain(s.second).replace(/\s+/g, ' ')}`); b.disabled = true;
-    if (window.FudaFace) window.FudaFace.render(b.querySelector('p'), s.torihuda); else b.querySelector('p').innerHTML = s.torihuda;
+    b.type = 'button'; b.dataset.n = n; b.innerHTML = '<p></p>';
+    b.setAttribute('aria-label', `${i + 1}${EN ? ': ' : '：'}${ansOf(n).replace(/\s+/g, ' ')}`); b.disabled = true;
+    if (REV()) {   // 選択肢は上の句の札（問題の札と同じ見た目）
+      const ls = kamiLines(n);
+      b.className = 'hb-choice hb-ckami'; b.style.setProperty('--n', longest(ls)); b.querySelector('p').innerHTML = kamiHTML(n);
+    } else {
+      b.className = 'hb-choice karuta_card';
+      if (window.FudaFace) window.FudaFace.render(b.querySelector('p'), s.torihuda, { vcenter: true }); else b.querySelector('p').innerHTML = s.torihuda;
+    }
     if (clickable) b.addEventListener('click', () => pick(n));
     box.appendChild(b);
   });
@@ -1256,7 +1285,7 @@ async function playerPitch(n) {
   const S = game.stats.pit; S.n++; if (ok) { S.ok++; S.times.push(a.time); } else miss(n);
   game.answers.push({ n, ok });
   if (ok) { SND.ok(); setMsg(`<span><b class="ok">○</b>${T.okIn(a.time.toFixed(1))}</span>`); await wait(650); }
-  else { SND.ng(); setMsg(`<span><b class="ng">×</b>${a.timeout ? T.late : T.wrong}${T.answerIs(plain(songOf(n).second))}</span>`); await wait(1700); }
+  else { SND.ng(); setMsg(`<span><b class="ng">×</b>${a.timeout ? T.late : T.wrong}${T.answerIs(ansOf(n))}</span>`); await wait(1700); }
   return { correct: ok, time: a.time };
 }
 // 相手（CPU）がピッチャー
@@ -1285,7 +1314,7 @@ async function playerBatQ(n, lim) {
   game.answers.push({ n, ok });
   markChoices(n, a.pick);
   if (ok) { SND.ok(); setMsg(`<span><b class="ok">○</b>${T.subOk(a.time.toFixed(2), ratioText(a.time, lim))} → <b class="y">${RES_TEXT[res]}</b><br><small>${T.no(n, poetOf(songOf(n)))}</small></span>`); await wait(420); }
-  else { if (!a.timeout) SND.ng(); setMsg(`<span><b class="ng">×</b>${a.timeout ? T.timeUp : T.wrong}${T.answerIs(plain(songOf(n).second))}</span>`); await wait(1300); }
+  else { if (!a.timeout) SND.ng(); setMsg(`<span><b class="ng">×</b>${a.timeout ? T.timeUp : T.wrong}${T.answerIs(ansOf(n))}</span>`); await wait(1300); }
   return { ok, time, res };
 }
 // 相手（CPU）がバッター：1問（答えるのを見せる）
@@ -1362,7 +1391,7 @@ async function homerunChallenge(pb, before) {
     if (ok) { SND.ok(); setMsg(TX.hrcOk(i + 1, Math.max(0, T - used).toFixed(1))); await wait(i < N - 1 ? 300 : 450); }
     else {
       if (pb) { if (!timeout) SND.ng(); miss(n); }
-      setMsg(pb ? `<span><b class="ng">×</b>${timeout ? TX.timeUp : TX.wrong}${TX.answerIs(plain(songOf(n).second))}</span>` : TX.cpuNg(timeout));
+      setMsg(pb ? `<span><b class="ng">×</b>${timeout ? TX.timeUp : TX.wrong}${TX.answerIs(ansOf(n))}</span>` : TX.cpuNg(timeout));
       await wait(pb ? 1300 : 800);
     }
   }
@@ -1669,6 +1698,7 @@ function showStart() {
   const d = D();
   timeTab = opt.diff; showTimeTable();
   $('hb-diff-hint').textContent = T.diffHint[opt.diff];
+  $('hb-lead').innerHTML = T.lead[opt.dir];
   const r = readJSON(REC_KEY, {})[opt.diff];
   $('hb-record').innerHTML = r ? T.recStart(DL(), r) : T.noRec(DL());
 }
@@ -1720,7 +1750,7 @@ function quit() {
 }
 $('hb-start').addEventListener('click', startGame);
 
-/* ── 先に20首を見て覚える（スタート画面。かるたボウリングと同じ）。右に上の句の札（問題）・左に下の句の取り札（答え） ── */
+/* ── 先に20首を見て覚える（スタート画面。かるたボウリングと同じ）。右に問題の札・左に答えの札（ふつうは右が上の句、下の句→上の句のモードでは右が下の句の取り札） ── */
 function renderStudy() {
   const list = $('hb-study-list'); list.textContent = '';
   // 苦手札（js/karuta-analysis.js。ほかのゲームと共通の記録）は枠の色を変え、印と最近の成績を出す（かるたボウリングと同じ）
@@ -1732,13 +1762,13 @@ function renderStudy() {
     card.className = 'hb-study-card'; pair.className = 'hb-study-pair'; pair.setAttribute('aria-hidden', 'true');   // 歌は下に文字でも出すので、読み上げソフトには出さない
     const w = weak.get(n);
     if (w) { card.classList.add('weak'); card.insertAdjacentHTML('beforeend', `<p class="hb-weak-tag"><b>${T.weakTag}</b>${note ? note(w.ok, w.recent) : ''}</p>`); }
-    const q = document.createElement('div'), ls = s.yomihuda.split('<br>').slice(0, 3);
-    q.className = 'hb-sfuda hb-skami'; q.style.setProperty('--n', Math.max(...ls.map(l => [...l].length)));   // 一番長い行の字数（それに合わせて、できるだけ大きく）
-    q.innerHTML = `<p>${ls.join('<br>')}</p>`;
+    const q = document.createElement('div'), ls = kamiLines(n);
+    q.className = 'hb-sfuda hb-skami'; q.style.setProperty('--n', longest(ls));
+    q.innerHTML = `<p>${kamiHTML(n)}</p>`;
     const ans = document.createElement('div'), p = document.createElement('p');
     ans.className = 'karuta_card hb-sfuda'; ans.appendChild(p);
-    if (window.FudaFace) window.FudaFace.render(p, s.torihuda); else p.innerHTML = s.torihuda;
-    pair.append(ans, q);   // 縦書きの札なので右から読む：右に問題・左に答え
+    if (window.FudaFace) window.FudaFace.render(p, s.torihuda, { vcenter: true }); else p.innerHTML = s.torihuda;
+    if (REV()) pair.append(q, ans); else pair.append(ans, q);   // 縦書きの札なので右から読む：右に問題・左に答え
     card.appendChild(pair);
     card.insertAdjacentHTML('beforeend', `<p class="hb-study-uta" lang="ja"><span>${plain(s.first)}</span>　<span>${plain(s.second)}</span></p>${EN && s.modern_en ? `<p class="hb-study-en">${s.modern_en}</p>` : ''}<p class="hb-study-poet"><a href="${poemPage(n)}" target="_blank" rel="noopener">${T.no(n, poetOf(s))}</a></p>`);
     list.appendChild(card);
@@ -1746,6 +1776,7 @@ function renderStudy() {
 }
 function openStudy() {
   if (!SONGS) return;
+  $('hb-study-note').textContent = T.studyNote[opt.dir];
   renderStudy(); $('hb-swap-msg').textContent = '';
   document.documentElement.style.overflow = 'hidden'; $('hb-study').showModal(); $('hb-study-body').scrollTop = 0;
 }
