@@ -69,7 +69,7 @@ function createSelectionScreen() {
         <nav>
         <ol class="breadcrumb">
             <li><a href="/">トップ</a></li>
-            <li><a href="introduction-app.html">アプリ</a></li>
+            <li><a href="introduction-app.html">ゲーム</a></li>
             <li>百人一首 ビンゴゲーム</li>
         </ol>
     </nav>

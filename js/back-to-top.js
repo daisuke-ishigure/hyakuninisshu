@@ -67,8 +67,8 @@
       file: 'zukan.svg',  label: isEn ? 'Poets' : '図鑑' },
     { keys: ['コラム', 'Column', 'Articles'], href: isEn ? '/introduction_en.html' : '/introduction.html',
       file: 'column.svg', label: isEn ? 'Columns' : 'コラム' },
-    { keys: ['アプリ', 'App'], href: isEn ? '/introduction-app_en.html' : '/introduction-app.html',
-      file: 'app.svg',    label: isEn ? 'Apps' : 'アプリ' },
+    { keys: ['ゲーム', 'アプリ', 'Games', 'App'], href: isEn ? '/introduction-app_en.html' : '/introduction-app.html',
+      file: 'app.svg',    label: isEn ? 'Games' : 'ゲーム' },
     { keys: ['一覧', 'List'], href: isEn ? '/list_en.html' : '/list.html',
       file: 'search.svg', label: isEn ? 'List' : '一覧' }
   ];
