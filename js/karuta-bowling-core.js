@@ -1,4 +1,4 @@
-/* 百人一首 かるた ボウリング（karuta-bowling.html）のルール本体。画面（js/karuta-bowling.js）とは切り離してあり、
+/* 百人一首 かるたボウリング（karuta-bowling.html）のルール本体。画面（js/karuta-bowling.js）とは切り離してあり、
    Node でも動く（点の計算・ピンの数・問題の選び方を、画面なしで確かめられる）。
 
    1フレーム＝3問＝1投。正解の数と、正解した問題の回答時間で、倒れるピンの数が決まる（pinsFor）。

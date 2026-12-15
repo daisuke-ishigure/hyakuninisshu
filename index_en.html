@@ -510,6 +510,31 @@
       transform: scale(1.06);
     }
 
+    /* バッジ付きのサムネイル：バッジ（NEW など）をサムネイルの左上に重ねる（index.html と同じ） */
+    .hub-link__media {
+      position: relative;
+      flex: 0 0 auto;
+      margin-top: 3px;   /* .hub-link__thumb の margin-top と同じ（タイトルの字の上端とそろえる） */
+      line-height: 0;
+    }
+
+    .hub-link__media .hub-link__thumb {
+      display: block;
+      margin-top: 0;
+    }
+
+    .hub-link__media .hub-link__badge {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      z-index: 1;
+      margin-left: 0;
+      line-height: 1.4;
+      vertical-align: baseline;
+      box-shadow: 0 1px 3px rgba(46, 42, 32, 0.3);
+      transform-origin: left top;
+    }
+
     .hub-link__text {
       min-width: 0;
     }
@@ -525,7 +550,7 @@
       color: var(--home-beni);
     }
 
-    /* 「NEW」などの小さな赤いバッジ（見出しの右に添える）。index.html の .hub-link__badge と同じ見た目・動き */
+    /* 「NEW」などの小さな赤いバッジ（サムネイルの左上に重ねる。.hub-link__media）。index.html の .hub-link__badge と同じ見た目・動き */
     .hub-link__badge {
       display: inline-block;
       margin-left: 6px;
@@ -710,7 +735,7 @@
         </div>
         <ul class="hub-links">
           <li><a href="list_en.html"><img class="hub-link__thumb" src="img/hub/list_en.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Complete Poem List</span><span class="hub-link__desc">All 100 poems with translations. Search by poem, poet, or romaji</span></span></a></li>
-          <li><a href="torihuda-list_en.html"><img class="hub-link__thumb" src="img/hub/torihuda-list_en.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Torifuda Card List<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">All 100 grabbing cards drawn like real karuta cards. Filter by kimariji, theme, or Five-Color group</span></span></a></li>
+          <li><a href="torihuda-list_en.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/torihuda-list_en.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">NEW</span></span><span class="hub-link__text"><span class="hub-link__title">Torifuda Card List</span><span class="hub-link__desc">All 100 grabbing cards drawn like real karuta cards. Filter by kimariji, theme, or Five-Color group</span></span></a></li>
           <li><a href="kajin-zukan_en.html"><img class="hub-link__thumb" src="img/hub/kajin-zukan.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Poet Encyclopedia</span><span class="hub-link__desc">Browse the 100 poets by era, rank, and theme</span></span></a></li>
           <li><a href="diagram_archtecture_en.html"><img class="hub-link__thumb" src="img/hub/diagram_archtecture.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Relationship Diagram</span><span class="hub-link__desc">Parents and children, lovers, teachers, and rivals, era by era</span></span></a></li>
           <li><a href="fujiwara-keizu_en.html"><img class="hub-link__thumb" src="img/hub/fujiwara-keizu.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Fujiwara Family Tree</span><span class="hub-link__desc">From Kamatari to the Five Regent Houses. Filter by house to trace each poet's line</span></span></a></li>
@@ -772,9 +797,9 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="hyakunin-baseball_en.html"><img class="hub-link__thumb" src="img/hub/hyakunin-baseball.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Karuta Baseball<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">Answer fast for a home run! 3D night baseball</span></span></a></li>
-          <li><a href="karuta-mahjong_en.html"><img class="hub-link__thumb" src="img/hub/karuta-mahjong.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Hyakunin Isshu Mahjong<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">Match the two halves of each poem in 3D</span></span></a></li>
-          <li><a href="karuta-bowling_en.html"><img class="hub-link__thumb" src="img/hub/karuta-bowling.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Karuta Bowling<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">3 correct answers for a strike in 3D bowling</span></span></a></li>
+          <li><a href="hyakunin-baseball_en.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/hyakunin-baseball_en.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">NEW</span></span><span class="hub-link__text"><span class="hub-link__title">Karuta Baseball</span><span class="hub-link__desc">Answer fast for a home run! 3D night baseball</span></span></a></li>
+          <li><a href="karuta-mahjong_en.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/karuta-mahjong.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">NEW</span></span><span class="hub-link__text"><span class="hub-link__title">Hyakunin Isshu Mahjong</span><span class="hub-link__desc">Match the two halves of each poem in 3D</span></span></a></li>
+          <li><a href="karuta-bowling_en.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/karuta-bowling.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">NEW</span></span><span class="hub-link__text"><span class="hub-link__title">Karuta Bowling</span><span class="hub-link__desc">3 correct answers for a strike in 3D bowling</span></span></a></li>
           <li><a href="mubeyama-sugoroku_en.html"><img class="hub-link__thumb" src="img/hub/mubeyama-sugoroku.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Mubeyama Sugoroku</span><span class="hub-link__desc">A classic Edo-period board game brought back to life</span></span></a></li>
           <li><a href="intro-quiz_en.html"><img class="hub-link__thumb" src="img/hub/intro-quiz.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Intro Poet Quiz</span><span class="hub-link__desc">Brain training: name the poet from the opening kana</span></span></a></li>
           <li><a href="gokunarabe_01_en.html"><img class="hub-link__thumb" src="img/hub/gokunarabe_01.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">Meet the Poets: Put the Five Lines in Order</span><span class="hub-link__desc">Unscramble the five lines of a poem</span></span></a></li>

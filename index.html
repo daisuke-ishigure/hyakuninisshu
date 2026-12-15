@@ -515,6 +515,31 @@
       transform: scale(1.06);
     }
 
+    /* バッジ付きのサムネイル：バッジ（1番人気・NEW など）をサムネイルの左上に重ねる */
+    .hub-link__media {
+      position: relative;
+      flex: 0 0 auto;
+      margin-top: 3px;   /* .hub-link__thumb の margin-top と同じ（タイトルの字の上端とそろえる） */
+      line-height: 0;
+    }
+
+    .hub-link__media .hub-link__thumb {
+      display: block;
+      margin-top: 0;
+    }
+
+    .hub-link__media .hub-link__badge {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      z-index: 1;
+      margin-left: 0;
+      line-height: 1.4;
+      vertical-align: baseline;
+      box-shadow: 0 1px 3px rgba(46, 42, 32, 0.3);
+      transform-origin: left top;
+    }
+
     .hub-link__text {
       min-width: 0;
     }
@@ -530,7 +555,7 @@
       color: var(--home-beni);
     }
 
-    /* 「一番人気」などの小さなバッジ（見出しの右に添える）。karuta-taisen.html の「New」バッジと同じ見た目・動き */
+    /* 「一番人気」などの小さなバッジ（サムネイルの左上に重ねる。.hub-link__media）。karuta-taisen.html の「New」バッジと同じ見た目・動き */
     .hub-link__badge {
       display: inline-block;
       margin-left: 6px;
@@ -750,7 +775,7 @@
         </div>
         <ul class="hub-links">
           <li><a href="list.html"><img class="hub-link__thumb" src="img/hub/list.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百人一首一覧</span><span class="hub-link__desc">全100首を現代語訳つきで<br class="b-pc">歌・歌人・ひらがなで検索できる</span></span></a></li>
-          <li><a href="torihuda-list.html"><img class="hub-link__thumb" src="img/hub/torihuda-list.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">取り札一覧<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">取り札100枚をかるたの札の見た目で<br class="b-pc">決まり字・部立て・五色で絞り込める</span></span></a></li>
+          <li><a href="torihuda-list.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/torihuda-list.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">NEW</span></span><span class="hub-link__text"><span class="hub-link__title">取り札一覧</span><span class="hub-link__desc">取り札100枚をかるたの札の見た目で<br class="b-pc">決まり字・部立て・五色で絞り込める</span></span></a></li>
           <li><a href="kajin-zukan.html"><img class="hub-link__thumb" src="img/hub/kajin-zukan.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌人図鑑</span><span class="hub-link__desc">歌人の人となりを知る<br class="b-pc">時代・身分・テーマで絞り込める</span></span></a></li>
           <li><a href="diagram_archtecture.html"><img class="hub-link__thumb" src="img/hub/diagram_archtecture.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">百人一首相関図</span><span class="hub-link__desc">親子・恋愛・師弟・ライバル関係を時代別に</span></span></a></li>
           <li><a href="fujiwara-keizu.html"><img class="hub-link__thumb" src="img/hub/fujiwara-keizu.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">藤原氏の略系図</span><span class="hub-link__desc">鎌足から五摂家まで。<br class="b-pc">家ごとにたどる</span></span></a></li>
@@ -792,14 +817,14 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="karuta-taisen.html"><img class="hub-link__thumb" src="img/hub/karuta-taisen.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">オンライン対戦<span class="hub-link__badge">1番人気</span></span><span class="hub-link__desc">誰かとリアルタイムで札を取り合う</span></span></a></li>
-          <li><a href="karuta-taisen-pro.html"><img class="hub-link__thumb" src="img/hub/karuta-taisen-pro.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">競技かるた対戦<span class="hub-link__badge">3番人気</span></span><span class="hub-link__desc">送り札に対応した本格ルール</span></span></a></li>
+          <li><a href="karuta-taisen.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/karuta-taisen.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">1番人気</span></span><span class="hub-link__text"><span class="hub-link__title">オンライン対戦</span><span class="hub-link__desc">誰かとリアルタイムで札を取り合う</span></span></a></li>
+          <li><a href="karuta-taisen-pro.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/karuta-taisen-pro.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">3番人気</span></span><span class="hub-link__text"><span class="hub-link__title">競技かるた対戦</span><span class="hub-link__desc">送り札に対応した本格ルール</span></span></a></li>
           <li><a href="karuta.html"><img class="hub-link__thumb" src="img/hub/karuta.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">かるたゲーム</span><span class="hub-link__desc">音声読み上げつき。一人で遊べる</span></span></a></li>
           <li><a href="otetsuki.html"><img class="hub-link__thumb" src="img/hub/otetsuki.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">お手つき判定シミュレーション</span><span class="hub-link__desc">競技かるたのお手つきとは</span></span></a></li>
           <li><a href="hudanagashi-practice.html"><img class="hub-link__thumb" src="img/hub/hudanagashi-practice.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">札流し</span><span class="hub-link__desc">札流しで決まり字を覚える</span></span></a></li>
           <li><a href="hudanagashi-game.html"><img class="hub-link__thumb" src="img/hub/hudanagashi-game.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字3択クイズ</span><span class="hub-link__desc">3択で決まり字をすばやく確認</span></span></a></li>
           <li><a href="hudanagashi-flash.html"><img class="hub-link__thumb" src="img/hub/hudanagashi-flash.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字瞬間トレーニング</span><span class="hub-link__desc">瞬間的に決まり字を見極める</span></span></a></li>
-          <li><a href="kimariji-hanabi.html"><img class="hub-link__thumb" src="img/hub/kimariji-hanabi.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字花火<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">花火のゲームで決まり字を覚える</span></span></a></li>
+          <li><a href="kimariji-hanabi.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/kimariji-hanabi.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__text"><span class="hub-link__title">決まり字花火</span><span class="hub-link__desc">花火のゲームで決まり字を覚える</span></span></a></li>
         </ul>
       </section>
 
@@ -812,19 +837,19 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="hyakunin-baseball.html"><img class="hub-link__thumb" src="img/hub/hyakunin-baseball.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">かるた野球<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">速く答えてホームラン！3Dナイター野球</span></span></a></li>
-          <li><a href="karuta-mahjong.html"><img class="hub-link__thumb" src="img/hub/karuta-mahjong.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">かるた麻雀<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">上の句と下の句の牌をそろえる3Dゲーム</span></span></a></li>
-          <li><a href="karuta-bowling.html"><img class="hub-link__thumb" src="img/hub/karuta-bowling.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">かるた ボウリング<span class="hub-link__badge">NEW</span></span><span class="hub-link__desc">3問正解でストライク！3Dボウリング</span></span></a></li>
+          <li><a href="hyakunin-baseball.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/hyakunin-baseball.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">NEW</span></span><span class="hub-link__text"><span class="hub-link__title">かるたベースボール</span><span class="hub-link__desc">速く答えてホームラン！3Dナイター野球</span></span></a></li>
+          <li><a href="karuta-mahjong.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/karuta-mahjong.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">NEW</span></span><span class="hub-link__text"><span class="hub-link__title">かるた麻雀</span><span class="hub-link__desc">上の句と下の句の牌をそろえる3Dゲーム</span></span></a></li>
+          <li><a href="karuta-bowling.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/karuta-bowling.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">NEW</span></span><span class="hub-link__text"><span class="hub-link__title">かるたボウリング</span><span class="hub-link__desc">3問正解でストライク！3Dボウリング</span></span></a></li>
           <li><a href="mubeyama-sugoroku.html"><img class="hub-link__thumb" src="img/hub/mubeyama-sugoroku.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">むべ山すごろく</span><span class="hub-link__desc">江戸時代の古典すごろくを現代に復活</span></span></a></li>
           <li><a href="intro-quiz.html"><img class="hub-link__thumb" src="img/hub/intro-quiz.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">イントロ歌人当てクイズ</span><span class="hub-link__desc">歌の出だしで歌人を当てる脳トレ</span></span></a></li>
-          <li><a href="gokunarabe_01.html"><img class="hub-link__thumb" src="img/hub/gokunarabe_01.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌人に会える五句並べ<span class="hub-link__badge hub-link__badge--beginner">初心者向け</span></span><span class="hub-link__desc">バラバラの五句を正しく並べる</span></span></a></li>
+          <li><a href="gokunarabe_01.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/gokunarabe_01.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge hub-link__badge--beginner">初心者向け</span></span><span class="hub-link__text"><span class="hub-link__title">歌人に会える五句並べ</span><span class="hub-link__desc">バラバラの五句を正しく並べる</span></span></a></li>
           <li><a href="daruma-otoshi-01.html"><img class="hub-link__thumb" src="img/hub/daruma-otoshi-01.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">だるま落とし</span><span class="hub-link__desc">だるま落としで遊びながら一首を味わう</span></span></a></li>
           <li><a href="kaminoku-dango.html"><img class="hub-link__thumb" src="img/hub/kaminoku-dango.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">上の句だんご</span><span class="hub-link__desc">下の句から上の句を当てる串だんご</span></span></a></li>
           <li><a href="shimonoku-dango.html"><img class="hub-link__thumb" src="img/hub/shimonoku-dango.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">下の句だんご</span><span class="hub-link__desc">上の句から下の句を当てる串だんご</span></span></a></li>
           <li><a href="kimariji-yumiya.html"><img class="hub-link__thumb" src="img/hub/kimariji-yumiya.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">決まり字弓矢</span><span class="hub-link__desc">ロボットと決まり字の札を射抜き合う</span></span></a></li>
           <li><a href="memory.html"><img class="hub-link__thumb" src="img/hub/memory.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">神経衰弱</span><span class="hub-link__desc">めくって揃えて、札を覚える</span></span></a></li>
           <li><a href="bingo.html"><img class="hub-link__thumb" src="img/hub/bingo.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">ビンゴ</span><span class="hub-link__desc">暗記学習にぴったりのビンゴゲーム</span></span></a></li>
-          <li><a href="omikuji.html"><img class="hub-link__thumb" src="img/hub/omikuji.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">おみくじ<span class="hub-link__badge">2番人気</span></span><span class="hub-link__desc">今日の運勢を一首で占う</span></span></a></li>
+          <li><a href="omikuji.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/omikuji.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge">2番人気</span></span><span class="hub-link__text"><span class="hub-link__title">おみくじ</span><span class="hub-link__desc">今日の運勢を一首で占う</span></span></a></li>
         </ul>
         <p class="hub-more"><a href="introduction-app.html">百人一首のゲーム一覧をすべて見る</a></p>
       </section>
@@ -842,7 +867,7 @@
           <li><a href="gihou-kakekotoba.html"><img class="hub-link__thumb" src="img/hub/gihou-kakekotoba.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">掛詞と縁語</span><span class="hub-link__desc">一つの言葉に二つの意味を重ねる技</span></span></a></li>
           <li><a href="gihou-jokotoba.html"><img class="hub-link__thumb" src="img/hub/gihou-jokotoba.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">序詞</span><span class="hub-link__desc">景色から心へとつなぐ長い前置き</span></span></a></li>
           <li><a href="gihou-honkadori.html"><img class="hub-link__thumb" src="img/hub/gihou-honkadori.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">本歌取り</span><span class="hub-link__desc">よく知られた古い歌の言葉を取り入れて詠む技法</span></span></a></li>
-          <li><a href="utamakura.html"><img class="hub-link__thumb" src="img/hub/utamakura.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌枕<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">和歌に繰り返し詠まれた名所</span></span></a></li>
+          <li><a href="utamakura.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/utamakura.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__text"><span class="hub-link__title">歌枕</span><span class="hub-link__desc">和歌に繰り返し詠まれた名所</span></span></a></li>
           <li><a href="kakekotoba-game-001.html"><img class="hub-link__thumb" src="img/hub/kakekotoba-game-001.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">掛詞クルッと発見！</span><span class="hub-link__desc">歌に隠れた掛詞を見つけるゲーム</span></span></a></li>
           <li><a href="makurakotoba-game.html"><img class="hub-link__thumb" src="img/hub/makurakotoba-game.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">枕詞マスター</span><span class="hub-link__desc">枕詞とかかる言葉の3択クイズ</span></span></a></li>
           <li><a href="jokotoba-dango.html"><img class="hub-link__thumb" src="img/hub/jokotoba-dango.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">序詞だんご</span><span class="hub-link__desc">序詞を串だんごのゲームで覚える</span></span></a></li>
@@ -903,7 +928,7 @@
           </div>
         </div>
         <ul class="hub-links">
-          <li><a href="utamakura.html"><img class="hub-link__thumb" src="img/hub/utamakura.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌枕地図<span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__desc">百人一首に登場する名所を地図で</span></span></a></li>
+          <li><a href="utamakura.html"><span class="hub-link__media"><img class="hub-link__thumb" src="img/hub/utamakura.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__badge hub-link__badge--recommend">おすすめ</span></span><span class="hub-link__text"><span class="hub-link__title">歌枕地図</span><span class="hub-link__desc">百人一首に登場する名所を地図で</span></span></a></li>
           <li><a href="utamakura-list.html"><img class="hub-link__thumb" src="img/hub/utamakura-list.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">歌枕一覧</span><span class="hub-link__desc">景勝地と詠まれた歌の一覧</span></span></a></li>
           <li><a href="kokoro-map.html"><img class="hub-link__thumb" src="img/hub/kokoro-map.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">感情マップ</span><span class="hub-link__desc">百首の感情を可視化</span></span></a></li>
           <li><a href="words.html"><img class="hub-link__thumb" src="img/hub/words.webp" width="144" height="120" alt="" loading="lazy" decoding="async"><span class="hub-link__text"><span class="hub-link__title">頻出ワードマップ</span><span class="hub-link__desc">形態素解析でよく使われる言葉を</span></span></a></li>

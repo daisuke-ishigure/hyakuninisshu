@@ -228,7 +228,7 @@ function createSelectionScreen() {
             <li>お題の上の句に対応する下の句を選ぶゲームです。</li>
             <li>五色百人一首の各色20首ずつに絞って練習できます。</li>
             <li>決まり字モードでは、札がひらがなになり、決まり字が強調されます。</li>
-            <li>最初に間違えた札は「苦手札」として記録されます（3回以上出て、最近5回のうち一発で正解したのが半分に満たない札）。ゲーム終了後の画面で確認でき、①で「あなたの苦手札」を選ぶと、苦手札だけを出題します。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・かるたクイズ・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/hyakunin-baseball.html">百人一首 かるた野球</a>の9つのゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li>最初に間違えた札は「苦手札」として記録されます（3回以上出て、最近5回のうち一発で正解したのが半分に満たない札）。ゲーム終了後の画面で確認でき、①で「あなたの苦手札」を選ぶと、苦手札だけを出題します。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・かるたクイズ・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/hyakunin-baseball.html">百人一首 かるたベースボール</a>の9つのゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
         </ul>
         <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:1.2em;">
             <div style="display:flex; align-items:flex-start; gap:10px; background:#fdf8e8; border:1.5px solid #D4AF37; border-radius:8px; padding:10px 14px;">

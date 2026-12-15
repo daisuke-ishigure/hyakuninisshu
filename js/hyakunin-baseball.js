@@ -42,7 +42,7 @@ const longest = ls => Math.max(...ls.map(l => [...l].length));   // 一番長い
 const EN = document.documentElement.lang === 'en';
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const T = EN ? {
-  board: 'HYAKUNIN ISSHU BASEBALL', team: ['Pandas', 'Lions'], you: ' (you)', stamp: 'Correct',
+  board: 'HYAKUNIN ISSHU KARUTA BASEBALL', team: ['Pandas', 'Lions'], you: ' (you)', stamp: 'Correct',
   bar: ['HR', 'Hit', 'Grounder'], left: x => `⏱ ${x}s left`, sec: x => `⏱ ${x}s`, of: (e, l) => `⏱ ${e} / ${l}s`,
   ifNow: (lim, kmh) => `<span>Correct now → the batter gets <b class="y">${lim}s</b> (${kmh} km/h)</span>`,
   inning: (i, h) => `${h ? 'Bot' : 'Top'} ${ORD(i)}`, soundOn: '🔊 Sound', soundOff: '🔇 Sound', speed: k => `⚡ ${k} km/h`,
@@ -86,7 +86,7 @@ const T = EN ? {
   noWebgl: 'This device can’t display the 3D view.', weakIn: n => `${n} of these poem${n > 1 ? 's are' : ' is'} your weak card${n > 1 ? 's' : ''} (orange frame).`, weakTag: 'Weak card',
   swapped: n => `Switched to ${n} different poems.`, quitAsk: 'Quit the game?', loading: 'Loading poems…', loadErr: 'Failed to load. Please reload the page.',
 } : {
-  board: '時雨の百人一首 野球', team: ['パンダ', 'ライオン'], you: '（あなた）', stamp: '正解',
+  board: '時雨の百人一首 かるたベースボール', team: ['パンダ', 'ライオン'], you: '（あなた）', stamp: '正解',
   bar: ['ホームラン', 'ヒット', 'ゴロ'], left: x => `⏱ 残り ${x}秒`, sec: x => `⏱ ${x}秒`, of: (e, l) => `⏱ ${e} / ${l}秒`,
   ifNow: (lim, kmh) => `<span>いま正解すると → 相手バッターの時間は <b class="y">${lim}秒</b>（球速 ${kmh}km/h）</span>`,
   inning: (i, h) => `${i}回${h ? '裏' : '表'}`, soundOn: '🔊 音声', soundOff: '🔇 音声', speed: k => `⚡ 球速 ${k}km/h`,
@@ -280,6 +280,59 @@ function ballSound(total) {
 }
 let ballSnd = { zoom() {}, stop() {} };
 
+/* 応援（太鼓と手拍子）：ピッチャーが考えている間だけ、攻めているチームの応援が聞こえる（ユーザー指定）。すべて Web Audio で作る。
+   0＝パンダ（あなた）の応援「ドン・ドン・ドドドン」、1＝ライオンの応援「ドドドン・ドドドン・ドドドドドン」（少し高い太鼓）。
+   後ろに小さく観客のざわめき。cheerStart(team) で始め、cheerStop() で小さくして止める */
+const CHEER = [
+  { step: .2, len: 8, hits: [0, 2, 4, 5, 6], f: 100 },
+  { step: .18, len: 16, hits: [0, 1, 2, 4, 5, 6, 8, 9, 10, 11, 12], f: 128 },
+];
+function cheerDrum(out, t, f) {
+  const o = ac.createOscillator(), g = ac.createGain();   // 胴の響き：低い音が少し下がりながら消える
+  o.type = 'sine'; o.frequency.setValueAtTime(f * 1.7, t); o.frequency.exponentialRampToValueAtTime(f, t + .07);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + .42);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + .45);
+  const s = ac.createBufferSource(), lp = ac.createBiquadFilter(), g2 = ac.createGain();   // 皮を打つ「ドッ」
+  s.buffer = noiseBuf; lp.type = 'lowpass'; lp.frequency.value = 700;
+  g2.gain.setValueAtTime(.4, t); g2.gain.exponentialRampToValueAtTime(.001, t + .07);
+  s.connect(lp); lp.connect(g2); g2.connect(out); s.start(t, Math.random() * 1.5); s.stop(t + .08);
+}
+function cheerClap(out, t) {   // 大勢の手拍子：少しずつずれた短い「パン」を重ねる
+  for (let i = 0; i < 5; i++) {
+    const at = t + Math.random() * .03, s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 1100 + Math.random() * 900; bp.Q.value = 1.1;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.16, at + .002); g.gain.exponentialRampToValueAtTime(.001, at + .07 + Math.random() * .03);
+    s.connect(bp); bp.connect(g); g.connect(out); s.start(at, Math.random() * 1.5); s.stop(at + .11);
+  }
+}
+let cheer = null;
+function cheerStart(team) {
+  cheerStop(0);
+  if (!soundOn()) return;
+  const pat = CHEER[team] || CHEER[0], out = ac.createGain(), t0 = ac.currentTime;
+  out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(.55, t0 + .3); out.connect(master);
+  const bed = ac.createBufferSource(), lp = ac.createBiquadFilter(), bg = ac.createGain();   // 観客のざわめき
+  bed.buffer = noiseBuf; bed.loop = true; lp.type = 'lowpass'; lp.frequency.value = 650; bg.gain.value = .07;
+  bed.connect(lp); lp.connect(bg); bg.connect(out); bed.start(t0);
+  const c = { out, bed, n: 0, next: t0 + .15, timer: 0 };
+  const plan = () => {   // 少し先（0.3秒）までの太鼓と手拍子を予約する
+    if (c.next < ac.currentTime) c.next = ac.currentTime + .05;   // タブを離れていた後などで遅れたら、今から続ける
+    while (c.next < ac.currentTime + .3) {
+      if (pat.hits.includes(c.n % pat.len)) { cheerDrum(out, c.next, pat.f); cheerClap(out, c.next); }
+      c.next += pat.step; c.n++;
+    }
+  };
+  plan(); c.timer = setInterval(plan, 80); cheer = c;
+}
+function cheerStop(fade = .35) {
+  if (!cheer) return;
+  const c = cheer; cheer = null; clearInterval(c.timer);
+  const e = ac.currentTime;
+  c.out.gain.cancelScheduledValues(e); c.out.gain.setValueAtTime(c.out.gain.value, e); c.out.gain.linearRampToValueAtTime(0, e + fade + .01);
+  try { c.bed.stop(e + fade + .05); } catch (x) { /* もう止まっている */ }
+  setTimeout(() => c.out.disconnect(), (fade + .6) * 1000);
+}
+
 /* ── 3D ── */
 const BASES = [[0, 0], [19.4, -19.4], [0, -38.8], [-19.4, -19.4]];   // ホーム・1塁・2塁・3塁（x, z）
 const MOUND_Z = -18.4, FENCE_R = 96;
@@ -363,8 +416,9 @@ function drawBoard3D() {   // センターの得点板（試合の点も出す�
   if (!boardCtx) return;
   const g = boardCtx, w = 1024, h = 320;
   g.fillStyle = '#0d2a1c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f4d35e'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
-  g.fillStyle = '#f4d35e'; g.font = '900 64px "Noto Sans JP", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(T.board, w / 2, 62, w - 60);   // 電光掲示板のタイトル（幅に入らないときは横に縮める）
+  g.fillStyle = '#f4d35e'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let fs = 64; do { g.font = `900 ${fs}px "Noto Sans JP", sans-serif`; } while (g.measureText(T.board).width > w - 60 && (fs -= 2) > 44);   // 長い名前は字を小さく
+  g.fillText(T.board, w / 2, 62, w - 60);   // 電光掲示板のタイトル（それでも幅に入らないときは横に縮める）
   if (game.g) {
     const gg = game.g;
     g.font = '700 50px "Noto Sans JP", sans-serif';
@@ -1279,7 +1333,8 @@ async function playerPitch(n) {
   setRole(T.youPitch); lamps();
   showQuestion(n, T.yourPoem);
   setMsg('');
-  const a = await ask(C.choicesFor(n, game.set), n, 'up');
+  cheerStart(1);   // あなたが考えている間：攻めているライオンの応援
+  const a = await ask(C.choicesFor(n, game.set), n, 'up').finally(() => cheerStop());
   const ok = a.pick === n;
   markChoices(n, a.pick);
   const S = game.stats.pit; S.n++; if (ok) { S.ok++; S.times.push(a.time); } else miss(n);
@@ -1296,7 +1351,8 @@ async function cpuPitch(n) {
   setMsg(T.cpuPitchMsg);
   const a = C.cpuAnswer(D().cpuPitcher);
   ui.timer = { mode: 'cpu', t0: gnow(), lim: 0 };
-  await wait(a.time * 1000);
+  cheerStart(0);   // 相手が考えている間：攻めているパンダ（あなた）の応援
+  try { await wait(a.time * 1000); } finally { cheerStop(); }
   ui.timer = { ...ui.timer, stop: a.time };
   return a;
 }
@@ -1739,7 +1795,7 @@ function startGame() {
   playGame();
 }
 function quit() {
-  run++; asking = null; ui.timer = null; ballSnd.stop(); st.catcher = null;
+  run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); st.catcher = null;
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
   looping = false; fxList = []; lines = null;
   sky.p = []; sky.rockets = []; sky.flashes.forEach(f => scene.remove(f.s)); sky.flashes = []; sky.dirty = true;
@@ -1792,7 +1848,7 @@ $('hb-study').addEventListener('close', () => { document.documentElement.style.o
 $('hb-quit').addEventListener('click', () => { if (!$('hb-result').classList.contains('hidden') || confirm(T.quitAsk)) quit(); });
 $('hb-again').addEventListener('click', () => { ballSnd.stop(); for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } playGame(); });
 $('hb-back').addEventListener('click', quit);
-$('hb-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') ballSnd.stop(); showSound(); SND.select(); });
+$('hb-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') { ballSnd.stop(); cheerStop(0); } showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('game-active') || e.altKey || e.ctrlKey || e.metaKey) return;
   const i = '123456789'.slice(0, C.CONFIG.choices).indexOf(e.key);

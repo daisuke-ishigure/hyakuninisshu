@@ -1,4 +1,4 @@
-/* 百人一首 かるた ボウリング（karuta-bowling.html）の画面。ルール（ピンの数・点・問題の選び方）は js/karuta-bowling-core.js。
+/* 百人一首 かるたボウリング（karuta-bowling.html）の画面。ルール（ピンの数・点・問題の選び方）は js/karuta-bowling-core.js。
    流れ：（スタート画面の「先に15首を見て覚える」#kb-study で、出題される歌を見られる）1フレーム＝3問 → 投球（ボールが転がってピンが倒れる）→ スコア表 → 次のフレーム。5投で終わり。
    3D：three.js（karuta-bowling.html の import map）。レーンは手前（z=0 がファウルライン）から奥（-z）へ。ピンの倒れ方は物理演算のライブラリは使わず、
    1本ずつ「押された向きへ倒れる・はねる・すべる・回る」を簡単に計算している（pinStep）。
@@ -6,7 +6,7 @@
    ?debug で window.KB（テスト用） */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as C from './karuta-bowling-core.js?20261213-07';
+import * as C from './karuta-bowling-core.js?20261216-01';
 
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -336,7 +336,7 @@ function laneTexture() {
     g.fillStyle = '#3b1d08'; g.fillRect(0, h - 10, w, 10);   // ファウルライン
   });
 }
-// ピンの奥の幕。3つのレーンにまたがる1枚（えんじ色の地に青海波、「時雨の百人一首」「かるた ボウリング」）
+// ピンの奥の幕。3つのレーンにまたがる1枚（えんじ色の地に青海波、「時雨の百人一首」「かるたボウリング」）
 const NEXT_X = LANE_W + GUT_W * 2 + .64;                 // 隣のレーンの中心までの距離
 const MASK_W = NEXT_X * 2 + 2.6, MASK_H = 1.1;
 function maskTexture() {
@@ -349,7 +349,7 @@ function maskTexture() {
     g.fillStyle = '#f0cf72'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.shadowColor = 'rgba(60,0,10,.7)'; g.shadowBlur = 22;
     g.font = '700 150px "Noto Serif JP", serif'; g.fillText(EN ? 'HYAKUNIN ISSHU' : '時雨の百人一首', w / 2, h * .42);
-    g.shadowBlur = 0; g.font = '700 64px "Noto Serif JP", serif'; g.fillStyle = '#fbe7c0'; g.fillText(EN ? 'K A R U T A   B O W L I N G' : 'か る た　ボ ウ リ ン グ', w / 2, h * .79);
+    g.shadowBlur = 0; g.font = '700 64px "Noto Serif JP", serif'; g.fillStyle = '#fbe7c0'; g.fillText(EN ? 'K A R U T A   B O W L I N G' : 'か る た ボ ウ リ ン グ', w / 2, h * .79);
   });
 }
 // ボールの模様（深い紅に金のうず。指の穴3つ）
