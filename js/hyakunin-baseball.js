@@ -1063,12 +1063,20 @@ function skyParticle(x, y, z, vx, vy, vz, color, decay, drag = 1.1, g = 5) {
   const c = new THREE.Color(color);
   sky.p.push({ x, y, z, vx, vy, vz, r: c.r, g: c.g, b: c.b, life: 1, decay, drag, grav: g });
 }
-// 1発：xr（0〜1、左右）・yr（0〜1、上ほど小さい）は決まり字花火と同じ置き方。画面の幅に入るよう、左右の広がりはカメラの横の見える幅に合わせる
+// 1発：xr（0〜1、左右）・yr（0〜1、上ほど小さい）は決まり字花火と同じ置き方。
+// 位置は、花火のときのカメラ（'sky'：ホームの後ろ (0,3,14) から (0,72,-140) を見上げる）に映る夜空の範囲に合わせる。
+// yr＝0 が画面の上の端の近く、yr＝1 がスタンドのすぐ上。スマホの縦長の画面は上の夜空が高くまで見えるので、そこまで上がる
+const SKY_EYE = { y: 3, z: 14, look: Math.atan2(72 - 3, 14 + 140) };
 function skyShell(xr, yr, scale) {
-  const D = 150, halfW = Math.min(85, D * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * .85);
-  const to = v3((xr - .5) * 2 * halfW, 132 - yr * 80, -138 - rnd(0, 20));
+  const vh = THREE.MathUtils.degToRad(camera.fov / 2), hh = Math.atan(Math.tan(vh) * camera.aspect);
+  const z = -138 - rnd(0, 20), d = SKY_EYE.z - z;
+  const low = Math.atan2(WALL_H + STAND_H + 22 - SKY_EYE.y, d), top = SKY_EYE.look + vh * .8;   // 下：スタンドの上 ／ 上：画面の上の端の少し内側
+  const el = top - yr * (top - low), slant = d / Math.cos(el);
+  const halfW = Math.min(slant * Math.tan(hh) * .8, 160);
+  const to = v3((xr - .5) * 2 * halfW, SKY_EYE.y + d * Math.tan(el), z);
   const from = v3(to.x + rnd(-8, 8), WALL_H + STAND_H, to.z - 10);
-  sky.rockets.push({ from, to, t: 0, T: .55, scale, last: from.clone() });
+  const far = Math.max(1, slant / 170);   // 遠く（高く）の花火は、小さく見えないようその分大きく開く
+  sky.rockets.push({ from, to, t: 0, T: .55 * Math.min(1.6, Math.max(1, (to.y - 40) / 100)), scale: scale * far, last: from.clone() });
 }
 function skyBurst(c, scale) {
   const pal = SKY_PAL[Math.floor(Math.random() * SKY_PAL.length)], count = Math.floor(220 + scale * 90), maxSp = 24 + scale * 9;
@@ -1089,8 +1097,10 @@ function skyBurst(c, scale) {
 function skyFinale() {
   if (!sky.pts) return;
   playFile('hanabiRen');
-  [[.5, .5, 0], [.25, .35, 350], [.75, .35, 650], [.15, .6, 950], [.85, .6, 1200], [.5, .22, 1500], [.35, .65, 1750], [.65, .65, 2000]]
-    .forEach(([xr, yr, d]) => setTimeout(() => { if (looping) skyShell(xr, yr, 1.8 + Math.random() * 1.4); }, d / SPEED));
+  const shells = [[.5, .5, 0], [.25, .35, 350], [.75, .35, 650], [.15, .6, 950], [.85, .6, 1200], [.5, .22, 1500], [.35, .65, 1750], [.65, .65, 2000]];
+  // 縦長の画面（スマホ）：上の夜空が広く見えるので、上のほうにも足して夜空いっぱいに上げる
+  if (camera.aspect < 1) shells.push([.3, .08, 500], [.7, .1, 1100], [.5, .02, 1650], [.2, .18, 2150], [.8, .15, 2300], [.5, .85, 2450]);
+  shells.forEach(([xr, yr, d]) => setTimeout(() => { if (looping) skyShell(xr, yr, 1.8 + Math.random() * 1.4); }, d / SPEED));
 }
 function skyStep(dt) {
   if (!sky.pts || (!sky.p.length && !sky.rockets.length && !sky.flashes.length && !sky.dirty)) return;
@@ -1869,5 +1879,6 @@ if (DEBUG) {
     get g() { return game.g; }, get stats() { return game.stats; }, get asking() { return asking; }, get ball() { return ball; }, st, C, opt, figs,
     answer(right) { if (!asking) return false; const nums = [...$('hb-choices').querySelectorAll('.hb-choice')].map(b => Number(b.dataset.n)); pick(right ? asking.correct : nums.find(x => x !== asking.correct)); return true; },
     start: startGame, quit,
+    sky() { $('hb-quiz').classList.add('away'); st.cam.mode = 'sky'; skyFinale(); },   // 花火だけを見る（テスト用）
   };
 }
