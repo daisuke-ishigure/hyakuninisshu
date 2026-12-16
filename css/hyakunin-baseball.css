@@ -318,3 +318,25 @@ html[lang="en"] #hb-call .big { max-width: 94vw; font-size: clamp(32px, 8vw, 84p
 }
 /* 設定「上の句の決まり字を赤くする」（js の kamiHTML）。出題札・上の句の選択肢・覚える画面の上の句の札 */
 .hb-kmr { color: #c8102e; }
+/* 相手に打たれる瞬間のインサート（js の batterInsert）。縦長の漫画のコマ。中（枠の内側）はバッターのアップを WebGL が描くので、背景は透明 */
+#hb-insert { position: absolute; left: 50%; top: calc(var(--hb-top, 60px) + (100% - var(--hb-top, 60px)) / 2); z-index: 4; display: none; width: min(58vw, 46vh, 340px); aspect-ratio: .62; box-sizing: border-box; overflow: hidden; border: 5px solid #2b2016; border-radius: 6px; box-shadow: 0 0 0 3px #fff8e6, 0 10px 30px rgba(0, 0, 0, .6); transform: translate(-50%, -50%); pointer-events: none; }
+#hb-insert.show { display: block; animation: hb-ins-in .22s cubic-bezier(.2, 1.4, .5, 1); }
+#hb-insert.out { animation: hb-ins-out .18s ease-in forwards; }
+@keyframes hb-ins-in { 0% { transform: translate(60%, -50%); } 100% { transform: translate(-50%, -50%); } }   /* 透明にはしない（中の絵は WebGL なので一緒に薄くならない） */
+@keyframes hb-ins-out { 100% { transform: translate(-160%, -50%); } }
+/* インパクト：集中線・火花・「カキーン！」 */
+#hb-insert .lines, #hb-insert .spark, #hb-insert .arc { position: absolute; opacity: 0; }
+#hb-insert .lines { inset: -30%; background: repeating-conic-gradient(from 0deg at var(--sx, 46%) var(--sy, 52%), rgba(255, 255, 255, .85) 0deg 1.2deg, transparent 1.2deg 9deg); -webkit-mask: radial-gradient(circle at var(--sx, 46%) var(--sy, 52%), transparent 22%, #000 60%); mask: radial-gradient(circle at var(--sx, 46%) var(--sy, 52%), transparent 22%, #000 60%); }
+#hb-insert .spark { left: var(--sx, 46%); top: var(--sy, 52%); width: 46%; aspect-ratio: 1; background: radial-gradient(circle, #fff 0 18%, #ffe680 30%, rgba(255, 200, 60, .6) 45%, transparent 70%); clip-path: polygon(50% 0, 58% 38%, 100% 30%, 64% 54%, 88% 96%, 50% 70%, 12% 96%, 36% 54%, 0 30%, 42% 38%); transform: translate(-50%, -50%) scale(.2); }
+#hb-insert .onoma { position: absolute; right: 6%; top: 10%; color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: min(11vw, 7.5vh, 54px); font-weight: 900; font-style: italic; line-height: 1; white-space: nowrap; opacity: 0; -webkit-text-stroke: 6px #c8102e; paint-order: stroke fill; text-shadow: 0 4px 0 #2b2016; transform: rotate(-10deg) scale(.4); }
+#hb-insert.hit .lines { animation: hb-ins-lines .9s ease-out forwards; }
+#hb-insert.hit .spark { animation: hb-ins-spark .5s cubic-bezier(.2, 1.6, .5, 1) forwards; }
+#hb-insert.hit .onoma { animation: hb-ins-onoma .35s cubic-bezier(.2, 1.8, .5, 1) forwards; }
+@keyframes hb-ins-lines { 0% { opacity: 1; } 100% { opacity: .25; } }
+@keyframes hb-ins-spark { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.2) rotate(0); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5) rotate(25deg); } }
+@keyframes hb-ins-onoma { 100% { opacity: 1; transform: rotate(-10deg) scale(1); } }
+html[lang="en"] #hb-insert .onoma { font-family: "Noto Sans", sans-serif; }
+/* スイングの弧（参考の絵の白い風切りの線）：ボールの所を通る大きな弧 */
+#hb-insert .arc { left: var(--sx, 46%); top: var(--sy, 52%); width: 95%; aspect-ratio: 1.6; box-sizing: border-box; border: 5px solid transparent; border-bottom-color: rgba(255, 255, 255, .9); border-left-color: rgba(255, 255, 255, .5); border-radius: 50%; transform: translate(-35%, -78%) rotate(-18deg); filter: drop-shadow(0 0 3px rgba(255, 255, 255, .8)); }
+#hb-insert.hit .arc { animation: hb-ins-arc .7s ease-out forwards; }
+@keyframes hb-ins-arc { 0% { opacity: 1; } 100% { opacity: 0; } }

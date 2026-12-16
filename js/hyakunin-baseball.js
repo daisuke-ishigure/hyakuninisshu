@@ -60,6 +60,7 @@ const T = EN ? {
   hrcMsg: (T, N) => `<span>Big hit! While the ball is flying (<b class="y">${T}s</b>), get all <b class="y">${N}</b> right for a home run!</span>`,
   cpuHrcMsg: (T, N) => `<span>Big hit! It’s a home run if the opponent gets all ${N} right in ${T}s</span>`,
   hrcTag: (i, N) => `Home run challenge ${i}/${N}`, hrcOk: (i, l) => `<span><b class="ok">○</b>Q${i} correct! ${l}s left</span>`,
+  insHit: 'CRACK!',
   homerun: 'HOME RUN!!', allOk: N => `All ${N} correct!`, flyout: 'Fly out!', flyoutSub: 'Just a pop fly… caught for an out',
   fence: 'Off the wall!', fenceSub: 'No home run… a hit', hit: 'Hit!', out: 'Out!',
   strike: 'Strike!', strikeSub: (sw, n) => `${sw ? 'Swinging (wrong answer)' : 'Looking (time’s up)'} · strike ${n}`,
@@ -104,6 +105,7 @@ const T = EN ? {
   hrcMsg: (T, N) => `<span>大きい当たり！ ボールが飛んでいる<b class="y">${T}秒</b>の間に、<b class="y">${N}問</b>全部正解でホームラン！</span>`,
   cpuHrcMsg: (T, N) => `<span>大きい当たり！ 相手が${T}秒の間に${N}問全部正解するとホームラン</span>`,
   hrcTag: (i, N) => `ホームランチャレンジ ${i}/${N}`, hrcOk: (i, l) => `<span><b class="ok">○</b>${i}問目 正解！　残り ${l}秒</span>`,
+  insHit: 'カキーン！',
   homerun: 'ホームラン！！', allOk: N => `${N}問全部正解！`, flyout: 'フライアウト！', flyoutSub: '打ち上げただけ… とられてアウト',
   fence: 'フェンス直撃！', fenceSub: 'ホームランならず… ヒット', hit: 'ヒット！', out: 'アウト！',
   strike: 'ストライク！', strikeSub: (sw, n) => `${sw ? '空振り（まちがい）' : '見逃し（時間切れ）'}　${n}ストライク`,
@@ -225,6 +227,7 @@ const SND = {
   tick: () => tone(1760, .03, { vol: .06 }),
   windup: () => tone(330, .25, { vol: .05, type: 'triangle', to: 660 }),
   throw: () => noise(.35, { vol: .25, freq: 600, to: 3000, q: 1.5 }),
+  throwFast: () => { noise(.22, { vol: .42, freq: 1400, to: 7000, q: 2 }); tone(90, .28, { type: 'sine', vol: .28, to: 38 }); },   // 160km 以上：鋭い「ビュッ」と、腹に響く「ドッ」
   swing: () => noise(.14, { vol: .3, freq: 2400, to: 900, q: 1.2 }),
   hit: () => { tone(2093, .05, { vol: .13 }); tone(1568, .12, { vol: .1, at: .04 }); noise(.08, { vol: .35, freq: 3000, q: .5 }); },
   mitt: () => noise(.07, { vol: .35, freq: 500, q: 1 }),
@@ -240,38 +243,47 @@ const SND = {
   fire: () => noise(.5, { vol: .18, freq: 400, to: 120, q: .7 }),
 };
 /* ボールが飛んでくる音：風を切る音が、近づくほど高く・大きくなる（スローモーションの間は低く、うなるように）。
-   zoom() で最後の一瞬（ミットやバットまで）に「シュッ」と鋭く上がる。stop() で止める */
-function ballSound(total) {
+   zoom() で最後の一瞬（ミットやバットまで）に「シュッ」と鋭く上がる。stop() で止める。
+   fast（球速 FAST_KMH 以上。ユーザー指定）：風もうなりも高く・強く・細かく震え、空気を裂く「キーン」という高い音が加わる。最後の「シュッ」もより鋭く */
+const FAST_KMH = 160;
+function ballSound(total, fast = false) {
   if (!soundOn()) return { zoom() {}, stop() {} };
   const t = ac.currentTime, out = ac.createGain();
-  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.12, t + .15); out.gain.linearRampToValueAtTime(.34, t + total);
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(fast ? .2 : .12, t + .15); out.gain.linearRampToValueAtTime(fast ? .48 : .34, t + total);
   out.connect(master);
   // 風：帯域を絞った雑音。中心の高さがだんだん上がる
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
   s.buffer = noiseBuf; s.loop = true;
-  f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(900, t + total);
+  f.type = 'bandpass'; f.Q.value = fast ? 3 : 2.2; f.frequency.setValueAtTime(fast ? 480 : 260, t); f.frequency.exponentialRampToValueAtTime(fast ? 1700 : 900, t + total);
   f2.type = 'highpass'; f2.frequency.value = 120;
   s.connect(f); f.connect(f2); f2.connect(out); s.start(t);
   // 回転のうなり：低い音が細かく揺れる（縫い目が空気を切る感じ）
   const o = ac.createOscillator(), og = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
-  o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(140, t + total);
-  lfo.frequency.setValueAtTime(14, t); lfo.frequency.linearRampToValueAtTime(30, t + total); lg.gain.value = .35;
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(fast ? 105 : 70, t); o.frequency.exponentialRampToValueAtTime(fast ? 230 : 140, t + total);
+  lfo.frequency.setValueAtTime(fast ? 26 : 14, t); lfo.frequency.linearRampToValueAtTime(fast ? 58 : 30, t + total); lg.gain.value = .35;
   const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
   og.gain.value = .25; lfo.connect(lg); lg.connect(og.gain);
   o.connect(lp); lp.connect(og); og.connect(out); o.start(t); lfo.start(t);
+  const srcs = [s, o, lfo];
+  if (fast) {   // 空気を裂く「キーン」：高い音がだんだん高く・大きくなる
+    const w = ac.createOscillator(), wg = ac.createGain();
+    w.type = 'sine'; w.frequency.setValueAtTime(1900, t); w.frequency.exponentialRampToValueAtTime(3400, t + total);
+    wg.gain.setValueAtTime(0, t); wg.gain.linearRampToValueAtTime(.05, t + total * .6); wg.gain.linearRampToValueAtTime(.09, t + total);
+    w.connect(wg); wg.connect(out); w.start(t); srcs.push(w);
+  }
   let done = false;
   const stop = (at = 0, fade = .08) => {
     if (done) return; done = true;
     const e = ac.currentTime + at;
     out.gain.cancelScheduledValues(e); out.gain.setValueAtTime(out.gain.value, e); out.gain.linearRampToValueAtTime(0, e + fade);
-    [s, o, lfo].forEach(n => { try { n.stop(e + fade + .05); } catch (x) { /* もう止まっている */ } });
+    srcs.forEach(n => { try { n.stop(e + fade + .05); } catch (x) { /* もう止まっている */ } });
   };
   return {
     zoom(sec = .22) {   // 最後の一瞬：鋭く高く「シュッ」
       if (done) return; const e = ac.currentTime;
-      f.frequency.cancelScheduledValues(e); f.frequency.setValueAtTime(f.frequency.value, e); f.frequency.exponentialRampToValueAtTime(5200, e + sec);
+      f.frequency.cancelScheduledValues(e); f.frequency.setValueAtTime(f.frequency.value, e); f.frequency.exponentialRampToValueAtTime(fast ? 7800 : 5200, e + sec);
       f.Q.setValueAtTime(1.2, e);
-      out.gain.cancelScheduledValues(e); out.gain.setValueAtTime(out.gain.value, e); out.gain.linearRampToValueAtTime(.75, e + sec * .85);
+      out.gain.cancelScheduledValues(e); out.gain.setValueAtTime(out.gain.value, e); out.gain.linearRampToValueAtTime(fast ? .95 : .75, e + sec * .85);
       o.frequency.cancelScheduledValues(e); o.frequency.setValueAtTime(o.frequency.value, e); o.frequency.exponentialRampToValueAtTime(420, e + sec);
       stop(sec, .05);
     },
@@ -660,17 +672,19 @@ function applyKeys(f, a, b, p) {
   f.kneeL.rotation.x = L('kL'); f.kneeR.rotation.x = L('kR');
   f.armL.rotation.set(V('aL', 0), V('aL', 1), V('aL', 2)); f.armR.rotation.set(V('aR', 0), V('aR', 1), V('aR', 2));
 }
-// バッター（右打ち）：swing 0（構え）→ .18（ため：前の足を上げて、手を引く）→ .45（当たる）→ .7（押し込む）→ 1（振り切り）。
+// バッター（右打ち）：swing 0（構え）→ .18（ため：前の足を上げて、手を引く）→ .32（振り出し）→ .45（当たる）→ .7（振り抜く）→ .85（前の肩の外を回る）→ 1（振り切り）。
 // 形は「root から見た向き」で決める（+x＝ピッチャー、+z＝ホームベース、高さは地面から）。
 //   grip＝バットを握る所、dir＝バットの向き（構えはバットを立てて後ろの肩の上、振り終わりは首の後ろ。頭が大きいので、頭に当たらない向き）、hip・tor＝腰・肩の回り（ピッチャーのほうへ開く）、lean＝前かがみ、hy＝腰の高さ（HIP からの差）、
 //   fz・fx＝前の足（ピッチャー側）の開き・上げ、bz・bx＝後ろの足、kf・kb＝前・後ろのひざの曲げ（太ももは曲げた分の半分だけ前へ出して、足を腰の下に保つ）。腰から回り、肩・腕・バットがあとから回ってくる
 // 毎回、握る所を胴の座標に直してバットを置き、両手を握る所へ向ける（手がバットから離れない）
-const BAT_KEYS = [
-  { s: 0,   grip: [-.18, .76, .26],  dir: [-.5, .82, -.05],  hip: 0,    tor: -.45, lean: .1,  hy: -.04, fz: .18, fx: 0,    bz: -.2,  bx: 0,   kf: .35, kb: .35 },
-  { s: .18, grip: [-.26, .78, .2],   dir: [-.25, .95, -.05], hip: -.14, tor: -.6,  lean: .08, hy: -.03, fz: .42, fx: -.3,  bz: -.2,  bx: 0,   kf: .9,  kb: .4 },
-  { s: .45, grip: [.02, .52, .28],   dir: [-.2, -.15, 1],    hip: .6,   tor: .45,  lean: .2,  hy: -.06, fz: .34, fx: .05,  bz: -.3,  bx: .18, kf: .3,  kb: .55 },
-  { s: .7,  grip: [.2, .7, .25],     dir: [.45, .8, .2],     hip: .9,   tor: .95,  lean: .14, hy: -.05, fz: .3,  fx: .05,  bz: -.22, bx: .32, kf: .2,  kb: .6 },
-  { s: 1,   grip: [.24, .8, -.12],   dir: [-.85, .05, -.52], hip: 1.0,  tor: 1.2,  lean: .04, hy: -.03, fz: .28, fx: 0,    bz: -.12, bx: .5,  kf: .15, kb: .8 },
+const BAT_KEYS = [   // ユーザーの参考の絵（構え→振り出し→インパクト→フォロースルー→フィニッシュの5コマ）に合わせた形
+  { s: 0,   grip: [-.18, .76, .26],  dir: [-.5, .82, -.05],  hip: 0,    tor: -.45, lean: .1,  hy: -.04, fz: .18, fx: 0,    bz: -.2,  bx: 0,   kf: .35, kb: .35 },   // 構え：バットを立てて後ろの肩の上
+  { s: .18, grip: [-.26, .78, .2],   dir: [-.25, .95, -.05], hip: -.14, tor: -.6,  lean: .08, hy: -.03, fz: .42, fx: -.3,  bz: -.2,  bx: 0,   kf: .9,  kb: .4 },    // ため：前の足を上げて、手を引く
+  { s: .32, grip: [-.14, .52, .22],  dir: [-.72, -.38, .58], hip: .25,  tor: -.05, lean: .17, hy: -.06, fz: .38, fx: -.08, bz: -.26, bx: .08, kf: .45, kb: .5 },   // 振り出し：手を後ろの腰まで下ろし、バットの先は低く後ろに残す
+  { s: .45, grip: [.04, .47, .28],   dir: [-.15, -.42, 1],   hip: .6,   tor: .45,  lean: .22, hy: -.07, fz: .34, fx: .05,  bz: -.3,  bx: .18, kf: .32, kb: .58 },  // インパクト：バットの先が少し下を向いて、低めをとらえる
+  { s: .7,  grip: [.24, .66, .2],    dir: [.62, .55, -.56],  hip: .9,   tor: .95,  lean: .14, hy: -.05, fz: .3,  fx: .05,  bz: -.22, bx: .32, kf: .2,  kb: .6 },   // フォロースルー：ピッチャー側の斜め上へ振り抜く（顔の前は通らない）
+  { s: .85, grip: [.3, .78, .04],    dir: [.15, .45, -.88],  hip: .95,  tor: 1.1,  lean: .09, hy: -.04, fz: .29, fx: .03,  bz: -.17, bx: .41, kf: .18, kb: .7 },   // 前の肩の外を回って後ろへ
+  { s: 1,   grip: [.26, .86, -.2],   dir: [-.92, .18, -.2],  hip: 1.0,  tor: 1.2,  lean: .04, hy: -.03, fz: .28, fx: 0,    bz: -.12, bx: .5,  kf: .15, kb: .8 },   // フィニッシュ：首の後ろでバットが水平
 ];
 const BAT_PATH = new THREE.CatmullRomCurve3(BAT_KEYS.map(k => new THREE.Vector3(...k.grip)));   // 握る所は弧をえがいて動く
 const CHEST = new THREE.Vector3(0, .28, .16), _v2 = new THREE.Vector3(), _v = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0);
@@ -1334,9 +1348,9 @@ function runBases(moves, segMs) {
 // ふりかぶる（このあとキャッチャーのサインで問題が出る）
 async function pitcherWindup() { SND.windup(); setPitcher('windup', 520); await wait(560); }
 // 足を上げて投げる
-async function pitcherThrow() {
+async function pitcherThrow(fast = false) {
   setPitcher('kick', 300); await wait(300);
-  setPitcher('throw', 420); await wait(180); SND.throw();
+  setPitcher('throw', 420); await wait(180); if (fast) SND.throwFast(); else SND.throw();
 }
 // あなたがピッチャー（1問。時間を計る）
 async function playerPitch(n) {
@@ -1407,15 +1421,89 @@ function miss(n) { if (!game.stats.missed.includes(n)) game.stats.missed.push(n)
 /* ── 打撃の演出 ── */
 // バットに当たった音（sound/bat.mp3。読み込む前は作った音）
 function batSound() { if (!playFile('bat')) SND.hit(); }
-async function swingAndContact(power = 1) {
+async function swingAndContact(power = 1, insert = false) {
+  if (insert && !REDUCED && renderer) return batterInsert(power);
   if (!playFile('swing')) SND.swing(); swingTo(.45, 110 / power); await wait(110 / power);   // スイングの音は sound/swing.mp3
-  swingTo(1, 260);
+  swingTo(1, 260); return false;
 }
+/* 相手（CPU）に打たれる瞬間のインサート（ユーザー指定。参考：構え→テイクバック→スイング＆インパクト→フォロースルー→フィニッシュの5コマの絵）。
+   画面の真ん中に縦長の漫画のコマのような枠（#hb-insert）を出し、その中だけを別のカメラ（ins.cam：ピッチャー側の斜め前から
+   バッターの全身）で描く（frame() の renderInsert。WebGL の scissor）。スイングはスローモーションで、当たった所に火花と「カキーン！」 */
+const ins = { on: false, cam: null, only: [], cap: null, ball: null };
+function renderInsert() {
+  if (!ins.on) return;
+  const el = $('hb-insert'), cv = renderer.domElement, r = el.getBoundingClientRect(), c = cv.getBoundingClientRect();
+  const b = 5, x = r.left - c.left + b, y = r.top - c.top + b, w = r.width - b * 2, h = r.height - b * 2;
+  if (w < 4 || h < 4) return;
+  ins.cam.aspect = w / h; ins.cam.updateProjectionMatrix();
+  renderer.setScissorTest(true); renderer.setViewport(x, c.height - y - h, w, h); renderer.setScissor(x, c.height - y - h, w, h);
+  // ボールは遠くからも見えるよう大きく作ってあるので、アップでは隠す（当たった瞬間は ins.ball：本物くらいの大きさのボールと火花で見せる）
+  // コマの中だけに出すもの（ins.only：帽子・本物の大きさのボール）は、このときだけ見せる
+  // キャッチャーもコマの端に少し映るので隠す（参考の絵と同じく、バッターだけ）
+  const hide = [ball, ballShadow, ...trail, figs.catcher.root], vis = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
+  ins.only.forEach(o => { o.visible = o.userData.want; });
+  renderer.render(scene, ins.cam);
+  ins.only.forEach(o => { o.visible = false; });
+  hide.forEach((o, i) => { o.visible = vis[i]; });
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, c.width, c.height);
+}
+// コマの中だけの帽子（黒に近い紺・金の肉球のマーク。参考の絵と同じ）と、本物くらいの大きさのボール。はじめて使うときに作る
+function insertProps() {
+  if (ins.cap) return;
+  const R = HEAD_R, cap = new THREE.Group(), navy = new THREE.MeshStandardMaterial({ color: 0x23252e, roughness: .6 });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(R * 1.06, 32, 12, 0, Math.PI * 2, 0, Math.PI * .36), navy); dome.position.y = R * .12; cap.add(dome);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(R * .72, R * .72, .03, 32, 1, false, -Math.PI * .5, Math.PI), navy);
+  brim.scale.set(1, 1, .75); brim.position.set(0, R * .5, R * .72); brim.rotation.x = .12; cap.add(brim);
+  const paw = canvasTex(128, 128, (g, w) => {   // 肉球：大きい丸1つと小さい丸4つ
+    g.fillStyle = '#e9c46a'; const c = (x, y, r) => { g.beginPath(); g.ellipse(x, y, r, r * 1.12, 0, 0, Math.PI * 2); g.fill(); };
+    c(64, 80, 26); c(30, 50, 12); c(50, 30, 12); c(78, 30, 12); c(98, 50, 12);
+  });
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(R * .55, R * .55), new THREE.MeshBasicMaterial({ map: paw, transparent: true, depthWrite: false }));
+  mark.position.set(0, R * .82, R * .8); mark.rotation.x = -.62; cap.add(mark);
+  figs.batter.head.add(cap); ins.cap = cap;
+  ins.ball = new THREE.Mesh(ball.geometry, ball.material); ins.ball.scale.setScalar(.48); scene.add(ins.ball);
+  ins.only = [cap, ins.ball]; ins.only.forEach(o => { o.visible = false; o.userData.want = false; });
+}
+async function batterInsert(power) {
+  const el = $('hb-insert'), quiz = $('hb-quiz'), wasAway = quiz.classList.contains('away');
+  const bp = figs.batter.root.position;
+  if (!ins.cam) ins.cam = new THREE.PerspectiveCamera(30, .62, .1, 1500);
+  insertProps();
+  // 参考の絵のように：ピッチャー寄りの斜め前、腰くらいの低い所から、全身がコマいっぱいに入る
+  ins.cam.position.set(bp.x + 4.2, .8, bp.z - 2.3); ins.cam.lookAt(bp.x + .35, .72, bp.z + .05);
+  ins.cap.userData.want = true;   // 打たれるのはいつも相手（ライオン）
+  quiz.classList.add('away');
+  el.querySelector('.onoma').textContent = T.insHit;
+  el.className = 'show'; ins.on = true;
+  await wait(260);                                                // 構え（ため）
+  swingTo(.18, 300 / power); await wait(340);                     // テイクバック（ため）
+  if (!playFile('swing')) SND.swing(); swingTo(.45, 380 / power); await wait(380 / power);   // スイング（スロー）
+  // インパクト：バットの芯にボール、そこに火花・集中線・スイングの弧・「カキーン！」。一瞬止める（ヒットストップ）
+  figs.batter.root.updateMatrixWorld(true);
+  const hitAt = figs.batter.batPivot.localToWorld(v3(0, .58, .05));
+  ins.ball.position.copy(hitAt); ins.ball.userData.want = true;
+  const sp = hitAt.clone().project(ins.cam);
+  el.style.setProperty('--sx', `${((sp.x + 1) / 2 * 100).toFixed(1)}%`); el.style.setProperty('--sy', `${((1 - sp.y) / 2 * 100).toFixed(1)}%`);
+  batSound(); el.classList.add('hit'); st.cam.shake = .3;
+  await wait(420);
+  const fly = { from: hitAt.clone(), to: hitAt.clone().add(v3(-.4, 2.2, -3.2)) };   // 打球はピッチャーのほう・斜め上へ（コマの右上へ飛んでいく）
+  // フォロースルーは .7（バットがまだ体の外にある所）まで。そこから先はバットが体・たてがみの後ろに回って
+  // めり込んで見えるので、インサートはここで切り上げ、フィニッシュは閉じてから本編の画面で行う
+  swingTo(.7, 560);
+  tween(260, p => { ins.ball.position.copy(fly.from).lerp(fly.to, p); }).then(() => { ins.ball.userData.want = false; }, () => { /* やめたとき */ });
+  await wait(560 + 160);                                          // フォロースルー（スロー）で少し止める
+  el.classList.add('out'); await wait(180);
+  el.className = ''; ins.on = false; ins.only.forEach(o => { o.userData.want = false; });
+  swingTo(1, 300);                                                // フィニッシュ（インサートの外）
+  if (!wasAway) quiz.classList.remove('away');
+  return true;   // 当たる音はインサートの中で鳴らした
+}
+
 // ホームランチャレンジ（ホームラン級の当たりのとき）：ボールが飛んでいる間（初級6秒・中級4秒・上級3秒。D().hrFlight）に3問。
 // 時間は3問で通し（答えている間だけボールが進み、残りの時間が減る）。全問正解でホームラン、まちがい・時間切れはフェンス直撃のヒット、
 // 1問も正解できなければ打ち上げただけで外野フライのアウト。返り値は 'homerun'・'hit'・'flyout'
 async function homerunChallenge(pb, before) {
-  await swingAndContact(1.3); batSound(); flash(.8); st.cam.shake = .5;
+  if (!(await swingAndContact(1.3, !pb))) batSound(); flash(.8); st.cam.shake = .5;   // 相手が打つときはインサートの中で当たる音を鳴らす
   const T = D().hrFlight, N = C.CONFIG.homerunQuestions, a = rnd(-.62, .62);
   // フェンスの少し下に当たる放物線（成功したら、そこから伸びてスタンドへ）。頂点が 28m くらいになるよう重力を時間に合わせる
   const s = ball.position.clone(), H = 28, gv = 8 * H / (T * T);
@@ -1500,8 +1588,8 @@ async function homerunChallenge(pb, before) {
   await Promise.all([runP, callP]);
   return 'hit';
 }
-async function hitAnim(before, sub) {
-  await swingAndContact(); batSound(); flash(.35); st.cam.shake = .25;
+async function hitAnim(before, sub, cpu = false) {
+  if (!(await swingAndContact(1, cpu))) batSound(); flash(.35); st.cam.shake = .25;
   // 打球の種類と方向を毎回変える：ライナー・フライ・内野を抜けるゴロ・ポテンヒット（内野と外野の間に落ちる）
   const kind = pickOne(['liner', 'liner', 'fly', 'grounder', 'bloop']), a = rnd(-.74, .74);
   const r = { liner: rnd(38, 62), fly: rnd(55, 82), grounder: rnd(40, 55), bloop: rnd(26, 36) }[kind], T = { liner: rnd(.9, 1.3), fly: rnd(2.1, 2.7), grounder: 1.4, bloop: rnd(1.5, 1.9) }[kind];
@@ -1613,9 +1701,9 @@ async function atBat() {
     await wait(pb ? 1300 : 600);
     // 投げる
     showQuestion(null); renderChoices([], { hidden: true }); ui.timer = null;
-    await pitcherThrow();
+    await pitcherThrow(kmh >= FAST_KMH);
     swingTo(.18, 420);   // バッターはボールが来るまでに「ため」をつくる（前の足を上げて、手を引く）
-    startPitch(per); ballSnd.stop(); ballSnd = ballSound(per / SPEED);
+    startPitch(per); ballSnd.stop(); ballSnd = ballSound(per / SPEED, kmh >= FAST_KMH);
     st.cam.mode = pb ? 'batSlow' : 'pitchSlow';
     // ボールが飛んでくる間に、バッターが1問。答えた速さで結果が決まる
     const nb = game.deck.next();
@@ -1637,7 +1725,7 @@ async function atBat() {
   }
   const before = g.bases.slice(), snap = { inning: g.inning, half: g.half };
   if (res === 'homerun') res = await homerunChallenge(pb, before);
-  else if (res === 'hit') await hitAnim(before, sub);
+  else if (res === 'hit') await hitAnim(before, sub, !pb);
   else if (res === 'groundout') await groundoutAnim(sub);
   else await strikeoutAnim(swung);
   game.strikes = 0;
@@ -1751,7 +1839,7 @@ function frame(now) {
   const real = Math.min(.05, (now - (lastReal || now)) / 1000); lastReal = now;
   const gn = gnow(), dt = Math.max(0, Math.min(100 * SPEED, gn - (lastG || gn))); lastG = gn;
   stepTweens(); stepBall(dt); stepFigures(gn); stepCamera(real); skyStep(dt / 1000);
-  applyView(); renderer.render(scene, camera);
+  applyView(); renderer.render(scene, camera); renderInsert();
   updateTimer(); fxStep(real * 1000);
 }
 
@@ -1805,7 +1893,7 @@ function startGame() {
   playGame();
 }
 function quit() {
-  run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); st.catcher = null;
+  run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); ins.on = false; $('hb-insert').className = ''; st.catcher = null;
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
   looping = false; fxList = []; lines = null;
   sky.p = []; sky.rockets = []; sky.flashes.forEach(f => scene.remove(f.s)); sky.flashes = []; sky.dirty = true;
@@ -1880,5 +1968,6 @@ if (DEBUG) {
     answer(right) { if (!asking) return false; const nums = [...$('hb-choices').querySelectorAll('.hb-choice')].map(b => Number(b.dataset.n)); pick(right ? asking.correct : nums.find(x => x !== asking.correct)); return true; },
     start: startGame, quit,
     sky() { $('hb-quiz').classList.add('away'); st.cam.mode = 'sky'; skyFinale(); },   // 花火だけを見る（テスト用）
+    insert: () => batterInsert(1), ins,   // 打たれる瞬間のインサートだけを見る（テスト用）
   };
 }

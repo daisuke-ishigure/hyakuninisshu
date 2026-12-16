@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261215-07">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261216-02">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -234,6 +234,8 @@
       <!-- 3D の球場（js/hyakunin-baseball.js が #hb-canvas に描く）・花火（#hb-fx） -->
       <canvas id="hb-canvas"></canvas>
       <div id="hb-flash"></div>
+      <!-- 相手に打たれる瞬間のインサート（中はバッターのアップを js が描く） -->
+      <div id="hb-insert" aria-hidden="true"><i class="lines"></i><i class="arc"></i><i class="spark"></i><b class="onoma"></b></div>
       <div id="hb-speed" aria-hidden="true"></div>
       <!-- 上：スコアボード -->
       <div id="hb-top">
@@ -315,7 +317,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す） -->
   <script src="js/karuta-analysis.js?20261215-01"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261216-01"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261216-07"></script>
 </body>
 
 </html>
