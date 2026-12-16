@@ -124,7 +124,8 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-call.homerun .big {
   font-size: clamp(40px, 12vw, 120px); font-style: italic; letter-spacing: -.02em;
   background: linear-gradient(180deg, #fff9d6 0%, #ffd84a 40%, #f39c12 62%, #ffe27a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-  -webkit-text-stroke: 2px #7a1e00; text-shadow: none; filter: drop-shadow(0 6px 0 #b82343) drop-shadow(0 12px 24px rgba(0, 0, 0, .7));
+  /* ふちは -webkit-text-stroke だと字形の重なりに線が出るので、文字全体の影を上下左右に重ねて作る（つなぎ目が出ない） */
+  text-shadow: none; filter: drop-shadow(2px 0 0 #7a1e00) drop-shadow(-2px 0 0 #7a1e00) drop-shadow(0 2px 0 #7a1e00) drop-shadow(0 -2px 0 #7a1e00) drop-shadow(0 6px 0 #b82343) drop-shadow(0 12px 24px rgba(0, 0, 0, .7));
   animation: hb-strike .7s cubic-bezier(.2, 1.7, .4, 1) both, hb-quake .4s .45s ease-out;
 }
 #hb-call.homerun::before {
@@ -328,7 +329,7 @@ html[lang="en"] #hb-call .big { max-width: 94vw; font-size: clamp(32px, 8vw, 84p
 #hb-insert .lines, #hb-insert .spark, #hb-insert .arc { position: absolute; opacity: 0; }
 #hb-insert .lines { inset: -30%; background: repeating-conic-gradient(from 0deg at var(--sx, 46%) var(--sy, 52%), rgba(255, 255, 255, .85) 0deg 1.2deg, transparent 1.2deg 9deg); -webkit-mask: radial-gradient(circle at var(--sx, 46%) var(--sy, 52%), transparent 22%, #000 60%); mask: radial-gradient(circle at var(--sx, 46%) var(--sy, 52%), transparent 22%, #000 60%); }
 #hb-insert .spark { left: var(--sx, 46%); top: var(--sy, 52%); width: 46%; aspect-ratio: 1; background: radial-gradient(circle, #fff 0 18%, #ffe680 30%, rgba(255, 200, 60, .6) 45%, transparent 70%); clip-path: polygon(50% 0, 58% 38%, 100% 30%, 64% 54%, 88% 96%, 50% 70%, 12% 96%, 36% 54%, 0 30%, 42% 38%); transform: translate(-50%, -50%) scale(.2); }
-#hb-insert .onoma { position: absolute; right: 6%; top: 10%; color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: min(11vw, 7.5vh, 54px); font-weight: 900; font-style: italic; line-height: 1; white-space: nowrap; opacity: 0; -webkit-text-stroke: 6px #c8102e; paint-order: stroke fill; text-shadow: 0 4px 0 #2b2016; transform: rotate(-10deg) scale(.4); }
+#hb-insert .onoma { position: absolute; right: 6%; top: 10%; color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: min(11vw, 7.5vh, 54px); font-weight: 900; font-style: italic; line-height: 1; white-space: nowrap; opacity: 0; filter: drop-shadow(3px 0 0 #c8102e) drop-shadow(-3px 0 0 #c8102e) drop-shadow(0 3px 0 #c8102e) drop-shadow(0 -3px 0 #c8102e) drop-shadow(0 4px 0 #2b2016); transform: rotate(-10deg) scale(.4); }   /* 赤いふちは上下左右の影で作る（text-stroke だと字形の重なりに線が出る） */
 #hb-insert.hit .lines { animation: hb-ins-lines .9s ease-out forwards; }
 #hb-insert.hit .spark { animation: hb-ins-spark .5s cubic-bezier(.2, 1.6, .5, 1) forwards; }
 #hb-insert.hit .onoma { animation: hb-ins-onoma .35s cubic-bezier(.2, 1.8, .5, 1) forwards; }

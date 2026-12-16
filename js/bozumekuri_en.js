@@ -180,7 +180,7 @@ function startMemoryGame(quizType) {
     flippedCards = [];
     const borderColor = colorMap[quizType] || '#333';
 
-    deck.forEach(cardData => {
+    deck.forEach((cardData, index) => {
         const card = document.createElement('div');
         card.classList.add('kimariji-card');
         if (quizQuestionsLimit >= 6) card.classList.add('small-size');
@@ -190,9 +190,8 @@ function startMemoryGame(quizType) {
             card.classList.add('dense');
         }
 
-        card.style.borderColor = borderColor;
         card.dataset.id = cardData.id;
-        card.innerHTML = `<p style="visibility: hidden;">${cardData.text}</p>`;
+        MemoryFX.build(card, cardData.text, borderColor, index);   // 3Dの札（js/memory-fx.js）
         card.addEventListener('click', () => handleCardClick(card));
         choicesContainer.appendChild(card);
     });
@@ -204,8 +203,7 @@ function startMemoryGame(quizType) {
 function handleCardClick(card) {
     if (isProcessing || card.classList.contains('matched') || flippedCards.includes(card)) return;
 
-    card.querySelector('p').style.visibility = 'visible';
-    card.style.backgroundColor = '#fff';
+    MemoryFX.flip(card, true);
     flippedCards.push(card);
 
     if (flippedCards.length === 2) {
@@ -213,29 +211,38 @@ function handleCardClick(card) {
         const [card1, card2] = flippedCards;
 
         if (card1.dataset.id === card2.dataset.id) {
-            setTimeout(() => {
+            setTimeout(async () => {
                 card1.classList.add('correct-image', 'matched');
                 card2.classList.add('correct-image', 'matched');
+                MemoryFX.pair([card1, card2]);
                 matchedPairs++;
                 document.getElementById('match-count').textContent = matchedPairs;
                 flippedCards = [];
-                isProcessing = false;
-                if (matchedPairs === quizQuestionsLimit) showResults();
-            }, 500);
+                if (matchedPairs === quizQuestionsLimit) {
+                    // 全部そろった：「パーフェクト！」が踊ってから結果へ
+                    await MemoryFX.wait(700);
+                    await MemoryFX.perfect();
+                    isProcessing = false;
+                    showResults();
+                } else {
+                    MemoryFX.banner([card1, card2]);   // 「ペア成立！」
+                    isProcessing = false;
+                }
+            }, 600);
         } else {
             setTimeout(() => {
                 card1.classList.add('incorrect-image');
                 card2.classList.add('incorrect-image');
+                MemoryFX.miss([card1, card2]);
                 setTimeout(() => {
                     card1.classList.remove('incorrect-image');
                     card2.classList.remove('incorrect-image');
-                    card1.querySelector('p').style.visibility = 'hidden';
-                    card2.querySelector('p').style.visibility = 'hidden';
-                    card1.style.backgroundColor = card2.style.backgroundColor = '';
+                    MemoryFX.flip(card1, false);
+                    MemoryFX.flip(card2, false);
                     flippedCards = [];
-                    isProcessing = false;
+                    setTimeout(() => { isProcessing = false; }, 300);
                 }, 800);
-            }, 500);
+            }, 600);
         }
     }
 }
