@@ -82,13 +82,13 @@
   <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-bowling.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
   <!-- 選択肢の取り札：かるたクイズ（kimariji.html）と同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
-  <link rel="stylesheet" href="css/karuta-bowling.css?20261216-03">
+  <link rel="stylesheet" href="css/karuta-bowling.css?20261216-07">
   <!-- three.js（3D のレーン・ピン・ボール）。部屋の映り込み（RoomEnvironment）も使うので import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -175,7 +175,7 @@
             <li>Get all 3 right for a strike, all 10 pins go down!</li>
             <li>With 1 or 2 correct answers, the faster you answer, the more pins fall.</li>
             <li>You throw 5 times (3 questions each, 15 in all). Only a set of 15 poems is used, the wrong choices come from the same 15, and you can study them first with “Study the 15 poems first”. You keep playing with the same 15 until you press “Switch to 15 different poems”, which picks poems you haven’t met yet first. The poems in each game you finish count toward “Poems you have met”.</li>
-            <li>When you play to the end, poems you answered wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the game, and “Switch to 15 different poems” puts them in first. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.). It is shared by these 9 games, so a card you miss in one of them also shows up as a weak card in the others: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, Karuta Bowling, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a> and <a href="/hyakunin-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>.</li>
+            <li>When you play to the end, poems you answered wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the game, and “Switch to 15 different poems” puts them in first. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.). It is shared by these 10 games, so a card you miss in one of them also shows up as a weak card in the others: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, Karuta Bowling, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/hyakunin-baseball_en.html">Hyakunin Isshu Karuta Baseball</a> and <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a>.</li>
           </ul>
 
           <section class="kb-box">
@@ -266,8 +266,8 @@
   </footer>
 
   <script src="js/fuda-face.js?20261211-31"></script>
-  <script src="js/karuta-analysis.js?20261215-01"></script>
-  <script type="module" src="js/karuta-bowling.js?20261216-01"></script>
+  <script src="js/karuta-analysis.js?20261217-02"></script>
+  <script type="module" src="js/karuta-bowling.js?20261216-02"></script>
 </body>
 
 </html>

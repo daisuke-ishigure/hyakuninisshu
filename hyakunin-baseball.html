@@ -169,61 +169,24 @@
             </div>
           </div>
 
-          <p class="hb-device-note">※スマホでは、動きがかくつくことがあります。<br>パソコンで遊ぶのがおすすめです。</p>
+          <p class="hb-device-note">スマホでは動きがかくつくことがあります。</p>
           <p class="hb-record" id="hb-record"></p>
           <button id="hb-study-btn" class="hb-btn" type="button" disabled>先に20首を見て覚える</button>
           <button id="hb-start" class="action-btn" type="button" disabled>プレイボール！</button>
           <p class="hb-hint" id="hb-load" role="status"></p>
 
           <h2 class="hb-h2">遊び方</h2>
-          <p class="hb-you">あなたは<b>🐼パンダチーム</b>。守りのときは<b>ピッチャー</b>、攻めのときは<b>バッター</b>になります。</p>
-          <ol class="rules-list hb-steps">
-            <li>上の句が出たら、下の句の札を<b>3枚</b>から選びます。<br>「下の句 → 上の句」を選ぶと、下の句の札を見て上の句を選びます。</li>
-            <li><b>ピッチャーのとき</b>：速く正解するほど、速いボールが投げられて、相手は打ちにくくなります。</li>
-            <li><b>バッターのとき</b>：ボールが来るまでに答えます。速く正解するほど、遠くへ飛びます。<br>
-              とても速い → <b>ホームランチャレンジ</b>（飛んでいる間にあと3問。全部正解でホームラン）<br>
-              速い → <b>ヒット</b><br>
-              おそい → <b>ゴロでアウト</b><br>
-              まちがい → <b>ストライク</b>（<b>3ストライク</b>で三振）</li>
-            <li><b>1回</b>（表と裏）を戦って、点の多いほうが勝ち。同点なら<b>延長</b>をもう1回。</li>
-          </ol>
+          <p class="hb-you">パンダチームを動かして、ライオンチームと1回（表と裏）戦います。守りのときはピッチャー、攻めのときはバッターです。上の句を見て、下の句の札を3枚から選んでください。「下の句 → 上の句」にすると逆になります。</p>
+          <p class="hb-you">ピッチャーは速く正解するほど速い球を投げられます。バッターは速く正解するほど遠くへ飛ばせて、とても速いとホームランチャレンジ（飛んでいる間にあと3問正解でホームラン）。まちがえるとストライクで、3ストライクで三振です。点の多いほうが勝ち、同点なら延長をもう1回します。</p>
 
-          <section class="hb-box">
-            <h2 class="hb-h2">打撃の結果</h2>
-            <div class="js-table hb-scroll"><table class="hb-table"><tbody>
-              <tr><th><b>とても速い</b><br><small>バッターの時間の1/5以内</small></th><td class="hr">ホームラン<br>チャレンジ</td><td>飛んでいる間（初級6秒・中級4秒・上級3秒）にあと<b>3問</b>。<br>全部正解 → <b>ホームラン</b><br>1・2問正解 → <b>ヒット</b><br>0問 → <b>フライアウト</b></td></tr>
-              <tr><th><b>速い</b><br><small>バッターの時間の1/3以内</small></th><td class="hit">ヒット</td><td>ランナーはみんな1つ進む</td></tr>
-              <tr><th><b>おそい</b><br><small>それより遅く正解</small></th><td class="go">ゴロ</td><td>1塁へ投げられてアウト</td></tr>
-              <tr><th><b>まちがい</b><br><small>時間切れも</small></th><td class="so">ストライク</td><td><b>3ストライクで三振</b>（1アウト）。それまでは、同じバッターにもう1球（別の歌）</td></tr>
-            </tbody></table></div>
-          </section>
-
-          <section class="hb-box">
-            <h2 class="hb-h2">ピッチャーの速さと<br class="br-sp">バッターの時間</h2>
-            <div class="diff-row hb-time-tabs" id="hb-time-tabs" role="group" aria-label="表示する難易度">
-              <button type="button" class="mode-btn" data-v="easy">初級</button>
-              <button type="button" class="mode-btn selected" data-v="normal" aria-pressed="true">中級</button>
-              <button type="button" class="mode-btn" data-v="hard">上級</button>
-            </div>
-            <div class="js-table hb-scroll"><table class="hb-table hb-time"><thead>
-              <tr><th>ピッチャーが<br>答えた秒数</th><th>球速</th><th>バッターの時間</th><th>ホームラン<br>チャレンジ</th><th>ヒット</th></tr>
-            </thead><tbody id="hb-time-table"></tbody></table></div>
-            <p class="hb-note" id="hb-time-note"></p>
-          </section>
-
-          <h2 class="hb-h2">くわしいきまり</h2>
+          <h2 class="hb-h2">ルールの詳細</h2>
           <ul class="rules-list">
-            <li>相手（コンピューター）は<b>🦁ライオンチーム</b>です。ピッチャーが<b>ふりかぶる</b>と、キャッチャーのサインで問題の歌が出ます。</li>
-            <li><b>ピッチャーが答えにかかった時間の2倍</b>が、バッターの答えられる時間です（くわしくは上の「ピッチャーの速さとバッターの時間」の表）。</li>
-            <li>ピッチャーとバッターには、別の歌が出ます（同じ歌だと、ピッチャーが答えている間にバッターが考えられてしまうため）。</li>
-            <li>3アウトで攻守交代。ホームランが続いて回が終わらないことがないよう、<b>打者一巡（9人）</b>したら3アウトでなくても交代します。</li>
-            <li><b>1回裏まで</b>で勝敗を決めます。裏に後攻が勝ち越したら、そこでサヨナラ勝ち。同点のときは<b>延長2回</b>を1回だけ行い、それでも同点なら引き分けです。</li>
-            <li>出題されるのは<b>決まった20首</b>だけで、まちがいの札（2枚）もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見て覚えられます。「別の20首に入れ替える」を押すまで、同じ20首で遊べます。入れ替えると、<b>苦手札</b>が先に入り、次にまだ出会っていない歌が選ばれます。</li>
-            <li>最後まで遊ぶと、あなたが答えて（ピッチャー・バッター・ホームランチャレンジ）まちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は試合の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・百人一首 かるたベースボールの9つのゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
-            <li>同じ歌は続けて出ません。20首をひととおり出し終えるまで、同じ歌は出ません。</li>
-            <li>難易度で変わるもの：<b>初級</b>はあなたがバッターのときの時間が長め（1.3倍）、<b>上級</b>は短め（0.85倍）。相手（コンピューター）の答える速さと正しさも、難易度で変わります。</li>
-            <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>でも札を選べます（左の札から1・2・3）。</li>
-            <li>試合の成績（勝ち・負け・引き分け）は、お使いの機器のブラウザだけに記録されます。</li>
+            <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
+            <li>最後まで遊ぶと、あなたがまちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は試合の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・百人一首 かるたベースボール・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>の10のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li>難易度で変わるのは、バッターのときに答えられる時間（初級は長め・上級は短め）と、ライオンの速さと正確さです。</li>
+            <li>打者一巡（9人）したら、3アウトでなくても攻守交代します。</li>
+            <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>で札を選べます。</li>
+            <li>成績は、お使いの機器のブラウザだけに記録されます。</li>
           </ul>
         </div>
       </div>
@@ -316,8 +279,8 @@
   <script>new ScrollHint(".js-table", { suggestiveShadow: true, i18n: { scrollable: 'スクロールできます' } });</script>
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
-  <script src="js/karuta-analysis.js?20261215-01"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261216-07"></script>
+  <script src="js/karuta-analysis.js?20261217-02"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261217-01"></script>
 </body>
 
 </html>

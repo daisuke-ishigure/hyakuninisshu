@@ -1,0 +1,613 @@
+@charset "UTF-8";
+/* 百人一首 かるたラグビー（karuta-rugby.html）。かるたベースボール（css/hyakunin-baseball.css）を写して、名前の頭を kr- にし、野球だけの部分を除いてラグビーの部分を足した。
+   （かるたベースボールのファイルは読まない・変えない。片方を直しても、もう片方は変わらない）
+   スタート画面は かるたボウリング・かるたベースボールと同じ見た目。ゲーム画面も同じ作り：3D のラグビー場を画面いっぱいに描き、上にスコアボード、
+   縦長の画面では下に・横長の画面では右に出題パネル（問題の札・選択肢4枚・時間・連続正解のランプ）を重ねる。
+   パネルの大きさ（--ph・--pw）と札の大きさ（--qh・--cw）は js/karuta-rugby.js の layout() が決める。 */
+
+:root { --vh100: 100dvh; }
+main { display: block; padding: 0; }
+.hidden { display: none !important; }
+
+/* ── スタート画面 ── */
+#start-section { width: 100%; max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }   /* width：style.css の main の中央寄せ（justify-items）で中身の幅に広がらないように（横スクロールの表がはみ出す） */
+.game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
+.intro-body { padding: 0 22px 24px; }
+@media (max-width: 400px) { .intro-body { padding: 0 12px 20px; } }
+.intro-body .breadcrumb { display: flex; flex-wrap: wrap; margin: 0 0 .6em; padding: 12px 0 0; list-style: none; color: #666; font-size: 16px; }
+.intro-body .breadcrumb li:not(:last-of-type)::after { content: "》"; margin: 0 .4em; color: #aaa; }
+.game-title { margin: 0 0 .8em; padding: 1rem .5rem .75rem; border-top: 3px solid #b82343; border-bottom: 3px solid #b82343; background: #fff; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.3rem; font-weight: bold; }
+.kr-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.8; text-align: center; }
+.diff-section { margin-bottom: 16px; }
+.diff-label { margin-bottom: 7px; color: #555; font-size: 13px; font-weight: bold; text-align: center; }
+.diff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
+.mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
+.mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
+.mode-btn:hover:not(.selected) { transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+.kr-hint { min-height: 1.6em; margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+.kr-record { margin: 4px 0 10px; color: #555; font-size: 14px; text-align: center; }
+.kr-record b { color: #b82343; font-size: 1.2em; }
+.action-btn { display: block; margin: 4px auto 6px; padding: 10px 40px; border: none; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.action-btn:hover { opacity: .85; }
+.action-btn:disabled { opacity: .6; cursor: wait; }
+#start-section h2.kr-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.kr-h2::before, #start-section h2.kr-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: center / contain no-repeat; }
+#start-section h2.kr-h2::before { background-image: url(../img/double_arrow_right.svg); }
+#start-section h2.kr-h2::after { background-image: url(../img/double_arrow_left.svg); }
+@media screen and (max-width: 1000px) { #start-section h2.kr-h2 { font-size: 1.2rem; } }
+.rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
+.rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
+.kr-you { margin: 0 0 .8em; padding: 10px 12px; border-radius: 8px; background: #fff4e0; font-size: 1rem; line-height: 1.7; }
+.kr-steps { counter-reset: kr-step; }
+.kr-steps li { position: relative; background: none; }
+.kr-steps li::before { counter-increment: kr-step; content: counter(kr-step); position: absolute; left: 0; top: .35em; display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: #b82343; color: #fff; font-size: .8em; font-weight: 700; line-height: 1; }
+.kr-box { margin: 20px 0; padding: 12px 14px; border: 2px solid #b82343; border-radius: 10px; background: #fff; }
+#start-section .kr-box h2.kr-h2 { margin-top: 0; }
+.kr-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.kr-table th, .kr-table td { padding: 8px 6px; border-bottom: 1px solid #666; text-align: left; vertical-align: middle; }
+.kr-table th { white-space: nowrap; }
+.kr-device-note { margin: 4px auto 10px; max-width: 30em; padding: 8px 12px; border-radius: 8px; background: #f4f1ea; color: #555; font-size: 13px; line-height: 1.7; text-align: center; }
+.kr-note { margin: 8px 0 0; font-size: 13px; line-height: 1.7; }
+/* 読み合いのしくみ（設定画面の解説） */
+.kr-yomi p { margin: 6px 0; font-size: 15px; line-height: 1.8; }
+.kr-yomi h3 { margin: 16px 0 6px; padding: 0 0 0 8px; border: 0; border-left: 5px solid #b82343; background: none; color: #333; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.kr-yomi .ok { display: inline-block; margin-right: 4px; color: #146b39; font-weight: 900; }
+.kr-yomi .ng { display: inline-block; margin-right: 4px; color: #c62828; font-weight: 900; }
+.kr-yomi .tie { display: inline-block; margin-right: 4px; color: #555; font-weight: 900; }
+.kr-pairs { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kr-pairs li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border-radius: 8px; background: #f6f2e8; font-size: 15px; }
+.kr-pairs li::before { display: none; }
+.kr-pairs .d { color: #146b39; font-weight: 700; }
+.kr-pairs .a { color: #b82343; font-weight: 700; }
+.kr-pairs .ar { padding: 0 6px; border-radius: 6px; background: #fff8de; color: #6b4a00; font-weight: 900; }
+.kr-cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+.kr-cases .case { padding: 8px 12px; border: 2px solid #e2dccd; border-radius: 10px; background: #fffdf8; }
+.kr-cases .case p { margin: 4px 0; font-size: 14px; line-height: 1.7; }
+.kr-cases .who { font-size: 15px !important; font-weight: 700; }
+.kr-mu { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.kr-mu th, .kr-mu td { padding: 8px 4px; border: 1px solid #cfc8b8; text-align: center; vertical-align: middle; line-height: 1.4; }
+.kr-mu thead th { background: #f6f2e8; color: #146b39; font-weight: 700; }
+.kr-mu thead th:first-child { color: #555; font-size: 12px; font-weight: 400; }
+.kr-mu tbody th { background: #f6f2e8; color: #b82343; font-weight: 700; text-align: left; }
+.kr-mu td.d { background: #e3f4e8; color: #146b39; font-weight: 900; }
+.kr-mu td.a { background: #fdeee6; color: #8a3b00; font-weight: 700; }
+.kr-mu td.z { color: #666; }
+.kr-ex { margin: 0; padding-left: 1.6em; }
+.kr-ex li { margin: 4px 0; font-size: 14px; line-height: 1.8; }
+.kr-eff { margin: 0; padding-left: 1.2em; }
+.kr-eff li { margin: 4px 0; font-size: 14px; line-height: 1.8; }
+@media (max-width: 420px) { .kr-mu { font-size: 12px; } .kr-mu th, .kr-mu td { padding: 6px 2px; } }
+kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #f4f4f4; font-size: .9em; }
+@media (max-width: 400px) { .kr-box { padding: 10px 8px; } .kr-table { font-size: 14px; } }
+
+/* ── ゲーム画面（ゲーム中はヘッダー・フッター・スマホの下のバーを隠して画面いっぱい） ── */
+body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
+body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
+/* style.css の body.has-sp-appbar（スマホ幅で下のバーの分 padding を足す）をゲーム中は打ち消す（css/dango-jokotoba.css と同じ理由） */
+body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bottom: 0; }
+
+#game-section {
+  position: relative; overflow: hidden; width: 100%; height: var(--vh100);
+  background: #0b1020; color: #333; font-family: "Noto Sans JP", sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  --kr-top: 52px;
+}
+#game-section.hidden { display: none !important; }
+#game-section button, #game-section span { letter-spacing: 0; }
+#kr-canvas, #kr-fx { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#kr-canvas { touch-action: none; }
+#kr-fx { z-index: 8; pointer-events: none; }
+#kr-flash { position: absolute; inset: 0; z-index: 3; background: #fff; opacity: 0; pointer-events: none; }
+
+/* 上：スコアボード */
+#kr-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; gap: 8px; margin: 6px 6px 0; padding: 5px 8px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; background: rgba(8, 10, 24, .8); color: #fff; font-size: 14px; line-height: 1.25; }
+.kr-inning { flex: none; }
+#kr-inning { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #b82343; font-size: 15px; white-space: nowrap; }
+#kr-score { flex: 1; min-width: 0; border-collapse: collapse; font-size: 14px; }
+#kr-score td { padding: 0 4px; white-space: nowrap; line-height: 1.35; }
+#kr-score td.tm { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#kr-score td.tm i { display: inline-block; margin-right: 4px; font-style: normal; }
+#kr-score tr.p0 td.tm i::before { content: "🐼"; }   /* パンダチーム（あなた） */
+#kr-score tr.p1 td.tm i::before { content: "🦁"; }   /* ライオンチーム（CPU） */
+#kr-score td.run { color: #ffd84a; font-size: 18px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+.kr-tools { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.kr-tools button { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; line-height: 1.3; cursor: pointer; }
+
+/* 大きな文字（ストライク！・ヒット！・ホームラン！！ など。かるたボウリングの #kb-call と同じ作り） */
+#kr-call { position: absolute; inset: 0; z-index: 7; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+#kr-call .big { color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: clamp(38px, 11vw, 96px); font-weight: 900; line-height: 1.05; white-space: nowrap; text-shadow: 0 4px 0 #b82343, 0 8px 18px rgba(0, 0, 0, .6); animation: kr-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+#kr-call .sub { margin-top: 10px; padding: 4px 14px; border-radius: 99px; background: rgba(8, 10, 24, .72); color: #fff; font-size: clamp(14px, 3.6vw, 20px); font-weight: 700; animation: kr-in .45s .12s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+/* ── 出題パネル（かるたボウリングの #kb-quiz と同じ見た目）。縦長の画面では下、横長の画面では右（.side） ── */
+#kr-quiz {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  display: flex; flex-direction: column; gap: 8px; height: var(--ph, 56%); padding: 8px 10px 10px;
+  border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 0, 0, .45);
+  transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
+}
+#kr-quiz.side { left: auto; top: calc(var(--kr-top) + 8px); right: 8px; bottom: 8px; width: var(--pw, 480px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+#kr-quiz.away { transform: translateY(105%); opacity: .6; pointer-events: none; }
+#kr-quiz.side.away { transform: translateX(110%); }
+.kr-qhead { display: flex; flex: none; align-items: center; gap: 8px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#kr-role { min-width: 0; padding: 2px 10px; border-radius: 99px; background: #b82343; color: #fff; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+#kr-role.cpu { background: #2f5fa8; }
+#kr-role.none { background: #4a2a16; }
+#kr-lamps { display: flex; gap: 5px; margin-left: auto; }
+#kr-lamps i { display: block; width: 20px; height: 20px; border: 2px solid #cdbb98; border-radius: 50%; background: #fff; }
+#kr-lamps i.now { border-color: #b82343; animation: kr-blink 1s ease-in-out infinite; }
+#kr-lamps i.ok { border-color: #e0a100; background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc61a 45%, #d48a00); box-shadow: 0 0 8px rgba(255, 190, 0, .8); }
+#kr-lamps i.ng { position: relative; border-color: #9aa0ad; background: #c6cad3; }
+#kr-lamps i.ng::after { content: "×"; position: absolute; inset: 0; color: #fff; font-size: 14px; font-style: normal; line-height: 16px; text-align: center; }
+@keyframes kr-blink { 50% { box-shadow: 0 0 0 4px rgba(184, 35, 67, .25); } }
+#kr-timer { min-width: 4.6em; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 2px #2e9d5b; color: #1f7a43; font-variant-numeric: tabular-nums; text-align: right; }
+#kr-timer:empty { visibility: hidden; }
+#kr-timer.up { box-shadow: inset 0 0 0 2px #2f5fa8; color: #2f5fa8; }
+#kr-timer.s1 { box-shadow: inset 0 0 0 2px #e0a100; color: #9a6a00; }
+#kr-timer.s2 { box-shadow: inset 0 0 0 2px #c0392b; color: #b02a1e; }
+#kr-timer.stop { opacity: .7; }
+/* 時間の棒。攻撃のときは「大きく前進・前進」の帯の上を針が進む（.zone）。スクラム・ダッシュ・キック・守りは残り時間が減っていく（.down） */
+#kr-bar { position: relative; flex: none; display: flex; height: 8px; margin: -2px 0 0; overflow: hidden; border-radius: 4px; background: #e6dcc6; }
+#kr-bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: #2f5fa8; }
+#kr-bar:not(.down)::before { display: none; }
+#kr-bar .z, #kr-bar .needle { display: none; }
+#kr-bar.zone { height: 18px; overflow: visible; background: none; }
+#kr-bar.zone .z { display: block; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; white-space: nowrap; overflow: hidden; }
+#kr-bar.zone .needle { display: block; position: absolute; top: -3px; bottom: -3px; left: calc(var(--p, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px; background: #16130f; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .5); }
+#kr-bar.zone.stop .needle { background: #c8102e; }
+.kr-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
+#kr-quiz.row .kr-qbody { flex-direction: row; justify-content: center; gap: 12px; }
+/* 問題の札（上の句。読み札のように縦書き） */
+#kr-question {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none;
+  height: var(--qh, 170px); aspect-ratio: .7; border: 3px solid #4e3052; border-radius: 4px; background: #fffdf5; box-shadow: 1px 3px 8px rgba(0, 0, 0, .25);
+}
+#kr-question.empty { visibility: hidden; }
+#kr-question.cpu { border-color: #2f5fa8; }
+#kr-question .tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+#kr-question.cpu .tag { background: #2f5fa8; }
+/* 文字は札に入るかぎり大きく：高さは一番長い行の字数（--n。js で入れる）、幅は3行で決まる小さいほう。
+   Kaisei HarunoUmi の字形は字の枠より少し上に描かれるので、見た目で天地の真ん中になるよう少し下げる（js/fuda-face.js の center と同じ考え） */
+#kr-kami { position: relative; text-align: start; top: calc(var(--qh, 170px) * .012); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 170px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 170px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+/* 下の句 → 上の句のモード：問題は下の句の取り札（js/fuda-face.js）。札のふち・背景は取り札の表が描く */
+#kr-question.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
+#kr-question .kr-qfuda { display: none; }
+#kr-question.shimo .kr-qfuda { display: block; position: absolute; inset: 0; border-radius: 4px; box-shadow: none; cursor: default; }
+#kr-question.shimo #kr-kami { display: none; }
+#kr-question.pop { animation: kr-qpop .3s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes kr-qpop { 0% { transform: scale(.7); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+/* 選択肢：下の句の取り札（js/fuda-face.js） */
+#kr-choices { display: flex; flex: none; justify-content: center; gap: 8px; }
+#kr-choices.wait { visibility: hidden; }
+.kr-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
+.kr-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+/* 下の句 → 上の句のモードの選択肢：上の句の札（問題の札と同じ見た目。文字の大きさの決め方も同じ） */
+.kr-choice.kr-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
+.kr-choice.kr-ckami p { position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+@media (hover: hover) { .kr-choice:hover:not(:disabled) { transform: translateY(-4px); } }
+.kr-choice:disabled { cursor: default; }
+.kr-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
+.kr-choice.ng { animation: kr-shake .35s; opacity: .55; }
+.kr-choice.answer { box-shadow: 0 0 0 4px #2e9d5b, 0 0 16px 4px rgba(46, 157, 91, .6) !important; }
+.kr-choice.dim { opacity: .35; }
+.kr-choice .kr-stamp { position: absolute; left: 50%; top: 50%; z-index: 2; padding: 4px 8px; border: 3px solid currentColor; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #c8102e; font-size: calc(var(--cw, 80px) * .2); font-weight: 900; white-space: nowrap; transform: translate(-50%, -50%) rotate(-12deg); animation: kr-stamp .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+@keyframes kr-stamp { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
+@keyframes kr-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+#kr-msg { display: flex; flex: none; align-items: center; justify-content: center; gap: .6em; min-height: 2.8em; color: #333; font-size: 14px; line-height: 1.45; text-align: center; }
+#kr-msg b.ok { margin-right: .3em; color: #c8102e; font-size: 1.2em; }
+#kr-msg b.ng { margin-right: .3em; color: #2b4c9b; font-size: 1.2em; }
+#kr-msg b.y { color: #b82343; }
+#kr-msg .ans { font-family: "Kaisei HarunoUmi", serif; font-weight: 700; }
+#kr-msg small { color: #666; font-size: 12px; }
+
+/* ── 試合結果（かるたボウリングの終わりの画面と同じ見た目） ── */
+#kr-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
+.kr-result-in { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; overflow: hidden; border-radius: 14px; background: #fffaf0; color: #333; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+#kr-result-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#kr-result-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.kr-outcome { margin: 4px 0 8px; color: #4a2a16; font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 900; line-height: 1.25; text-align: center; }
+.kr-outcome.win { color: #b82343; }
+.kr-outcome small { display: block; margin-top: 2px; color: #333; font-family: "Noto Sans JP", sans-serif; font-size: 18px; font-weight: 700; }
+.kr-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 12px; }
+.kr-stats div { padding: 6px 2px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #eadfca; text-align: center; }
+.kr-stats small { display: block; color: #777; font-size: 11px; }
+.kr-stats b { font-size: 18px; }
+@media (max-width: 400px) { .kr-stats { grid-template-columns: repeat(2, 1fr); } }
+.kr-rec { margin: 0 0 10px; color: #555; font-size: 14px; text-align: center; }
+.kr-sub { margin: 10px 0 4px; padding: 0; border: 0; background: none; color: #b82343; font-size: 14px; }
+.kr-missed { margin: 0; padding: 0; list-style: none; }
+.kr-missed li { margin: 0; padding: 0; border-bottom: 1px solid #eadfca; background: none; }
+.kr-missed a { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: #333; text-decoration: none; }
+.kr-missed a:hover { background: #fff; }
+.kr-missed img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.kr-missed small { display: block; color: #b82343; font-size: 12px; font-weight: 700; }
+.kr-missed .uta { display: block; font-family: "Kaisei HarunoUmi", serif; font-size: 14px; line-height: 1.6; }
+.kr-result-btns { display: flex; justify-content: center; gap: 10px; padding: 10px; border-top: 1px solid #eadfca; }
+.kr-btn { padding: 8px 18px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 15px; font-weight: 700; cursor: pointer; }
+.kr-btn.main { background: #b82343; color: #fff; }
+
+@media (max-width: 400px) {
+  #kr-top { gap: 5px; padding: 4px 6px; }
+  #kr-score { font-size: 13px; }
+  .kr-tools button { padding: 2px 5px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #kr-call .big, #kr-call .sub, #kr-call::before, #kr-call::after, .kr-choice .kr-stamp, #kr-lamps i.now, #kr-question.pop { animation: none !important; }
+}
+
+/* ── 先に20首を見て覚える（スタート画面のボタンと、開く一覧。かるたボウリングの #kb-study と同じ） ── */
+#kr-study-btn { display: block; margin: 6px auto 12px; min-height: 44px; }
+#kr-study-btn:disabled { opacity: .6; }
+#kr-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#kr-study[open] { display: flex; flex-direction: column; }
+#kr-study::backdrop { background: rgba(0, 0, 0, .6); }
+#kr-study-title { flex: none; margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#kr-study-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; text-align: center; }
+#kr-study .kr-study-note { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+#kr-study .kr-btn { min-height: 44px; }
+#kr-swap-msg { min-height: 1.4em; margin: 4px 0; }
+.kr-study-grid { --sw: 92px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.kr-study-card { padding: 10px 8px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+.kr-study-pair { display: flex; justify-content: center; gap: 10px; }
+.kr-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+/* 上の句の札（ゲームの問題の札と同じ見た目） */
+.kr-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
+.kr-skami p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#kr-study .kr-study-card p.kr-study-uta, #kr-study .kr-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.kr-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
+.kr-study-uta span { display: inline-block; }   /* 上の句・下の句の途中では折り返さない */
+.kr-study-poet a { color: #b82343; }
+/* 苦手札（js/karuta-analysis.js の記録）。かるたボウリング・かるた麻雀と同じ見せ方・同じオレンジ */
+#kr-study .kr-study-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+#kr-study .kr-study-card p.kr-weak-tag { margin: 0 0 6px; color: #b45f00; font-size: 12px; line-height: 1.5; }
+#kr-study .kr-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
+#kr-study p.kr-weak-in { grid-column: 1 / -1; margin: 0; color: #b45f00; font-size: 14px; font-weight: 700; }
+
+/* 英語版（karuta-rugby_en.html）：歌の英訳と、英語の長い掛け声 */
+.kr-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
+#kr-study .kr-study-card p.kr-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
+
+/* 設定「上の句の決まり字を赤くする」（js の kamiHTML）。出題札・上の句の選択肢・覚える画面の上の句の札 */
+.kr-kmr { color: #c8102e; }
+
+/* ── ラグビーだけの部分 ── */
+/* スタート画面：イベントの表 */
+.kr-table th small { font-weight: 400; font-size: 12px; color: #666; }
+.kr-table td.ev { font-weight: 700; white-space: nowrap; }
+.kr-table td.ev.at { color: #1f7a43; }
+.kr-table td.ev.sc { color: #7a5a2a; }
+.kr-table td.ev.da { color: #1f5fb8; }
+.kr-table td.ev.ki { color: #b82343; }
+.kr-table td.pc { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .kr-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .kr-scroll .kr-table { min-width: 520px; }
+}
+
+/* スコアボード：前半・後半と残り時間、得点、ボールの位置のゲージ */
+.kr-clock { display: flex; flex: none; flex-direction: column; align-items: center; gap: 3px; }
+#kr-half { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #b82343; font-size: 14px; white-space: nowrap; }
+#kr-time { font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#kr-clockbar { position: relative; width: 100%; height: 4px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, .2); }
+#kr-clockbar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: #ffd84a; }
+#kr-clockbar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, .7); }   /* 前半の終わり */
+#kr-score td.bl { width: 1.1em; padding-right: 0; font-size: 12px; }
+#kr-score td.run.pop { animation: kr-runpop .8s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes kr-runpop { 0% { transform: scale(2.2); color: #fff; } 100% { transform: scale(1); } }
+#kr-score td.run { display: inline-block; min-width: 1.6em; }
+/* ゲージ：左があなた（パンダ）のトライライン、右が相手（ライオン）のトライライン。ボールの位置に🏉 */
+.kr-field { display: flex; flex: 0 1 150px; flex-direction: column; gap: 2px; min-width: 90px; }
+#kr-gauge { position: relative; height: 14px; border-radius: 3px; background: linear-gradient(90deg, #2f9e5a 0 6%, #3f8f3a 6% 94%, #f08a1c 94% 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+#kr-gauge::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, .8); }
+#kr-gauge::after { content: "🏉"; position: absolute; top: 50%; left: calc(6% + var(--p, .5) * 88%); font-size: 13px; line-height: 1; transform: translate(-50%, -50%); transition: left .8s ease; filter: drop-shadow(0 0 2px #fff); }
+#kr-gauge.cpu::after { filter: drop-shadow(0 0 3px #f08a1c); }
+#kr-togo { margin: 0; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) { .kr-field { flex-basis: 100px; min-width: 76px; } #kr-togo { font-size: 10px; } }
+
+/* 攻撃の時間の棒：「大きく前進（1/3）・前進」の帯の上を針が進む（core の fastWithin と合わせる） */
+#kr-bar .z.big { flex: 0 0 33.333%; border-radius: 4px 0 0 4px; background: linear-gradient(180deg, #ffd34a, #e0a100); color: #5a3a00; }
+#kr-bar .z.ok { flex: 1; border-radius: 0 4px 4px 0; background: linear-gradient(180deg, #5fd08a, #2e9d5b); }
+/* 残り時間（スクラム・ダッシュ・キック）は右から減る。守りの勝負は赤 */
+#kr-bar.down::before { display: block; background: #2e9d5b; }
+#kr-bar.down.duel::before { background: #c0392b; }
+#kr-question.cpu .tag { background: #c0392b; }
+#kr-question.cpu { border-color: #c0392b; }
+#kr-role.cpu { background: #c0392b; }
+
+/* 大きな文字（トライ！！・ゴール！！・ターンオーバー！ など。ふちは影を上下左右に重ねて作る＝字形の重なりに線が出ない） */
+#kr-call .big { text-shadow: none; filter: drop-shadow(2px 0 0 #3a2410) drop-shadow(-2px 0 0 #3a2410) drop-shadow(0 2px 0 #3a2410) drop-shadow(0 -2px 0 #3a2410) drop-shadow(0 5px 0 #b82343) drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); }
+#kr-call.kickoff .big, #kr-call.half .big, #kr-call.gameset .big { filter: drop-shadow(2px 0 0 #14391a) drop-shadow(-2px 0 0 #14391a) drop-shadow(0 2px 0 #14391a) drop-shadow(0 -2px 0 #14391a) drop-shadow(0 5px 0 #2a6b2f) drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); }
+/* イベントの知らせ：横から滑りこむ帯 */
+#kr-call.event .big { font-size: clamp(30px, 8.5vw, 72px); font-style: italic; animation: kr-slide .5s cubic-bezier(.2, 1.2, .4, 1) both; }
+#kr-call.event::before { content: ""; position: absolute; left: 0; right: 0; top: var(--kr-bc, 50%); z-index: -1; height: max(clamp(90px, 22vw, 180px), calc(var(--kr-bh, 0px) + clamp(36px, 9vw, 60px))); transform: translateY(-50%); background: linear-gradient(90deg, transparent, rgba(184, 35, 67, .85) 12%, rgba(184, 35, 67, .85) 88%, transparent); animation: kr-band .5s ease-out both; }
+#kr-call.event.cpu::before { background: linear-gradient(90deg, transparent, rgba(40, 52, 92, .88) 12%, rgba(40, 52, 92, .88) 88%, transparent); }
+#kr-call.event.dash .big { color: #ffe27a; }
+#kr-call.event .sub { background: rgba(8, 10, 24, .8); }
+@keyframes kr-slide { 0% { transform: translateX(-60vw) skewX(-20deg); opacity: 0; } 70% { transform: translateX(2vw) skewX(-6deg); opacity: 1; } 100% { transform: none; } }
+/* 帯は文字の高さに合わせて広がる（--kr-bh＝文字の高さ、--kr-bc＝文字の中心。call() が入れる） */
+@keyframes kr-band { 0% { transform: translateY(-50%) scaleY(0); } 100% { transform: translateY(-50%) scaleY(1); } }
+/* 前進 */
+#kr-call.gain .big { font-size: clamp(30px, 8vw, 66px); font-style: italic; color: #e9ffe9; filter: drop-shadow(2px 0 0 #14391a) drop-shadow(-2px 0 0 #14391a) drop-shadow(0 2px 0 #14391a) drop-shadow(0 -2px 0 #14391a) drop-shadow(0 5px 0 #2e9d5b) drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); }
+#kr-call.gain.big .big { color: #ffe27a; font-size: clamp(34px, 9.5vw, 80px); animation: kr-zoom .5s cubic-bezier(.2, 1.7, .4, 1) both; }
+#kr-call.gain.cpu .big { color: #ffd6b0; font-size: clamp(26px, 6.5vw, 54px); filter: drop-shadow(2px 0 0 #5a2a00) drop-shadow(-2px 0 0 #5a2a00) drop-shadow(0 2px 0 #5a2a00) drop-shadow(0 -2px 0 #5a2a00) drop-shadow(0 8px 14px rgba(0, 0, 0, .6)); }
+#kr-call.combo { justify-content: flex-start; padding-top: calc(var(--kr-top) + 18px); }
+#kr-call.combo .big { color: #ffe27a; font-size: clamp(26px, 6vw, 48px); font-style: italic; animation: kr-zoom .35s cubic-bezier(.2, 1.7, .4, 1) both; }
+/* ナイスタックル・押し返した・外れた（あなたに良いこと） */
+#kr-call.good .big { color: #fff; font-style: italic; filter: drop-shadow(2px 0 0 #163f7a) drop-shadow(-2px 0 0 #163f7a) drop-shadow(0 2px 0 #163f7a) drop-shadow(0 -2px 0 #163f7a) drop-shadow(0 5px 0 #1f5fb8) drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); animation: kr-zoom .5s cubic-bezier(.2, 1.7, .4, 1) both, kr-quake .35s .3s ease-out; }
+/* ターンオーバー・タックルされた・失敗（あなたに悪いこと）：ずしんと落ちて、少し傾く */
+#kr-call.turnover .big, #kr-call.miss .big, #kr-call.cputry .big { color: #c9cfe6; filter: drop-shadow(2px 0 0 #2a2f48) drop-shadow(-2px 0 0 #2a2f48) drop-shadow(0 2px 0 #2a2f48) drop-shadow(0 -2px 0 #2a2f48) drop-shadow(0 5px 0 #3a4060) drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); animation: kr-thud .9s cubic-bezier(.3, 1.4, .5, 1) both; }
+/* トライ！！・ゴール！！：ホームランと同じ金色の文字。夜空の花火が見えるよう、文字は下のほう */
+#kr-call.try { justify-content: flex-end; padding-bottom: 14%; }
+#kr-call.try .big {
+  font-size: clamp(46px, 14vw, 130px); font-style: italic; letter-spacing: -.02em;
+  background: linear-gradient(180deg, #fff9d6 0%, #ffd84a 40%, #f39c12 62%, #ffe27a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(2px 0 0 #7a1e00) drop-shadow(-2px 0 0 #7a1e00) drop-shadow(0 2px 0 #7a1e00) drop-shadow(0 -2px 0 #7a1e00) drop-shadow(0 6px 0 #b82343) drop-shadow(0 12px 24px rgba(0, 0, 0, .7));
+  animation: kr-strike .7s cubic-bezier(.2, 1.7, .4, 1) both, kr-quake .4s .45s ease-out;
+}
+#kr-call.try::after {
+  content: ""; position: absolute; left: 50%; bottom: 14%; z-index: -1; width: 70vmin; height: 70vmin; margin: 0 0 -20vmin -35vmin; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 220, .95) 0, rgba(255, 200, 60, .55) 35%, rgba(255, 120, 40, 0) 70%);
+  animation: kr-boom .7s ease-out both;
+}
+#kr-call.try .sub { background: #b82343; }
+#kr-call.goal .big { font-size: clamp(42px, 12vw, 116px); }
+@keyframes kr-zoom { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes kr-thud { 0% { transform: translateY(-40vh); opacity: 0; } 45% { transform: translateY(0); opacity: 1; } 60% { transform: translateY(0) rotate(0); } 72% { transform: translateY(6px) rotate(6deg); } 100% { transform: translateY(6px) rotate(5deg); } }
+
+/* 結果：得点の記録 */
+.kr-log { margin: 0 0 10px; padding: 0; list-style: none; }
+.kr-log li { margin: 0; padding: 4px 6px; border-bottom: 1px solid #eadfca; background: none; font-size: 14px; }
+.kr-log li.p0 { color: #1f7a43; font-weight: 700; }
+.kr-log li.p1 { color: #b45f00; }
+.kr-log li.p0::before { content: "🐼 "; }
+.kr-log li.p1::before { content: "🦁 "; }
+@media (prefers-reduced-motion: reduce) {
+  #kr-call.event::before, #kr-call.try::after, #kr-score td.run.pop { animation: none !important; }
+}
+@keyframes kr-in { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes kr-strike { 0% { transform: scale(3.2) rotate(-8deg); opacity: 0; } 60% { transform: scale(.92) rotate(-3deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); } }
+@keyframes kr-quake { 0%, 100% { translate: 0 0; } 20% { translate: -8px 4px; } 40% { translate: 7px -5px; } 60% { translate: -5px 3px; } 80% { translate: 3px -2px; } }
+@keyframes kr-boom { 0% { transform: scale(.1); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+/* 英語版：長い掛け声は折り返す */
+html[lang="en"] #kr-call .big { max-width: 94vw; font-size: clamp(30px, 7.5vw, 80px); white-space: normal; }
+html[lang="en"] #kr-call.try .big { font-size: clamp(46px, 13vw, 120px); }
+/* 単独ダッシュのスローモーション（js の slowmo）：画面のふちを暗く、上下に黒い帯、左上に「スローモーション」 */
+#game-section::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: linear-gradient(180deg, #000 0 7%, transparent 7% 93%, #000 93%), radial-gradient(ellipse at center, transparent 45%, rgba(10, 20, 60, .65) 100%); }
+#game-section.slowmo::after { opacity: 1; }
+#game-section.insert::after { opacity: 1; background: linear-gradient(180deg, #000 0 9%, transparent 9% 91%, #000 91%), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .35) 100%); transition: none; }   /* キックの前のインサート：上下に黒い帯 */
+#game-section.slowmo::before { content: attr(data-slow); position: absolute; top: calc(var(--kr-top) + 10px); left: 12px; z-index: 4; padding: 2px 10px; border-radius: 4px; background: rgba(200, 16, 46, .85); color: #fff; font-size: 13px; font-weight: 900; letter-spacing: .1em; pointer-events: none; animation: kr-blink2 1s steps(2) infinite; }
+@keyframes kr-blink2 { 50% { opacity: .45; } }
+#game-section.slowmo #kr-canvas { filter: saturate(.75) contrast(1.1); }
+@media (prefers-reduced-motion: reduce) { #game-section.slowmo::before { animation: none; } }
+/* スクラムのデッドヒート（js の raceShow・raceSet・raceHit）：あなた（緑）とライオン（オレンジ）のバーが並んで伸びる。
+   バーは必要な正解の数（--n）で区切る。ライオンのバーは考えている間（.think）も少しずつ伸びる。先にいるほうが光る */
+#kr-race { display: none; flex: none; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 10px; background: #2b2016; }
+#kr-race.on { display: flex; }
+.kr-rc { position: relative; display: flex; align-items: center; gap: 6px; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.kr-rc b { flex: none; width: 6.2em; overflow: hidden; text-overflow: ellipsis; }
+.kr-rc em { flex: none; min-width: 3.2em; font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
+.kr-rc .tr { position: relative; flex: 1; height: 14px; overflow: hidden; border-radius: 7px; background: rgba(255, 255, 255, .16); }
+.kr-rc .tr::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 3) - 2px), #2b2016 calc(100% / var(--n, 3) - 2px) calc(100% / var(--n, 3))); }
+.kr-rc .fill, .kr-rc .think { position: absolute; top: 0; bottom: 0; left: 0; width: 0; }
+.kr-rc .fill { transition: width .35s cubic-bezier(.3, 1.6, .5, 1); }
+.kr-rc.me .fill { background: linear-gradient(180deg, #7ff0a6, #2e9d5b); }
+.kr-rc.cpu .fill { background: linear-gradient(180deg, #ffc27a, #f08a1c); }
+.kr-rc .think { background: repeating-linear-gradient(-45deg, rgba(240, 138, 28, .75) 0 6px, rgba(240, 138, 28, .4) 6px 12px); }
+#kr-race.lead-me .me .tr, #kr-race.lead-cpu .cpu .tr { box-shadow: 0 0 0 2px #ffd84a, 0 0 10px rgba(255, 216, 74, .8); }
+.kr-rc .pop { position: absolute; right: 3.6em; top: -4px; padding: 0 6px; border-radius: 4px; font-size: 12px; opacity: 0; pointer-events: none; }
+.kr-rc .pop.ok { background: #ffd84a; color: #5a3a00; }
+.kr-rc .pop.ng { background: #9aa0ad; color: #fff; }
+.kr-rc.hit .pop, .kr-rc.miss .pop { animation: kr-racepop .9s ease-out; }
+.kr-rc.hit .tr { animation: kr-racehit .4s ease-out; }
+@keyframes kr-racepop { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 20% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes kr-racehit { 0% { filter: brightness(2); } 100% { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .kr-rc .fill { transition: none; } .kr-rc.hit .pop, .kr-rc.miss .pop, .kr-rc.hit .tr { animation: none; } }
+
+/* ── 作戦を選ぶ画面（見やすさ優先：白いパネル・大きな文字・はっきりした色） ── */
+#kr-tac { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: calc(var(--kr-top) + 8px) 8px 8px; background: rgba(6, 10, 24, .55); }
+#kr-tac.hidden { display: none; }
+.kr-tac-in { width: min(960px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px 18px; border-radius: 18px; background: #fffdf8; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); color: #222; font-family: "Noto Sans JP", sans-serif; text-align: center; animation: kr-tacin .25s ease-out both; }
+#kr-tac h2 { margin: 0; padding: 0; border: 0; background: none; color: #b82343; font-family: "Noto Sans JP", sans-serif; font-size: clamp(22px, 4.6vw, 30px); font-weight: 900; letter-spacing: .04em; }
+#kr-tac-sub { margin: 4px 0 12px; color: #333; font-size: clamp(14px, 3.4vw, 16px); font-weight: 700; line-height: 1.5; }
+#kr-tac-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.kr-tac-card { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-height: 44px; padding: 10px; border: 2px solid #d9d2c3; border-radius: 14px; background: #fff; color: #222; font-family: "Noto Sans JP", sans-serif; text-align: left; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); transition: transform .12s, box-shadow .12s, border-color .12s; touch-action: manipulation; }
+.kr-tac-card:hover { border-color: #9cc9a8; box-shadow: 0 4px 12px rgba(0, 0, 0, .16); }
+.kr-tac-card:focus-visible { outline: 3px solid #1f6fd1; outline-offset: 2px; }
+.kr-tac-card.on { border: 3px solid #1f8a4c; padding: 9px; background: #eefaf1; box-shadow: 0 0 0 4px rgba(31, 138, 76, .25), 0 6px 16px rgba(0, 0, 0, .18); transform: translateY(-2px); }
+.kr-tac-card.on::after { content: "✓"; position: absolute; top: -10px; right: -10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #1f8a4c; color: #fff; font-size: 20px; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.kr-tac-card .no { position: absolute; top: 16px; left: 16px; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .95); color: #222; font-size: 15px; font-weight: 900; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.kr-tac-card canvas { display: block; width: 100%; height: auto; aspect-ratio: 240 / 150; border-radius: 10px; }
+.kr-tac-card .tx { display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.5; }
+.kr-tac-card .nm { color: #111; font-size: 21px; font-weight: 900; }
+.kr-tac-card.on .nm { color: #146b39; }
+.kr-tac-card .st { color: #a35a00; font-weight: 700; }
+.kr-tac-card .ds b { color: #b82343; }
+.kr-tac-card .gd { color: #146b39; font-weight: 700; }
+.kr-tac-card .bd { color: #b3261e; font-weight: 700; }
+.kr-tac-card .tie { color: #555; font-weight: 700; }
+/* じゃんけんの手（グー・チョキ・パー） */
+.kr-tac-card .hd { position: absolute; top: 14px; right: 16px; z-index: 1; display: flex; flex-direction: column; align-items: center; min-width: 54px; padding: 4px 6px 3px; border: 2px solid #e2a400; border-radius: 12px; background: #fff8de; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); font-size: 30px; line-height: 1.05; }
+.kr-tac-card .hd small { color: #6b4a00; font-size: 13px; font-weight: 900; }
+#kr-tac-go { min-width: 260px; min-height: 54px; margin-top: 14px; padding: 8px 24px; border: 0; border-radius: 999px; background: #b82343; color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: 21px; font-weight: 900; box-shadow: 0 4px 0 #7d1530, 0 6px 14px rgba(0, 0, 0, .25); cursor: pointer; touch-action: manipulation; }
+#kr-tac-go:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #7d1530; }
+#kr-tac-go:disabled { background: #c9c5bd; color: #fff; box-shadow: none; cursor: default; }
+#kr-tac-sub .fv { color: #c25400; font-weight: 900; }
+@keyframes kr-tacin { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes kr-blink { 50% { opacity: .35; } }
+/* スマホ（縦長）：1列にして、絵を左・説明を右 */
+@media (max-width: 600px) {
+  #kr-tac { padding: calc(var(--kr-top) + 4px) 4px 4px; }
+  .kr-tac-in { padding: 12px 10px 14px; border-radius: 14px; }
+  #kr-tac-sub { margin-bottom: 10px; }
+  #kr-tac-cards { grid-template-columns: 1fr; gap: 10px; }
+  .kr-tac-card { flex-direction: row; align-items: center; gap: 10px; padding: 8px; }
+  .kr-tac-card.on { padding: 7px; }
+  .kr-tac-card canvas { flex: 0 0 38%; width: 38%; }
+  .kr-tac-card .no { display: none; }   /* スマホでは数字キーを使わない */
+  .kr-tac-card .tx { font-size: 13px; line-height: 1.45; gap: 2px; }
+  .kr-tac-card .nm { font-size: 18px; }
+  .kr-tac-card .hd { top: 6px; left: 6px; right: auto; min-width: 44px; padding: 2px 4px; font-size: 22px; }
+  .kr-tac-card .hd small { font-size: 11px; }
+  #kr-tac-go { width: 100%; margin-top: 12px; font-size: 20px; }
+}
+
+/* 作戦の見せ合い（あなた VS ライオン）：裏向きのカードを順にめくる → 読み合いの結果 */
+#kr-vs { position: absolute; inset: 0; z-index: 8; height: fit-content; margin: auto; display: none; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; width: min(660px, 94%); padding: 14px; border-radius: 18px; background: #fffdf8; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); color: #222; font-family: "Noto Sans JP", sans-serif; text-align: center; pointer-events: none; }
+#kr-vs.on { display: grid; animation: kr-tacin .25s ease-out both; }
+#kr-vs .side { display: flex; flex-direction: column; gap: 6px; perspective: 700px; }
+#kr-vs .who { font-size: clamp(14px, 3.6vw, 17px); font-weight: 900; }
+#kr-vs .me .who { color: #146b39; }
+#kr-vs .cpu .who { color: #b85c00; }
+#kr-vs .fc { position: relative; transform: rotateY(180deg); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+#kr-vs.f1 .me .fc, #kr-vs.f2 .cpu .fc { transform: none; }
+#kr-vs .fr, #kr-vs .bk { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid #d9d2c3; border-radius: 12px; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#kr-vs .bk { position: absolute; inset: 0; align-items: center; justify-content: center; transform: rotateY(180deg); border-color: #8e1a33; background: radial-gradient(circle at 50% 45%, #d63a5a 0 30%, #b82343 31% 100%); color: #fff; font-size: clamp(36px, 9vw, 58px); font-weight: 900; }
+#kr-vs .fr canvas { width: 100%; height: auto; aspect-ratio: 240 / 150; border-radius: 8px; }
+#kr-vs .fr b { font-size: clamp(15px, 4vw, 21px); font-weight: 900; }
+#kr-vs .fr { position: relative; }
+#kr-vs .fr .hd { position: absolute; top: 4px; right: 4px; display: flex; flex-direction: column; align-items: center; padding: 2px 6px; border: 2px solid #e2a400; border-radius: 10px; background: #fff8de; font-size: clamp(24px, 6vw, 34px); line-height: 1.05; }
+#kr-vs .fr .hd small { color: #6b4a00; font-size: clamp(10px, 2.6vw, 13px); font-weight: 900; }
+#kr-vs.ez .edge { color: #555; }
+#kr-vs .mid { color: #b82343; font-size: clamp(24px, 6.4vw, 40px); font-weight: 900; font-style: italic; }
+#kr-vs .edge { grid-column: 1 / -1; min-height: 2.4em; margin: 0; font-size: clamp(26px, 7vw, 40px); font-weight: 900; line-height: 1.2; opacity: 0; }
+#kr-vs.res .edge { opacity: 1; animation: kr-edgein .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+#kr-vs .edge small { display: block; margin-top: 4px; color: #333; font-size: clamp(13px, 3.4vw, 16px); font-weight: 700; }
+#kr-vs.ep .edge { color: #1f8a4c; }
+#kr-vs.em .edge { color: #c62828; }
+#kr-vs.fv .edge { color: #d35400; }
+#kr-vs.res.ep .me .fr, #kr-vs.res.em .cpu .fr { border: 3px solid #f2b705; box-shadow: 0 0 0 3px rgba(242, 183, 5, .35); }
+@keyframes kr-edgein { from { opacity: 0; transform: scale(1.8); } to { opacity: 1; transform: none; } }
+
+/* 3D の画面の左上：いまの作戦 */
+#kr-tacinfo { position: absolute; left: 8px; top: calc(var(--kr-top) + 10px); z-index: 5; max-width: calc(100% - 16px); margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); color: #222; font-family: "Noto Sans JP", sans-serif; font-size: 14px; font-weight: 700; line-height: 1.5; pointer-events: none; }
+#kr-tacinfo b { margin-left: 6px; font-weight: 900; }
+#kr-tacinfo.ep b { color: #1f8a4c; }
+#kr-tacinfo.em b { color: #c62828; }
+#kr-tacinfo.ez b { color: #555; }
+#kr-tacinfo.fv b { color: #d35400; }
+#kr-tacinfo[hidden] { display: none; }
+#kr-wind { position: absolute; left: 8px; top: calc(var(--kr-top) + 48px); z-index: 5; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); color: #222; font-family: "Noto Sans JP", sans-serif; font-size: 14px; font-weight: 700; line-height: 1.5; pointer-events: none; }
+#kr-wind b { margin: 0 2px; color: #1f6fd1; font-weight: 900; letter-spacing: -.1em; }
+#kr-wind.s2 b { color: #d35400; }
+#kr-wind.s3 { background: #fff1e6; box-shadow: 0 0 0 2px #e8590c, 0 2px 8px rgba(0, 0, 0, .3); }
+#kr-wind.s3 b { color: #c62828; }
+#kr-wind[hidden] { display: none; }
+/* キックの成功率のバー（風の下）。答えている間は「今答えたら」の成功率が下がっていく */
+#kr-kickrate { position: absolute; left: 8px; top: calc(var(--kr-top) + 86px); z-index: 5; display: flex; align-items: center; gap: 8px; width: min(300px, calc(100% - 16px)); margin: 0; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .95); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); color: #222; font-family: "Noto Sans JP", sans-serif; font-size: 14px; font-weight: 700; pointer-events: none; }
+#kr-kickrate[hidden] { display: none; }
+#kr-kickrate .lb { flex: none; }
+#kr-kickrate .tr { position: relative; flex: 1; height: 12px; overflow: hidden; border-radius: 6px; background: #e4ded2; }
+#kr-kickrate .tr i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: 6px; background: #1f8a4c; }
+#kr-kickrate[data-lv="mid"] .tr i { background: #e0a100; }
+#kr-kickrate[data-lv="lo"] .tr i { background: #c62828; }
+#kr-kickrate b { flex: none; min-width: 3em; font-size: 17px; font-weight: 900; text-align: right; }
+#kr-kickrate.cpu { background: #fff1e6; }
+@media (prefers-reduced-motion: reduce) { #kr-vs .fc { transition: none; } .kr-tac-in, #kr-vs.on, #kr-vs.res .edge { animation: none; } }
+
+/* 答えのあと：歌全体と決まり字（出題パネルの札の上に重ねる） */
+#kr-poem { position: absolute; left: 10px; right: 10px; top: 46px; bottom: calc(2.8em + 16px); z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border: 3px solid #2f9e5a; border-radius: 12px; background: rgba(255, 250, 240, .97); color: #222; text-align: center; animation: kr-poemin .3s ease-out both; }
+#kr-poem[hidden] { display: none; }
+#kr-poem.ng { bottom: calc(4.4em + 16px); border-color: #2b4c9b; }   /* まちがいの文は2〜3行（正解・もう一度出る）なので、かくさない */
+#kr-poem .nm { margin: 0; color: #444; font-size: 14px; }
+/* 歌のセット（js の poemHTML）：右に上の句の札（決まり字は赤い文字）、左に取り札。札の幅は --cw */
+.kr-pset { --cw: max(64px, min(150px, 17vh, 25vw)); display: flex; flex-direction: row-reverse; justify-content: center; align-items: flex-start; gap: calc(var(--cw) * .14); }
+.kr-pfuda { position: relative; flex: none; width: var(--cw); border-radius: 4px; }
+.kr-pfuda.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); cursor: default; }
+.kr-pkami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
+.kr-pkami p { position: relative; top: calc(var(--cw) * .017); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+.kr-pkami .kr-kmr { color: #c8102e; }
+#kr-review-list .kr-pset { --cw: 66px; margin: 4px 0; }
+@media (max-width: 600px) { #kr-review-list .kr-pset { --cw: 58px; } }
+#kr-poem .nm rt { font-size: .6em; }
+@keyframes kr-poemin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ゾーン突入（連続正解） */
+#kr-feverpop { position: absolute; left: 50%; top: calc(var(--kr-top) + 44px); z-index: 7; margin: 0; padding: 8px 22px; border-radius: 16px; background: linear-gradient(180deg, #ff8a00, #e85d04); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); color: #fff; font-family: "Noto Sans JP", sans-serif; text-align: center; white-space: nowrap; transform: translateX(-50%); opacity: 0; pointer-events: none; }
+#kr-feverpop b { display: block; font-size: clamp(26px, 6.4vw, 38px); font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+#kr-feverpop small { font-size: 15px; font-weight: 700; }
+#kr-feverpop.on { animation: kr-feverpop 2.6s ease-out both; }
+@keyframes kr-feverpop { 0% { opacity: 0; transform: translateX(-50%) scale(.5); } 12% { opacity: 1; transform: translateX(-50%) scale(1.08); } 20% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+#game-section.fever-ready #kr-top, #game-section.fever #kr-top { box-shadow: 0 0 0 2px #ffd84a, 0 0 18px #ff9a2a; }
+#game-section.fever #kr-canvas { animation: kr-fever 1.2s ease-in-out infinite; }
+@keyframes kr-fever { 50% { filter: saturate(1.5) brightness(1.12); } }
+
+/* ラストスパート（後半の残り10分） */
+#game-section.spurt #kr-time { color: #ff6a6a; animation: kr-blink 1s ease-in-out infinite; }
+#game-section.spurt #kr-clockbar { box-shadow: 0 0 8px #ff3b3b; }
+#game-section.spurt #kr-top { border-color: #ff6a6a; }
+
+/* ハーフタイムのおさらい */
+#kr-review { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: calc(var(--kr-top) + 8px) 8px 8px; background: rgba(4, 6, 18, .55); }
+#kr-review.hidden { display: none; }
+.kr-review-in { width: min(780px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px; border-radius: 18px; background: #fffdf8; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); color: #222; font-family: "Noto Sans JP", sans-serif; text-align: center; animation: kr-tacin .25s ease-out both; }
+#kr-review h2 { margin: 0; padding: 0; border: 0; background: none; color: #b82343; font-family: "Noto Sans JP", sans-serif; font-size: clamp(22px, 4.6vw, 30px); font-weight: 900; }
+#kr-review .sub { margin: 4px 0 12px; font-size: 15px; font-weight: 700; }
+#kr-review-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+#kr-review-list li { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 10px 12px; border: 2px solid #e6dfcf; border-radius: 12px; background: #fff; color: #222; }
+#kr-review-list li::before { display: none; }
+#kr-review-list .nm { margin: 0; color: #444; font-size: 13px; }
+#kr-review-go { min-width: 240px; min-height: 54px; margin-top: 14px; padding: 8px 24px; border: 0; border-radius: 999px; background: #b82343; color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: 21px; font-weight: 900; box-shadow: 0 4px 0 #7d1530, 0 6px 14px rgba(0, 0, 0, .25); cursor: pointer; touch-action: manipulation; }
+@media (max-width: 600px) { #kr-review-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } #kr-review-list li { padding: 8px 4px; } #kr-review-list .uta { font-size: 14px; line-height: 1.6; letter-spacing: 0; } #kr-review-go { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { #kr-poem, #kr-feverpop.on, #game-section.fever #kr-canvas, #game-section.spurt #kr-time, .kr-review-in { animation: none; } #kr-feverpop.on { opacity: 1; } }
+
+/* 反則の表示：大きく「だれのチャンスか」、反則の名前は小さく */
+#kr-call .sub b.lg { display: block; font-size: 1.15em; font-weight: 900; }
+#kr-call .sub small { display: block; font-size: .78em; font-weight: 500; opacity: .85; }
+/* ペナルティの分かれ道（ゴールに近い → ペナルティゴール／遠い → タッチキック） */
+#kr-pen { position: absolute; inset: 0; z-index: 8; width: min(560px, calc(100% - 24px)); height: fit-content; margin: auto; box-sizing: border-box; padding: 14px 14px 16px; border-radius: 16px; background: rgba(255, 253, 247, .97); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); color: #222; font-family: "Noto Sans JP", sans-serif; text-align: center; pointer-events: none; animation: kr-in .4s cubic-bezier(.3, 1.4, .5, 1) both; }
+#kr-pen[hidden] { display: none; }
+#kr-pen .hd { margin: 0; color: #b82343; font-size: clamp(18px, 4.6vw, 24px); font-weight: 900; }
+#kr-pen.cpu .hd { color: #28345c; }
+#kr-pen .dist { margin: 2px 0 10px; font-size: 14px; font-weight: 700; color: #555; }
+#kr-pen .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#kr-pen .op { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 2px solid #d8d2c4; border-radius: 12px; background: #f3efe6; opacity: .45; filter: grayscale(.8); transition: opacity .3s, transform .3s; }
+#kr-pen .op.on { border-color: #e0a100; background: #fff6d6; opacity: 1; filter: none; transform: scale(1.04); box-shadow: 0 0 0 3px rgba(224, 161, 0, .35); }
+#kr-pen .op i { font-style: normal; font-size: 30px; line-height: 1.2; }
+#kr-pen .op .when { font-size: 12.5px; font-weight: 700; color: #666; }
+#kr-pen .op b { font-size: clamp(16px, 4.2vw, 20px); font-weight: 900; }
+#kr-pen .op .sub { font-size: 13px; line-height: 1.45; }
+/* はじめてのヒント */
+#kr-tip { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(8, 10, 24, .35); }
+#kr-tip[hidden] { display: none; }
+#kr-tip .in { width: min(420px, 100%); padding: 16px 18px 14px; border: 3px solid #2a6b2f; border-radius: 16px; background: #fffdf7; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); color: #222; font-family: "Noto Sans JP", sans-serif; text-align: center; animation: kr-in .4s cubic-bezier(.3, 1.4, .5, 1) both; }
+#kr-tip .lb { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #2a6b2f; color: #fff; font-size: 12.5px; font-weight: 700; }
+#kr-tip b { display: block; margin: 8px 0 4px; font-size: clamp(20px, 5.4vw, 26px); font-weight: 900; color: #2a6b2f; }
+#kr-tip p { margin: 0 0 12px; font-size: 15px; line-height: 1.7; text-align: left; }
+#kr-tip button { min-width: 140px; padding: 8px 18px; border: 0; border-radius: 99px; background: #b82343; color: #fff; font: 700 16px "Noto Sans JP", sans-serif; cursor: pointer; }
+#kr-tip button:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #kr-pen, #kr-tip .in { animation: none; } }
+/* じゃんけんの勝ち・あいこ・負けの理由（作戦カード・めくったあと） */
+.kr-tac-card .why { display: block; margin: 1px 0 4px 1.3em; color: #555; font-size: .86em; font-weight: 500; line-height: 1.45; }
+#kr-vs .edge small.why { margin-top: 6px; color: #5a4a1a; font-weight: 500; }
+/* キックの問題：今答えたときの成功率（問題パネルの中）。薄いバー＝最初の成功率、濃いバー＝今の成功率 */
+#kr-qrate { display: flex; flex: none; align-items: center; gap: 10px; margin: 6px 0 0; padding: 6px 12px; border: 2px solid #e4ded2; border-radius: 12px; background: #fff; color: #222; font-family: "Noto Sans JP", sans-serif; font-size: 14px; font-weight: 700; }
+#kr-qrate[hidden] { display: none; }
+#kr-qrate .lb { flex: none; }
+#kr-qrate .tr { position: relative; flex: 1; height: 18px; overflow: hidden; border-radius: 9px; background: #eee8dc; }
+#kr-qrate .tr i { position: absolute; inset: 0 auto 0 0; border-radius: 9px; }
+#kr-qrate .tr .mx { width: calc(var(--m, 0) * 100%); background: rgba(31, 138, 76, .22); }
+#kr-qrate .tr .now { width: calc(var(--p, 0) * 100%); background: #1f8a4c; transition: background-color .3s; }
+#kr-qrate[data-lv="mid"] .tr .now { background: #e0a100; }
+#kr-qrate[data-lv="lo"] .tr .now { background: #c62828; }
+#kr-qrate b { flex: none; min-width: 3.2em; font-size: 22px; font-weight: 900; text-align: right; }
+@media (max-width: 600px) { #kr-qrate { margin-top: 4px; padding: 4px 10px; font-size: 12.5px; } #kr-qrate .tr { height: 14px; } #kr-qrate b { font-size: 18px; } }
+/* 画面中央の文字：下の小さい文字は、長いときは折り返す（スマホで見切れないように） */
+#kr-call .sub { box-sizing: border-box; max-width: calc(100% - 24px); white-space: normal; overflow-wrap: anywhere; }
+/* スマホ：見切れないように。得点表示は「（あなた）」を省く。問題パネルの場面名は全部見せて、連続正解のランプを小さくする */
+@media (max-width: 600px) {
+  #kr-score td.tm .yo { display: none; }
+  .kr-qhead { gap: 6px; }
+  #kr-role { flex: none; padding: 2px 8px; font-size: 12px; overflow: visible; }
+  #kr-lamps { flex: 1 1 auto; min-width: 0; justify-content: flex-end; gap: 3px; }
+  #kr-lamps i { flex: 0 1 16px; width: 16px; height: 16px; min-width: 9px; }
+  #kr-timer { min-width: 4em; padding: 2px 6px; }
+}
+/* 「｜」の所は、スマホのときだけ改行する */
+#kr-call br.sp { display: none; }
+@media (max-width: 600px) { #kr-call br.sp { display: inline; } }
+/* 細いスマホ（幅380px以下）：得点表示のチーム名が切れないように少し小さく */
+@media (max-width: 380px) { #kr-score { font-size: 12px; } #kr-score td { padding: 0 2px; } #kr-score td.tm i { margin-right: 2px; } }
+/* スマホ：作戦の表示（あなた × ライオン 有利・不利）は、長いときは2行に折り返す */
+@media (max-width: 600px) { #kr-tacinfo { white-space: normal; overflow: visible; text-overflow: clip; border-radius: 14px; line-height: 1.4; } }
+/* 細いスマホ：得点表示の絵文字（🐼🦁）を省いて、チーム名を全部見せる */
+@media (max-width: 380px) { #kr-score td.tm i { display: none; } }

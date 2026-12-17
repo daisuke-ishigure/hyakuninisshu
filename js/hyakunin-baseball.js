@@ -1860,6 +1860,7 @@ function showStart() {
 // 難易度を選び直すと、表もその難易度に合わせる
 let timeTab = 'normal';
 function showTimeTable() {
+  if (!$('hb-time-table')) return;   // 日本語版は表を出さない（説明を短くした）
   const d = C.CONFIG.difficulty[timeTab] || D();
   document.querySelectorAll('#hb-time-tabs .mode-btn').forEach(b => { const on = b.dataset.v === timeTab; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); });
   const row = (label, lim) => `<tr><td>${label}</td><td>${C.speedKmh(lim)}km/h</td><td>${lim}${EN ? 's' : '秒'}</td><td>${T.within((lim * C.CONFIG.homerunWithin).toFixed(2))}</td><td>${T.within((lim * C.CONFIG.hitWithin).toFixed(2))}</td></tr>`;

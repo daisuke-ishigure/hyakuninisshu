@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Karuta Rugby | Pass, Kick and Score a Try! A 3D Rugby Game | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A free 3D rugby game for learning the Hyakunin Isshu upper and lower verses. Answer right to carry the ball forward, pick maul, running or kick tactics like rock-paper-scissors, and pass your way to a try! Study the 20 poems first.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://hyakuninisshu.com/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Hyakunin Isshu Apps",
+      "item": "https://hyakuninisshu.com/introduction-app_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hyakunin Isshu Karuta Rugby",
+      "item": "https://hyakuninisshu.com/karuta-rugby_en.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Karuta Rugby",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "A free 3D rugby game for learning the Hyakunin Isshu upper and lower verses. Answer right to carry the ball forward, pick maul, running or kick tactics like rock-paper-scissors, and pass your way to a try! Study the 20 poems first.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/karuta-rugby_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_rugby_en.webp?20261217-01"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Karuta Rugby | Pass, Kick and Score a Try! A 3D Rugby Game">
+  <meta property="og:description" content="A free 3D rugby game for learning the Hyakunin Isshu upper and lower verses. Answer right to carry the ball forward, pick maul, running or kick tactics like rock-paper-scissors, and pass your way to a try! Study the 20 poems first.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_rugby_en.webp?20261217-01">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-rugby_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Karuta Rugby | Pass, Kick and Score a Try! A 3D Rugby Game">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-rugby_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-rugby.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-rugby_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-rugby.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：かるたボウリング・かるたクイズと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
+  <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
+  <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
+  <link rel="stylesheet" href="css/karuta-rugby.css?20261217-24">
+  <!-- three.js（3D のラグビー場・選手・ボール）。かるたベースボールと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-02" alt="Games" class="icon" width="70" height="22"></a>
+      <a href="karuta-rugby.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Games</a></li>
+              <li>Karuta Rugby</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Karuta Rugby</h1>
+          <p class="kr-lead" id="kr-lead">Look at the lower-verse card and choose its upper verse.</p>
+
+          <div class="diff-section">
+            <p class="diff-label">Questions</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="shimo">Lower → upper verse</button>
+              <button type="button" class="mode-btn" data-v="kami">Upper → lower verse</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Show the kimariji of the upper verse in red</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Difficulty</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">Easy</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal</button>
+              <button type="button" class="mode-btn" data-v="hard">Hard</button>
+            </div>
+            <p class="kr-hint" id="kr-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Kick-off</p>
+            <div class="diff-row" data-opt="first">
+              <button type="button" class="mode-btn" data-v="first">Lions kick</button>
+              <button type="button" class="mode-btn" data-v="second">Pandas kick</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Sound</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+
+          <p class="kr-device-note">On smartphones, the animation may be choppy.</p>
+          <p class="kr-record" id="kr-record"></p>
+          <button id="kr-study-btn" class="kr-btn" type="button" disabled>Study the 20 poems first</button>
+          <button id="kr-start" class="action-btn" type="button" disabled>Kick off!</button>
+          <p class="kr-hint" id="kr-load" role="status"></p>
+
+          <h2 class="kr-h2">How to Play</h2>
+          <p class="kr-you">You control the Pandas and play the Lions for 80 minutes (two halves of 40 minutes). Look at the lower-verse card and choose its upper verse from 3 cards. With “Upper → lower verse”, it works the other way round.</p>
+          <p class="kr-you">Before each play you choose a tactic. Every tactic is rock, paper or scissors, and the match-up with the Lions’ tactic decides who has the edge. Answer correctly to move forward, and score with tries (5 points) and goals. When you kick, the faster you answer, the better your chance of scoring.</p>
+
+          <h2 class="kr-h2">Detailed Rules</h2>
+          <ul class="rules-list">
+            <li>Only a fixed set of 20 poems comes up, and the wrong cards also come from these 20. With “Study the 20 poems first” you can look at them before playing. You keep the same 20 until you press “Switch to 20 different poems”. When you switch, your weak cards go in first, then poems you haven’t met yet.</li>
+            <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the game. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.). It is shared by these 10 games, so a card you miss in one of them also shows up as a weak card in the others: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/hyakunin-baseball_en.html">Hyakunin Isshu Karuta Baseball</a> and Hyakunin Isshu Karuta Rugby.</li>
+            <li>The difficulty changes your time to answer (Easy 8s, Normal 6s, Hard 4s) and how fast and accurately the Lions answer.</li>
+            <li>On a computer, you can choose cards and tactics with the number keys <kbd>1</kbd>–<kbd>3</kbd>, and confirm a tactic with <kbd>Enter</kbd>.</li>
+            <li>Your record is kept only in the browser on your device.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="game-section" class="hidden">
+      <!-- 3D のラグビー場（js/karuta-rugby.js が #kr-canvas に描く）・花火（#kr-fx） -->
+      <canvas id="kr-canvas"></canvas>
+      <div id="kr-flash"></div>
+      <!-- 上：スコアボード（前半・後半と残り時間、得点、ボールの位置） -->
+      <div id="kr-top">
+        <div class="kr-clock"><b id="kr-half"></b><span id="kr-time"></span><i id="kr-clockbar"></i></div>
+        <table id="kr-score" aria-label="Score"><tbody></tbody></table>
+        <div class="kr-field">
+          <div id="kr-gauge" role="img" aria-label="Ball position (left: your try line, right: the opponent’s try line)"></div>
+          <p id="kr-togo"></p>
+        </div>
+        <div class="kr-tools">
+          <button type="button" id="kr-sound" aria-label="Sound"></button>
+          <button type="button" id="kr-quit">Quit</button>
+        </div>
+      </div>
+      <!-- 出題パネル（かるたベースボールと同じ見せ方：問題の札と、選択肢3枚） -->
+      <div id="kr-quiz" class="away">
+        <div class="kr-qhead">
+          <span id="kr-role"></span>
+          <span id="kr-lamps" aria-label="Correct answers in a row"></span>
+          <span id="kr-timer"></span>
+        </div>
+        <div id="kr-bar"></div>
+        <!-- キックの問題：今答えたときの成功率。薄いバーは最初の成功率、濃いバーは今の成功率（時間がたつと縮む） -->
+        <div id="kr-qrate" hidden><span class="lb"></span><span class="tr"><i class="mx"></i><i class="now"></i></span><b></b></div>
+        <!-- スクラムのデッドヒート：あなたとライオン、先にバーがいっぱいになったほうが勝ち。ライオンのバーは考えている間も少しずつ伸びる -->
+        <div id="kr-race" aria-hidden="true">
+          <div class="kr-rc me"><b></b><span class="tr"><i class="fill"></i></span><em></em><span class="pop"></span></div>
+          <div class="kr-rc cpu"><b></b><span class="tr"><i class="fill"></i><i class="think"></i></span><em></em><span class="pop"></span></div>
+        </div>
+        <div class="kr-qbody">
+          <div id="kr-question" class="empty"><p id="kr-kami" lang="ja"></p></div>
+          <div id="kr-choices" role="group" aria-label="Choose the answer card" lang="ja"></div>
+        </div>
+        <div id="kr-msg" aria-live="polite"></div>
+        <!-- 答えのあと：上の句の札と取り札のセット（決まり字は赤い文字） -->
+        <div id="kr-poem" hidden></div>
+      </div>
+      <div id="kr-call" aria-live="assertive"></div>
+      <!-- ペナルティの分かれ道・はじめてのヒント -->
+      <div id="kr-pen" hidden aria-live="polite"></div>
+      <div id="kr-tip" hidden role="dialog" aria-live="polite"></div>
+      <!-- いまの作戦（あなた × ライオン）と相性 -->
+      <p id="kr-tacinfo" hidden></p>
+      <p id="kr-wind" hidden></p>
+      <div id="kr-kickrate" hidden><span class="lb"></span><span class="tr"><i></i></span><b></b></div>
+      <!-- 作戦を選ぶ画面（攻撃は3枚、守備は4枚のカード） -->
+      <div id="kr-tac" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kr-tac-title">
+        <div class="kr-tac-in">
+          <h2 id="kr-tac-title"></h2>
+          <p id="kr-tac-sub"></p>
+          <div id="kr-tac-cards" role="radiogroup" aria-labelledby="kr-tac-title"></div>
+          <button type="button" id="kr-tac-go" disabled></button>
+        </div>
+      </div>
+      <!-- 選んだ作戦の見せ合い（あなた VS ライオン） -->
+      <div id="kr-vs" aria-live="polite"></div>
+      <!-- ゾーン突入（連続正解） -->
+      <p id="kr-feverpop" aria-live="polite"></p>
+      <!-- ハーフタイム：前半にまちがえた歌のおさらい -->
+      <div id="kr-review" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kr-review-title">
+        <div class="kr-review-in">
+          <h2 id="kr-review-title">First-half review</h2>
+          <p class="sub">The poems you missed. Remember them for the second half!</p>
+          <ol id="kr-review-list"></ol>
+          <button type="button" id="kr-review-go">Second half!</button>
+        </div>
+      </div>
+      <canvas id="kr-fx"></canvas>
+      <!-- 試合結果 -->
+      <div id="kr-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kr-result-title">
+        <div class="kr-result-in">
+          <h2 id="kr-result-title">No Side</h2>
+          <div id="kr-result-body"></div>
+          <div class="kr-result-btns">
+            <button type="button" class="kr-btn main" id="kr-again">Play again</button>
+            <button type="button" class="kr-btn" id="kr-back">Back to settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-rugby.js が入れる。かるたベースボールと同じ） -->
+    <dialog id="kr-study" aria-labelledby="kr-study-title">
+      <h2 id="kr-study-title">Study the 20 poems that will come up</h2>
+      <div id="kr-study-body" tabindex="0">
+        <p class="kr-study-note" id="kr-study-note">Look at the right card (lower verse) and choose the left card (upper verse).</p>
+        <button id="kr-swap" class="kr-btn" type="button">Switch to 20 different poems</button>
+        <p id="kr-swap-msg" class="kr-hint" role="status"></p>
+        <div class="kr-study-grid" id="kr-study-list"></div>
+      </div>
+      <div class="kr-result-btns">
+        <button type="button" class="kr-btn main" id="kr-study-start">I’m ready, start!</button>
+        <button type="button" class="kr-btn" id="kr-study-close">Close</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/scroll-hint@1.2.9/js/scroll-hint.min.js"></script>
+  <script>new ScrollHint(".js-table", { suggestiveShadow: true, i18n: { scrollable: 'Scroll sideways' } });</script>
+  <script src="js/fuda-face.js?20261211-31"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
+  <script src="js/karuta-analysis.js?20261217-02"></script>
+  <script type="module" src="js/karuta-rugby.js?20261217-51"></script>
+</body>
+
+</html>

@@ -1112,11 +1112,15 @@ function callout(res, runN, bonusNo) {
   if (res.pins >= C.STRIKE) {
     cls = 'strike'; html = `<div class="big">${T.strike}</div><div class="sub">${runN >= 4 ? T.runN(runN) : T.run[runN] || T.allRight}</div>${runN >= 2 ? `<div class="sub bonus">${T.bonusPts(C.DOUBLE_BONUS)}</div>` : ''}${runN >= C.FRAMES ? `<div class="sub bonus perfect">${T.perfectPts(C.PERFECT_BONUS)}</div>` : ''}`;
     if (runN === 3) html += TURKEY_IMG;   // ターキー：左右から七面鳥がおどり出る
-  } else if (res.pins <= 0) { cls = 'gutter'; html = `<div class="big">${T.gutter}</div><div class="sub">${T.why(0)}</div>`; }
+  } else if (res.pins <= 0) {
+    // ガター：文字を1字ずつに分ける（右下がりにカクッと傾いたあと、ばらばらに落ちる。css/karuta-bowling.css の kb-gfall）
+    const chars = [...T.gutter].map((ch, i) => `<span style="--i:${i};--dx:${Math.round((Math.random() - .5) * 60)}px;--r:${Math.round((Math.random() - .3) * 140)}deg">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+    cls = 'gutter'; html = `<div class="big" aria-label="${T.gutter}">${chars}</div><div class="sub">${T.why(0)}</div>`;
+  }
   else { cls = 'pins'; html = `<div class="big">${T.pins(res.pins)}</div><div class="sub">${T.why(res.correct)}</div>`; }
   el.className = cls; el.innerHTML = html;
   return new Promise(resolve => {
-    const ms = cls === 'strike' ? (runN === 3 || runN >= C.FRAMES ? 2600 : 1900) : 1200;
+    const ms = cls === 'strike' ? (runN === 3 || runN >= C.FRAMES ? 2600 : 1900) : cls === 'gutter' ? 1600 : 1200;   // ガターは文字が落ちきるまで
     let done = false;
     const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { el.className = ''; el.innerHTML = ''; resolve(); }, 300); };
     setTimeout(end, ms);

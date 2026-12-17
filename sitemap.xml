@@ -156,6 +156,13 @@
   </url>
 
   <url>
+    <loc>https://hyakuninisshu.com/karuta-rugby.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
     <loc>https://hyakuninisshu.com/hyakunin-baseball.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -5552,6 +5559,13 @@
   <url>
     <loc>https://hyakuninisshu.com/karuta-mahjong_en.html</loc>
     <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://hyakuninisshu.com/karuta-rugby_en.html</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

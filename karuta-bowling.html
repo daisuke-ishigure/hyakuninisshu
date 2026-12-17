@@ -82,13 +82,13 @@
   <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-bowling.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
   <!-- 選択肢の取り札：かるたクイズ（kimariji.html）と同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
-  <link rel="stylesheet" href="css/karuta-bowling.css?20261216-03">
+  <link rel="stylesheet" href="css/karuta-bowling.css?20261216-07">
   <!-- three.js（3D のレーン・ピン・ボール）。部屋の映り込み（RoomEnvironment）も使うので import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -175,7 +175,7 @@
             <li>3問とも正解すると、ストライク！ 10本のピンが全部倒れます。</li>
             <li>1問・2問正解のときは、速く答えるほど、たくさんのピンが倒れます。</li>
             <li>投げるのは5回（1回3問で、全部で15問）。出題されるのは決まった15首だけで、まちがいの選択肢もこの15首から出ます。「先に15首を見て覚える」で、先に歌を見て覚えられます。「別の15首に入れ替える」を押すまで、同じ15首で遊べます。入れ替えると、まだ出会っていない歌が先に選ばれます。最後まで遊んだ回の歌は「これまでに出会った歌」に数えられます。</li>
-            <li>最後まで遊ぶと、間違えた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札はゲーム終了後の画面で確認でき、「別の15首に入れ替える」と先に入ります。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・かるたボウリング・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/hyakunin-baseball.html">百人一首 かるたベースボール</a>の9つのゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li>最後まで遊ぶと、間違えた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札はゲーム終了後の画面で確認でき、「別の15首に入れ替える」と先に入ります。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・かるたボウリング・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/hyakunin-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>の10のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
           </ul>
 
           <section class="kb-box">
@@ -266,8 +266,8 @@
   </footer>
 
   <script src="js/fuda-face.js?20261211-31"></script>
-  <script src="js/karuta-analysis.js?20261215-01"></script>
-  <script type="module" src="js/karuta-bowling.js?20261216-01"></script>
+  <script src="js/karuta-analysis.js?20261217-02"></script>
+  <script type="module" src="js/karuta-bowling.js?20261216-02"></script>
 </body>
 
 </html>
