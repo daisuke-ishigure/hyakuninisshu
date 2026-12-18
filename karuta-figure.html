@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。ビゼーの「カルメン」に合わせて、パンダかライオンを選んで、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ホーム",
+      "item": "https://hyakuninisshu.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "百人一首のアプリ",
+      "item": "https://hyakuninisshu.com/introduction-app.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "百人一首 かるたフィギュアスケート",
+      "item": "https://hyakuninisshu.com/karuta-figure.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 かるたフィギュアスケート",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。ビゼーの「カルメン」に合わせて、パンダかライオンを選んで、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/karuta-figure.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_figure.webp?20261218-03"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。ビゼーの「カルメン」に合わせて、パンダかライオンを選んで、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_figure.webp?20261218-03">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-figure.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-figure.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-figure.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-figure_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-figure.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：かるたラグビーと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
+  <link rel="stylesheet" href="css/karuta-figure.css?20261218-07">
+  <!-- three.js（3D のアイスリンク・スケーター）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="karuta-figure_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>百人一首 かるたフィギュアスケート</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首 かるたフィギュアスケート</h1>
+          <p class="fg-lead" id="fg-lead">上の句を見て、下の句の札を3枚から選びます。</p>
+
+          <div class="diff-section">
+            <p class="diff-label">スケーター</p>
+            <div class="diff-row" data-opt="chara">
+              <button type="button" class="mode-btn" data-v="panda">パンダ</button>
+              <button type="button" class="mode-btn" data-v="lion">ライオン</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">モード</p>
+            <div class="diff-row" data-opt="mode">
+              <button type="button" class="mode-btn" data-v="free">フリースケーティング</button>
+              <button type="button" class="mode-btn" data-v="vs" id="fg-vs-btn">ライオンと対戦</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">プログラム</p>
+            <div class="diff-row" data-opt="prog">
+              <button type="button" class="mode-btn" data-v="junior">初級</button>
+              <button type="button" class="mode-btn" data-v="senior">中級</button>
+              <button type="button" class="mode-btn" data-v="champion">上級</button>
+            </div>
+            <p class="fg-hint" id="fg-prog-hint"></p>
+            <ol class="fg-prog-list" id="fg-prog-list" aria-label="プログラムの技"></ol>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">上の句 → 下の句</button>
+              <button type="button" class="mode-btn" data-v="shimo">下の句 → 上の句</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">上の句の決まり字を赤くする</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">オン</button>
+              <button type="button" class="mode-btn" data-v="off">オフ</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音声</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">あり</button>
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+            </div>
+          </div>
+
+          <p class="fg-device-note">曲が流れます。音を出せる場所で遊んでください。スマホでは動きがかくつくことがあります。</p>
+          <p class="fg-record" id="fg-record"></p>
+          <button id="fg-study-btn" class="fg-btn" type="button" disabled>先に20首を見て覚える</button>
+          <button id="fg-start" class="action-btn" type="button" disabled>演技スタート</button>
+          <p class="fg-hint" id="fg-load" role="status"></p>
+
+          <h2 class="fg-h2">遊び方</h2>
+          <p class="fg-you">パンダかライオンのスケーターを選んで、ビゼーの「カルメン」に合わせて演技をします。技の前に問題が出るので、上の句を見て、下の句の札を3枚から選んでください。小技は1問、中技は2問、大技は3問、超大技は4問を続けて正解すると、技が決まります。イナバウアーは、1問の正解で挑戦、2問続けて深く美しいイナバウアー、3問続けるとスペシャルイナバウアーになり、点が高くなります。</p>
+          <p class="fg-you">まちがえると、連続正解は0にもどり、正解の歌を見ながら2秒待ってから次の問題になります。時間が来たら、そこまでの正解の数で技の出来が決まります。たとえば4回転半ジャンプで3問までなら3回転、1問も正解できないと転倒です。正解するたびに、2秒以内なら1点、4秒以内なら0.5点のスピードボーナスが入ります。問題の下のメーターが減っていくので、なるべく早く答えましょう。</p>
+
+          <h2 class="fg-h2">ルールの詳細</h2>
+          <ul class="rules-list">
+            <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
+            <li>最後まで遊ぶと、あなたがまちがえた歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は演技の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/hyakunin-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・百人一首 かるたフィギュアスケートの11のゲームで共通です。</li>
+            <li>曲は約1分です。技の時刻は曲に合わせて決まっていて、答えられる時間は技ごとにちがいます。初級は7つの技、中級は6つ、上級は5つで、上級ほど1問に使える時間が短くなります。</li>
+            <li>技の点は、基礎点（ジャンプは回転数、スピンとステップはレベル、イナバウアーは連続正解の数）に、答えの速さとまちがいの数で決まる出来栄えを加えたものです。最後に正答率などから演技構成点とスピードボーナスを足し、転倒やバランスをくずした分（1回 −1点）を引いて、総合得点とランク（S・A・B・C）を出します。</li>
+            <li>対戦では、もう1匹（パンダを選んだときはライオン、ライオンを選んだときはパンダ）も同じプログラムを同時にすべります。相手の強さはプログラムの難しさで変わります。</li>
+            <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>で札を選べます。成績は、お使いの機器のブラウザだけに記録されます。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="game-section" class="hidden">
+      <!-- 3D のアイスリンク（js/karuta-figure.js が #fg-canvas に描く） -->
+      <canvas id="fg-canvas"></canvas>
+      <!-- 上：技の並びと得点 -->
+      <div id="fg-top">
+        <ol id="fg-els" aria-label="プログラムの技"></ol>
+        <div id="fg-score" aria-label="得点"><span class="me">パンダ<b id="fg-sc0">0.00</b></span><span class="cpu">ライオン<b id="fg-sc1">0.00</b></span></div>
+        <div class="fg-tools">
+          <button type="button" id="fg-sound" aria-label="音"></button>
+          <button type="button" id="fg-quit">やめる</button>
+        </div>
+      </div>
+      <!-- 出題パネル：上に技・連続正解・残り時間・上の句、下に下の句の札3枚 -->
+      <div id="fg-quiz" class="away">
+        <div id="fg-qtop">
+          <div class="fg-elrow"><span id="fg-elname"></span><span id="fg-need"></span><span id="fg-left"></span></div>
+          <div id="fg-bar"><i></i></div>
+          <div class="fg-lamprow">
+            <span class="me"><span class="who">パンダ</span><span id="fg-lamps" aria-hidden="true"></span><span id="fg-streak" aria-live="polite"></span></span>
+            <span class="cpu"><span class="who">ライオン</span><span id="fg-clamps" aria-hidden="true"></span></span>
+          </div>
+          <div id="fg-spd" aria-hidden="true"><span class="lbl">スピードボーナス</span><span class="mt"><i class="z s">+0.5</i><i class="z g">+1.0</i><b class="used"></b></span><span id="fg-spdval" class="val g">+1.0</span></div>
+          <div id="fg-qtext"></div>
+          <p id="fg-ans" aria-live="polite"></p>
+          <p id="fg-ready" aria-live="polite"><span id="fg-readytxt"></span></p>
+        </div>
+        <div id="fg-choices" role="group" aria-label="答えの札を選ぶ"></div>
+      </div>
+      <div id="fg-call" aria-live="assertive"></div>
+      <div id="fg-rot" aria-hidden="true"></div>
+      <div id="fg-intro" aria-live="polite"></div>
+      <!-- 結果（キス・アンド・クライ） -->
+      <div id="fg-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="fg-result-title">
+        <div class="fg-result-in">
+          <h2 id="fg-result-title">キス・アンド・クライ</h2>
+          <div id="fg-result-body"></div>
+          <div class="fg-result-btns">
+            <button type="button" class="fg-btn main" id="fg-again">もう一度すべる</button>
+            <button type="button" class="fg-btn" id="fg-back">設定にもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-figure.js が入れる。かるたラグビーと同じ） -->
+    <dialog id="fg-study" aria-labelledby="fg-study-title">
+      <h2 id="fg-study-title">出題される20首を見て覚えよう</h2>
+      <div id="fg-study-body" tabindex="0">
+        <p class="fg-study-note" id="fg-study-note">右の札（上の句）を見て、左の札（下の句）を選びます。</p>
+        <button id="fg-swap" class="fg-btn" type="button">別の20首に入れ替える</button>
+        <p id="fg-swap-msg" class="fg-hint" role="status"></p>
+        <div class="fg-study-grid" id="fg-study-list"></div>
+      </div>
+      <div class="fg-result-btns">
+        <button type="button" class="fg-btn main" id="fg-study-start">覚えたので始める</button>
+        <button type="button" class="fg-btn" id="fg-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261211-31"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通。演技の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
+  <script src="js/karuta-analysis.js?20261218-02"></script>
+  <script type="module" src="js/karuta-figure.js?20261218-25"></script>
+</body>
+
+</html>
