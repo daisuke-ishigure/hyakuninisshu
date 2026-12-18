@@ -2,7 +2,7 @@
    ここは DOM を使わないので、node でもそのまま読み込んでテストできる。
 
    ルール
-   - 曲（sound/figure_music.mp3、ビゼー「カルメン」。約63秒・1分間に約159拍・ヘ長調）に合わせて、プログラム（PROGRAMS）の技を順に行う。
+   - 曲（SONGS：ビゼー「カルメン」約63秒／ノクターン約84秒）に合わせて、プログラム（曲ごとの programs）の技を順に行う。setSong で曲を選ぶ。
    - 技の前に、その技の「出題の時間」（window）がある。上の句を見て下の句を3択（CONFIG.choices）から選ぶ（設定で逆にもできる）。
      技の難易度（小技1問・中技2問・大技3問・超大技4問）の数だけ連続で正解すると、技は成功。まちがえると連続正解は0にもどり、次の問題まで2秒待つ（CONFIG.wrongWait）。
      時間切れのときは、その時点の連続正解の数で技の出来が決まる（ジャンプは回転数、スピン・ステップはレベル）。
@@ -21,26 +21,17 @@ export const CONFIG = {
   feedback: .38,       // 正解のあと、次の問題が出るまでの秒（曲は止まらない）
   wrongWait: 2,        // まちがえたあと、次の問題が出るまでの秒（正解を見て覚える時間。でたらめに連打しても得をしないように）
   firstOpen: .4,       // 最初の技の出題が始まる曲の時刻
-  musicEnd: 61.2,      // 曲の終わり（最後の和音 59.5〜60.3 のあと、音が消えるまで）
-  finalPose: 59.5,     // 最後のポーズ（最後の和音）
+  musicEnd: 61.2,      // 曲の終わり（音が消えるまで）。曲ごとの値を setSong が入れる
+  finalPose: 59.5,     // 最後のポーズ（最後の和音）。曲ごとの値を setSong が入れる
   speed: [{ within: 2, pts: 1.0 }, { within: 4, pts: .5 }],   // スピードボーナス：この秒数以内に正解すると pts 点（速いほうから）
 };
 /* スピードボーナス：答えるまでの秒数 time の正解でもらえる点 */
 export const speedBonus = time => { for (const z of CONFIG.speed) if (time <= z.within) return z.pts; return 0; };
 export const SPEED_MAX = CONFIG.speed[CONFIG.speed.length - 1].within;
 
-/* 曲のしらべ（js で調べた結果。拍 = 0.315 + 0.377 × n 秒）。
-   A 0〜12 軽やか ／ A′ 12〜22 力強く華やか（12.0 にシンバル）／ B 22〜36 間のある展開 ／ B′ 36〜48 盛り上がりへ ／
-   クライマックス 48〜56 いちばん激しい ／ 終わり 56〜60.3（59.5・59.9・60.3 に最後の和音） */
-export const MUSIC = {
-  beat: .377, beat0: .315,
-  sections: [
-    { from: 0, to: 12, mood: 'light' }, { from: 12, to: 22, mood: 'power' }, { from: 22, to: 36, mood: 'calm' },
-    { from: 36, to: 48, mood: 'build' }, { from: 48, to: 56, mood: 'climax' }, { from: 56, to: 61.2, mood: 'finale' },
-  ],
-  accents: [4.46, 7.48, 12.00, 14.26, 15.77, 19.17, 21.05, 21.80, 24.82, 27.84, 30.85, 32.74, 33.87, 35.38, 36.88, 39.90, 42.92, 45.93, 47.06, 48.95, 50.83, 53.85, 55.36, 59.50],
-};
-export const moodAt = t => (MUSIC.sections.find(s => t >= s.from && t < s.to) || MUSIC.sections[MUSIC.sections.length - 1]).mood;
+/* 曲ごとのしらべ・プログラムは下の SONGS。いま選んでいる曲のものを MUSIC・PROGRAMS に入れる（setSong） */
+export const sectionAt = t => MUSIC.sections.find(s => t >= s.from && t < s.to) || MUSIC.sections[MUSIC.sections.length - 1];
+export const moodAt = t => sectionAt(t).mood;
 
 /* 技の種類と時間。
    pre … 技の時刻 key の何秒前に出題を閉じるか（ジャンプは助走と空中の時間。key は着氷）。post … key の何秒後に次の出題を始めるか（技の見せ場のあと）。
@@ -73,34 +64,89 @@ export const ELEMENTS = {
   inaba:    { kind: 'inaba', need: 3, dur: 3.4, stage: [1.2, 2.4, 4.0] },   // 1問：挑戦／2問：深く美しい／3問：スペシャル（基礎点が高い）
 };
 
-/* プログラム：技（el）と、その技の時刻（key：ジャンプは着氷、ほかは技の始まり）。どれも曲のアクセントに合わせた。
-   ジャンプは強いアクセント（シンバル・クライマックスの入り）に着氷、スピンは A′・B の伸びやかな所、ステップは盛り上がりへ向かう所、
-   イナバウアーは B（22〜36）の伸びやかな所。最後はスピンで終わり、最後の和音（59.5）でポーズ。
-   イナバウアー（3問）を入れたので、1問あたりの時間が短くなりすぎないよう、初級はダブルジャンプ、中級はスプレッドイーグル、上級はステップシークエンスと入れ替えた。 pcs … 演技構成点の満点。cpu … 対戦のライオンの強さ（答える秒数 min〜max と正しさ acc） */
-export const PROGRAMS = {
-  junior: {
-    pcs: 10, cpu: { acc: .78, min: 2.4, max: 4.6 },
-    list: [
-      { el: 'single', key: 7.48 }, { el: 'upright', key: 14.26 }, { el: 'inaba', key: 24.82 }, { el: 'spiral', key: 30.85 },
-      { el: 'sit', key: 39.90 }, { el: 'spread', key: 45.93 }, { el: 'camel', key: 55.36 },
-    ],
+/* 曲（SONGS）：曲のファイル・しらべ（MUSIC）・プログラム（programs）・最後のポーズの時刻など。
+   プログラム：技（el）と、その技の時刻（key：ジャンプは着氷、ほかは技の始まり）。どれも曲のアクセントに合わせた。
+   pcs … 演技構成点の満点。cpu … 対戦の相手の強さ（答える秒数 min〜max と正しさ acc）。同じ難しさなら、どの曲でも同じ強さ。 */
+const CPU = { junior: { acc: .78, min: 2.4, max: 4.6 }, senior: { acc: .86, min: 1.8, max: 3.5 }, champion: { acc: .92, min: 1.3, max: 2.7 } };
+const PCS = { junior: 10, senior: 15, champion: 20 };
+const prog = (lv, list) => ({ pcs: PCS[lv], cpu: CPU[lv], list });
+export const SONGS = {
+  /* ビゼー「カルメン」（sound/figure_music.mp3）。約63秒・1分間に約159拍（拍 = 0.315 + 0.377 × n 秒）・ヘ長調。
+     A 0〜12 軽やか ／ A′ 12〜22 力強く華やか（12.0 にシンバル）／ B 22〜36 間のある展開 ／ B′ 36〜48 盛り上がりへ ／
+     クライマックス 48〜56 いちばん激しい ／ 終わり 56〜60.3（59.5・59.9・60.3 に最後の和音）。
+     ジャンプは強いアクセント（シンバル・クライマックスの入り）に着氷、スピンは A′・B の伸びやかな所、ステップは盛り上がりへ向かう所、
+     イナバウアーは B（22〜36）の伸びやかな所。最後はスピンで終わり、最後の和音（59.5）でポーズ。
+     イナバウアー（3問）を入れたので、1問あたりの時間が短くなりすぎないよう、初級はダブルジャンプ、中級はスプレッドイーグル、上級はステップシークエンスと入れ替えた。 */
+  carmen: {
+    file: 'sound/figure_music.mp3?20261218-01', musicEnd: 61.2, finalPose: 59.5, opening: 'carmen', ending: 'carmen',
+    music: {
+      beat: .377, beat0: .315,
+      sections: [
+        { from: 0, to: 12, mood: 'light' }, { from: 12, to: 22, mood: 'power' }, { from: 22, to: 36, mood: 'calm' },
+        { from: 36, to: 48, mood: 'build' }, { from: 48, to: 56, mood: 'climax' }, { from: 56, to: 61.2, mood: 'finale' },
+      ],
+      accents: [4.46, 7.48, 12.00, 14.26, 15.77, 19.17, 21.05, 21.80, 24.82, 27.84, 30.85, 32.74, 33.87, 35.38, 36.88, 39.90, 42.92, 45.93, 47.06, 48.95, 50.83, 53.85, 55.36, 59.50],
+    },
+    programs: {
+      junior: prog('junior', [
+        { el: 'single', key: 7.48 }, { el: 'upright', key: 14.26 }, { el: 'inaba', key: 24.82 }, { el: 'spiral', key: 30.85 },
+        { el: 'sit', key: 39.90 }, { el: 'spread', key: 45.93 }, { el: 'camel', key: 55.36 },
+      ]),
+      senior: prog('senior', [
+        { el: 'triple', key: 12.00 }, { el: 'sit', key: 19.17 }, { el: 'inaba', key: 27.84 }, { el: 'double', key: 36.88 },
+        { el: 'step', key: 47.06 }, { el: 'camel', key: 55.36 },
+      ]),
+      champion: prog('champion', [
+        { el: 'axel4', key: 14.26 }, { el: 'camel', key: 21.80 }, { el: 'inaba', key: 30.85 }, { el: 'quad', key: 42.92 },
+        { el: 'combo', key: 55.36 },
+      ]),
+    },
   },
-  senior: {
-    pcs: 15, cpu: { acc: .86, min: 1.8, max: 3.5 },
-    list: [
-      { el: 'triple', key: 12.00 }, { el: 'sit', key: 19.17 }, { el: 'inaba', key: 27.84 }, { el: 'double', key: 36.88 },
-      { el: 'step', key: 47.06 }, { el: 'camel', key: 55.36 },
-    ],
-  },
-  champion: {
-    pcs: 20, cpu: { acc: .92, min: 1.3, max: 2.7 },
-    list: [
-      { el: 'axel4', key: 14.26 }, { el: 'camel', key: 21.80 }, { el: 'inaba', key: 30.85 }, { el: 'quad', key: 42.92 },
-      { el: 'combo', key: 55.36 },
-    ],
+  /* ノクターン（sound/nocturne.mp3）。約84秒・1分間に160拍（拍 = 0.21 + 0.375 × n 秒）・ヘ長調。js で調べた結果：
+     導入 0〜18.2 ピアノの静かな導入（6拍ごとに和音：4.71・6.96・9.21・11.46・14.46）／ A 18.2〜36.2 18.2 で明るく華やかになり、流れるように ／
+     B 36.2〜54.2 盛り上がりへ（12拍＝4.5秒ごとの強い音：24.21・28.71・33.21・37.71・42.21・46.71・51.21…。いちばん強いのは 42.21）／
+     A′ 54.2〜72.2 もう一度明るく、大きく（64.71 が2番目に強い）／ 終わり 72.2〜76.6 いちばん華やか（75.21・76.34）／
+     最後の和音 77.46（このあと 78.59 にもう一度、81秒ごろに音が消える）。
+     どのプログラムにも、トリプルアクセル・イナバウアー（28.71）・アップライトスピンを入れる。
+     ジャンプは強い音に着氷（初級・中級のトリプルアクセルはいちばん強い 42.21・46.71、上級の4回転は 18.2 の明るくなる所）。
+     1問あたりの時間はカルメンと同じくらい（初級 約3.4秒・中級 約2.9秒・上級 約2.8秒）。 */
+  nocturne: {
+    file: 'sound/nocturne.mp3?20261219-01', musicEnd: 80.6, finalPose: 77.46, opening: 'nocturne', ending: 'nocturne',
+    music: {
+      beat: .375, beat0: .21,
+      sections: [
+        { from: 0, to: 18.2, mood: 'serene' }, { from: 18.2, to: 36.2, mood: 'flow' }, { from: 36.2, to: 54.2, mood: 'build' },
+        { from: 54.2, to: 72.2, mood: 'soar' }, { from: 72.2, to: 76.6, mood: 'climax' }, { from: 76.6, to: 84.1, mood: 'finale' },
+      ],
+      accents: [4.71, 6.96, 9.21, 11.46, 14.46, 18.21, 24.21, 28.71, 33.21, 37.71, 42.21, 46.71, 51.21, 55.71, 60.21, 64.71, 69.21, 72.21, 73.71, 75.21, 76.34, 77.46],
+    },
+    programs: {
+      junior: prog('junior', [
+        { el: 'single', key: 6.96 }, { el: 'upright', key: 11.46 }, { el: 'spiral', key: 18.21 }, { el: 'inaba', key: 28.71 },
+        { el: 'axel3', key: 42.21 }, { el: 'sit', key: 51.21 }, { el: 'double', key: 60.21 }, { el: 'camel', key: 69.21 },
+        { el: 'spread', key: 73.71 },
+      ]),
+      senior: prog('senior', [
+        { el: 'triple', key: 11.46 }, { el: 'sit', key: 18.21 }, { el: 'inaba', key: 28.71 }, { el: 'upright', key: 33.21 },
+        { el: 'axel3', key: 46.71 }, { el: 'step', key: 55.71 }, { el: 'double', key: 64.71 }, { el: 'camel', key: 72.21 },
+      ]),
+      champion: prog('champion', [
+        { el: 'upright', key: 4.71 }, { el: 'quad', key: 18.21 }, { el: 'inaba', key: 28.71 }, { el: 'axel4', key: 42.21 },
+        { el: 'axel3', key: 55.71 }, { el: 'step', key: 64.71 }, { el: 'combo', key: 73.71 },
+      ]),
+    },
   },
 };
-export const PROGRAM_KEYS = Object.keys(PROGRAMS);
+export const SONG_KEYS = Object.keys(SONGS);
+export let MUSIC = null, PROGRAMS = null, SONG = null;
+/* 曲を選ぶ：MUSIC・PROGRAMS・CONFIG.musicEnd・CONFIG.finalPose をその曲のものにする（ほかのファイルは C.MUSIC などをそのまま読めばよい） */
+export function setSong(key) {
+  SONG = SONGS[key] ? key : 'carmen';
+  const S = SONGS[SONG];
+  MUSIC = S.music; PROGRAMS = S.programs; CONFIG.musicEnd = S.musicEnd; CONFIG.finalPose = S.finalPose;
+}
+setSong('carmen');
+export const PROGRAM_KEYS = ['junior', 'senior', 'champion'];
 
 const round2 = x => Math.round(x * 100) / 100;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));

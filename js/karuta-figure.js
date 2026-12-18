@@ -1,5 +1,5 @@
 /* 百人一首 かるたフィギュアスケート（karuta-figure.html）の画面・音・3D。ルール・プログラム・採点・ライオンの AI は js/karuta-figure-core.js。
-   - 曲（sound/figure_music.mp3。ビゼー「カルメン」）を Web Audio で流し、その再生時刻をゲームの時計にする（タブを離れると曲も時計も止まる）。
+   - 曲（ビゼー「カルメン」かノクターン。選んだ曲。core の SONGS）を Web Audio で流し、その再生時刻をゲームの時計にする（タブを離れると曲も時計も止まる）。
    - 技の前に出題パネル（上：技・連続正解・残り時間・上の句、下：下の句の札3枚）。時間は曲の時刻で決まっていて、技は曲のアクセントで行う。
    - 3D（three.js）：屋内のアイスリンク・スポットライト・観客。パンダ（桜をイメージしたピンクの衣装・ミニスカート）かライオン（闘牛士の衣装）を選んですべる。対戦ではもう一方も同時にすべる。
      動きはすべて「曲の時刻 t」と技の結果から決める（choreo）。同じ t なら同じ姿になるので、フレームが落ちても曲とずれない。
@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import * as C from './karuta-figure-core.js?20261218-05';
+import * as C from './karuta-figure-core.js?20261219-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -19,13 +19,16 @@ const MOBILE = window.matchMedia && window.matchMedia('(pointer: coarse)').match
 
 /* ── 設定（localStorage） ── */
 const OPT_KEY = 'karuta-figure-opt', REC_KEY = 'karuta-figure-record';
-const OPT_DEFAULT = { chara: 'panda', mode: 'free', prog: 'junior', dir: 'kami', kmr: 'off', sound: 'on' };   // dir：'kami'＝上の句を見て下の句の札を選ぶ（指示書の出し方）／'shimo'＝逆
-const OPT_VALUES = { chara: ['panda', 'lion'], mode: ['free', 'vs'], prog: C.PROGRAM_KEYS, dir: ['kami', 'shimo'], kmr: ['on', 'off'], sound: ['on', 'off'] };
+const OPT_DEFAULT = { song: 'carmen', chara: 'panda', mode: 'free', prog: 'junior', dir: 'kami', kmr: 'off', sound: 'on' };   // dir：'kami'＝上の句を見て下の句の札を選ぶ（指示書の出し方）／'shimo'＝逆
+const OPT_VALUES = { song: C.SONG_KEYS, chara: ['panda', 'lion'], mode: ['free', 'vs'], prog: C.PROGRAM_KEYS, dir: ['kami', 'shimo'], kmr: ['on', 'off'], sound: ['on', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
 Object.keys(OPT_VALUES).forEach(k => { if (!OPT_VALUES[k].includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
 const REV = () => opt.dir === 'shimo';
+C.setSong(opt.song);
+// 記録は曲とプログラムごと（カルメンは前からの記録をそのまま使えるよう、プログラムの名前だけ）
+const recKey = p => (C.SONG === 'carmen' ? p : `${C.SONG}:${p}`);
 // プレイヤーのキャラクター（パンダかライオン）。対戦の相手はもう一方
 /* ── 言語：英語版 karuta-figure_en.html は <html lang="en">（同じ js。札と歌は日本語のまま） ── */
 const EN = document.documentElement.lang === 'en', LANG = EN ? 'en' : 'ja';
@@ -44,9 +47,16 @@ const T = EN ? {
   prog: { junior: 'Beginner', senior: 'Intermediate', champion: 'Advanced' },
   progName: { junior: 'Junior Program', senior: 'Senior Program', champion: 'Champion Program' },
   progHint: {
-    junior: 'About 3–5 seconds per question. 7 elements, including jumps, spins and an Ina Bauer.',
-    senior: 'About 2.5–3 seconds per question. Includes a triple jump and a step sequence.',
-    champion: 'About 2–3.5 seconds per question. Take on a quad axel and a quad jump.',
+    carmen: {
+      junior: 'About 3–5 seconds per question. 7 elements, including jumps, spins and an Ina Bauer.',
+      senior: 'About 2.5–3 seconds per question. Includes a triple jump and a step sequence.',
+      champion: 'About 2–3.5 seconds per question. Take on a quad axel and a quad jump.',
+    },
+    nocturne: {
+      junior: 'About 2.5–5 seconds per question. 9 elements, including a triple axel and an Ina Bauer.',
+      senior: 'About 2.5–3 seconds per question. Includes a triple jump, a triple axel and a step sequence.',
+      champion: 'About 2.3–3.5 seconds per question. Take on a quad jump, a quad axel and a triple axel.',
+    },
   },
   progFull: p => `${T.prog[p]}: ${T.progName[p]}`,
   mode: { free: 'Free Skating', vs: 'Versus' },
@@ -70,7 +80,7 @@ const T = EN ? {
   start: 'Start skating', musicLoad: 'Loading the music…', loading: 'Loading poems…', loadErr: 'Failed to load. Please reload the page.',
   noWebgl: 'This device can’t display the 3D view.', quitAsk: 'Stop skating?',
   soundOn: '♪ Sound on', soundOff: '♪ Sound off',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}  ${T.progFull(p)}`, music: 'Music: Bizet, “Carmen”',
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: “Nocturne”' },
   end: 'Finished!', kc: 'Kiss and Cry',
   rank: 'Rank', rec: (b) => `Best ${b.toFixed(2)} pts`, noRec: 'no record yet.', vsRec: r => `Versus ${r.w} W ${r.l} L ${r.d} D`,
   recLine: (p, R) => `${T.prog[p]} record: ${R.best ? `<b>${R.best.toFixed(2)}</b> pts` : ''}${R.w || R.l || R.d ? `  ${T.vsRec(R)}` : ''}`, recNone: p => `${T.prog[p]}: ${T.noRec}`,
@@ -95,9 +105,16 @@ const T = EN ? {
   prog: { junior: '初級', senior: '中級', champion: '上級' },
   progName: { junior: 'ジュニアプログラム', senior: 'シニアプログラム', champion: 'チャンピオンプログラム' },
   progHint: {
-    junior: '1問あたり約3〜5秒。ジャンプ・スピン・イナバウアーなど7つの技。',
-    senior: '1問あたり約2.5〜3秒。トリプルジャンプとステップシークエンスが入ります。',
-    champion: '1問あたり約2〜3.5秒。4回転半と4回転のジャンプに挑みます。',
+    carmen: {
+      junior: '1問あたり約3〜5秒。ジャンプ・スピン・イナバウアーなど7つの技。',
+      senior: '1問あたり約2.5〜3秒。トリプルジャンプとステップシークエンスが入ります。',
+      champion: '1問あたり約2〜3.5秒。4回転半と4回転のジャンプに挑みます。',
+    },
+    nocturne: {
+      junior: '1問あたり約2.5〜5秒。トリプルアクセル・イナバウアーなど9つの技。',
+      senior: '1問あたり約2.5〜3秒。トリプルジャンプ・トリプルアクセル・ステップシークエンスが入ります。',
+      champion: '1問あたり約2.3〜3.5秒。4回転と4回転半のジャンプ、トリプルアクセルに挑みます。',
+    },
   },
   progFull: p => `${T.prog[p]}「${T.progName[p]}」`,
   mode: { free: 'フリースケーティング', vs: '対戦' },
@@ -121,7 +138,7 @@ const T = EN ? {
   start: '演技スタート', musicLoad: '曲を読み込み中…', loading: '歌を読み込み中…', loadErr: '読み込みに失敗しました。ページを読み込み直してください。',
   noWebgl: 'この端末では3Dの画面を表示できません。', quitAsk: '演技をやめますか？',
   soundOn: '♪ 音あり', soundOff: '♪ 音なし',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}　${T.progFull(p)}`, music: '曲：ビゼー「カルメン」',
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：「ノクターン」' },
   end: '演技終了！', kc: 'キス・アンド・クライ',
   rank: 'ランク', rec: (b) => `ベスト ${b.toFixed(2)}点`, noRec: 'まだ記録はありません。', vsRec: r => `対戦 ${r.w}勝 ${r.l}敗 ${r.d}分`,
   recLine: (p, R) => `${T.prog[p]}の記録：${R.best ? `<b>${R.best.toFixed(2)}</b>点` : ''}${R.w || R.l || R.d ? `　${T.vsRec(R)}` : ''}`, recNone: p => `${T.prog[p]}は、${T.noRec}`,
@@ -184,8 +201,13 @@ saveJSON(OPT_KEY, opt);
 
 /* ── 音：曲（sound/figure_music.mp3）と効果音（ほとんどは Web Audio で作る。拍手は sound/applause.mp3） ── */
 let ac = null, master = null, sfx = null, musicGain = null, noiseBuf = null, musicBuf = null, musicSrc = null;
-let musicArr = null;
-const musicFetch = fetch('sound/figure_music.mp3?20261218-01').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => { musicArr = a; }).catch(() => {});
+// 曲は選んだものだけ読む（はじめは前に選んだ曲。ほかの曲は、選んだときに読み始める）。デコードした曲はとっておく
+const musicArr = {}, musicDec = {}, musicGet = {};
+function fetchMusic(k) {
+  if (!musicGet[k]) musicGet[k] = fetch(C.SONGS[k].file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => { musicArr[k] = a; }).catch(() => {});
+  return musicGet[k];
+}
+fetchMusic(opt.song);
 function initAudio() {
   if (!ac) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -200,12 +222,14 @@ function initAudio() {
   if (ac.state === 'suspended' && !document.hidden) ac.resume();
 }
 const setMute = () => { if (master) master.gain.value = opt.sound === 'on' ? 1 : 0; };
-async function decodeMusic() {
-  if (musicBuf || !ac) return musicBuf;
-  await musicFetch;
-  if (!musicArr) return null;
-  try { musicBuf = await ac.decodeAudioData(musicArr.slice(0)); } catch (e) { musicBuf = null; }
-  return musicBuf;
+async function decodeMusic() {   // いま選んでいる曲（C.SONG）を musicBuf に
+  const k = C.SONG;
+  if (!ac) return (musicBuf = null);
+  if (!musicDec[k]) {
+    await fetchMusic(k);
+    if (musicArr[k]) { try { musicDec[k] = await ac.decodeAudioData(musicArr[k].slice(0)); } catch (e) { /* 曲なしで遊ぶ（時計は performance.now） */ } }
+  }
+  return (musicBuf = musicDec[k] || null);
 }
 const FILE_SND = { applause: ['applause', .7] };
 const fileBuf = {};
@@ -575,7 +599,7 @@ function pathAt(s, lane = 0, out = {}) {   // lane … 内側へずらす量（�
 // 曲の時刻 t まで進んだ長さ s(t)。速さはふつう 1、スピンの間は 0、ステップはゆっくり、最初と最後のポーズは止まる。プログラムごとに先に計算する
 let motion = null;
 function buildMotion(tl) {
-  const dt = 1 / 120, n = Math.ceil(66 / dt), S = new Float32Array(n + 1);
+  const dt = 1 / 120, n = Math.ceil((C.CONFIG.musicEnd + 5) / dt), S = new Float32Array(n + 1);
   const v = t => {
     if (t < 1.1) return 0;
     let m = Math.min(1, (t - 1.1) / 1.2);
@@ -776,8 +800,18 @@ function moodArms(P, t, back) {
     if (side) { P.aL = [-.3, 0, -2.75]; P.aR = [.35, 0, .55]; P.hdy = -.35; P.tz = .07; } else { P.aR = [-.3, 0, 2.75]; P.aL = [.35, 0, -.55]; P.hdy = .35; P.tz = -.07; }
     P.k = 7;
   } else if (mood === 'calm') { P.aL = [-.35, 0, -1.25 - .35 * s4]; P.aR = [-.35, 0, 1.25 + .35 * s4]; P.hdx = -.1; P.k = 5; }
-  else if (mood === 'build') { const u = Math.min(1, (t - 36) / 12); P.aL = [-.6 - 1.2 * u * (.5 + .5 * s2), 0, -1.2]; P.aR = [-.2, 0, 1.3 + .4 * u]; P.hdx = -.2 * u; }
-  else if (mood === 'climax') { const a = Math.abs(Math.sin(Math.PI * b)); P.aL = [-.3, 0, -1.5 - .9 * a]; P.aR = [-.3, 0, 1.5 + .9 * a]; P.hdx = -.25 * a; P.k = 14; }
+  else if (mood === 'build') { const sec = C.sectionAt(t), u = Math.min(1, (t - sec.from) / Math.min(12, sec.to - sec.from)); P.aL = [-.6 - 1.2 * u * (.5 + .5 * s2), 0, -1.2]; P.aR = [-.2, 0, 1.3 + .4 * u]; P.hdx = -.2 * u; }
+  else if (mood === 'serene') {   // ノクターンの導入：8拍かけて、腕を前の低い所から横へゆっくりひらいて、また閉じる（左右は少しずらす）
+    const u = (1 - Math.cos(Math.PI * b / 8)) / 2, v = (1 - Math.cos(Math.PI * (b - 1.5) / 8)) / 2;
+    P.aL = [-.55 - .45 * u, 0, -.45 - .85 * u]; P.aR = [-.55 - .45 * v, 0, .45 + .85 * v]; P.hdx = .08 - .18 * u; P.hdy = .12 * (u - v); P.k = 3.5;
+  } else if (mood === 'flow') {   // ノクターン A：4拍ごとに、つばさのように左右の腕が交互に上がる
+    const w = (1 - Math.cos(Math.PI * b / 4)) / 2;
+    P.aL = [-.35 - .75 * w, 0, -1.15 - .35 * w]; P.aR = [-.35 - .75 * (1 - w), 0, 1.15 + .35 * (1 - w)]; P.hdy = .25 * (w - .5); P.hdx = -.08; P.k = 4.5;
+  } else if (mood === 'soar') {   // ノクターン A′：2小節（8拍）ごとに、片手を高く上げてもう片方を大きく横へ。胸を少しそらす
+    const side = Math.floor(b / 8) % 2, sw = Math.sin(Math.PI * b / 4) * .12;
+    if (side) { P.aL = [-2.55 - sw, 0, -.75]; P.aR = [-.3, 0, 1.6 + sw]; P.hdy = -.3; } else { P.aR = [-2.55 + sw, 0, .75]; P.aL = [-.3, 0, -1.6 - sw]; P.hdy = .3; }
+    P.hdx = -.22; P.k = 5;
+  } else if (mood === 'climax') { const a = Math.abs(Math.sin(Math.PI * b)); P.aL = [-.3, 0, -1.5 - .9 * a]; P.aR = [-.3, 0, 1.5 + .9 * a]; P.hdx = -.25 * a; P.k = 14; }
   else { P.aL = [-.5, 0, -1.4]; P.aR = [-.5, 0, 1.4]; }
 }
 function glidePose(P, sk, t) {
@@ -787,14 +821,26 @@ function glidePose(P, sk, t) {
   if (L) { P.lL = [.5 * push, 0, -.28 * push]; P.kL = .1; P.sup = 'R'; } else { P.lR = [.5 * push, 0, .28 * push]; P.kR = .1; P.sup = 'L'; P.kL = .35; }
   moodArms(P, t, back);
 }
-function openingPose(P, t) {   // はじめのポーズ（カルメン）：片手を頭の上に、もう片方は腰に、顔は横へ。最初の和音ごとに少し動く
+function openingPose(P, t) {
+  if (C.SONGS[C.SONG].opening === 'nocturne') {   // はじめのポーズ（ノクターン）：両手を前で低くそろえて少しうつむき、最初の和音で腕をふわりと横へひらいて顔を上げる
+    P.sup = 'R'; P.lL = [-.2, 0, .1]; P.kL = .18; P.kR = .06; P.tx = .06; P.hdx = .15; P.hdy = -.2;
+    P.aL = [-.55, 0, -.28]; P.aR = [-.55, 0, .28]; P.k = 4;
+    if (t > .2) { const u = ease(Math.min(1, (t - .2) / 1.3)); P.aL = [-.55 - .7 * u, 0, -.28 - 1.0 * u]; P.aR = [-.55 - .7 * u, 0, .28 + 1.0 * u]; P.hdx = .15 - .4 * u; P.hdy = -.2 + .2 * u; }
+    return;
+  }
+  // はじめのポーズ（カルメン）：片手を頭の上に、もう片方は腰に、顔は横へ。最初の和音ごとに少し動く
   P.sup = 'R'; P.lL = [-.3, 0, .16]; P.kL = .25; P.kR = .08; P.tx = .02; P.tz = -.08; P.hdy = .45; P.hdx = -.12;
   P.aL = [-2.65, 0, -.45]; P.aR = [.25, 0, .6]; P.k = 6;
   if (t > .3 && t < 1.5) { const a = Math.max(0, Math.sin(Math.PI * ((t - .3) / .377))); P.aL = [-2.65 - .15 * a, 0, -.45 - .2 * a]; P.hdy = .45 - .25 * a; }
 }
-function finalPose(P, t) {     // 最後のポーズ（最後の和音）：片手を高く、もう片方は後ろへ、胸をそらす
-  P.sup = 'R'; P.kR = .12; P.lL = [.55, 0, -.12]; P.kL = .05; P.tx = -.28; P.hdx = -.45; P.hdy = .25;
-  P.aL = [-2.95, 0, -.35]; P.aR = [.55, 0, .95]; P.k = 9;
+function finalPose(P, t) {
+  if (C.SONGS[C.SONG].ending === 'nocturne') {   // 最後のポーズ（ノクターン）：後ろの足をのばして、片手は頭の上でまるく、もう片方は横へやわらかく。顔を上げる
+    P.sup = 'R'; P.kR = .1; P.lL = [.95, 0, -.06]; P.kL = 0; P.tx = .18; P.hdx = -.3; P.hdy = -.25;
+    P.aL = [-2.7, 0, -.65]; P.aR = [-.55, 0, 1.45]; P.k = 4;
+  } else {   // 最後のポーズ（カルメン）：片手を高く、もう片方は後ろへ、胸をそらす
+    P.sup = 'R'; P.kR = .12; P.lL = [.55, 0, -.12]; P.kL = .05; P.tx = -.28; P.hdx = -.45; P.hdy = .25;
+    P.aL = [-2.95, 0, -.35]; P.aR = [.55, 0, .95]; P.k = 9;
+  }
   if (t > C.CONFIG.musicEnd + .4) {   // 終わったら、おじぎをして手をふる
     const q = t - C.CONFIG.musicEnd - .4;
     if (q < 1.4) { P.tx = .85 * Math.sin(Math.PI * Math.min(1, q / 1.4)); P.aL = [.2, 0, -.4]; P.aR = [.2, 0, .4]; P.lL = [0, 0, -.06]; P.hdx = .3; P.sup = 'both'; P.k = 6; }
@@ -865,7 +911,7 @@ function stepLights(t, real) {
     sp.cone.position.copy(from); sp.cone.scale.set(len * Math.tan(sp.light.angle) * .95, len, len * Math.tan(sp.light.angle) * .95);
     sp.cone.quaternion.setFromUnitVectors(DOWN, d.normalize());
   });
-  const mood = t >= 0 ? C.moodAt(t) : 'light', hot = mood === 'climax' ? 1 : mood === 'build' ? .45 : mood === 'power' ? .35 : 0;
+  const mood = t >= 0 ? C.moodAt(t) : 'light', hot = mood === 'climax' ? 1 : mood === 'build' ? .45 : mood === 'power' || mood === 'soar' ? .35 : mood === 'flow' ? .12 : 0;
   sweep.forEach((s, i) => {
     s.level += ((game.state === 'play' ? hot : 0) - s.level) * (1 - Math.exp(-real * 2));
     s.light.intensity = 4 * s.level;   // visible は切りかえない（光の数が変わると全部のシェーダーを作り直して一瞬止まる）
@@ -1422,7 +1468,7 @@ async function startGame() {
 let introTimer = 0;
 function playGame() {
   stopMusic(); clock.mode = 'none';
-  game.prog = opt.prog; game.vs = opt.mode === 'vs';
+  C.setSong(opt.song); game.prog = opt.prog; game.vs = opt.mode === 'vs';
   game.tl = C.timeline(game.prog); buildMotion(game.tl);
   game.deck = C.makeDeck(opt.set); game.q = null; game.opened = -1; game.answers = []; game.cpuAnswers = []; game.jobs = []; game.score = [0, 0];
   game.stats = { q: 0, ok: 0, times: [], missed: [], run: 0, best: 0 };
@@ -1436,7 +1482,7 @@ function playGame() {
   // 演技の前：プログラムを見せて、少し待ってから曲が始まる
   game.state = 'intro';
   const intro = $('fg-intro');
-  intro.innerHTML = `<p class="t">${T.intro(game.prog, game.vs)}</p><p class="m">${T.music}</p><ol>${game.tl.map(it => `<li><em class="sz ${sizeOf(it.el)}">${T.size[sizeOf(it.el)]}</em>${elName(it.el)}<small>${T.need(it.need)}</small></li>`).join('')}</ol>`;
+  intro.innerHTML = `<p class="t">${T.intro(game.prog, game.vs)}</p><p class="m">${T.music[C.SONG]}</p><ol>${game.tl.map(it => `<li><em class="sz ${sizeOf(it.el)}">${T.size[sizeOf(it.el)]}</em>${elName(it.el)}<small>${T.need(it.need)}</small></li>`).join('')}</ol>`;
   intro.classList.add('on');
   clearTimeout(introTimer);
   const tok = ++runId;
@@ -1464,11 +1510,11 @@ function showResult() {
   // 記録
   opt.met = [...new Set([...opt.met, ...game.answers.map(a => a.n)])]; saveJSON(OPT_KEY, opt);
   const ka = KA(); if (ka && ka.record) ka.record({ took: game.answers.filter(a => a.ok).map(a => a.n), lost: game.answers.filter(a => !a.ok).map(a => a.n) });
-  const rec = readJSON(REC_KEY, {}); const R = rec[prog] || { best: 0, w: 0, l: 0, d: 0 };
+  const rec = readJSON(REC_KEY, {}); const R = rec[recKey(prog)] || { best: 0, w: 0, l: 0, d: 0 };
   const newBest = tot0.total > (R.best || 0); if (newBest) R.best = tot0.total;
   let outcome = '';
   if (tot1) { outcome = tot0.total > tot1.total ? 'win' : tot0.total < tot1.total ? 'lose' : 'draw'; R[outcome === 'win' ? 'w' : outcome === 'lose' ? 'l' : 'd']++; }
-  rec[prog] = R; saveJSON(REC_KEY, rec);
+  rec[recKey(prog)] = R; saveJSON(REC_KEY, rec);
   const S = game.stats;
   const pct = S.q ? `${Math.round(S.ok / S.q * 100)}%` : '—';
   const avg = S.times.length ? T.sec((S.times.reduce((a, b) => a + b, 0) / S.times.length).toFixed(2)) : '—';
@@ -1564,14 +1610,14 @@ function showStart() {
   });
   $('fg-lead').textContent = T.lead[opt.dir];
   $('fg-vs-btn').textContent = T.vsBtn();
-  $('fg-prog-hint').textContent = T.progHint[opt.prog];
+  $('fg-prog-hint').textContent = T.progHint[C.SONG][opt.prog];
   $('fg-prog-list').innerHTML = C.timeline(opt.prog).map(it => `<li><em class="sz ${sizeOf(it.el)}">${T.size[sizeOf(it.el)]}</em>${elName(it.el)}<small>${T.need(it.need)}</small></li>`).join('');
-  const R = readJSON(REC_KEY, {})[opt.prog];
+  const R = readJSON(REC_KEY, {})[recKey(opt.prog)];
   $('fg-record').innerHTML = R && (R.best || R.w || R.l || R.d) ? T.recLine(opt.prog, R) : T.recNone(opt.prog);
 }
 document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('.mode-btn'); if (!b) return;
-  opt[row.dataset.opt] = b.dataset.v; saveJSON(OPT_KEY, opt); showStart();
+  opt[row.dataset.opt] = b.dataset.v; saveJSON(OPT_KEY, opt); C.setSong(opt.song); fetchMusic(opt.song); showStart();
   initAudio(); SND.select();
 }));
 $('fg-start').addEventListener('click', startGame);
