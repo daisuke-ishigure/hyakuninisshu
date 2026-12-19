@@ -518,7 +518,8 @@ html body .um-poem-text, html body .um-poems span[lang] { font-family: "Noto Ser
 .um-hint { margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
 
 /* ── 先に20首を見て覚える ── */
-#um-study-btn { display: block; margin: 6px auto 12px; border: 2px solid #b82343; color: #b82343; font-weight: 700; }
+#um-study-btn { display: block; margin: 6px auto 4px; border: 2px solid #b82343; color: #b82343; font-weight: 700; }
+.um-study-sub { margin: 0 0 12px; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }   /* ボタンのすぐ下の補足：出題する札の入れ替えもできる */
 #um-study-btn:disabled { opacity: .6; }
 #um-study { width: min(960px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
 #um-study[open] { display: flex; flex-direction: column; }

@@ -233,7 +233,8 @@
 }
 
 /* 先に15首を見て覚える（スタート画面のボタンと、開く一覧） */
-#kb-study-btn { display: block; margin: 6px auto 12px; }
+#kb-study-btn { display: block; margin: 6px auto 4px; }
+.kb-study-sub { margin: 0 0 12px; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }   /* ボタンのすぐ下の補足：出題する札の入れ替えもできる */
 #kb-study-btn:disabled { opacity: .6; }
 #kb-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
 #kb-study[open] { display: flex; flex-direction: column; }

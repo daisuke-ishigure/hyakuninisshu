@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム | 時雨の百人一首</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、ビゼーの「カルメン」か「ノクターン」に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など6曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
   <script>
@@ -51,7 +51,7 @@
   "operatingSystem": "Web Browser",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Educational Game",
-  "description": "百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、ビゼーの「カルメン」か「ノクターン」に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など6曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -70,7 +70,7 @@
   <meta property="og:locale" content="ja">
   <meta property="og:type" content="website">
   <meta property="og:title" content="百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム">
-  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、ビゼーの「カルメン」か「ノクターン」に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など6曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。">
   <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_figure.webp?20261218-03">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta-figure.html">
   <meta property="og:site_name" content="時雨の百人一首">
@@ -87,7 +87,7 @@
   <!-- 選択肢の取り札：かるたラグビーと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
-  <link rel="stylesheet" href="css/karuta-figure.css?20261218-07">
+  <link rel="stylesheet" href="css/karuta-figure.css?20261219-01">
   <!-- three.js（3D のアイスリンク・スケーター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -134,6 +134,10 @@
             <div class="diff-row" data-opt="song">
               <button type="button" class="mode-btn" data-v="carmen">カルメン</button>
               <button type="button" class="mode-btn" data-v="nocturne">ノクターン</button>
+              <button type="button" class="mode-btn" data-v="waltz">花のワルツ</button>
+              <button type="button" class="mode-btn" data-v="tango">タンゴ</button>
+              <button type="button" class="mode-btn" data-v="swan">白鳥の湖</button>
+              <button type="button" class="mode-btn" data-v="winter">冬（四季）</button>
             </div>
           </div>
           <div class="diff-section">
@@ -185,21 +189,24 @@
           <p class="fg-device-note">曲が流れます。音を出せる場所で遊んでください。スマホでは動きがかくつくことがあります。</p>
           <p class="fg-record" id="fg-record"></p>
           <button id="fg-study-btn" class="fg-btn" type="button" disabled>先に20首を見て覚える</button>
+          <p class="fg-study-sub">↑︎ここから、出題する札の入れ替えもできます</p>
           <button id="fg-start" class="action-btn" type="button" disabled>演技スタート</button>
           <p class="fg-hint" id="fg-load" role="status"></p>
 
           <h2 class="fg-h2">遊び方</h2>
-          <p class="fg-you">パンダかライオンのスケーターを選んで、ビゼーの「カルメン」か「ノクターン」に合わせて演技をします。技の前に問題が出るので、上の句を見て、下の句の札を3枚から選んでください。小技は1問、中技は2問、大技は3問、超大技は4問を続けて正解すると、技が決まります。イナバウアーは、1問の正解で挑戦、2問続けて深く美しいイナバウアー、3問続けるとスペシャルイナバウアーになり、点が高くなります。</p>
-          <p class="fg-you">まちがえると、連続正解は0にもどり、正解の歌を見ながら2秒待ってから次の問題になります。時間が来たら、そこまでの正解の数で技の出来が決まります。たとえば4回転半ジャンプで3問までなら3回転、1問も正解できないと転倒です。正解するたびに、2秒以内なら1点、4秒以内なら0.5点のスピードボーナスが入ります。問題の下のメーターが減っていくので、なるべく早く答えましょう。</p>
+          <p class="fg-you">技の前に問題が出ます。上の句を見て、下の句の札を3枚から選んでください。小技は1問、中技は2問、大技は3問、超大技は4問続けて正解すると技が決まります。</p>
+          <p class="fg-you">まちがえると連続正解は0にもどり、2.5秒後に次の問題になります。早く答えるほど点が高くなります。</p>
 
           <h2 class="fg-h2">ルールの詳細</h2>
           <ul class="rules-list">
-            <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
-            <li>最後まで遊ぶと、あなたがまちがえた歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は演技の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/hyakunin-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・百人一首 かるたフィギュアスケートの11のゲームで共通です。</li>
-            <li>曲は「カルメン」（約1分）と「ノクターン」（約1分20秒）から選べます。曲ごとにプログラムがちがい、技の時刻は曲に合わせて決まっていて、答えられる時間は技ごとにちがいます。カルメンは初級7つ・中級6つ・上級5つ、ノクターンは初級9つ・中級8つ・上級7つの技で、上級ほど1問に使える時間が短くなります。ノクターンのプログラムには、どれもトリプルアクセル・イナバウアー・アップライトスピンが入ります。成績は曲とプログラムごとに記録されます。</li>
-            <li>技の点は、基礎点（ジャンプは回転数、スピンとステップはレベル、イナバウアーは連続正解の数）に、答えの速さとまちがいの数で決まる出来栄えを加えたものです。最後に正答率などから演技構成点とスピードボーナスを足し、転倒やバランスをくずした分（1回 −1点）を引いて、総合得点とランク（S・A・B・C）を出します。</li>
-            <li>対戦では、もう1匹（パンダを選んだときはライオン、ライオンを選んだときはパンダ）も同じプログラムを同時にすべります。相手の強さはプログラムの難しさで変わります。</li>
-            <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>で札を選べます。成績は、お使いの機器のブラウザだけに記録されます。</li>
+            <li>時間切れになると、そこまでの連続正解の数で技の出来が決まります。4回転半で3問なら3回転、0問なら転倒です。</li>
+            <li>イナバウアーは、続けて正解した数（1〜3問）で出来が変わります。</li>
+            <li>2秒以内の正解で1点、4秒以内で0.5点のスピードボーナスが入ります。転倒やバランスをくずすと1回 −1点です。</li>
+            <li>出題は決まった20首です。「別の20首に入れ替える」を押すと入れ替わり、苦手札が先に入ります。</li>
+            <li>まちがえた歌は苦手札として記録されます。苦手札は次のゲームと共通です：<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/hyakunin-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>。</li>
+            <li>曲ごとにプログラムがちがいます。成績は曲とプログラムごとに、この機器のブラウザに記録されます。</li>
+            <li>対戦では、もう1匹が同じプログラムを同時にすべります。</li>
+            <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>でも選べます。</li>
           </ul>
         </div>
       </div>
@@ -285,7 +292,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。演技の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261218-02"></script>
-  <script type="module" src="js/karuta-figure.js?20261219-01"></script>
+  <script type="module" src="js/karuta-figure.js?20261219-24"></script>
 </body>
 
 </html>

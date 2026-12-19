@@ -48,7 +48,8 @@ kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #
 
 .fg-btn { padding: 8px 18px; border: 2px solid var(--fg-red); border-radius: 10px; background: #fff; color: var(--fg-red); font-size: 15px; font-weight: 700; cursor: pointer; }
 .fg-btn.main { background: var(--fg-red); color: #fff; }
-#fg-study-btn { display: block; margin: 6px auto 12px; min-height: 44px; }
+#fg-study-btn { display: block; margin: 6px auto 4px; min-height: 44px; }
+.fg-study-sub { margin: 0 0 12px; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }   /* ボタンのすぐ下の補足：出題する札の入れ替えもできる */
 #fg-study-btn:disabled { opacity: .6; }
 .fg-kmr { color: #c8102e; }
 

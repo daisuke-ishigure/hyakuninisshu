@@ -1,5 +1,5 @@
 /* 百人一首 かるたフィギュアスケート（karuta-figure.html）の画面・音・3D。ルール・プログラム・採点・ライオンの AI は js/karuta-figure-core.js。
-   - 曲（ビゼー「カルメン」かノクターン。選んだ曲。core の SONGS）を Web Audio で流し、その再生時刻をゲームの時計にする（タブを離れると曲も時計も止まる）。
+   - 曲（ビゼー「カルメン」・ショパン「ノクターン」・チャイコフスキー「花のワルツ」・アルゼンチンタンゴ・チャイコフスキー「白鳥の湖」から選んだ曲。core の SONGS）を Web Audio で流し、その再生時刻をゲームの時計にする（タブを離れると曲も時計も止まる）。
    - 技の前に出題パネル（上：技・連続正解・残り時間・上の句、下：下の句の札3枚）。時間は曲の時刻で決まっていて、技は曲のアクセントで行う。
    - 3D（three.js）：屋内のアイスリンク・スポットライト・観客。パンダ（桜をイメージしたピンクの衣装・ミニスカート）かライオン（闘牛士の衣装）を選んですべる。対戦ではもう一方も同時にすべる。
      動きはすべて「曲の時刻 t」と技の結果から決める（choreo）。同じ t なら同じ姿になるので、フレームが落ちても曲とずれない。
@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import * as C from './karuta-figure-core.js?20261219-01';
+import * as C from './karuta-figure-core.js?20261219-09';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -57,6 +57,26 @@ const T = EN ? {
       senior: 'About 2.5–3 seconds per question. Includes a triple jump, a triple axel and a step sequence.',
       champion: 'About 2.3–3.5 seconds per question. Take on a quad jump, a quad axel and a triple axel.',
     },
+    waltz: {
+      junior: 'About 3–5 seconds per question. 7 elements, including an Ina Bauer and a double jump at the climax.',
+      senior: 'About 2.5–3 seconds per question. Includes a triple jump and a step sequence, and a triple axel at the climax.',
+      champion: 'About 2.3–5 seconds per question. Take on a quad jump and land a quad axel at the climax.',
+    },
+    tango: {
+      junior: 'About 2.5–4 seconds per question. 7 elements, including a spiral and an Ina Bauer, ending with a double jump.',
+      senior: 'About 2.5–3 seconds per question. A triple jump, a step sequence on the big accents, and a triple axel at the climax.',
+      champion: 'About 2.3–3.7 seconds per question. A quad jump and a combination spin, then a quad axel at the climax.',
+    },
+    swan: {
+      junior: 'About 2.5–4 seconds per question. 8 elements, including an Ina Bauer at the big moment, ending with a camel spin.',
+      senior: 'About 2.3–3.5 seconds per question. A triple jump, a triple axel and a step sequence, ending with a combination spin.',
+      champion: 'About 2.3–4.5 seconds per question. A quad jump, a quad axel and a swan-like spiral, ending with a combination spin.',
+    },
+    winter: {
+      junior: 'About 3–4 seconds per question. 7 elements, including a spiral and an Ina Bauer, ending with a spread eagle.',
+      senior: 'About 2–3.5 seconds per question. A triple jump, a step sequence and a triple axel, ending with an upright spin.',
+      champion: 'About 2.2–3.5 seconds per question. A quad jump, a combination spin and a quad axel, ending with a camel spin.',
+    },
   },
   progFull: p => `${T.prog[p]}: ${T.progName[p]}`,
   mode: { free: 'Free Skating', vs: 'Versus' },
@@ -80,7 +100,7 @@ const T = EN ? {
   start: 'Start skating', musicLoad: 'Loading the music…', loading: 'Loading poems…', loadErr: 'Failed to load. Please reload the page.',
   noWebgl: 'This device can’t display the 3D view.', quitAsk: 'Stop skating?',
   soundOn: '♪ Sound on', soundOff: '♪ Sound off',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: “Nocturne”' },
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: Chopin, “Nocturne”', waltz: 'Music: Tchaikovsky, “Waltz of the Flowers”', tango: 'Music: Argentine Tango', swan: 'Music: Tchaikovsky, “Swan Lake”', winter: 'Music: Vivaldi, “Winter” from The Four Seasons' },
   end: 'Finished!', kc: 'Kiss and Cry',
   rank: 'Rank', rec: (b) => `Best ${b.toFixed(2)} pts`, noRec: 'no record yet.', vsRec: r => `Versus ${r.w} W ${r.l} L ${r.d} D`,
   recLine: (p, R) => `${T.prog[p]} record: ${R.best ? `<b>${R.best.toFixed(2)}</b> pts` : ''}${R.w || R.l || R.d ? `  ${T.vsRec(R)}` : ''}`, recNone: p => `${T.prog[p]}: ${T.noRec}`,
@@ -115,6 +135,26 @@ const T = EN ? {
       senior: '1問あたり約2.5〜3秒。トリプルジャンプ・トリプルアクセル・ステップシークエンスが入ります。',
       champion: '1問あたり約2.3〜3.5秒。4回転と4回転半のジャンプ、トリプルアクセルに挑みます。',
     },
+    waltz: {
+      junior: '1問あたり約3〜5秒。イナバウアーなど7つの技。最後はクライマックスでダブルジャンプ。',
+      senior: '1問あたり約2.5〜3秒。トリプルジャンプとステップシークエンス、最後はクライマックスでトリプルアクセル。',
+      champion: '1問あたり約2.3〜5秒。4回転ジャンプに挑み、最後はクライマックスで4回転半。',
+    },
+    tango: {
+      junior: '1問あたり約2.5〜4秒。スパイラル・イナバウアーなど7つの技。最後はダブルジャンプ。',
+      senior: '1問あたり約2.5〜3秒。トリプルジャンプ、強い音に合わせたステップシークエンス、最後はトリプルアクセル。',
+      champion: '1問あたり約2.3〜3.7秒。4回転ジャンプとコンビネーションスピン、最後は4回転半に挑みます。',
+    },
+    swan: {
+      junior: '1問あたり約2.5〜4秒。いちばん大きな所でイナバウアーなど8つの技。最後はキャメルスピン。',
+      senior: '1問あたり約2.3〜3.5秒。トリプルジャンプ・トリプルアクセル・ステップシークエンス、最後はコンビネーションスピン。',
+      champion: '1問あたり約2.3〜4.5秒。4回転と4回転半のジャンプ、白鳥のようなスパイラル、最後はコンビネーションスピン。',
+    },
+    winter: {
+      junior: '1問あたり約3〜4秒。スパイラル・イナバウアーなど7つの技。最後はスプレッドイーグル。',
+      senior: '1問あたり約2〜3.5秒。トリプルジャンプ・ステップシークエンス・トリプルアクセル、最後はアップライトスピン。',
+      champion: '1問あたり約2.2〜3.5秒。4回転ジャンプ・コンビネーションスピン・4回転半、最後はキャメルスピン。',
+    },
   },
   progFull: p => `${T.prog[p]}「${T.progName[p]}」`,
   mode: { free: 'フリースケーティング', vs: '対戦' },
@@ -138,7 +178,7 @@ const T = EN ? {
   start: '演技スタート', musicLoad: '曲を読み込み中…', loading: '歌を読み込み中…', loadErr: '読み込みに失敗しました。ページを読み込み直してください。',
   noWebgl: 'この端末では3Dの画面を表示できません。', quitAsk: '演技をやめますか？',
   soundOn: '♪ 音あり', soundOff: '♪ 音なし',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：「ノクターン」' },
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：ショパン「ノクターン」', waltz: '曲：チャイコフスキー「花のワルツ」', tango: '曲：アルゼンチンタンゴ', swan: '曲：チャイコフスキー「白鳥の湖」', winter: '曲：ヴィヴァルディ「四季」より「冬」' },
   end: '演技終了！', kc: 'キス・アンド・クライ',
   rank: 'ランク', rec: (b) => `ベスト ${b.toFixed(2)}点`, noRec: 'まだ記録はありません。', vsRec: r => `対戦 ${r.w}勝 ${r.l}敗 ${r.d}分`,
   recLine: (p, R) => `${T.prog[p]}の記録：${R.best ? `<b>${R.best.toFixed(2)}</b>点` : ''}${R.w || R.l || R.d ? `　${T.vsRec(R)}` : ''}`, recNone: p => `${T.prog[p]}は、${T.noRec}`,
@@ -199,7 +239,7 @@ const newSet = (now = []) => {
 if (!Array.isArray(opt.set) || opt.set.length !== SET_N || new Set(opt.set).size !== SET_N || !opt.set.every(n => ALL.includes(n))) opt.set = newSet();
 saveJSON(OPT_KEY, opt);
 
-/* ── 音：曲（sound/figure_music.mp3）と効果音（ほとんどは Web Audio で作る。拍手は sound/applause.mp3） ── */
+/* ── 音：曲（SONGS の file）と効果音（Web Audio で作る音と、FILE_SND のファイル：拍手・ジャンプ・着氷・転倒・観客の落胆） ── */
 let ac = null, master = null, sfx = null, musicGain = null, noiseBuf = null, musicBuf = null, musicSrc = null;
 // 曲は選んだものだけ読む（はじめは前に選んだ曲。ほかの曲は、選んだときに読み始める）。デコードした曲はとっておく
 const musicArr = {}, musicDec = {}, musicGet = {};
@@ -211,7 +251,10 @@ fetchMusic(opt.song);
 function initAudio() {
   if (!ac) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = new AC(); master = ac.createGain(); master.connect(ac.destination);
+    ac = new AC(); master = ac.createGain();
+    // いちばん大きい所だけをおさえる（着氷の音を大きくしても、曲と重なって音が割れないように）
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .15;
+    master.connect(lim); lim.connect(ac.destination);
     sfx = ac.createGain(); sfx.gain.value = .55; sfx.connect(master);
     musicGain = ac.createGain(); musicGain.gain.value = .9; musicGain.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
@@ -231,18 +274,25 @@ async function decodeMusic() {   // いま選んでいる曲（C.SONG）を musi
   }
   return (musicBuf = musicDec[k] || null);
 }
-const FILE_SND = { applause: ['applause', .7] };
+// 音のファイル：[ファイル名, 音量, キャッシュバスター]。ジャンプ・着氷・転倒はユーザー指定のファイル（読めなかったときは合成の音）
+const FILE_SND = { applause: ['applause', .7, '20261214-01'], jump: ['jump', .9, '20261219-01'], landing: ['landing', 1.1, '20261219-01'], fall: ['fall-down', 1, '20261219-01'], aww: ['crowd-disappointment', .9, '20261219-01'],
+  // 拍手：うまくいった程度で使い分ける。middle は最初の約1.1秒が無音なので skip から鳴らす。big は音がとても大きい（ずっと最大の音量）ので音量を下げる
+  clapM: ['middle-applause', 1.2, '20261219-01', 1.05], clapB: ['big-applause', .3, '20261219-01', 0] };
+const FALL_LEAD = .28;   // fall-down.mp3 は氷にぶつかる音が 0.3〜0.6 秒目にあるので、着氷の時刻より少し前から鳴らす
 const fileBuf = {};
 function loadFiles() {
-  Object.entries(FILE_SND).forEach(([k, [f]]) => {
-    fetch(`sound/${f}.mp3?20261214-01`).then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(buf => { fileBuf[k] = buf; }).catch(() => {});
+  Object.entries(FILE_SND).forEach(([k, [f, , v]]) => {
+    fetch(`sound/${f}.mp3?${v}`).then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(buf => { fileBuf[k] = buf; }).catch(() => {});
   });
 }
 const audible = () => ac && ac.state === 'running' && opt.sound === 'on';
-function playFile(k, vol = 1, rate = 1) {
-  if (!audible() || !fileBuf[k]) return;
-  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = fileBuf[k]; s.playbackRate.value = rate; g.gain.value = FILE_SND[k][1] * vol;
-  s.connect(g); g.connect(sfx); s.start();
+function playFile(k, vol = 1, rate = 1, dur = 0) {   // dur … その秒数で終わる（最後の .8 秒で小さくする）。0 ならファイルの最後まで
+  if (!audible() || !fileBuf[k]) return false;
+  const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime, v = FILE_SND[k][1] * vol;
+  s.buffer = fileBuf[k]; s.playbackRate.value = rate; g.gain.setValueAtTime(v, t);
+  if (dur) { g.gain.setValueAtTime(v, t + Math.max(0, dur - .8)); g.gain.linearRampToValueAtTime(0, t + dur); }
+  s.connect(g); g.connect(sfx); s.start(t, FILE_SND[k][3] || 0); if (dur) s.stop(t + dur + .05);
+  return true;
 }
 function tone(freq, dur, { type = 'sine', vol = .15, at = 0, to = null } = {}) {
   if (!audible()) return;
@@ -265,15 +315,27 @@ const SND = {
   ng: () => { tone(196, .28, { type: 'square', vol: .07 }); tone(185, .28, { type: 'square', vol: .05, at: .02 }); },
   ready: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .25, { type: 'triangle', vol: .12, at: i * .06 })),
   tick: () => tone(1500, .04, { type: 'square', vol: .05 }),
+  jump: () => { if (!playFile('jump')) SND.whoosh(); },
+  landing: () => { if (!playFile('landing')) SND.land(); },
   whoosh: () => noise(.35, { vol: .22, freq: 600, to: 2600, q: 1.2 }),
-  land: () => { noise(.32, { vol: .3, freq: 5000, q: .7, type: 'highpass' }); tone(90, .12, { vol: .12 }); },
+  land: () => {   // 着氷：大きく。低い「ドン」・体が氷に乗る音・エッジが氷をけずる長い「シャーッ」
+    tone(110, .28, { vol: .75, to: 45 }); tone(70, .35, { type: 'triangle', vol: .45 });
+    noise(.22, { vol: .7, freq: 500, q: .6, type: 'lowpass' });
+    noise(.7, { vol: .9, freq: 4500, to: 2500, q: .7, type: 'highpass' });
+  },
   fall: () => { tone(70, .3, { type: 'triangle', vol: .3 }); noise(.6, { vol: .25, freq: 3000, to: 800, q: .6 }); noise(.8, { vol: .12, freq: 300, q: .5, at: .1 }); },
   spin: dur => { noise(dur, { vol: .1, freq: 2400, to: 3800, q: 3, attack: .2 }); },
+  swish: (k = 0, vol = 1) => {   // スピンの1回転ごとの「ヒュッ」：風を切る音。k が大きいほど少し高く（ジャンプは jump.mp3 があるので鳴らさない）
+    noise(.16, { vol: .32 * vol, freq: 700 + 120 * k, to: 2600 + 200 * k, q: 1.4, attack: .04 });
+    noise(.1, { vol: .12 * vol, freq: 5000, q: .8, type: 'highpass', attack: .02, at: .03 });
+  },
   scrape: () => noise(.18, { vol: .14, freq: 4200, q: .9, type: 'highpass' }),
-  success: big => { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .45, { vol: .1, at: i * .07 })); if (big) playFile('applause', .8); },
+  success: () => { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .45, { vol: .1, at: i * .07 })); },
+  // 技の拍手：うまくいった程度で。2 … 大技・超大技の成功、出来栄え +4 以上の成功 → 大きな拍手 ／ 1 … ほかの成功、イナバウアーの「深く美しい」など出来栄え +1 以上 → ふつうの拍手 ／ 0 … なし
+  clap: lv => { if (lv >= 2) { if (!playFile('clapB', 1, 1, 3.2)) playFile('applause', .8); } else if (lv === 1) { if (!playFile('clapM', 1, 1, 2.6)) playFile('applause', .5); } },
   part: () => tone(660, .3, { type: 'triangle', vol: .1 }),
+  aww: () => { if (!playFile('aww')) SND.ooh(); },   // 大きな失敗のときだけ観客の「あぁ〜…」：転倒・イナバウアーでバランスをくずす・スピンがくずれる（ユーザー指定。1問ごとのまちがいや回転不足では鳴らさない）
   ooh: () => { noise(1.2, { vol: .14, freq: 380, to: 260, q: 2, attack: .25 }); },
-  start: () => [523, 659, 784].forEach((f, i) => tone(f, .3, { type: 'triangle', vol: .1, at: i * .1 })),
 };
 function startMusic() {
   if (!ac || !musicBuf) return false;
@@ -442,14 +504,60 @@ function eye(parent, dir, depth, s, whiteRatio = 1) {
   part(g, U, mats.shine, -s * .22, -s * .3, s * .42, s * .13, s * .13, s * .05);
   return g;
 }
-function brow(parent, sgn, dir, depth, mat, len = .075) {   // まゆ：ふだんはやさしく（外側が少し下がる）
-  const g = onFace(parent, dir, depth), b = part(g, GEO.round, mat, 0, 0, 0, len, .016, .02);
-  b.rotation.z = -sgn * .18; return g;
+/* 表情（まゆと口）：ふだん（やさしい笑顔）・うれしい（まゆを上げて口を大きくあけて笑う）・しょんぼり（まゆをハの字に、口はへの字）。
+   顔は bake で1つにまとめるが、まゆと口だけは別にして、演技の終わりに切りかえる（setExpr）。
+   パンダのふだんの口は白い口もとの中にかくれている（いつもの顔のまま）。うれしい・しょんぼりの口は口もとの表面（mouthY2・mouthD2）に出す */
+function expressions(head, o) {
+  const groups = {};
+  ['normal', 'happy', 'sad'].forEach(k => {
+    const g = new THREE.Group(); head.add(g); groups[k] = g; g.visible = k === 'normal';
+    [-1, 1].forEach(s => {
+      const up = k === 'happy' ? .07 : k === 'sad' ? .03 : 0, inX = k === 'sad' ? .9 : 1;
+      const bg = onFace(g, [s * o.browX * inX, o.browY + up, 1], o.browD), b = part(bg, GEO.round, o.browM, 0, 0, 0, o.browL, .016, .02);
+      b.rotation.z = k === 'happy' ? s * .12 : k === 'sad' ? -s * .55 : -s * .18;   // happy：外側が少し上がる／sad：内側が上がるハの字
+    });
+    if (k === 'happy') {   // 大きくあけて笑う口（上がまっすぐ・下がまるい）と、ピンクの舌
+      const mg = onFace(g, [0, (o.mouthY2 ?? o.mouthY) - .02, 1], (o.mouthD2 ?? o.mouthD) * 1.003);
+      const m = new THREE.Mesh(new THREE.CircleGeometry(o.mouthW * 1.25, 20, Math.PI, Math.PI), mats.mouthIn); mg.add(m);
+      const tg = new THREE.Mesh(new THREE.CircleGeometry(o.mouthW * .62, 16, Math.PI, Math.PI), mats.tongue); tg.position.set(0, -o.mouthW * .55, .002); tg.scale.y = .7; mg.add(tg);
+    } else {
+      const sad = k === 'sad', mg = onFace(g, [0, (sad ? o.mouthY2 ?? o.mouthY : o.mouthY) - (sad ? .05 : 0), 1], sad ? o.mouthD2 ?? o.mouthD : o.mouthD), w = sad ? o.mouthW * .8 : o.mouthW;
+      const m = new THREE.Mesh(new THREE.TorusGeometry(w, .007, 6, 16, Math.PI * .8), mats.mouth);
+      m.rotation.z = k === 'sad' ? Math.PI * .1 : Math.PI + Math.PI * .1;   // sad は上にふくらむ「へ」の字
+      mg.add(m);
+    }
+  });
+  return groups;
 }
-function smile(parent, dir, depth, w = .045) {
-  const g = onFace(parent, dir, depth), m = new THREE.Mesh(new THREE.TorusGeometry(w, .007, 6, 16, Math.PI * .8), mats.mouth);
-  m.rotation.z = Math.PI + Math.PI * .1; g.add(m); return g;
+/* まばたき：目は bake で顔にまとめてあるので、目の上に顔と同じ色のまぶたを別に置き、上から下ろす（ふだんは高さ 0 で見えない）。
+   ライオンは閉じた目がわかるように、閉じきったときに目の線（下向きの弧）も出す。 */
+function lids(head, o) {
+  const list = [];
+  [-1, 1].forEach(sd => {
+    const g = onFace(head, [sd * o.x, o.y, 1], o.d), h = o.s * 1.12 * o.wr * 1.08;
+    const pv = new THREE.Group(); pv.position.y = h; g.add(pv); pv.scale.y = .001; pv.visible = false;
+    part(pv, GEO.round, o.mat, 0, -h, 0, o.s * o.wr * 1.08, h, o.s * .58).castShadow = false;
+    let line = null;
+    if (o.line) {
+      line = new THREE.Mesh(new THREE.TorusGeometry(o.s * o.wr * .8, .007, 6, 16, Math.PI), o.line);
+      line.rotation.z = Math.PI; line.scale.set(1, .4, 1); line.position.set(0, -h * .1, o.s * .6); line.visible = false; g.add(line);
+    }
+    list.push({ pv, line });
+  });
+  return list;
 }
+function blink(f, dt) {
+  if (!f.lids) return;
+  const b = f.blink ??= { t: 0, next: 1 + Math.random() * 3, dbl: false };
+  b.t += dt;
+  const D = .16, u = b.t - b.next;
+  let a = 0;
+  if (u >= 0 && u < D) a = Math.sin(Math.PI * u / D);
+  else if (u >= D) { b.t = 0; if (!b.dbl && Math.random() < .2) { b.next = .08; b.dbl = true; } else { b.next = 2 + Math.random() * 3; b.dbl = false; } }   // ときどき2回つづけて
+  if (DEBUG && window.KF && KF.blinkHold != null) a = KF.blinkHold;   // テスト：まぶたの位置を決めておく
+  f.lids.forEach(({ pv, line }) => { pv.visible = a > .02; pv.scale.y = Math.max(.001, a); if (line) line.visible = a > .8; });
+}
+function setExpr(f, k) { if (f.expr && f.exprNow !== k) { Object.entries(f.expr).forEach(([n, g]) => { g.visible = n === k; }); f.exprNow = k; } }
 function figure(sp) {
   const P = sp === 'panda';
   const G = geos(), R = HEAD_R, add = (parent, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
@@ -495,12 +603,10 @@ function figure(sp) {
       part(face, U, mats.pandaB, s * R * .78, R * .76, -.03, .13, .13, .085);
       const pg = onFace(face, [s * .4, -.02, 1], R * .93); const pt = part(pg, U, mats.pandaB, 0, 0, 0, .088, .12, .03); pt.rotation.z = s * .55;
       eye(face, [s * .4, -.0, 1], R * .985, .064, .95);
-      brow(face, s, [s * .36, .42, 1], R * .985, mats.pandaB, .06);
       part(onFace(face, [s * .62, -.36, 1], R * .9), U, mats.cheek, 0, 0, 0, .055, .032, .02);
     });
     part(onFace(face, [0, -.3, 1], R * .9), U, mats.pandaW, 0, 0, 0, .11, .075, .06);
     part(onFace(face, [0, -.2, 1], R * .99), U, mats.pandaB, 0, 0, 0, .05, .033, .03);
-    smile(face, [0, -.34, 1], R * 1.0, .035);
     // 桜の花かざり（左の耳の下に大きな花ひとつ、そばに小さな花ふたつ）
     const blossom = (g, x, y, sz, rot = 0) => {
       for (let k = 0; k < 5; k++) { const a = rot + k / 5 * Math.PI * 2; const pt = part(g, U, mats.rose, x + Math.sin(a) * sz * .55, y + Math.cos(a) * sz * .55, .02, sz * .42, sz * .55, sz * .16); pt.rotation.z = -a; }
@@ -517,18 +623,20 @@ function figure(sp) {
     [-1, 1].forEach(s => {
       const eg = onFace(face, [s * .66, .8, .25], R * 1.02); part(eg, U, mats.lion, 0, 0, 0, .075, .075, .05); part(eg, U, mats.earIn, 0, 0, .028, .045, .045, .025);
       eye(face, [s * .36, .06, 1], R * .955, .07, .88);
-      brow(face, s, [s * .36, .38, 1], R * .99, mats.browL, .065);
       part(onFace(face, [s * .17, -.3, 1], R * .96), U, mats.muzzle, 0, 0, 0, .07, .055, .04);
       part(onFace(face, [s * .6, -.3, 1], R * .9), U, mats.cheek, 0, 0, 0, .05, .03, .02);
     });
     part(onFace(face, [0, -.42, 1], R * .93), U, mats.muzzle, 0, 0, 0, .055, .04, .035);
     part(onFace(face, [0, -.18, 1], R * 1.0), U, mats.noseL, 0, 0, 0, .048, .032, .03);
-    smile(face, [0, -.33, 1], R * 1.04, .032);
     // 闘牛士の黒い帽子（モンテラ）：たてがみの上に、左右にふくらんだ形
     [-1, 1].forEach(s => part(face, U, mats.hat, s * .13, R * 1.13, -.06, .15, .085, .13));
     part(face, U, mats.hat, 0, R * 1.18, -.06, .1, .07, .11);
   }
   bake(face);
+  const lidList = P ? lids(head, { x: .4, y: 0, d: R * .985, s: .064, wr: .95, mat: mats.pandaB })
+                    : lids(head, { x: .36, y: .06, d: R * .955, s: .07, wr: .88, mat: mats.lion, line: mats.browL });
+  const expr = expressions(head, P ? { browX: .36, browY: .42, browD: R * .985, browM: mats.pandaB, browL: .06, mouthY: -.34, mouthD: R * 1.0, mouthW: .035, mouthY2: -.33, mouthD2: R * .9 + .058 }
+                                   : { browX: .36, browY: .38, browD: R * .99, browM: mats.browL, browL: .065, mouthY: -.33, mouthD: R * 1.04, mouthW: .032 });
   // 腕：パンダは黒い腕（肩にピンクのフリル）、ライオンは上着のそで（肩に金のかざり）と黄色い手
   const limb = x => {
     const p = new THREE.Group(); p.position.set(x, .33, 0); torso.add(p);
@@ -548,7 +656,7 @@ function figure(sp) {
   };
   const armL = limb(-.225), armR = limb(.225);
   scene.add(root);
-  return { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, skirt, sp };
+  return { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, skirt, sp, expr, exprNow: 'normal', lids: lidList };
 }
 
 /* ── ポーズ：毎フレーム「なりたい姿」P を作り、今の姿から少しずつ近づける（applyPose）。前は +z。
@@ -557,14 +665,30 @@ function figure(sp) {
 const POSE0 = () => ({ lift: 0, hipY: null, sup: 'R', tx: .2, ty: 0, tz: 0, hdx: 0, hdy: 0, hdz: 0, lL: [0, 0, -.04], lR: [0, 0, .04], kL: .15, kR: .15, aL: [-.2, 0, -.6], aR: [-.2, 0, .6], flare: 0, roll: 0, k: 10 });
 const legH = (lg, kn) => (THIGH * Math.cos(lg.rotation.x) + SHIN * Math.cos(lg.rotation.x + kn.rotation.x)) * Math.cos(lg.rotation.z);
 const _wv = new THREE.Vector3(), _wq = new THREE.Quaternion();
+/* ライオンは大きなたてがみがあるので、手を頭の近くまで上げると、手がたてがみの中にかくれて見えなくなる。
+   腕は短く、横へひらくだけでは手がたてがみと重なるので、上げた腕は少し前へ出して、手がたてがみの前に来るようにする
+   （外向き MANE_X 以上・前向き MANE_Z 以上。残りを上向きにして、上げた高さはなるべく残す）。上げ始め（上向き .1〜.35）はなめらかに切りかえる。
+   腕の向き d = Rx(x)·Rz(z)·(0,−1,0) = (sin z, −cos z·cos x, −cos z·sin x)。s は外向きの符号（左腕 −1・右腕 ＋1）。+z が体の前 */
+const MANE_X = .55, MANE_Z = .4;
+function maneArm(a, s) {
+  const [x, y, z] = a, c = Math.cos(z), dx = Math.sin(z) * s, dy = -c * Math.cos(x), dz = -c * Math.sin(x);
+  const w = Math.min(1, Math.max(0, (dy - .1) / .25));
+  if (!w || (dx >= MANE_X && dz >= MANE_Z)) return a;
+  let nx = dx + w * Math.max(0, MANE_X - dx), nz = dz + w * Math.max(0, MANE_Z - dz), ny = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
+  ny = Math.max(ny, Math.min(dy, .2)); const L = Math.hypot(nx, ny, nz); nx /= L; ny /= L; nz /= L;
+  const zz = Math.abs(z) > Math.PI / 2 ? Math.PI - Math.asin(nx) : Math.asin(nx), cc = Math.cos(zz);   // 横から上げる形（z が 90° より大きい）か、前から上げる形かは元のまま
+  return [Math.atan2(-nz / cc, -ny / cc), y, s * zz];
+}
 function applyPose(f, P, dt) {
+  blink(f, dt);
   const k = 1 - Math.exp(-dt * P.k);
   const L = (o, key, v) => { o[key] += (v - o[key]) * k; };
   const L3 = (r, v) => { L(r, 'x', v[0]); L(r, 'y', v[1]); L(r, 'z', v[2]); };
   L(f.torso.rotation, 'x', P.tx); L(f.torso.rotation, 'y', P.ty); L(f.torso.rotation, 'z', P.tz);
   L(f.head.rotation, 'x', P.hdx); L(f.head.rotation, 'y', P.hdy); L(f.head.rotation, 'z', P.hdz);
   L3(f.legL.rotation, P.lL); L3(f.legR.rotation, P.lR); L(f.kneeL.rotation, 'x', P.kL); L(f.kneeR.rotation, 'x', P.kR);
-  L3(f.armL.rotation, P.aL); L3(f.armR.rotation, P.aR);
+  if (f.sp === 'lion') { L3(f.armL.rotation, maneArm(P.aL, -1)); L3(f.armR.rotation, maneArm(P.aR, 1)); }
+  else { L3(f.armL.rotation, P.aL); L3(f.armR.rotation, P.aR); }
   [f.armL, f.armR].forEach(a => {   // パンダの手のひらを体の前へ向ける：胴の前（+z）を腕の向きで見て、腕に垂直な成分の向きへ手首を回す
     const w = a.userData.wrist; if (!w) return;
     _wv.set(0, 0, 1).applyQuaternion(_wq.copy(a.quaternion).invert());
@@ -811,17 +935,66 @@ function moodArms(P, t, back) {
     const side = Math.floor(b / 8) % 2, sw = Math.sin(Math.PI * b / 4) * .12;
     if (side) { P.aL = [-2.55 - sw, 0, -.75]; P.aR = [-.3, 0, 1.6 + sw]; P.hdy = -.3; } else { P.aR = [-2.55 + sw, 0, .75]; P.aL = [-.3, 0, -1.6 - sw]; P.hdy = .3; }
     P.hdx = -.22; P.k = 5;
+  } else if (mood === 'waltz') {   // 花のワルツ：2小節（6拍）かけて片手をまるく頭の上へ、次の2小節でもう片方へ（バランセのように体も左右へゆれる）。big はふくらむ所で大きく
+    const A = C.sectionAt(t).big ? 1 : .7, w = (1 - Math.cos(Math.PI * b / 6)) / 2;
+    P.aL = [-.45 - .3 * w, 0, -1.15 - 1.45 * A * w]; P.aR = [-.45 - .3 * (1 - w), 0, 1.15 + 1.45 * A * (1 - w)];
+    P.tz = .08 * A * (2 * w - 1); P.hdy = .3 * (.5 - w); P.hdx = -.1 * A; P.k = 5;
+  } else if (mood === 'swan') {   // 白鳥の湖：腕を横にひろげ、2拍かけてつばさのようにゆっくり上下させる（左右は少しずらす）。big は大きく、体も少し前へ
+    const A = C.sectionAt(t).big ? 1 : .6, wl = Math.sin(Math.PI * b / 2), wr = Math.sin(Math.PI * (b - .25) / 2);
+    P.aL = [-.25, 0, -1.4 - .55 * A * wl]; P.aR = [-.25, 0, 1.4 + .55 * A * wr]; P.tx += .08 * A; P.hdx = .05 - .12 * A * wl; P.k = 6;
+  } else if (mood === 'tango') {   // タンゴ：相手と組むように片手を前へ、もう片方は横に高く。2拍ごとに顔を左右へきっとふる。big の所は4拍ごとに腕を組みかえ、体もかたむける
+    const big = C.sectionAt(t).big, side = Math.floor(b / 2) % 2 ? 1 : -1, sw = big && Math.floor(b / 4) % 2;
+    const fr = [-1.25, 0, .85], hi = [-.5, 0, 1.75 + (big ? .45 : 0)];
+    if (sw) { P.aR = fr; P.aL = [hi[0], 0, -hi[2]]; } else { P.aL = [fr[0], 0, -fr[2]]; P.aR = hi; }
+    P.hdy = .45 * side; P.tz = big ? .06 * side : 0; P.hdx = -.12; P.k = 14;
+  } else if (mood === 'winter') {   // ヴィヴァルディ「冬」：ふだんは寒さにふるえるように、8分音符でこまかくふるえながら4拍ごとに左右の腕を交互に前へ。
+    // big（ヴァイオリンのソロ）は、2拍ごとに片手をななめ上へきっとのばし、もう片方は後ろの下へ。顔は上げた手の方へ
+    const tr = Math.sin(Math.PI * 4 * b);
+    if (C.sectionAt(t).big) {
+      const side = Math.floor(b / 2) % 2 ? 1 : -1, hi = [-.45, 0, 2.35], lo = [.45, 0, .65];
+      if (side > 0) { P.aR = [hi[0] + .05 * tr, 0, hi[2]]; P.aL = [lo[0], 0, -lo[2]]; } else { P.aL = [hi[0] + .05 * tr, 0, -hi[2]]; P.aR = lo; }
+      P.hdy = -.35 * side; P.hdx = -.2; P.tz = .06 * side; P.k = 16;
+    } else {
+      const w = (1 - Math.cos(Math.PI * b / 4)) / 2;
+      P.aL = [-.7 - .5 * w + .07 * tr, 0, -.85 - .45 * w]; P.aR = [-.7 - .5 * (1 - w) - .07 * tr, 0, .85 + .45 * (1 - w)];
+      P.hdy = .2 * (w - .5); P.hdx = .06; P.tz = .015 * tr; P.k = 9;
+    }
   } else if (mood === 'climax') { const a = Math.abs(Math.sin(Math.PI * b)); P.aL = [-.3, 0, -1.5 - .9 * a]; P.aR = [-.3, 0, 1.5 + .9 * a]; P.hdx = -.25 * a; P.k = 14; }
   else { P.aL = [-.5, 0, -1.4]; P.aR = [-.5, 0, 1.4]; }
 }
 function glidePose(P, sk, t) {
   const face = faceAt(sk, t), back = Math.cos(face) < 0;
-  const b = (t - C.MUSIC.beat0) / C.MUSIC.beat, st = (b / 2) % 2, s = st % 1, push = Math.sin(Math.PI * s), L = st < 1;
+  const b = (t - C.MUSIC.beat0) / C.MUSIC.beat, st = (b / (C.MUSIC.meter || 2)) % 2, s = st % 1, push = Math.sin(Math.PI * s), L = st < 1;   // ひとけりは2拍（3拍子の花のワルツは1小節＝3拍）
   P.tx = back ? .3 : .26; P.kR = P.kL = .35;
   if (L) { P.lL = [.5 * push, 0, -.28 * push]; P.kL = .1; P.sup = 'R'; } else { P.lR = [.5 * push, 0, .28 * push]; P.kR = .1; P.sup = 'L'; P.kL = .35; }
   moodArms(P, t, back);
 }
 function openingPose(P, t) {
+  if (C.SONGS[C.SONG].opening === 'winter') {   // はじめのポーズ（冬）：両手で肩をだくように腕を胸の前で組み、寒さにふるえる。0.9 秒から腕を前へひらき顔を上げる
+    const u = ease(Math.min(1, Math.max(0, (t - .9) / .6))), tr = Math.sin(t * 2 * Math.PI / .306) * (1 - u);
+    P.sup = 'both'; P.lL = [0, 0, -.06]; P.kL = P.kR = .25; P.tx = .25 - .15 * u; P.hdx = .3 - .3 * u; P.hdy = 0; P.tz = .02 * tr;
+    P.aL = [-1.35 + .55 * u + .06 * tr, 0, .55 - 1.4 * u]; P.aR = [-1.35 + .65 * u - .06 * tr, 0, -.55 + 1.4 * u]; P.k = 9;
+    return;
+  }
+  if (C.SONGS[C.SONG].opening === 'swan') {   // はじめのポーズ（白鳥の湖）：手首を前で低く交差してうつむき、最初の音（1.11）からつばさのように腕をひろげて顔を上げる
+    const u = ease(Math.min(1, Math.max(0, (t - .95) / .55)));
+    P.sup = 'R'; P.lL = [-.25, 0, .1]; P.kL = .15; P.kR = .1; P.tx = .2 - .15 * u; P.hdx = .4 - .45 * u; P.hdy = 0;
+    P.aL = [-.45 + .2 * u, 0, .2 - 1.75 * u]; P.aR = [-.45 + .2 * u, 0, -.2 + 1.75 * u]; P.k = 5;
+    return;
+  }
+  if (C.SONGS[C.SONG].opening === 'tango') {   // はじめのポーズ（タンゴ）：両手を胸の前で交差してうつむき、最初の強い音（0.28）で片手を頭の上へ、もう片方を後ろへはらい、顔をきっと横へ
+    const u = ease(Math.min(1, Math.max(0, (t - .22) / .22))), m = (a, z) => a.map((x, i) => x + (z[i] - x) * u);
+    P.sup = 'R'; P.lL = [-.4, 0, .12]; P.kL = .1; P.kR = .2;
+    P.aL = m([-1.1, 0, .25], [-.3, 0, -2.75]); P.aR = m([-1.1, 0, -.25], [.45, 0, .9]);
+    P.tx = .15 - .2 * u; P.hdx = .3 - .4 * u; P.hdy = .5 * u; P.k = 10;
+    return;
+  }
+  if (C.SONGS[C.SONG].opening === 'waltz') {   // はじめのポーズ（花のワルツ）：両手を低く横へひろげ、片足を前に出して首をかしげる。最初の音（1.41）までに右手をまるく頭の上へ
+    P.sup = 'R'; P.lL = [-.35, 0, .08]; P.kL = .05; P.kR = .15; P.tx = .1; P.hdx = .1; P.hdy = .25; P.tz = -.05;
+    P.aL = [-.15, 0, -.75]; P.aR = [-.15, 0, .75]; P.k = 4;
+    if (t > .3) { const u = ease(Math.min(1, (t - .3) / 1.1)); P.aR = [-.15 - .35 * u, 0, .75 + 1.95 * u]; P.aL = [-.15 - .25 * u, 0, -.75 - .55 * u]; P.hdy = .25 - .45 * u; P.hdx = .1 - .3 * u; P.tz = -.05 + .1 * u; }
+    return;
+  }
   if (C.SONGS[C.SONG].opening === 'nocturne') {   // はじめのポーズ（ノクターン）：両手を前で低くそろえて少しうつむき、最初の和音で腕をふわりと横へひらいて顔を上げる
     P.sup = 'R'; P.lL = [-.2, 0, .1]; P.kL = .18; P.kR = .06; P.tx = .06; P.hdx = .15; P.hdy = -.2;
     P.aL = [-.55, 0, -.28]; P.aR = [-.55, 0, .28]; P.k = 4;
@@ -834,7 +1007,19 @@ function openingPose(P, t) {
   if (t > .3 && t < 1.5) { const a = Math.max(0, Math.sin(Math.PI * ((t - .3) / .377))); P.aL = [-2.65 - .15 * a, 0, -.45 - .2 * a]; P.hdy = .45 - .25 * a; }
 }
 function finalPose(P, t) {
-  if (C.SONGS[C.SONG].ending === 'nocturne') {   // 最後のポーズ（ノクターン）：後ろの足をのばして、片手は頭の上でまるく、もう片方は横へやわらかく。顔を上げる
+  if (C.SONGS[C.SONG].ending === 'winter') {   // 最後のポーズ（冬）：最後の和音で、片手をななめ上へつき上げ、もう片方は後ろの下へ。後ろの足をのばして顔は上げた手の方へ
+    P.sup = 'R'; P.kR = .3; P.lL = [.8, 0, -.1]; P.kL = 0; P.tx = .15; P.hdx = -.35; P.hdy = .4;
+    P.aL = [-2.75, 0, -.55]; P.aR = [.6, 0, .75]; P.k = 16;
+  } else if (C.SONGS[C.SONG].ending === 'swan') {   // 最後のポーズ（白鳥の湖）：後ろの足をのばして体を前へたおし、両腕をつばさのように後ろへ。顔は少しふせる
+    P.sup = 'R'; P.kR = .25; P.lL = [.95, 0, -.05]; P.kL = 0; P.tx = .5; P.hdx = .3; P.hdy = .2;
+    P.aL = [.75, 0, -1.45]; P.aR = [.75, 0, 1.45]; P.k = 6;
+  } else if (C.SONGS[C.SONG].ending === 'tango') {   // 最後のポーズ（タンゴ）：前の足をふかく曲げて、後ろの足をのばし、片手をななめ上へつき出し、もう片方は後ろへ。顔は横へ
+    P.sup = 'R'; P.kR = .55; P.lL = [.9, 0, -.05]; P.kL = 0; P.tx = .35; P.hdx = -.25; P.hdy = .5;
+    P.aL = [-.9, 0, -2.45]; P.aR = [.5, 0, 1.0]; P.k = 12;
+  } else if (C.SONGS[C.SONG].ending === 'waltz') {   // 最後のポーズ（花のワルツ）：両手を頭の上で大きくひらき、後ろの足をのばして胸をそらす
+    P.sup = 'R'; P.kR = .1; P.lL = [.7, 0, -.1]; P.kL = 0; P.tx = -.15; P.hdx = -.4; P.hdy = 0;
+    P.aL = [-2.6, 0, -.95]; P.aR = [-2.6, 0, .95]; P.k = 8;
+  } else if (C.SONGS[C.SONG].ending === 'nocturne') {   // 最後のポーズ（ノクターン）：後ろの足をのばして、片手は頭の上でまるく、もう片方は横へやわらかく。顔を上げる
     P.sup = 'R'; P.kR = .1; P.lL = [.95, 0, -.06]; P.kL = 0; P.tx = .18; P.hdx = -.3; P.hdy = -.25;
     P.aL = [-2.7, 0, -.65]; P.aR = [-.55, 0, 1.45]; P.k = 4;
   } else {   // 最後のポーズ（カルメン）：片手を高く、もう片方は後ろへ、胸をそらす
@@ -869,6 +1054,13 @@ function choreo(sk, t) {
   return P;
 }
 
+/* 演技の終わりの表情：ランク S・A はうれしい顔、C はしょんぼり、B はふだんの笑顔（最後のポーズの時には、技の採点も答えもそろっている） */
+function endMood(sk) {
+  if (DEBUG && window.KF && KF.mood) return KF.mood;   // テスト：表情を決めておく
+  const i = skaters.indexOf(sk), ans = i === 0 ? game.answers : game.cpuAnswers;
+  const r = C.total(game.prog, sk.res.filter(Boolean), ans.length ? ans : [{ ok: false }]).rank;
+  return r === 'S' || r === 'A' ? 'happy' : r === 'C' ? 'sad' : 'normal';
+}
 /* ── 毎フレーム：スケーターの位置・向き・姿 ── */
 const _p = {};
 function stepSkaters(t, dt) {
@@ -881,6 +1073,7 @@ function stepSkaters(t, dt) {
     const yaw = _p.yaw + faceAt(sk, Math.max(0, t));
     sk.f.root.position.x = _p.x; sk.f.root.position.z = _p.z; sk.f.root.rotation.y = yaw;
     const P = choreo(sk, t);
+    setExpr(sk.f, t >= C.CONFIG.finalPose - .3 && (game.state === 'play' || game.state === 'end') ? (sk.mood ??= endMood(sk)) : 'normal');
     // カーブで内側へかたむく（すべっている間だけ）
     const turn = dt > 0 ? wrapPi(_p.yaw - (sk.pyaw ?? _p.yaw)) / dt : 0; sk.pyaw = _p.yaw;
     const vs = dt > 0 && sk.ps != null ? (s - sk.ps) / dt : 0; sk.ps = s;
@@ -911,7 +1104,7 @@ function stepLights(t, real) {
     sp.cone.position.copy(from); sp.cone.scale.set(len * Math.tan(sp.light.angle) * .95, len, len * Math.tan(sp.light.angle) * .95);
     sp.cone.quaternion.setFromUnitVectors(DOWN, d.normalize());
   });
-  const mood = t >= 0 ? C.moodAt(t) : 'light', hot = mood === 'climax' ? 1 : mood === 'build' ? .45 : mood === 'power' || mood === 'soar' ? .35 : mood === 'flow' ? .12 : 0;
+  const mood = t >= 0 ? C.moodAt(t) : 'light', hot = mood === 'climax' ? 1 : mood === 'build' ? .45 : mood === 'power' || mood === 'soar' ? .35 : mood === 'waltz' || mood === 'tango' || mood === 'swan' || mood === 'winter' ? (C.sectionAt(t).big ? .45 : .2) : mood === 'flow' ? .12 : 0;
   sweep.forEach((s, i) => {
     s.level += ((game.state === 'play' ? hot : 0) - s.level) * (1 - Math.exp(-real * 2));
     s.light.intensity = 4 * s.level;   // visible は切りかえない（光の数が変わると全部のシェーダーを作り直して一瞬止まる）
@@ -1006,7 +1199,7 @@ function stepCamera(t, real) {
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
   if (DEBUG && window.KF && KF.closeup != null) {   // テスト：スケーター KF.closeup を正面の近くから撮る
     const f = skaters[KF.closeup].f.root, y = f.rotation.y, d = KF.closeDist || 1.7;
-    camera.position.set(f.position.x + Math.sin(y) * d, .75, f.position.z + Math.cos(y) * d); camera.lookAt(f.position.x, .55, f.position.z);
+    const h = KF.closeY || .55; camera.position.set(f.position.x + Math.sin(y) * d, h + (KF.closeDy ?? .2), f.position.z + Math.cos(y) * d); camera.lookAt(f.position.x, h, f.position.z);
   }
 }
 
@@ -1036,6 +1229,7 @@ function initGL() {
   mats.noseL = gloss(0x4a2a1a, .25); mats.eyeWhite = gloss(0xffffff, .15); mats.iris = gloss(0x7a4318, .15); mats.pupil = gloss(0x150b06, .1);
   mats.shine = new THREE.MeshBasicMaterial({ color: 0xffffff }); mats.browL = fur(0x7a3410, 0xff9050, .5);
   mats.mouth = new THREE.MeshStandardMaterial({ color: 0x3a1c12, roughness: .6 });
+  mats.mouthIn = new THREE.MeshStandardMaterial({ color: 0x5a1f1c, roughness: .7 }); mats.tongue = new THREE.MeshStandardMaterial({ color: 0xff7f90, roughness: .7 });
   mats.cheek = new THREE.MeshStandardMaterial({ color: 0xff8f9e, roughness: .9, transparent: true, opacity: .55, depthWrite: false });
   // パンダの衣装（桜）：うすいピンクの地に、白と濃いピンクの桜の花と、きらきらの小さな点
   const sakura = canvasTex(256, 256, (g, w, h) => {
@@ -1362,17 +1556,20 @@ function scheduleElement(it) {
   const both = fn => { fn(skaters[0], r); if (rc) fn(skaters[1], rc); };
   let callT;
   if (it.kind === 'jump') {
-    at(r.takeoff, () => SND.whoosh());
+    at(r.takeoff, () => SND.jump());
     rotCounter(it, r);
-    at(it.key, () => { if (r.fail) { SND.fall(); SND.ooh(); } else SND.land(); both((sk, x) => spray(sk, x.fail ? 22 : 12, x.fail ? 1.3 : 1)); });
+    if (r.fail) at(it.key - FALL_LEAD, () => { r.fallFile = playFile('fall'); });   // 転倒の音（ぶつかる音が着氷の時刻に来るように）
+    at(it.key, () => { if (r.fail) { if (!r.fallFile) SND.fall(); SND.aww(); } else SND.landing(); both((sk, x) => spray(sk, x.fail ? 22 : 12, x.fail ? 1.3 : 1)); });
     callT = it.key + .25;
   } else if (it.kind === 'spin') {
     at(it.key, () => { SND.spin(Math.max(.8, r.spinEnd - it.key)); both(sk => spray(sk, 8, .7)); });
+    if (!r.level) at(r.spinEnd, () => SND.aww());   // スピンがくずれた
+    spinSwish(it, r);
     callT = it.key + .9;
   } else if (it.kind === 'inaba') {
     const D = it.end - it.key;
     if (r.n >= 3) at(it.key + .9, () => { flashBoost = 2.2; SND.ooh(); });           // スペシャル：観客のカメラのフラッシュがいっせいに
-    if (r.fail) at(it.key + D * .3, () => { SND.ooh(); both((sk, x) => { if (x.fail) spray(sk, 10, .8); }); });
+    if (r.fail) at(it.key + D * .3, () => { SND.aww(); both((sk, x) => { if (x.fail) spray(sk, 10, .8); }); });
     callT = it.key + 1.2;
   } else {
     if (it.kind === 'step') (r.twz || []).forEach(t0 => at(t0, () => SND.scrape()));
@@ -1395,7 +1592,8 @@ function elementCall(it, r, rc) {
   const sub = T.sub(r.pts.toFixed(2), r.bv.toFixed(1), goeTxt(r.goe), r.ded);
   const lion = rc ? `<span class="cpu ${rc.ok ? 'ok' : rc.fail ? 'ng' : 'part'}">${T.cpu}${T.colon}${resultShort(it, rc)}　${T.ptsOf(rc.pts.toFixed(2))}</span>` : '';
   call(resultText(it, r), cls, sub + lion);
-  if (r.ok) { SND.success(r.need >= 3); flashBoost = 1.4; if (r.need >= 3) throwFlowers(4); } else if (r.part) SND.part();
+  if (r.ok) { SND.success(); flashBoost = 1.4; if (r.need >= 3) throwFlowers(4); } else if (r.part) SND.part();
+  SND.clap(r.ok && (r.need >= 3 || r.goe >= 4) ? 2 : r.ok || (r.part && r.goe >= 1) ? 1 : 0);
   renderHud();
 }
 let callTimer = 0;
@@ -1417,6 +1615,15 @@ function rotCounter(it, r) {
   }
   at(it.key + .7, () => { $('fg-rot').className = ''; });
   void A;
+}
+/* スピン：1回転するごとに「ヒュッ」。回る角度は planElement の addTurn（全体 r.rev × D × .78 回転、速さは trapE(.12, .2)）と同じ */
+function spinSwish(it, r) {
+  const D = r.spinEnd - it.key, N = Math.floor(r.rev * D * .78), e = trapE(.12, .2);
+  for (let k = 1; k <= N; k++) {
+    const y = k / (r.rev * D * .78); let lo = 0, hi = 1;
+    for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (e(m) < y) lo = m; else hi = m; }
+    at(it.key + D * lo - .06, () => SND.swish(0, .7));
+  }
 }
 function invAir(y) { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (airE(m) < y) lo = m; else hi = m; } return (lo + hi) / 2; }
 
@@ -1473,7 +1680,7 @@ function playGame() {
   game.deck = C.makeDeck(opt.set); game.q = null; game.opened = -1; game.answers = []; game.cpuAnswers = []; game.jobs = []; game.score = [0, 0];
   game.stats = { q: 0, ok: 0, times: [], missed: [], run: 0, best: 0 };
   setCast();
-  skaters.forEach((sk, i) => { sk.res = []; sk.turns = []; sk.on = i === 0 || game.vs; sk.tr = null; sk.yaw = null; sk.ps = null; sk.f.root.position.y = BLADE; });
+  skaters.forEach((sk, i) => { sk.res = []; sk.turns = []; sk.on = i === 0 || game.vs; sk.tr = null; sk.yaw = null; sk.ps = null; sk.mood = null; setExpr(sk.f, 'normal'); sk.f.root.position.y = BLADE; });
   skaters.forEach(sk => { if (sk.on) faceCenter(sk); });
   if (trackCtx) { trackCtx.clearRect(0, 0, trackCtx.canvas.width, trackCtx.canvas.height); trackTex.needsUpdate = true; }
   clearFlowers();
@@ -1488,7 +1695,7 @@ function playGame() {
   const tok = ++runId;
   introTimer = setTimeout(() => {
     if (tok !== runId) return;
-    intro.classList.remove('on'); SND.start();
+    intro.classList.remove('on');   // 合図の音は鳴らさない（ユーザー指定）
     setTimeout(() => { if (tok !== runId) return; game.state = 'play'; clockStart(); }, 500);
   }, 3600);
 }
@@ -1497,7 +1704,11 @@ function finish() {
   game.state = 'end'; game.q = null;
   $('fg-quiz').classList.add('away'); layout();
   call(T.end, 'end', '', 2400);
-  playFile('applause', 1.2); setTimeout(() => playFile('applause', .9, .92), 900);
+  // 演技の終わりの拍手は成績（ランク）で：S は大きな拍手、A は少し小さく、B はふつうの拍手、C はまばらな拍手
+  const rank = C.total(game.prog, skaters[0].res.filter(Boolean), game.answers.length ? game.answers : [{ ok: false }]).rank;
+  if (rank === 'S' || rank === 'A') { if (!playFile('clapB', rank === 'S' ? 1.1 : .8, 1, 6.5)) playFile('applause', 1.2); }
+  else if (rank === 'B') { if (!playFile('clapM', 1.1, 1, 6.5)) playFile('applause', 1); }
+  else playFile('applause', .7);
   flashBoost = 4; throwFlowers(26);
   const tok = runId;
   setTimeout(() => { if (tok === runId && game.state === 'end') showResult(); }, 3000);
