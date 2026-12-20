@@ -78,8 +78,89 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-canvas { touch-action: none; }
 #hb-fx { z-index: 8; pointer-events: none; }
 #hb-flash { position: absolute; inset: 0; z-index: 3; background: #fff; opacity: 0; pointer-events: none; }
-/* 球速（3D の画面の左上）。投げた瞬間に弾む */
-#hb-speed { position: absolute; top: calc(var(--hb-top) + 8px); left: 10px; z-index: 4; padding: 2px 10px; border-radius: 99px; background: rgba(8, 10, 24, .72); color: #ffd84a; font-size: 15px; font-weight: 900; font-style: italic; pointer-events: none; }
+/* 3D の画面の左上：集中力ゲージ・球速・選んだ作戦 */
+#hb-info { position: absolute; top: calc(var(--hb-top) + 8px); left: 8px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; width: calc(var(--cut-w, 100%) - 16px); pointer-events: none; }
+/* 集中力：ゲージ全体がボタン。満タンになると光って押せる */
+#hb-focus { position: relative; width: 148px; min-height: 44px; padding: 5px 10px 7px; border: 2px solid rgba(255, 255, 255, .45); border-radius: 10px; background: rgba(8, 10, 24, .78); color: #fff; font: inherit; pointer-events: auto; cursor: default; -webkit-tap-highlight-color: transparent; }
+#hb-focus span { display: flex; align-items: center; justify-content: space-between; font-size: 14px; line-height: 1.3; }
+#hb-focus small { color: #ffd84a; font-size: 12px; }
+#hb-focus i { display: block; height: 8px; margin-top: 4px; border-radius: 4px; background: linear-gradient(90deg, #ff9d2e, #ffd84a) no-repeat 0 / calc(var(--f, 0) * 100%) 100%, rgba(255, 255, 255, .22); transition: background-size .4s; }
+#hb-focus.gain i { animation: hb-gain .5s; }
+#hb-focus.ready { border-color: #fff3b0; background: linear-gradient(180deg, #e0661f, #b8322a); cursor: pointer; animation: hb-ready .9s ease-in-out infinite; }
+#hb-focus.ready small { color: #fff; }
+#hb-focus.on { border-color: #ffd84a; box-shadow: 0 0 18px 4px rgba(255, 200, 60, .7); }
+#hb-focus.off { opacity: .6; }
+@keyframes hb-gain { 30% { filter: brightness(1.9); } }
+@keyframes hb-ready { 50% { box-shadow: 0 0 20px 6px rgba(255, 180, 50, .9); transform: scale(1.04); } }
+/* 集中している間：画面のふちが金色に光る */
+#game-section::after { content: ""; position: absolute; inset: 0; z-index: 4; box-shadow: inset 0 0 70px 12px rgba(255, 190, 50, .65); opacity: 0; transition: opacity .3s; pointer-events: none; }
+#game-section.focus::after { opacity: 1; }
+#hb-cutin { position: absolute; top: var(--cut-y, 34%); left: 0; width: var(--cut-w, 100%); z-index: 8; display: none; padding: 10px 0 12px; background: linear-gradient(90deg, rgba(184, 50, 42, 0), rgba(184, 50, 42, .94) 18%, rgba(224, 102, 31, .96) 50%, rgba(184, 50, 42, .94) 82%, rgba(184, 50, 42, 0)); color: #fff; text-align: center; pointer-events: none; }
+#hb-cutin.show { display: block; animation: hb-cutin .95s ease-out both; }
+#hb-cutin b { display: block; font-size: clamp(32px, 8vw, 56px); font-style: italic; font-weight: 900; line-height: 1.1; text-shadow: 0 3px 0 #7a1e00; }
+#hb-cutin span { font-size: 16px; font-weight: 700; }
+@keyframes hb-cutin { 0% { transform: translateX(-60%) scaleY(.2); opacity: 0; } 18%, 72% { transform: none; opacity: 1; } 100% { transform: translateX(40%) scaleY(.5); opacity: 0; } }
+/* 選んだ作戦 */
+#hb-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; width: 100%; color: #fff; font-size: 13px; font-weight: 700; }
+#hb-plan:empty { display: none; }
+#hb-plan i { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 5px; border-radius: 99px; background: var(--tc, #4a2a16); font-style: normal; white-space: nowrap; }
+#hb-plan svg { width: 16px; height: 16px; }
+#hb-plan b { padding: 2px 8px; border-radius: 99px; background: rgba(8, 10, 24, .78); white-space: nowrap; }
+#hb-plan b.up { background: #ffd84a; color: #5a3a00; }
+#hb-plan b.down { background: #3a4060; }
+#hb-plan svg, #hb-tactic svg { flex: none; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+#game-section .straight, #game-section .power { --tc: #b8322a; }
+#game-section .curve, #game-section .contact { --tc: #2c6fb0; }
+#game-section .slider, #game-section .bunt { --tc: #1c7a58; }
+#game-section .fork { --tc: #6d4aa8; }
+/* 作戦を選ぶボタン（出題パネルの中。札の代わりに出す） */
+#hb-tactic { display: none; }
+#hb-quiz.tactic #hb-tactic { display: grid; flex: 1; align-content: center; gap: 8px; min-height: 0; }
+#hb-quiz.tactic .hb-qbody, #hb-quiz.tactic #hb-bar, #hb-quiz.tactic #hb-timer { display: none; }
+#hb-tactic.pitch { grid-template-columns: 1fr 1fr; }
+.hb-tac { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 72px; padding: 8px 10px; border: 2px solid var(--tc); border-radius: 10px; background: #fff; color: #333; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hb-tac svg { box-sizing: border-box; width: 40px; height: 40px; padding: 6px; border-radius: 8px; background: var(--tc); color: #fff; }
+.hb-tac span { min-width: 0; }
+.hb-tac b { display: block; color: var(--tc); font-size: 17px; line-height: 1.3; }
+.hb-tac small { display: block; color: #333; font-size: 12px; line-height: 1.4; }
+.hb-tac small.g::before { content: "○ "; color: #c8102e; font-weight: 700; }
+.hb-tac small.b::before { content: "△ "; color: #2b4c9b; font-weight: 700; }
+.hb-tac em { color: #b02a1e; font-style: normal; font-weight: 700; }
+@media (hover: hover) { .hb-tac:hover:not(:disabled) { background: #fff6dc; } }
+.hb-tac:focus-visible, #hb-focus:focus-visible { outline: 3px solid #ffc61a; outline-offset: 2px; }
+.hb-tac:disabled { opacity: .4; cursor: default; }
+.hb-tac.on { opacity: 1; background: #fff0c2; box-shadow: 0 0 0 3px #ffc61a; }
+#hb-quiz.side:not(.row) #hb-tactic { gap: 12px; }
+#hb-quiz.side:not(.row) .hb-tac { min-height: 104px; padding: 12px 14px; }
+#hb-quiz.side:not(.row) .hb-tac svg { width: 48px; height: 48px; }
+#hb-quiz.side:not(.row) .hb-tac b { font-size: 20px; }
+#hb-quiz.side:not(.row) .hb-tac small { font-size: 14px; }
+/* 打ち方の絵：スマホは左に絵・右に説明、パソコンは絵を上にした3枚のカード */
+.hb-tac img { flex: none; width: auto; height: 80px; margin: -4px 0; }
+#hb-quiz.side:not(.row) #hb-tactic.swing { grid-template-columns: repeat(3, 1fr); }
+#hb-quiz.side:not(.row) .swing .hb-tac { flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 12px 10px; }
+#hb-quiz.side:not(.row) .swing .hb-tac img { width: 100%; height: auto; max-width: 190px; margin: 0 auto; }
+#hb-quiz.side:not(.row) .swing .hb-tac b { text-align: center; }
+/* 球種の絵：縦横の比がばらばらなので、同じ大きさの枠におさめる。スマホは絵と名前の下に説明、パソコンは絵を上に */
+#hb-tactic.pitch .hb-tac { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-content: center; gap: 2px 8px; }
+#hb-tactic.pitch .hb-tac img { width: 60px; height: 54px; margin: 0; object-fit: contain; }
+#hb-tactic.pitch .hb-tac span { display: contents; }
+#hb-tactic.pitch .hb-tac b { align-self: center; }
+#hb-tactic.pitch .hb-tac small { grid-column: 1 / -1; }
+#hb-quiz.side:not(.row) #hb-tactic.pitch .hb-tac { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; }
+#hb-quiz.side:not(.row) #hb-tactic.pitch .hb-tac img { width: 100%; height: min(140px, 13vh); }
+#hb-quiz.side:not(.row) #hb-tactic.pitch .hb-tac b { text-align: center; }
+#hb-quiz.row #hb-tactic.pitch .hb-tac { display: flex; }
+#hb-quiz.row #hb-tactic.pitch .hb-tac span { display: block; }
+#hb-quiz.row .swing .hb-tac img { height: 62px; }
+#hb-quiz.row #hb-tactic { grid-template-columns: 1fr 1fr; }
+#hb-quiz.row .hb-tac { min-height: 60px; padding: 5px 8px; }
+.hb-seen i { display: inline-block; margin: 0 2px; padding: 0 7px; border-radius: 99px; background: var(--tc); color: #fff; font-size: 12px; font-style: normal; line-height: 1.7; }
+@media (max-width: 400px) { .hb-tac { gap: 7px; padding: 7px; } .hb-tac svg { width: 32px; height: 32px; padding: 5px; } .hb-tac b { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { #hb-focus.ready, #hb-focus.gain i { animation: none; } #hb-cutin.show { animation-name: hb-cutstill; } }
+@keyframes hb-cutstill { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+/* 球速。投げた瞬間に弾む */
+#hb-speed { padding: 2px 10px; border-radius: 99px; background: rgba(8, 10, 24, .72); color: #ffd84a; font-size: 15px; font-weight: 900; font-style: italic; pointer-events: none; }
 #hb-speed:empty { display: none; }
 #hb-speed.pop { animation: hb-speedpop .5s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes hb-speedpop { 0% { transform: scale(1.9); color: #fff; } 100% { transform: scale(1); } }
@@ -92,8 +173,8 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-score td { padding: 0 4px; white-space: nowrap; line-height: 1.35; }
 #hb-score td.tm { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #hb-score td.tm i { display: inline-block; margin-right: 4px; font-style: normal; }
-#hb-score tr.p0 td.tm i::before { content: "🐼"; }   /* パンダチーム（あなた） */
-#hb-score tr.p1 td.tm i::before { content: "🦁"; }   /* ライオンチーム（CPU） */
+#hb-score tr.p0 td.tm i::before { content: "🐼"; }   /* パンダチーム */
+#hb-score tr.p1 td.tm i::before { content: "🦁"; }   /* ライオンチーム */
 #hb-score td.run { color: #ffd84a; font-size: 18px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
 #hb-score td.bat { width: 1em; padding-right: 0; color: #ffd84a; font-size: 11px; }
 #hb-score tr:not(.batting) td.tm { color: #c9cfe6; }
@@ -107,7 +188,9 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-diamond i.on { border-color: #ffd84a; background: #ffd84a; box-shadow: 0 0 6px rgba(255, 216, 74, .8); }
 #hb-outs, #hb-strikes { margin: 0; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; }
 #hb-outs b { color: #ff5a4a; }
+#hb-strikes { line-height: 1.2; }
 #hb-strikes b { color: #ffd84a; }
+#hb-strikes b.bl { color: #5fe08a; }
 .hb-tools { display: flex; flex-direction: column; gap: 4px; flex: none; }
 .hb-tools button { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; line-height: 1.3; cursor: pointer; }
 
@@ -176,16 +259,25 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-timer.s1 { box-shadow: inset 0 0 0 2px #e0a100; color: #9a6a00; }
 #hb-timer.s2 { box-shadow: inset 0 0 0 2px #c0392b; color: #b02a1e; }
 #hb-timer.stop { opacity: .7; }
-/* 時間の棒（帯の幅は js/hyakunin-baseball-core.js の homerunWithin・hitWithin と合わせる）。ピッチャーのときは左から伸びる。バッターのときは「ホームラン・ヒット・ゴロ」の帯の上を針が進む（答えた速さで結果が決まる） */
+/* 時間の棒（帯の幅は作戦で変わるので、js の drawZones が入れる）。ピッチャーのときは左から伸びる。バッターのときは「ホームラン・ヒット・ゴロ」などの帯の上を針が進む（答えた速さで結果が決まる） */
 #hb-bar { position: relative; flex: none; display: flex; height: 8px; margin: -2px 0 0; overflow: hidden; border-radius: 4px; background: #e6dcc6; }
 #hb-bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: #2f5fa8; }
 #hb-bar:not(.up)::before { display: none; }
 #hb-bar .z, #hb-bar .needle { display: none; }
-#hb-bar.zone { height: 18px; overflow: visible; background: none; }
-#hb-bar.zone .z { display: block; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; white-space: nowrap; overflow: hidden; }
-#hb-bar .z.hr { flex: 0 0 20%; border-radius: 4px 0 0 4px; background: linear-gradient(180deg, #ffd34a, #e0a100); color: #5a3a00; }
-#hb-bar .z.hit { flex: 0 0 13.333%; background: linear-gradient(180deg, #5fa8ff, #2f7de1); }
-#hb-bar .z.go { flex: 1; border-radius: 0 4px 4px 0; background: linear-gradient(180deg, #a9aeb9, #858b98); }
+#hb-bar.zone { height: 24px; overflow: visible; background: none; }
+#hb-bar.zone .z { display: block; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; line-height: 24px; text-align: center; white-space: nowrap; overflow: hidden; }
+#hb-bar .z { flex: 0 0 0%; min-width: 0; background: var(--zc); color: #fff; transition: flex-basis .3s, opacity .2s; }
+/* 色：金＝いちばんよい、緑＝うまくいく、橙＝弱い、赤＝失敗。針のある帯は明るく、過ぎた帯は薄く */
+#hb-quiz .best { --zc: #f2b705; } #hb-quiz .good { --zc: #1f8a4c; } #hb-quiz .good2 { --zc: #4b8f2a; } #hb-quiz .weak { --zc: #c05a12; } #hb-quiz .bad { --zc: #a8231d; }
+#hb-bar .z.best, .hb-pill.best { color: #3f2a00; }
+#hb-bar .z.past { opacity: .35; }
+#hb-bar .z.now { box-shadow: inset 0 0 0 2px #fff, 0 0 8px 1px var(--zc); }
+.hb-pill { display: inline-block; padding: 1px 12px; border-radius: 99px; background: var(--zc); color: #fff; font-size: 15px; white-space: nowrap; }
+#hb-msg .hb-batmsg { flex: 1; min-width: 0; }   /* 言葉の長さが変わっても「見送る」の場所が動かないように */
+#hb-msg #hb-now { white-space: nowrap; }
+#hb-msg #hb-now small { margin-left: 6px; color: #333; font-size: 13px; }
+#hb-bar.hrc.mid::before { background: #d97706; }
+#hb-bar.hrc.low::before { background: #c0392b; }
 #hb-bar.zone .needle { display: block; position: absolute; top: -3px; bottom: -3px; left: calc(var(--p, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px; background: #16130f; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .5); }
 #hb-bar.zone.stop .needle { background: #c8102e; }
 .hb-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
@@ -227,6 +319,9 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 @keyframes hb-stamp { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
 @keyframes hb-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 #hb-msg { display: flex; flex: none; align-items: center; justify-content: center; gap: .6em; min-height: 2.8em; color: #333; font-size: 14px; line-height: 1.45; text-align: center; }
+.hb-take { flex: none; min-height: 44px; padding: 4px 18px; border: 2px solid #4a2a16; border-radius: 10px; background: #fff; color: #4a2a16; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hb-take:focus-visible { outline: 3px solid #ffc61a; outline-offset: 2px; }
+@media (hover: hover) { .hb-take:hover { background: #fff0c2; } }
 #hb-msg b.ok { margin-right: .3em; color: #c8102e; font-size: 1.2em; }
 #hb-msg b.ng { margin-right: .3em; color: #2b4c9b; font-size: 1.2em; }
 #hb-msg b.y { color: #b82343; }

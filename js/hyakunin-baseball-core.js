@@ -10,6 +10,10 @@
      ホームラン級の当たりは「ホームランチャレンジ」：ボールが飛んでいる間（難易度の hrFlight 秒：初級6・中級4・上級3）に homerunQuestions 問（3問）。
      全問正解でホームラン、1問でもまちがえる・時間切れならフェンス直撃のヒット、1問も正解できなければ外野フライでアウト（'flyout'）。
      不正解・時間切れ＝三振。ヒットはランナーがみんな1つ進む。ゴロはランナーは進まない。
+   - 投げる前・打つ前に作戦を選ぶ：投手は球種（PITCHES）、打者は打ち方（SWINGS）。どちらも相手の作戦を知らないまま選ぶ。
+     相性（MATCH）・ピッチャーの速さ（キレ）・慣れ・集中力が、上の 1/5・1/3 にあたる「帯」の幅（tactics）と、打ち損じる確率（miss）を変える。
+     帯のどこで答えたかで結果が決まるので、速さが土台で、作戦はその上の補正。
+   - 打者は答えずに見送れる（時間切れも見送りと同じ）。ストライクゾーンを外れた球（out。フォークに多い）と、コントロールミス（wild）はボール、入っていればストライク。3ボールでフォアボール。
    - 3アウトで攻守交代。正解し続けると終わらなくなるので、打者一巡（9人）したら3アウトでなくても攻守交代。
    - 2回裏までで勝敗を決める。最終回の裏に後攻が勝ち越したらそこで終わり（サヨナラ）、最終回の表を終えて後攻がリードしていれば裏はしない。
      同点なら引き分け（延長なし）。
@@ -27,6 +31,11 @@ export const CONFIG = {
   homerunQuestions: 3,         // ホームランチャレンジの問題数
   setSize: 20,                 // 出題する歌の数。スタート画面で先に見て覚えられる（かるたボウリングの15首と同じ考え）。まちがいの札もこの中から
   battingOrder: 9,
+  ballsPerWalk: 3,             // 3ボールでフォアボール
+  minPitch: 2.5,               // 球種・集中力で短くなったときの、バッターの時間の下限
+  famMax: 3,                   // 慣れの上限（同じ球種を続けると1ずつ上がり、別の球種を投げると0にもどる）
+  focusGain: [16, 20, 25, 30], // 集中力：連続正解1・2・3・4回目以降で増える量（100で満タン）
+  focusUses: 2,                // 集中力を使える回数（1試合）
   limitScale: 2,               // バッターの時間＝ピッチャーが答えにかかった時間 × これ
   minLimit: 3,                 // バッターの時間の下限（ピッチャーがどんなに速く答えても、この秒数はある）
   maxLimit: 12,                // バッターの時間の上限（ゆっくり正解しても、まちがいより長くはならない）
@@ -34,11 +43,12 @@ export const CONFIG = {
   pitcherMax: 10,              // あなたがピッチャーのとき、この秒数を過ぎたら不正解（投げ遅れ）
   // 難易度。batterScale … あなたがバッターのときの答える時間の倍率（初級は長め・上級は短め）
   // cpuPitcher / cpuBatter … CPU の答え方。acc＝正解する確率、min〜max＝答えるまでの秒数（この間で一様にばらつく）
+  // read … CPU が相手の作戦のくせを読む強さ
   // hrFlight … ホームランチャレンジでボールが飛んでいる秒数（3問の持ち時間）。cpuHomerun … CPU がホームランチャレンジに成功する確率
   difficulty: {
-    easy:   { label: '初級', hrFlight: 6, cpuHomerun: 0.3, batterScale: 1.3,  cpuPitcher: { acc: 0.6,  min: 2.5,  max: 6.0 }, cpuBatter: { acc: 0.65, min: 1.5,  max: 5.0 } },
-    normal: { label: '中級', hrFlight: 4, cpuHomerun: 0.4, batterScale: 1,    cpuPitcher: { acc: 0.7,  min: 1.6,  max: 4.5 }, cpuBatter: { acc: 0.75, min: 1.0,  max: 3.2 } },
-    hard:   { label: '上級', hrFlight: 3, cpuHomerun: 0.5, batterScale: 0.85, cpuPitcher: { acc: 0.84, min: 1.25, max: 3.6 }, cpuBatter: { acc: 0.87, min: 0.65, max: 2.6 } },
+    easy:   { label: '初級', hrFlight: 6, cpuHomerun: 0.3, read: 0.3, batterScale: 1.3,  cpuPitcher: { acc: 0.6,  min: 2.5,  max: 6.0 }, cpuBatter: { acc: 0.65, min: 1.5,  max: 5.0 } },
+    normal: { label: '中級', hrFlight: 4, cpuHomerun: 0.4, read: 0.6, batterScale: 1,    cpuPitcher: { acc: 0.7,  min: 1.6,  max: 4.5 }, cpuBatter: { acc: 0.75, min: 1.0,  max: 3.2 } },
+    hard:   { label: '上級', hrFlight: 3, cpuHomerun: 0.5, read: 1, batterScale: 0.85, cpuPitcher: { acc: 0.84, min: 1.25, max: 3.6 }, cpuBatter: { acc: 0.87, min: 0.65, max: 2.6 } },
   },
 };
 
@@ -64,11 +74,150 @@ export function atBatResult(correct, time, limit, cfg = CONFIG) {
   return 'groundout';
 }
 
-/* 塁とアウトの更新（bases は [1塁, 2塁, 3塁] に走者がいるか）。ヒットは全員が1つ進む（3塁の走者は生還）。三振・ゴロ・フライ（flyout）は1アウト（ランナーはそのまま） */
+/* 塁とアウトの更新（bases は [1塁, 2塁, 3塁] に走者がいるか）。ヒットは全員が1つ進む（3塁の走者は生還）。三振・ゴロ・フライ（flyout）・バント失敗（buntout）は1アウト（ランナーはそのまま） */
 export function advance(bases, result) {
   if (result === 'homerun') return { bases: [false, false, false], runs: 1 + bases.filter(Boolean).length, outs: 0 };
   if (result === 'hit') return { bases: [true, bases[0], bases[1]], runs: bases[2] ? 1 : 0, outs: 0 };
+  if (result === 'double') return { bases: [false, true, bases[0]], runs: (bases[1] ? 1 : 0) + (bases[2] ? 1 : 0), outs: 0 };   // 2塁打：全員が2つ進む
+  if (result === 'bunt') return { bases: [false, bases[0], bases[1]], runs: bases[2] ? 1 : 0, outs: 1 };                          // 送りバント・スクイズ：打者はアウト、走者が1つ進む
+  if (result === 'walk') {   // フォアボール：押し出される走者だけ進む
+    const [a, b, c] = bases;
+    return { bases: [true, a || b, (a && b) || c], runs: a && b && c ? 1 : 0, outs: 0 };
+  }
   return { bases: bases.slice(), runs: 0, outs: 1 };
+}
+
+/* ── 投手と打者の駆け引き ── */
+/* 球種。kmh … 球速の表示に足す分、time … バッターの時間にかける倍率（小さいほど速い球）、wild … コントロールミスのしやすさ、out … 見送ったときボールになる割合、drop … 打ち損じが空振りになる（false なら芯を外して当たりが弱くなる） */
+export const PITCHES = {
+  straight: { kmh: 0, time: 0.85, wild: 0.03, out: 0.12, drop: true },
+  curve:    { kmh: -38, time: 1.12, wild: 0.07, out: 0.22, drop: true },
+  slider:   { kmh: -16, time: 1,    wild: 0.09, out: 0.26, drop: false },
+  fork:     { kmh: -14, time: 1,    wild: 0.17, out: 0.6, drop: true },
+};
+/* 打ち方。hr・hit・weak … バッターの時間のうち、どの割合までに答えれば「ホームラン級・ヒット・弱い当たり」になるか。miss … 打ち損じる確率。
+   power：ヒットは2塁打、weak より遅いと振り遅れ（ストライク）。contact：ふつうのヒット。
+   bunt：hit まではセーフティバント（打者もセーフ）、weak までは送りバント、それより遅いと失敗（アウト） */
+export const SWINGS = {
+  power:   { hr: 0.18, hit: 0.29, weak: 0.6,  miss: 0.2 },
+  contact: { hr: 0.08, hit: 0.41, weak: 1,    miss: 0.04 },
+  bunt:    { hr: 0,    hit: 0.2,  weak: 0.75, miss: 0.04 },
+};
+/* 相性。k … 帯の幅の倍率（1より大きいと打者が有利）、miss … 打ち損じる確率に足す分 */
+export const MATCH = {
+  straight: { power: { k: 1.2,  miss: 0.06 }, contact: { k: 1,    miss: 0 },    bunt: { k: 0.78, miss: 0.08 } },
+  curve:    { power: { k: 0.78, miss: 0.1 },  contact: { k: 0.8,  miss: 0.08 }, bunt: { k: 1,    miss: 0 } },
+  slider:   { power: { k: 0.8,  miss: 0.2 },  contact: { k: 0.88, miss: 0.16 }, bunt: { k: 1.05, miss: 0 } },
+  fork:     { power: { k: 0.74, miss: 0.2 },  contact: { k: 0.82, miss: 0.12 }, bunt: { k: 0.75, miss: 0.12 } },
+};
+// 画面に出す有利・不利（打者から見て）：1＝有利・0＝互角・-1＝不利
+export const edgeOf = (pitch, swing) => { const k = MATCH[pitch][swing].k; return k >= 1.04 ? 1 : k <= 0.83 ? -1 : 0; };
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+/* ピッチャーのキレ 0〜1：1.5秒以内の正解で1、6秒で0。まちがいは0 */
+export const sharpness = (time, correct) => (correct ? clamp((6 - time) / 4.5, 0, 1) : 0);
+/* ピッチャーの時間の棒の区切り（秒）：最高の球・よい球・甘い球・危ない球。1.5秒と6秒は、キレとバッターの時間が変わらなくなる境目 */
+export const PITCH_GRADES = [1.5, 3, 6, CONFIG.pitcherMax];
+/* 打ち損じる確率：答えるまでの割合 r（0〜1）が小さいほど起きにくい */
+export const missChance = (z, r) => z.miss * (0.5 + r);
+/* 球種を加えたバッターの時間。focus … ピッチャーが集中力を使った */
+export function pitchLimit(base, pitch, focus = false, cfg = CONFIG) {
+  return round1(Math.max(cfg.minPitch, base * PITCHES[pitch].time * (focus ? 0.85 : 1)));
+}
+/* コントロールミスになる確率 */
+export function wildChance(pitch, time, correct, focus = false) {
+  if (focus) return 0;
+  return PITCHES[pitch].wild * (1.4 - sharpness(time, correct)) + (correct ? 0 : 0.08);
+}
+/* ストライクゾーンを外れる確率（見送ればボール）。速く正解した投手ほど外れにくい。フォークは、もともと低めに外して振らせる球なので変わらない */
+export function outChance(pitch, time, correct, focus = false) {
+  const o = PITCHES[pitch].out;
+  return focus ? o * 0.5 : pitch === 'fork' ? o : o * (1.4 - 0.8 * sharpness(time, correct));
+}
+/* この1球の帯と打ち損じの確率。fam … 慣れ（0〜famMax）、pitFocus / batFocus … 集中力を使ったか */
+export function tactics({ pitch, swing, sharp = 0.5, fam = 0, wild = false, out = false, pitFocus = false, batFocus = false }) {
+  const S = SWINGS[swing], m = MATCH[pitch][swing], cut = (0.55 + 0.6 * sharp) * (pitFocus ? 1.35 : 1);
+  let k = m.k < 1 ? 1 - (1 - m.k) * cut : m.k, miss = S.miss + m.miss * cut;
+  if (pitFocus) { k *= 0.88; miss += 0.06; }
+  if (wild) { k = Math.max(k, 1) * 1.2; miss = 0; }
+  k *= 1 + 0.07 * fam; miss -= 0.04 * fam;
+  if (batFocus) { k = Math.max(k, 0.9) * 1.3; miss *= 0.3; }
+  const hr = Math.min(0.5, S.hr * k), hit = Math.min(0.75, Math.max(hr, S.hit * k));
+  return { pitch, swing, wild, out: out || wild, hr, hit, weak: S.weak >= 1 ? 1 : clamp(S.weak * k, hit, 0.92), miss: clamp(miss, 0, 0.45) };
+}
+/* 送りバントに意味があるか：ランナーがいて、2アウトではない */
+export const canSacrifice = (bases, outs, cfg = CONFIG) => bases.some(Boolean) && outs < cfg.outsPerHalf - 1;
+/* 1球の結果。res … 'homerun'（チャレンジへ）・'double'・'hit'・'groundout'・'bunt'・'buntout'・'strike'・'ball'
+   why … 'wrong'・'timeup'（答えのまちがい・時間切れ）、'take'（見送り）、'late'（振り遅れ）、'whiff'（空振り）、'mishit'（芯を外した）、'' */
+export function resolvePitch(z, { correct, time, limit, bases, outs, take = false }, rng = Math.random) {
+  const inTime = time != null && time <= limit;
+  if (take || !inTime) return { res: z.out ? 'ball' : 'strike', why: take ? 'take' : 'timeup' };
+  if (!correct) return { res: z.wild ? 'ball' : 'strike', why: 'wrong' };
+  const r = time / limit;
+  let lv = r <= z.hr ? 3 : r <= z.hit ? 2 : r <= z.weak ? 1 : 0, why = '';
+  if (lv === 0) return z.swing === 'bunt' ? { res: 'buntout', why: 'late' } : { res: 'strike', why: 'late' };
+  if (rng() < missChance(z, r)) {   // 打ち損じ：速く答えるほど起きにくい
+    if (PITCHES[z.pitch].drop || z.swing === 'bunt' || lv === 1) return { res: 'strike', why: 'whiff' };
+    lv--; why = 'mishit';
+  }
+  if (z.swing === 'bunt') return { res: lv >= 2 ? 'hit' : canSacrifice(bases, outs) ? 'bunt' : 'buntout', why };
+  return { res: lv === 3 ? 'homerun' : lv === 2 ? (z.swing === 'power' ? 'double' : 'hit') : 'groundout', why };
+}
+
+/* 慣れ：同じ球種を続けた回数 − 1（最初の1球は0）。別の球種を投げると0にもどる。p は { last, run } */
+export function usePitch(p, pitch, cfg = CONFIG) {
+  if (p.last === pitch) p.run++; else { p.last = pitch; p.run = 0; }
+  return Math.min(cfg.famMax, p.run);
+}
+
+/* 集中力ゲージ */
+export const newFocus = () => ({ v: 0, streak: 0, uses: CONFIG.focusUses, armed: false });
+export function addFocus(f, correct, cfg = CONFIG) {
+  if (!correct) { f.streak = 0; return 0; }
+  f.streak++;
+  if (!f.uses) return 0;
+  const add = cfg.focusGain[Math.min(f.streak, cfg.focusGain.length) - 1], v = Math.min(100, f.v + add), d = v - f.v;
+  f.v = v; return d;
+}
+export const focusReady = f => f.v >= 100 && f.uses > 0 && !f.armed;
+export function fireFocus(f) { if (!focusReady(f)) return false; f.v = 0; f.uses--; f.armed = true; return true; }
+
+/* CPU の作戦。相手（あなた）のこれまでの選び方 hist（新しいものが後ろ）の、最近6回の割合を見て少しだけ寄せる。read … 難易度ごとの読みの強さ */
+const share = (hist, key) => { const h = hist.slice(-6); return h.length ? h.filter(x => x === key).length / Math.max(4, h.length) : 0; };
+function pickWeighted(w, rng) {
+  const e = Object.entries(w).map(([k, v]) => [k, Math.max(0.02, v)]), sum = e.reduce((a, [, v]) => a + v, 0);
+  let x = rng() * sum;
+  for (const [k, v] of e) { x -= v; if (x <= 0) return k; }
+  return e[e.length - 1][0];
+}
+export function cpuChoosePitch({ hist = [], prev = {}, strikes = 0, balls = 0, bases = [], outs = 0, read = 0.6 }, rng = Math.random) {
+  const pw = share(hist, 'power') * read, ct = share(hist, 'contact') * read, bt = share(hist, 'bunt') * read;
+  const w = { straight: 1.1, curve: 1, slider: 1, fork: 0.8 };
+  w.straight += -0.9 * pw + 0.5 * ct + 1.4 * bt;
+  w.curve += 0.5 * pw + 0.5 * ct - 0.6 * bt;
+  w.slider += 0.9 * pw + 0.4 * ct - 0.6 * bt;
+  w.fork += 0.8 * pw + 0.3 * ct + 0.8 * bt;
+  if (strikes === 2) w.fork += 0.7 * read;                                           // 追いこんだら落ちる球
+  if (balls >= 2) { w.straight += 0.6 * read; w.fork *= 0.5; }                       // ボールが多いときは、入りやすい球
+  if (bases[2] && outs < 2) w.straight += 0.4 * read;                                // スクイズの警戒
+  if (prev.last) w[prev.last] *= [0.75, 0.4, 0.2, 0.1][Math.min(3, prev.run)];       // 同じ球を続けすぎない
+  return pickWeighted(w, rng);
+}
+/* CPU の打者が見送るか。外れるかどうかは知らずに、球種とカウントだけで決める */
+export function cpuTakes({ pitch, wild = false, strikes = 0, balls = 0, read = 0.6 }, rng = Math.random) {
+  let p = pitch === 'fork' ? 0.2 + 0.2 * read : wild ? 0.2 : 0.08;
+  if (balls >= CONFIG.ballsPerWalk - 1) p += 0.15;   // あと1つでフォアボール
+  if (strikes === CONFIG.strikesPerOut - 1) p *= 0.5; // 追いこまれたら振る
+  return rng() < p;
+}
+export function cpuChooseSwing({ hist = [], strikes = 0, bases = [], outs = 0, diff = 0, read = 0.6 }, rng = Math.random) {
+  const st = share(hist, 'straight') * read, br = (share(hist, 'curve') + share(hist, 'slider') + share(hist, 'fork')) * read;
+  const w = { power: 1, contact: 1.1, bunt: 0.08 };
+  w.power += 1.3 * st - 0.4 * br; w.contact += 0.5 * br;
+  if (strikes === 2) { w.power *= 0.7; w.contact += 0.4 * read; }                    // 追いこまれたら当てにいく
+  if (diff < -1) w.power += 0.3;                                                     // 負けているときは長打ねらい（diff … 自分の点 − 相手の点）
+  if (canSacrifice(bases, outs)) w.bunt = (bases[2] ? 0.55 : bases[1] ? 0.3 : 0.4) * (diff >= -1 ? 1 : 0.4) * (strikes === 2 ? 0.3 : 1);
+  return pickWeighted(w, rng);
 }
 
 /* 試合の状態。half 0＝表（先攻の攻撃）・1＝裏（後攻の攻撃）。score・line は [先攻, 後攻] */
@@ -175,3 +324,5 @@ export function cpuHomerunChallenge(prof, flight, n = CONFIG.homerunQuestions, r
 export function speedKmh(limit) {
   return Math.round(Math.max(90, Math.min(168, 184 - limit * 6.2)));
 }
+/* 球種と集中力を加えた球速の見せ方（base は球種をかける前のバッターの時間） */
+export const pitchKmh = (base, pitch, focus = false) => Math.max(80, speedKmh(base) + PITCHES[pitch].kmh + (focus ? 7 : 0));

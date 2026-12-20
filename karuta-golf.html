@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 かるたゴルフ — 上の句・下の句を覚える無料のゴルフゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dゴルフゲーム。パンダかライオンになって3ホールを回ります。下の句の札を見て上の句を3枚から選び、速く正解するほど、ねらった所へ飛びます。風と芝目を読んで、相手より少ない打数をめざそう。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ホーム",
+      "item": "https://hyakuninisshu.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "百人一首のアプリ",
+      "item": "https://hyakuninisshu.com/introduction-app.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "百人一首 かるたゴルフ",
+      "item": "https://hyakuninisshu.com/karuta-golf.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 かるたゴルフ",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3Dゴルフゲーム。パンダかライオンになって3ホールを回ります。下の句の札を見て上の句を3枚から選び、速く正解するほど、ねらった所へ飛びます。風と芝目を読んで、相手より少ない打数をめざそう。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/karuta-golf.html"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 かるたゴルフ — 上の句・下の句を覚える無料のゴルフゲーム">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dゴルフゲーム。パンダかライオンになって3ホールを回ります。下の句の札を見て上の句を3枚から選び、速く正解するほど、ねらった所へ飛びます。風と芝目を読んで、相手より少ない打数をめざそう。">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-golf.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 かるたゴルフ — 上の句・下の句を覚える無料のゴルフゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-golf.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：かるたボウリング・かるたクイズと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
+  <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
+  <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
+  <link rel="stylesheet" href="css/karuta-golf.css?20261219-02">
+  <!-- three.js（3D のゴルフ場・キャラクター・ボール）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="index_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>百人一首 かるたゴルフ</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首 かるたゴルフ</h1>
+          <p class="kg-lead" id="kg-lead">下の句の札を見て、上の句を選びます。</p>
+
+          <div class="diff-section">
+            <p class="diff-label">出題</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="shimo">下の句 → 上の句</button>
+              <button type="button" class="mode-btn" data-v="kami">上の句 → 下の句</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">上の句の決まり字を赤くする</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">オン</button>
+              <button type="button" class="mode-btn" data-v="off">オフ</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">キャラクター</p>
+            <div class="diff-row" data-opt="chara">
+              <button type="button" class="mode-btn" data-v="panda">🐼 パンダ</button>
+              <button type="button" class="mode-btn" data-v="lion">🦁 ライオン</button>
+            </div>
+            <p class="kg-hint" id="kg-chara-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">難易度</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">初級</button>
+              <button type="button" class="mode-btn" data-v="normal">中級</button>
+              <button type="button" class="mode-btn" data-v="hard">上級</button>
+            </div>
+            <p class="kg-hint" id="kg-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">ホール数</p>
+            <div class="diff-row">
+              <span class="mode-btn selected kg-fixed">3ホール（パー3・パー4・パー5）</span>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音声</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">あり</button>
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+            </div>
+          </div>
+
+          <p class="kg-device-note">スマホでは動きがかくつくことがあります。</p>
+          <p class="kg-record" id="kg-record"></p>
+          <button id="kg-study-btn" class="kg-btn" type="button" disabled>先に20首を見て覚える</button>
+          <p class="kg-study-sub">↑︎ここから、出題する札の入れ替えもできます</p>
+          <button id="kg-start" class="action-btn" type="button" disabled>ティーオフ！</button>
+          <p class="kg-hint" id="kg-load" role="status"></p>
+
+          <h2 class="kg-h2">遊び方</h2>
+          <p class="kg-you">3ホールを回って、相手より少ない打数でカップに入れたら勝ちです。</p>
+          <p class="kg-you">クラブと打つ向きを決めて「打つ」を押すと、問題が出ます。速く正解するほど、ねらった所へ飛びます。まちがえるとミスショットです。</p>
+          <p class="kg-you">風と芝目でも飛び方が変わります。グリーンの上では、傾きでボールが曲がります。</p>
+
+          <h2 class="kg-h2">ルールの詳細</h2>
+          <ul class="rules-list">
+            <li>クラブは4本です。ドライバー（約200m・曲がりやすい）、アイアン（約150m）、ウェッジ（約90m・正確）、パター（グリーンの上で転がす）。届く強さは自動で決まります。</li>
+            <li>向きは、画面を左右にドラッグするか、◀ ▶ のボタンで動かします。白い輪が、風がないときに落ちる所です。横風があるときは、風上をねらいましょう。</li>
+            <li>芝目は「順目」だとよく飛んでよく転がり、「逆目」だと少し飛ばず、転がりも少なくなります。ラフやバンカーからは飛びにくく、曲がりやすくなります。</li>
+            <li>池に入ると1打罰で、池の手前から打ちます。OB（コースの外）は1打罰で、同じ所から打ち直しです。カップの近く（60cm以内）に止まったら「OK」で、1打たして終わりです。1ホールでパーより4打多く打っても入らなければ、そこで終わりです。</li>
+            <li>パーより1打少ないとバーディー、2打少ないとイーグル、1打で入るとホールインワンです。1打多いとボギー、2打多いとダブルボギーです。</li>
+            <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
+            <li>最後まで遊ぶと、あなたがまちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は最後の画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/hyakunin-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・<a href="/karuta-figure.html">百人一首 かるたフィギュアスケート</a>・百人一首 かるたゴルフの12のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li>難易度で変わるのは、答えられる時間（初級8秒・中級6秒・上級4秒）と、風の強さ、相手の強さです。</li>
+            <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>で札を選べます。打つ前は<kbd>1</kbd>〜<kbd>4</kbd>でクラブ、<kbd>←</kbd><kbd>→</kbd>で向き、<kbd>Enter</kbd>で打ちます。</li>
+            <li>成績は、お使いの機器のブラウザだけに記録されます。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="game-section" class="hidden">
+      <!-- 3D のゴルフ場（js/karuta-golf.js が #kg-canvas に描く）・花火（#kg-fx） -->
+      <canvas id="kg-canvas"></canvas>
+      <div id="kg-flash"></div>
+      <!-- 上：スコアボード（何番ホール・パー・距離、あなたと相手の打数） -->
+      <div id="kg-top">
+        <div class="kg-hole"><b id="kg-holeno"></b><span id="kg-holeinfo"></span></div>
+        <table id="kg-score" aria-label="打数"><tbody></tbody></table>
+        <div class="kg-tools">
+          <button type="button" id="kg-sound" aria-label="音"></button>
+          <button type="button" id="kg-quit">やめる</button>
+        </div>
+      </div>
+      <!-- ホールの見取り図（ボール・ねらい・カップ・風） -->
+      <canvas id="kg-map" aria-hidden="true"></canvas>
+      <!-- ショットの設定：クラブ・向き・風・芝目 -->
+      <div id="kg-shot" class="away">
+        <div class="kg-info">
+          <div id="kg-wind" class="kg-wind" role="img"><i class="ar"></i></div>
+          <dl>
+            <div><dt>カップまで</dt><dd id="kg-i-dist"></dd></div>
+            <div><dt>風</dt><dd id="kg-i-wind"></dd></div>
+            <div><dt>芝目</dt><dd id="kg-i-lie"></dd></div>
+            <div><dt id="kg-i-elevl">高低差</dt><dd id="kg-i-elev"></dd></div>
+          </dl>
+        </div>
+        <div id="kg-clubs" role="radiogroup" aria-label="クラブ"></div>
+        <div class="kg-aimrow">
+          <button type="button" id="kg-left" aria-label="左へ">◀</button>
+          <p id="kg-aimtxt" aria-live="polite"></p>
+          <button type="button" id="kg-right" aria-label="右へ">▶</button>
+          <button type="button" id="kg-go">打つ！</button>
+        </div>
+      </div>
+      <!-- 出題パネル（かるたラグビーと同じ見せ方：問題の札と、選択肢3枚） -->
+      <div id="kg-quiz" class="away">
+        <div class="kg-qhead">
+          <span id="kg-role"></span>
+          <span id="kg-lamps" aria-label="連続正解"></span>
+          <span id="kg-timer"></span>
+        </div>
+        <div id="kg-bar"></div>
+        <div class="kg-qbody">
+          <div id="kg-question" class="empty"><p id="kg-kami" lang="ja"></p></div>
+          <div id="kg-choices" role="group" aria-label="答えの札を選ぶ"></div>
+        </div>
+        <div id="kg-msg" aria-live="polite"></div>
+        <!-- 答えのあと：上の句の札と取り札のセット（決まり字は赤い文字） -->
+        <div id="kg-poem" hidden></div>
+      </div>
+      <div id="kg-call" aria-live="assertive"></div>
+      <div id="kg-tip" hidden role="dialog" aria-live="polite"></div>
+      <!-- 相手のプレー中：飛ばすボタン -->
+      <button type="button" id="kg-skip" hidden>とばす ▶▶</button>
+      <canvas id="kg-fx"></canvas>
+      <!-- ホールの終わり：スコアカード -->
+      <div id="kg-card" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kg-card-title">
+        <div class="kg-card-in">
+          <h2 id="kg-card-title"></h2>
+          <div id="kg-card-body"></div>
+          <button type="button" class="kg-btn main" id="kg-card-go"></button>
+        </div>
+      </div>
+      <!-- 最後の結果 -->
+      <div id="kg-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kg-result-title">
+        <div class="kg-result-in">
+          <h2 id="kg-result-title">ホールアウト</h2>
+          <div id="kg-result-body"></div>
+          <div class="kg-result-btns">
+            <button type="button" class="kg-btn main" id="kg-again">もう1ラウンド</button>
+            <button type="button" class="kg-btn" id="kg-back">設定にもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-golf.js が入れる。かるたラグビーと同じ） -->
+    <dialog id="kg-study" aria-labelledby="kg-study-title">
+      <h2 id="kg-study-title">出題される20首を見て覚えよう</h2>
+      <div id="kg-study-body" tabindex="0">
+        <p class="kg-study-note" id="kg-study-note">右の札（下の句）を見て、左の札（上の句）を選びます。</p>
+        <button id="kg-swap" class="kg-btn" type="button">別の20首に入れ替える</button>
+        <p id="kg-swap-msg" class="kg-hint" role="status"></p>
+        <div class="kg-study-grid" id="kg-study-list"></div>
+      </div>
+      <div class="kg-result-btns">
+        <button type="button" class="kg-btn main" id="kg-study-start">覚えたので始める</button>
+        <button type="button" class="kg-btn" id="kg-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+  </main>
+
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/scroll-hint@1.2.9/js/scroll-hint.min.js"></script>
+  <script>new ScrollHint(".js-table", { suggestiveShadow: true, i18n: { scrollable: 'スクロールできます' } });</script>
+  <script src="js/fuda-face.js?20261211-31"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
+  <script src="js/karuta-analysis.js?20261218-02"></script>
+  <script type="module" src="js/karuta-golf.js?20261220-07"></script>
+</body>
+
+</html>

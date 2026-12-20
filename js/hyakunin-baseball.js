@@ -1,13 +1,13 @@
 /* 百人一首野球（hyakunin-baseball.html）の画面・音・3D・試合の流れ。ルールと試合の状態は js/hyakunin-baseball-core.js、歌は js/hyakunin.json。
    3D：three.js（hyakunin-baseball.html の import map。かるたボウリングと同じ版）。長さの単位はメートル、ホームベースが原点、マウンドは -z の向き。
    出題パネルは かるたボウリング（js/karuta-bowling.js の ask）と同じ見せ方：上の句の札（縦書き）と、下の句の取り札（js/fuda-face.js）3枚（CONFIG.choices）。
-   1打席の流れ：ピッチャーが1問答える（時間を計る）→ 投げる → ボールが飛んでくる間にバッターが1問（スローモーション）→ 答えると一気にホームへ → 結果
-   （答えた速さで ホームラン・ヒット・ゴロ。ゴロは守備がとって1塁へ投げてアウト）。球場はナイター（照明・星空）で、スタンドはホームの後ろまで一周。
+   1球の流れ：投手は球種・打者は打ち方を選ぶ（chooseTactic）→ ピッチャーが1問答える（時間を計る）→ 投げる → ボールが飛んでくる間にバッターが1問（スローモーション）→ 答えると一気にホームへ → 結果
+   （答えた速さと作戦の相性で ホームラン・2塁打・ヒット・ゴロ・バント など。ゴロは守備がとって1塁へ投げてアウト）。球場はナイター（照明・星空）で、スタンドはホームの後ろまで一周。
    時計（gnow）は画面を見ていない間（タブの切り替えなど）止まるので、その間に時間切れにはならない。
    ?debug で window.HB（テスト用）、?debug&fast=8 で時間を8倍速にできる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as C from './hyakunin-baseball-core.js?20261214-36';
+import * as C from './hyakunin-baseball-core.js?20261220-04';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -18,8 +18,8 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'hyakunin-baseball-opt', REC_KEY = 'hyakunin-baseball-record';
-const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', dir: 'kami', kmr: 'off' };   // dir：出題 'kami'＝上の句を見て下の句の札を選ぶ／'shimo'＝下の句の札を見て上の句を選ぶ
-const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };   // kmr：上の句の決まり字を赤くする
+const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', dir: 'kami', kmr: 'off', chara: 'panda' };   // dir：出題 'kami'＝上の句を見て下の句の札を選ぶ／'shimo'＝下の句の札を見て上の句を選ぶ
+const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'], chara: ['panda', 'lion'] };   // chara：あなたのチーム（相手はもう片方）    // kmr：上の句の決まり字を赤くする
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -42,17 +42,30 @@ const longest = ls => Math.max(...ls.map(l => [...l].length));   // 一番長い
 const EN = document.documentElement.lang === 'en';
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const T = EN ? {
+  pick: { pitch: 'Choose your pitch', swing: 'Choose your swing' },
+  pitch: { straight: 'Fastball', curve: 'Curve', slider: 'Slider', fork: 'Forkball' }, swing: { power: 'Power', contact: 'Contact', bunt: 'Bunt' },
+  good: { straight: 'Very fast', curve: 'Throws off timing', slider: 'Causes weak hits', fork: 'Gets big misses', power: 'Doubles and home runs', contact: 'Easy to get a hit', bunt: 'Moves runners up' },
+  bad: { straight: 'Weak to Power', curve: 'Slow ball', slider: 'Weak to Bunt', fork: 'Hard to control', power: 'Easy to miss', contact: 'Few extra-base hits', bunt: 'You are usually out' },
+  buntSafe: 'Out unless very fast', recent: { pitch: 'Their last swings', swing: 'Their last pitches' }, none: 'none yet', famTag: 'They’re used to it',
+  edge: ['Even', 'You have the edge', 'They have the edge'], famCpu: (p, t) => `The ${t} are getting used to your ${p}!`, famMe: p => `You’re getting used to the ${p}!`,
+  wildMe: 'Bad pitch! A big chance!', wildCpu: 'Your pitch slipped!', yourTime: (ok, t, p, per) => `<span>The pitcher was ${ok ? `right in ${t}s` : 'wrong'} → <b class="y">${p}</b>! You have <b class="y">${per}s</b></span>`,
+  zone: { power: ['Home run', 'Double', 'Grounder', 'Late'], contact: ['HR', 'Hit', 'Grounder', ''], bunt: ['', 'Safe', 'Sacrifice', 'Fail'], buntOut: 'Out', two: '2B', chance: 'Home run chance' },
+  take: 'Let it go', takeFork: 'A Forkball! Let it go and it may be a ball', cpuTake: '<span>The opponent let it go</span>',
+  why: { take: 'Let it go', wrong: 'Wrong answer', timeup: 'Time’s up', late: 'Swung too late', whiff: 'Missed it', mishit: 'Off the sweet spot' },
+  ball: 'Ball!', walk: 'Walk!', walkSub: `${C.CONFIG.ballsPerWalk} balls`, ballMsg: n => `<span>Ball ${n}</span>`, double: 'Double!', sac: 'Sacrifice bunt!', sacSub: 'Runners move up', squeeze: 'Squeeze!', buntHit: 'Safe bunt!', buntOut: 'Bunt failed!', buntOutSub: 'Out at first',
+  focus: 'Focus', focusGo: 'Use focus!', focusOn: 'Focused!', focusOff: 'Used up', focusCall: 'FOCUS!', focusSub: { pitch: 'A super pitch', bat: 'Much easier to hit' }, focusLabel: (v, u) => `Focus ${v}%, ${u} use${u === 1 ? '' : 's'} left`,
   board: 'HYAKUNIN ISSHU KARUTA BASEBALL', team: ['Pandas', 'Lions'], you: ' (you)', stamp: 'Correct',
-  bar: ['HR', 'Hit', 'Grounder'], left: x => `⏱ ${x}s left`, sec: x => `⏱ ${x}s`, of: (e, l) => `⏱ ${e} / ${l}s`,
-  ifNow: (lim, kmh) => `<span>Correct now → the batter gets <b class="y">${lim}s</b> (${kmh} km/h)</span>`,
+  left: x => `⏱ ${x}s left`, sec: x => `⏱ ${x}s`, of: (e, l) => `⏱ ${e} / ${l}s`,
+  ifNow: (pill, lim, kmh) => `<span>Correct now → ${pill}<br>The batter gets <b class="y">${lim}s</b> (${kmh} km/h)</span>`, ifNowBat: 'If you’re right now:',
+  grade: ['Best', 'Good', 'Hittable', 'Risky'], gradeLong: ['Best pitch!', 'Good pitch', 'Hittable pitch', 'Risky pitch'], rate: p => `${p}% sure`,
   inning: (i, h) => `${h ? 'Bot' : 'Top'} ${ORD(i)}`, soundOn: '🔊 Sound', soundOff: '🔇 Sound', speed: k => `⚡ ${k} km/h`,
   youPitch: 'You are pitching', yourPoem: 'Your pitch', okIn: t => `Correct in ${t}s!`, late: 'Too slow', wrong: 'Wrong',
   answerIs: x => ` The answer: “<span class="ans" lang="ja">${x}</span>”`,
   lead: { kami: 'Look at the upper verse and choose the card with its lower verse.<br>The faster you answer, the farther the ball flies!', shimo: 'Look at the lower-verse card and choose its upper verse.<br>The faster you answer, the farther the ball flies!' },
   studyNote: { kami: 'Look at the right card (upper verse) and choose the left card (lower verse).', shimo: 'Look at the right card (lower verse) and choose the left card (upper verse).' },
   cpuPitchThink: 'The pitcher is thinking…', sign: 'Catcher’s sign', cpuPitchMsg: '<span>The pitcher is looking for the lower verse from the catcher’s sign</span>',
-  res: { homerun: 'Home run challenge!', hit: 'Hit!', groundout: 'Grounder…', strikeout: 'Strikeout' }, ratio: p => `${p}% of the time`,
-  youBat: 'You are batting', batter: 'Batter', batMsg: '<span>Here comes the ball! The faster you answer, the farther it flies!</span>',
+  res: { homerun: 'Home run challenge!', double: 'Double!', hit: 'Hit!', groundout: 'Grounder…', bunt: 'Sacrifice bunt!', buntout: 'Bunt failed…', strikeout: 'Strikeout' }, ratio: p => `${p}% of the time`,
+  youBat: 'You are batting', batter: 'Batter',
   timeUp: 'Time’s up', no: (n, name) => `${n}. ${name}`,
   cpuBatThink: 'The batter is thinking…', cpuBatter: 'Opponent batter',
   cpuOk: (t, r) => `<span>The opponent was right in ${t}s → <b class="y">${r}</b></span>`, cpuNg: to => `<span><b class="ok">×</b>The opponent ${to ? 'ran out of time' : 'got it wrong'}!</span>`,
@@ -63,20 +76,18 @@ const T = EN ? {
   insHit: 'CRACK!',
   homerun: 'HOME RUN!!', allOk: N => `All ${N} correct!`, flyout: 'Fly out!', flyoutSub: 'Just a pop fly… caught for an out',
   fence: 'Off the wall!', fenceSub: 'No home run… a hit', hit: 'Hit!', out: 'Out!',
-  strike: 'Strike!', strikeSub: (sw, n) => `${sw ? 'Swinging (wrong answer)' : 'Looking (time’s up)'} · strike ${n}`,
+  strike: 'Strike!', strikeSub: (why, n) => `${why} · strike ${n}`,
   swingK: 'Swing and a miss!', lookK: 'Caught looking!', ko: 'Strikeout!', batterOut: 'Batter out',
   order: (t, n) => `${t} · batter #${n}`, yourAtBat: '<span>Your turn at bat</span>', youThrow: '<span>You are pitching</span>',
-  pitOk: (t, per, hr, hit) => `<span>The pitcher was right in ${t}s → you have <b class="y">${per}s</b><br><small>Within ${hr}s for a home run, within ${hit}s for a hit</small></span>`,
-  pitNg: per => `<span>The pitcher got it wrong! → you have <b class="y">${per}s</b></span>`,
   cpuPer: (ok, per) => `<span>${ok ? '' : 'You got it wrong, so '}the batter has <b class="y">${per}s</b></span>`,
   subOk: (t, r) => `${t}s (${r})`, strikeMsg: (n, left) => `<span>Strike ${n} · ${left} more and you’re out</span>`,
   runs: n => `${n} run${n > 1 ? 's' : ''}!`, scored: t => `${t} score`,
-  meBat: 'Pandas (you) at bat', cpuBat: 'Lions at bat · you’re on defense',
+  meBat: t => `${t} (you) at bat`, cpuBat: t => `${t} at bat · you’re on defense`,
   inningCall: (extra, i, h) => `${extra ? 'Extra ' : ''}${h ? 'Bottom' : 'Top'} of the ${ORD(i)}`,
   inningSub: (t, extra, last) => `${t} at bat${extra ? ' (a tie ends in a draw)' : last ? ' (final inning)' : ''}`,
   change: 'Side retired', changeCall: 'Change!', cycle: 'Batted around', threeOuts: '3 outs', playball: 'Play ball!', gameOver: 'Game over',
   walkoff: 'Walk-off!', wins: t => `${t} win`, gameset: 'Game set',
-  total: 'R', avgP: x => `${x}s`, avgB: x => `${x}s`, outcome: { win: 'You win!', lose: 'You lose…', draw: 'Draw' }, score: (a, b) => `Pandas ${a} − ${b} Lions`,
+  total: 'R', avgP: x => `${x}s`, avgB: x => `${x}s`, outcome: { win: 'You win!', lose: 'You lose…', draw: 'Draw' }, score: (a, b, me, cpu) => `${me} ${a} − ${b} ${cpu}`,
   stats: ['Home runs', 'Hits', 'Grounders / fly outs', 'Strikeouts', 'Batting: accuracy', 'Batting: avg. time', 'Pitching: avg. time', 'Outs you got'],
   rec: (l, r) => `${l} record: ${r.w} W ${r.l} L ${r.d} D`, missed: 'Poems you missed (tap to open the poem page)', noMiss: 'No mistakes. Well done!',
   diffLabel: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },
@@ -87,17 +98,30 @@ const T = EN ? {
   noWebgl: 'This device can’t display the 3D view.', weakIn: n => `${n} of these poem${n > 1 ? 's are' : ' is'} your weak card${n > 1 ? 's' : ''} (orange frame).`, weakTag: 'Weak card',
   swapped: n => `Switched to ${n} different poems.`, quitAsk: 'Quit the game?', loading: 'Loading poems…', loadErr: 'Failed to load. Please reload the page.',
 } : {
+  pick: { pitch: '球種を選ぼう', swing: '打ち方を選ぼう' },
+  pitch: { straight: 'ストレート', curve: 'カーブ', slider: 'スライダー', fork: 'フォーク' }, swing: { power: 'パワー', contact: 'コンタクト', bunt: 'バント' },
+  good: { straight: 'とても速い', curve: 'タイミングを外す', slider: '芯を外す', fork: '空振りをとれる', power: '2塁打・ホームラン', contact: 'ヒットになりやすい', bunt: 'ランナーを進める' },
+  bad: { straight: 'パワーに弱い', curve: '球がおそい', slider: 'バントに弱い', fork: 'ボールになりやすい', power: '空振りしやすい', contact: '長打は少ない', bunt: '打者はアウトになりやすい' },
+  buntSafe: 'とても速くないとアウト', recent: { pitch: '相手の前の打ち方', swing: '相手の前の球' }, none: 'まだなし', famTag: '慣れ',
+  edge: ['互角', 'あなたが有利', '相手が有利'], famCpu: (p, t) => `${t}が${p}に慣れてきた！`, famMe: p => `${p}に慣れてきた！`,
+  wildMe: 'すっぽぬけた球だ！ チャンス！', wildCpu: 'すっぽぬけた！', yourTime: (ok, t, p, per) => `<span>ピッチャーは${ok ? `${t}秒で正解` : 'まちがえた'} → <b class="y">${p}</b>！ あなたの時間は <b class="y">${per}秒</b></span>`,
+  zone: { power: ['ホームラン', '2塁打', 'ゴロ', '振り遅れ'], contact: ['HR', 'ヒット', 'ゴロ', ''], bunt: ['', 'セーフ', '送りバント', '失敗'], buntOut: 'アウト', two: '2塁', chance: 'ホームランチャンス' },
+  take: '見送る', takeFork: 'フォークだ！ 見送ればボールかも', cpuTake: '<span>相手は見送った</span>',
+  why: { take: '見送り', wrong: 'まちがい', timeup: '時間切れ', late: '振り遅れ', whiff: '空振り', mishit: '芯を外した' },
+  ball: 'ボール！', walk: 'フォアボール！', walkSub: `${C.CONFIG.ballsPerWalk}ボールで1塁へ`, ballMsg: n => `<span>ボール${n}</span>`, double: '2塁打！', sac: '送りバント成功！', sacSub: 'ランナーが進んだ', squeeze: 'スクイズ成功！', buntHit: 'バントヒット！', buntOut: 'バント失敗！', buntOutSub: '1塁でアウト',
+  focus: '集中力', focusGo: '集中する！', focusOn: '発動中！', focusOff: '使いきった', focusCall: '集中！', focusSub: { pitch: '渾身の一球', bat: '球がよく見える' }, focusLabel: (v, u) => `集中力 ${v}%、あと${u}回`,
   board: '時雨の百人一首 かるたベースボール', team: ['パンダ', 'ライオン'], you: '（あなた）', stamp: '正解',
-  bar: ['ホームラン', 'ヒット', 'ゴロ'], left: x => `⏱ 残り ${x}秒`, sec: x => `⏱ ${x}秒`, of: (e, l) => `⏱ ${e} / ${l}秒`,
-  ifNow: (lim, kmh) => `<span>いま正解すると → 相手バッターの時間は <b class="y">${lim}秒</b>（球速 ${kmh}km/h）</span>`,
+  left: x => `⏱ 残り ${x}秒`, sec: x => `⏱ ${x}秒`, of: (e, l) => `⏱ ${e} / ${l}秒`,
+  ifNow: (pill, lim, kmh) => `<span>いま正解すると ${pill}<br>相手の時間は <b class="y">${lim}秒</b>（球速 ${kmh}km/h）</span>`, ifNowBat: 'いま正解すると',
+  grade: ['最高', 'よい', '甘い', '危ない'], gradeLong: ['最高の球！', 'よい球', '甘い球', '危ない球'], rate: p => `成功 ${p}%`,
   inning: (i, h) => `${i}回${h ? '裏' : '表'}`, soundOn: '🔊 音声', soundOff: '🔇 音声', speed: k => `⚡ 球速 ${k}km/h`,
   youPitch: 'あなたはピッチャー', yourPoem: 'あなたが投げる歌', okIn: t => `${t}秒で正解！`, late: '投げ遅れ', wrong: 'まちがい',
   answerIs: x => `　正解は「<span class="ans">${x}</span>」`,
   lead: { kami: '上の句を見て、下の句の札を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！', shimo: '下の句の札を見て、上の句を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！' },
   studyNote: { kami: '右の札（上の句）を見て、左の札（下の句）を選びます。', shimo: '右の札（下の句）を見て、左の札（上の句）を選びます。' },
   cpuPitchThink: '相手ピッチャーが考え中…', sign: 'ピッチャーへのサイン', cpuPitchMsg: '<span>キャッチャーのサインを見て、ピッチャーが下の句を考えています</span>',
-  res: { homerun: 'ホームランチャレンジへ！', hit: 'ヒット！', groundout: 'ゴロ…', strikeout: '三振' }, ratio: p => `時間の${p}%`,
-  youBat: 'あなたはバッター', batter: 'バッター', batMsg: '<span>ボールが来る！ 速く答えるほど遠くへ飛ぶ！</span>',
+  res: { homerun: 'ホームランチャレンジへ！', double: '2塁打！', hit: 'ヒット！', groundout: 'ゴロ…', bunt: '送りバント！', buntout: 'バント失敗…', strikeout: '三振' }, ratio: p => `時間の${p}%`,
+  youBat: 'あなたはバッター', batter: 'バッター',
   timeUp: '時間切れ', no: (n, name) => `${n}番　${name}`,
   cpuBatThink: '相手バッターが考え中…', cpuBatter: '相手バッター',
   cpuOk: (t, r) => `<span>相手は${t}秒で正解 → <b class="y">${r}</b></span>`, cpuNg: to => `<span><b class="ok">×</b>相手が${to ? '時間切れ' : 'まちがえた'}！</span>`,
@@ -108,20 +132,18 @@ const T = EN ? {
   insHit: 'カキーン！',
   homerun: 'ホームラン！！', allOk: N => `${N}問全部正解！`, flyout: 'フライアウト！', flyoutSub: '打ち上げただけ… とられてアウト',
   fence: 'フェンス直撃！', fenceSub: 'ホームランならず… ヒット', hit: 'ヒット！', out: 'アウト！',
-  strike: 'ストライク！', strikeSub: (sw, n) => `${sw ? '空振り（まちがい）' : '見逃し（時間切れ）'}　${n}ストライク`,
+  strike: 'ストライク！', strikeSub: (why, n) => `${why}　${n}ストライク`,
   swingK: '空振り！', lookK: '見逃し！', ko: '三振！', batterOut: 'バッターアウト',
   order: (t, n) => `${t}　${n}番バッター`, yourAtBat: '<span>あなたの打席です</span>', youThrow: '<span>あなたが投げます</span>',
-  pitOk: (t, per, hr, hit) => `<span>ピッチャーは${t}秒で正解 → あなたの時間は <b class="y">${per}秒</b><br><small>${hr}秒以内でホームラン、${hit}秒以内でヒット</small></span>`,
-  pitNg: per => `<span>ピッチャーがまちがえた！ → あなたの時間は <b class="y">${per}秒</b></span>`,
   cpuPer: (ok, per) => `<span>${ok ? '' : 'まちがえたので '}相手バッターの時間は <b class="y">${per}秒</b></span>`,
   subOk: (t, r) => `${t}秒（${r}）`, strikeMsg: (n, left) => `<span>ストライク${n}　あと${left}つで三振</span>`,
   runs: n => `${n}点！`, scored: t => `${t}に得点`,
-  meBat: 'パンダチーム（あなた）の攻撃', cpuBat: 'ライオンチームの攻撃　あなたは守り',
+  meBat: t => `${t}チーム（あなた）の攻撃`, cpuBat: t => `${t}チームの攻撃　あなたは守り`,
   inningCall: (extra, i, h) => `${extra ? '延長 ' : ''}${i}回${h ? '裏' : '表'}`,
   inningSub: (t, extra, last) => `${t}の攻撃${extra ? '（同点なら引き分け）' : last ? '（最終回）' : ''}`,
   change: '攻守交代', changeCall: 'チェンジ！', cycle: '打者一巡', threeOuts: '3アウト', playball: 'プレイボール！', gameOver: '試合終了',
   walkoff: 'サヨナラ！', wins: t => `${t}の勝ち`, gameset: 'ゲームセット',
-  total: '計', avgP: x => `${x}秒`, avgB: x => `${x}秒`, outcome: { win: 'あなたの勝ち！', lose: 'あなたの負け…', draw: '引き分け' }, score: (a, b) => `パンダ ${a} − ${b} ライオン`,
+  total: '計', avgP: x => `${x}秒`, avgB: x => `${x}秒`, outcome: { win: 'あなたの勝ち！', lose: 'あなたの負け…', draw: '引き分け' }, score: (a, b, me, cpu) => `${me} ${a} − ${b} ${cpu}`,
   stats: ['ホームラン', 'ヒット', 'ゴロ・フライ', '三振', '打つ：正解率', '打つ：平均', '投げる：平均', 'うばったアウト'],
   rec: (l, r) => `${l}の成績：${r.w}勝 ${r.l}敗 ${r.d}分`, missed: 'まちがえた歌（タップで歌のページへ）', noMiss: 'まちがえた歌はありません。お見事！',
   diffLabel: { easy: '初級', normal: '中級', hard: '上級' },
@@ -240,6 +262,8 @@ const SND = {
   change: () => notes([659, 523, 392, 523, 659], .09, { vol: .1 }),
   win: () => { notes([523, 523, 523, 659, 0, 587, 659, 0, 784, 784, 1047], .12, { vol: .12 }); notes([262, 0, 262, 330, 0, 294, 330, 0, 392, 392, 523], .12, { vol: .07, type: 'triangle' }); },
   lose: () => notes([392, 370, 349, 330, 0, 262], .2, { vol: .1, type: 'triangle' }),
+  focus: () => { notes([392, 523, 659, 784, 1047, 1319], .06, { vol: .1, type: 'triangle' }); noise(.9, { vol: .3, freq: 300, to: 5000, q: 1.2, attack: .3 }); tone(110, .8, { type: 'sine', vol: .25, to: 55, at: .36 }); },   // 集中力を使った
+  full: () => notes([1047, 1319, 1568], .07, { vol: .08, type: 'triangle' }),   // 集中力が満タンになった
   fire: () => noise(.5, { vol: .18, freq: 400, to: 120, q: .7 }),
 };
 /* ボールが飛んでくる音：風を切る音が、近づくほど高く・大きくなる（スローモーションの間は低く、うなるように）。
@@ -293,7 +317,7 @@ function ballSound(total, fast = false) {
 let ballSnd = { zoom() {}, stop() {} };
 
 /* 応援（太鼓と手拍子）：ピッチャーが考えている間だけ、攻めているチームの応援が聞こえる（ユーザー指定）。すべて Web Audio で作る。
-   0＝パンダ（あなた）の応援「ドン・ドン・ドドドン」、1＝ライオンの応援「ドドドン・ドドドン・ドドドドドン」（少し高い太鼓）。
+   0＝パンダの応援「ドン・ドン・ドドドン」、1＝ライオンの応援「ドドドン・ドドドン・ドドドドドン」（少し高い太鼓）。
    後ろに小さく観客のざわめき。cheerStart(team) で始め、cheerStop() で小さくして止める */
 const CHEER = [
   { step: .2, len: 8, hits: [0, 2, 4, 5, 6], f: 100 },
@@ -354,8 +378,9 @@ const STAND_D = 52, STAND_H = 28.6, WALL_H = 3.4;   // スタンドの奥行き�
 const POS = { c: [0, 1.15], f: [[16.5, -25], [8, -34], [-8, -34], [-16.5, -25], [-34, -66], [0, -80], [34, -66]] };   // 捕手・野手（1塁・2塁・遊撃・3塁・左翼・中堅・右翼）
 const BATTER = [-.95, 0, .05];
 const RELEASE = new THREE.Vector3(-.3, 1.15, MOUND_Z + .9), PLATE = new THREE.Vector3(.05, .55, .3), MITT = new THREE.Vector3(.05, .48, .85);
-const TEAM_COL = [0x2f9e5a, 0xf08a1c];   // ユニフォームの色。0＝パンダチーム（あなた。竹の緑）・1＝ライオンチーム（CPU。オレンジ）
+const TEAM_COL = [0x2f9e5a, 0xf08a1c];   // ユニフォームの色。0＝パンダチーム（竹の緑）・1＝ライオンチーム（オレンジ）
 const SPECIES = ['panda', 'lion'];        // チームの動物（頭と手を、攻守に合わせて付け替える）
+let aura = null;   // 集中力を使った選手のまわりの光
 let renderer = null, scene = null, camera = null, ball = null, ballShadow = null, trail = [], board3D = null, boardCtx = null;
 const mats = {};
 const figs = { field: [], pitcher: null, catcher: null, batter: null, runners: [] };
@@ -436,7 +461,7 @@ function drawBoard3D() {   // センターの得点板（試合の点も出す�
     g.font = '700 50px "Noto Sans JP", sans-serif';
     [0, 1].forEach(t => {
       const y = 158 + t * 88;
-      g.fillStyle = t === C.playerTeam(gg) ? '#7fe0a0' : '#ffc070'; g.textAlign = 'left'; g.fillText(teamName(t), 60, y);
+      g.fillStyle = charaOf(ownerOf(t)) === 0 ? '#7fe0a0' : '#ffc070'; g.textAlign = 'left'; g.fillText(teamName(t), 60, y);
       g.fillStyle = '#fff'; g.textAlign = 'center';
       for (let i = 0; i < Math.max(gg.innings, gg.inning); i++) g.fillText(String(gg.line[t][i] ?? ''), 420 + i * 120, y);
       g.fillStyle = '#f4d35e'; g.fillText(String(gg.score[t]), 860, y);
@@ -841,6 +866,7 @@ function initGL() {
   ballShadow.rotation.x = -Math.PI / 2; ballShadow.visible = false; scene.add(ballShadow);
   initSkyFireworks();
   const glow = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,240,180,1)'); r.addColorStop(.4, 'rgba(255,200,80,.6)'); r.addColorStop(1, 'rgba(255,160,40,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffc23a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); scene.add(aura);
   trail = Array.from({ length: 10 }, (_, i) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     s.scale.setScalar(.5 - i * .03); s.visible = false; scene.add(s); return s;
@@ -864,19 +890,29 @@ const pickOne = list => list[Math.floor(Math.random() * list.length)];
 const lerp = (a, b, p) => a + (b - a) * p;
 const ease = p => 1 - (1 - p) * (1 - p);
 const pitchPos = p => { const v = RELEASE.clone().lerp(PLATE, p); v.y += Math.sin(Math.PI * p) * .35; v.x += Math.sin(p * Math.PI) * .12; return v; };
+// 球種ごとの曲がり（どれも最後はバットの届く所に来る）。b … { type, brk（曲がりの大きさ）, drop・side（打たれない球が最後にそれる分） }
+function breakPos(p, b) {
+  const v = pitchPos(p), k = b.brk ?? 1;
+  if (b.type === 'curve') { v.y += Math.sin(Math.PI * p) * 1.05 * k; v.x += Math.sin(Math.PI * p) * .7 * k; }   // 山なりに大きく曲がる
+  else if (b.type === 'slider') v.x -= Math.sin(Math.PI * Math.pow(p, 1.9)) * .95 * k;                          // 途中から横にすべる
+  else if (b.type === 'fork') v.y += p * (1 - Math.pow(p, 7)) * .62 * k;                                        // まっすぐ来て、手前でストンと落ちる
+  if (b.drop) v.y -= b.drop * Math.pow(p, 8);
+  if (b.side) v.x += b.side * Math.pow(p, 3);
+  return v;
+}
 
 function setPitcher(ph, dur = 1) { st.pitcher = { ph, t0: gnow(), dur }; }
 function swingNow(now) { const s = st.swing; const p = s.dur ? Math.min(1, (now - s.t0) / s.dur) : 1; return lerp(s.from, s.to, p); }
 function swingTo(to, dur) { const now = gnow(); st.swing = { from: swingNow(now), to, t0: now, dur }; }
 // 投げる：qClock（問題に答えている間だけ進む時計）で、全体の時間 total のうち 88% の所まで進む（スローモーション）
-function startPitch(totalSec) {
-  st.ball = { mode: 'pitch', total: totalSec * 1000, q: 0 };
+function startPitch(totalSec, shape = {}) {
+  st.ball = { mode: 'pitch', total: totalSec * 1000, q: 0, ...shape };
   ball.visible = true; ballShadow.visible = true; st.hist = [];
 }
-function zoomBall(sec = .22) {
+function zoomBall(sec = .22, miss = null) {   // miss … 打たれない球のとき、最後にそれる分 { drop, side }
   const b = st.ball;
   const from = b && b.mode === 'pitch' ? Math.min(.88, b.q / b.total * .88) : .88;
-  st.ball = { mode: 'zoom', from, t0: gnow(), dur: sec * 1000 };
+  st.ball = { mode: 'zoom', from, t0: gnow(), dur: sec * 1000, type: b && b.type, brk: b && b.brk, side: b && b.side, ...miss };
   st.cam.fov = 9; st.cam.shake = .35;
   speedLines(sec * 1000 + 120);
   return wait(sec * 1000);
@@ -895,11 +931,11 @@ function stepBall(dt) {
   const now = gnow();
   if (b.mode === 'pitch') {
     if (asking || b.force) b.q += dt;
-    ball.position.copy(pitchPos(Math.min(.88, b.q / b.total * .88)));
+    ball.position.copy(breakPos(Math.min(.88, b.q / b.total * .88), b));
     ball.rotation.x -= dt * .02;
   } else if (b.mode === 'zoom') {
     const p = Math.min(1, (now - b.t0) / b.dur);
-    ball.position.copy(pitchPos(lerp(b.from, 1, p * p)));
+    ball.position.copy(breakPos(lerp(b.from, 1, p * p), b));
     ball.rotation.x -= dt * .06;
   } else if (b.mode === 'catch') {
     const p = Math.min(1, (now - b.t0) / b.dur);
@@ -943,6 +979,11 @@ function stepFigures(now) {
   } else posePitcher(figs.pitcher, pp.ph, Math.min(1, (now - pp.t0) / pp.dur));
   poseCatcher(figs.catcher);
   poseBatter(figs.batter, swingNow(now));
+  if (aura) {
+    const on = auraOn(), f = game.g && C.playerBatting(game.g) ? figs.batter : figs.pitcher, m = aura.material;
+    m.opacity += ((on && f.root.visible ? .75 + Math.sin(now / 90) * .2 : 0) - m.opacity) * .15; aura.visible = m.opacity > .02;
+    aura.position.copy(f.root.position).setY(f.root.position.y + 1.15); aura.scale.set(2.6, 2.9 + Math.sin(now / 130) * .2, 1);
+  }
   // 野手（打球を追う人だけ走る）
   figs.field.forEach(f => {
     const c = st.chase && st.chase.f === f ? st.chase : st.chase2 && st.chase2.f === f ? st.chase2 : null;
@@ -1000,10 +1041,10 @@ function layout() {
   // 札の大きさ：問題の札（高さ --qh）と、選択肢 K 枚（幅 --cw）
   const gap = 8, K = C.CONFIG.choices; let cw, qh;
   if (row) {
-    const innerH = ph - 16 - 26 - 46 - 16, innerW = pw - 20 - 36;
+    const innerH = ph - 16 - 26 - 46 - 22, innerW = pw - 20 - 36;
     qh = Math.floor(Math.max(80, Math.min(innerH, (innerW - K * gap) / (.7 + K * 312 / 438), 260))); cw = Math.floor(qh * 312 / 438);
   } else {
-    const innerH = ph - 16 - 26 - 46 - 24, innerW = pw - 20 - 16;
+    const innerH = ph - 16 - 26 - 46 - 48, innerW = pw - 20 - 16;
     const cwByW = Math.floor((innerW - (K - 1) * gap) / K), cwByH = Math.floor(innerH * .46 * 312 / 438);   // .46：出題札（上の句）に少し多く高さを回す
     cw = Math.max(56, Math.min(cwByW, cwByH, 160));
     qh = Math.max(96, Math.min(innerH - cw * 438 / 312, side ? 280 : 240));   // 出題札はできるだけ大きく（文字も札に合わせて大きくなる）
@@ -1014,6 +1055,7 @@ function layout() {
   view.w = w; view.h = h;
   view.full = { x: 0, y: top, w, h: h - top };
   view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
+  sec.style.setProperty('--cut-w', `${view.quiz.w}px`); sec.style.setProperty('--cut-y', `${Math.round(view.quiz.y + view.quiz.h * .5)}px`);   // 「集中！」の帯は、札にかからないよう 3D の見える所に出す
   if (!view.cur) view.cur = { ...view.quiz };
   if (renderer) renderer.setSize(w, h, false);
 }
@@ -1172,8 +1214,10 @@ function stepTweens() {
 const game = { g: null, deck: null, set: ALL, asked: [], answers: [], stats: null };   // answers … あなたが答えた歌 { n, ok }（苦手札の記録用）
 let asking = null;   // 答えを待っている間だけ { res, t0, mode, lim, correct }
 const ui = { timer: null };   // { mode: 'up'|'down'|'cpu'|'cpudown', t0, lim, stop }
-const teamName = t => (t === C.playerTeam(game.g) ? T.team[0] : T.team[1]);
-const ownerOf = t => (t === C.playerTeam(game.g) ? 0 : 1);
+const ownerOf = t => (t === C.playerTeam(game.g) ? 0 : 1);   // 0＝あなた・1＝相手（CPU）
+const charaOf = owner => (opt.chara === 'lion' ? 1 - owner : owner);   // その人が動かす動物：0＝パンダ・1＝ライオン（TEAM_COL・SPECIES・T.team・CHEER の番号）
+const sideName = owner => T.team[charaOf(owner)];
+const teamName = t => sideName(ownerOf(t));
 function setRole(text, kind = 'me') { const el = $('hb-role'); el.textContent = text; el.className = kind === 'me' ? '' : kind; }
 function setMsg(html) { $('hb-msg').innerHTML = html; }
 function lamps() { $('hb-lamps').innerHTML = ''; }   // （2問だったころのランプ。いまは使わない）
@@ -1242,6 +1286,14 @@ function pick(n) {   // 札を押したとき（2回目以降・時間切れの�
   SND.select();
   a.res({ pick: n, time, timeout: false });
 }
+function takePitch() {   // 見送る（バッターとして答えている間だけ）
+  if (!asking || asking.mode !== 'down') return;
+  const a = asking; asking = null;
+  const time = (gnow() - a.t0) / 1000;
+  ui.timer = { ...ui.timer, stop: time };
+  SND.select(); a.res({ pick: null, time, timeout: false, take: true });
+}
+$('hb-msg').addEventListener('click', e => { if (e.target.closest('.hb-take')) takePitch(); });
 function timeUp() {
   if (!asking) return;
   const a = asking; asking = null;
@@ -1250,7 +1302,31 @@ function timeUp() {
   a.res({ pick: null, time, timeout: true });
 }
 let lastTick = 0;
-const BAR_HTML = `<i class="z hr">${T.bar[0]}</i><i class="z hit">${T.bar[1]}</i><i class="z go">${T.bar[2]}</i><b class="needle"></b>`;
+const BAR_HTML = '<i class="z hr"></i><i class="z hit"></i><i class="z go"></i><i class="z late"></i><b class="needle"></b>';
+// 時間の棒を色分けする。どこで答えるとうまくいくか：best（金）→ good（緑）→ weak（橙）→ bad（赤）。zones … [幅 0〜1, 言葉, 色]
+let barFor = null, barZones = [];   // いま描いてある棒（投手なら 'pitch'、打者なら plan.z）
+function drawBar(key, zones) {
+  const bar = $('hb-bar'); barFor = key; barZones = zones;
+  zones.forEach(([w, label, c], i) => { const el = bar.children[i]; el.className = `z ${c}`; el.style.flexBasis = `${w * 100}%`; el.textContent = w > .05 ? label : ''; });
+}
+function drawZones() {   // 打者：作戦の相性などで幅が変わる（集中力を使うと、その場で広がる）
+  const z = game.plan.z, L = T.zone[z.swing], g = game.g, sac = z.swing !== 'bunt' || C.canSacrifice(g.bases, g.outs), hr = z.hr, two = z.hit - z.hr;
+  drawBar(z, [
+    [hr, hr < .2 ? 'HR' : L[0], 'best'], [two, z.swing === 'power' && two < .14 ? T.zone.two : L[1], 'good'],
+    [z.weak - z.hit, sac ? L[2] : T.zone.buntOut, z.swing === 'bunt' && sac ? 'good2' : 'weak'], [1 - z.weak, L[3], 'bad'],
+  ]);
+}
+function drawPitchZones() {   // 投手：速く正解するほどよい球
+  const G = C.PITCH_GRADES, m = C.CONFIG.pitcherMax;
+  drawBar('pitch', G.map((s, i) => [(s - (G[i - 1] || 0)) / m, T.grade[i], ['best', 'good', 'weak', 'bad'][i]]));
+}
+// 針のある帯を目立たせて、その番号を返す
+function markZone(r) {
+  let i = 0, sum = barZones[0][0]; while (i < barZones.length - 1 && r > sum + 1e-6) sum += barZones[++i][0];
+  [...$('hb-bar').children].forEach((el, k) => { if (el.classList.contains('z')) { el.classList.toggle('now', k === i); el.classList.toggle('past', k < i); } });
+  return i;
+}
+const nowPill = (i, label) => `<b class="hb-pill ${barZones[i][2]}">${label}</b>`;
 function updateTimer() {
   const el = $('hb-timer'), bar = $('hb-bar'), t = ui.timer;
   if (!bar.firstChild) bar.innerHTML = BAR_HTML;
@@ -1260,7 +1336,7 @@ function updateTimer() {
     // ホームランチャレンジ：3問で通しの残り時間（バーは残りの割合）
     const left = Math.max(0, t.lim - e);
     el.textContent = T.left(left.toFixed(1)); el.className = `s1${t.stop != null ? ' stop' : ''}`;
-    bar.className = 'up hrc'; bar.style.setProperty('--p', left / t.total);
+    bar.className = `up hrc${left > t.total * .5 ? '' : left > t.total * .25 ? ' mid' : ' low'}`; bar.style.setProperty('--p', left / t.total);
     if (t.mode === 'hr' && t.stop == null) {
       const sec = Math.ceil(left); if (left > 0 && sec <= 3 && sec !== lastTick) { lastTick = sec; SND.tick(); }
       if (e >= t.lim) timeUp();
@@ -1268,8 +1344,15 @@ function updateTimer() {
     return;
   }
   if (t.mode === 'down' || t.mode === 'cpudown') {
-    // バッター：針が「ホームラン（1/3）・ヒット（1/2）・ゴロ」の帯の上を進む
-    const r = Math.min(1, e / t.lim), s = r <= C.CONFIG.homerunWithin ? '' : r <= C.CONFIG.hitWithin ? 's1' : 's2';
+    // バッター：針が帯（drawZones）の上を進む
+    const r = Math.min(1, e / t.lim), z = game.plan.z;
+    if (barFor !== z) drawZones();
+    const zi = markZone(r), s = { best: '', good: '', good2: '', weak: 's1', bad: 's2' }[barZones[zi][2]], now = $('hb-now');
+    if (now && t.stop == null) {   // いま正解したときの結果（打ち損じることもあるので、成功する割合も）
+      const L = T.zone[z.swing], label = zi === 2 && barZones[2][2] === 'weak' && z.swing === 'bunt' ? T.zone.buntOut : zi === 0 ? T.zone.chance : L[zi], pc = Math.round((1 - C.missChance(z, r)) * 20) * 5;
+      const html = `${nowPill(zi, label)}${zi < 2 || barZones[zi][2] === 'good2' ? `<small>${T.rate(pc)}</small>` : ''}`;
+      if (now.dataset.h !== html) { now.dataset.h = html; now.innerHTML = html; }
+    }
     el.textContent = t.stop != null ? T.sec(t.stop.toFixed(2)) : T.of(e.toFixed(1), t.lim);
     el.className = `${s}${t.stop != null ? ' stop' : ''}`;
     bar.className = `zone${t.stop != null ? ' stop' : ''}`; bar.style.setProperty('--p', r);
@@ -1278,11 +1361,13 @@ function updateTimer() {
       if (e >= t.lim) timeUp();
     }
   } else {
-    el.textContent = T.sec(e.toFixed(1)); el.className = `up${t.stop != null ? ' stop' : ''}`; bar.className = 'up';
-    bar.style.setProperty('--p', Math.min(1, e / C.CONFIG.pitcherMax));
+    el.textContent = T.sec(e.toFixed(1)); if (barFor !== 'pitch') drawPitchZones();
+    const r = Math.min(1, e / C.CONFIG.pitcherMax), zi = markZone(r);
+    el.className = `${['', '', 's1', 's2'][zi]}${t.stop != null ? ' stop' : ''}`; bar.className = `zone${t.stop != null ? ' stop' : ''}`;
+    bar.style.setProperty('--p', r);
     if (t.mode === 'up' && t.stop == null) {
-      const lim = C.batterLimit(e, true);
-      setMsg(T.ifNow(lim, C.speedKmh(lim)));
+      const base = C.batterLimit(e, true), P = game.plan.pitch, f = game.focus.armed;
+      setMsg(T.ifNow(nowPill(zi, T.gradeLong[zi]), C.pitchLimit(base, P, f), C.pitchKmh(base, P, f)));
       if (e >= C.CONFIG.pitcherMax) timeUp();
     }
   }
@@ -1294,10 +1379,11 @@ function updateHud(v = {}) {
   const g = game.g, inning = v.inning ?? g.inning, half = v.half ?? g.half, outs = v.outs ?? g.outs, bases = v.bases ?? g.bases, live = !g.over || v.half != null;
   $('hb-inning').textContent = T.inning(inning, half);
   $('hb-score').querySelector('tbody').innerHTML = [0, 1].map(t =>
-    `<tr class="p${ownerOf(t)}${half === t && live ? ' batting' : ''}"><td class="bat">${half === t && live ? '▶' : ''}</td><td class="tm"><i></i>${teamName(t)}${t === C.playerTeam(g) ? T.you : ''}</td><td class="run">${g.score[t]}</td></tr>`).join('');
+    `<tr class="p${charaOf(ownerOf(t))}${half === t && live ? ' batting' : ''}"><td class="bat">${half === t && live ? '▶' : ''}</td><td class="tm"><i></i>${teamName(t)}${t === C.playerTeam(g) ? T.you : ''}</td><td class="run">${g.score[t]}</td></tr>`).join('');
   const d = $('hb-diamond'); ['b1', 'b2', 'b3'].forEach((c, i) => d.querySelector('.' + c).classList.toggle('on', !!bases[i]));
   const sk = game.strikes || 0;
-  $('hb-strikes').innerHTML = `S ${[0, 1].map(i => (i < sk ? '<b>●</b>' : '○')).join('')}`;   // ストライク（3つ目で三振なので2つまで）
+  const bl = game.balls || 0;
+  $('hb-strikes').innerHTML = `B ${Array.from({ length: C.CONFIG.ballsPerWalk - 1 }, (_, i) => (i < bl ? '<b class="bl">●</b>' : '○')).join('')}<br>S ${[0, 1].map(i => (i < sk ? '<b>●</b>' : '○')).join('')}`;   // ストライク（3つ目で三振なので2つまで）
   $('hb-outs').innerHTML = `OUT ${Array.from({ length: Math.max(2, outs) }, (_, i) => (i < outs ? '<b>●</b>' : '○')).join('')}`;
   drawBoard3D();
 }
@@ -1314,8 +1400,8 @@ async function call(big, cls, ms, sub = '') {
 /* ── 選手の配置（攻守のチームの色・ランナー） ── */
 function setSides() {
   const g = game.g;
-  mats.bat.color.setHex(TEAM_COL[ownerOf(g.half)]); mats.field.color.setHex(TEAM_COL[ownerOf(1 - g.half)]);
-  const atk = SPECIES[ownerOf(g.half)], def = SPECIES[ownerOf(1 - g.half)];
+  mats.bat.color.setHex(TEAM_COL[charaOf(ownerOf(g.half))]); mats.field.color.setHex(TEAM_COL[charaOf(ownerOf(1 - g.half))]);
+  const atk = SPECIES[charaOf(ownerOf(g.half))], def = SPECIES[charaOf(ownerOf(1 - g.half))];
   [figs.batter, ...figs.runners].forEach(f => setSpecies(f, atk));
   [figs.pitcher, figs.catcher, ...figs.field].forEach(f => setSpecies(f, def));
   figs.field.forEach(f => { f.root.position.copy(f.home); f.root.lookAt(0, 0, 0); });
@@ -1344,6 +1430,90 @@ function runBases(moves, segMs) {
   return wait(Math.max(...moves.map(([a, b]) => b - a)) * segMs + 150);
 }
 
+/* ── 作戦（球種・打ち方）と集中力 ── */
+const ICON = {   // 球種は球の通り道、打ち方は打球の形
+  straight: '<path d="M4 20h30"/><path d="M27 13l8 7-8 7"/>',
+  curve: '<path d="M4 24C12 4 26 4 33 29"/><path d="M25 25l9 6 3-10"/>',
+  slider: '<path d="M4 13h14c8 0 9 13 18 13"/><path d="M29 19l8 7-8 6"/>',
+  fork: '<path d="M4 11h20c7 0 9 6 9 19"/><path d="M26 25l7 8 6-8"/>',
+  power: '<path d="M5 33C12 9 24 5 35 7"/><path d="M27 2l9 5-6 8"/><circle cx="6" cy="33" r="2.5"/>',
+  contact: '<path d="M5 30L34 15"/><path d="M25 12l10 2-3 10"/><circle cx="6" cy="30" r="2.5"/>',
+  bunt: '<path d="M5 18q5 14 10 14M15 32q4-9 8 0M23 32q3-5 6 0"/><circle cx="33" cy="31" r="3"/>',
+};
+// 打ち方のボタンの絵（img/panda_*.png・lion_*.png から作った webp。あなたのチームの動物で出す）
+const SWING_IMG = { power: 'homerun', contact: 'hit', bunt: 'bant' };
+const PITCH_IMG = { straight: ['straight', 306, 207], curve: ['curve', 287, 293], slider: ['slider', 295, 247], fork: ['folk', 220, 304] };   // 球種のボタンの絵（img/baseball_*.webp。ファイル名・幅・高さ）
+const swingSrc = k => `img/${opt.chara}_${SWING_IMG[k]}.webp?20261220-01`, pitchSrc = k => `img/baseball_${PITCH_IMG[k][0]}.webp?20261220-01`;
+const tacImg = k => { const p = PITCH_IMG[k]; return p ? `<img src="${pitchSrc(k)}" alt="" width="${p[1]}" height="${p[2]}">` : `<img src="${swingSrc(k)}" alt="" width="337" height="357">`; };
+const icon = k => `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k]}</svg>`;
+const nameOf = k => T.pitch[k] || T.swing[k];
+let choosing = null;   // 作戦を選んでいる間だけ { res }
+// kind 'pitch'＝あなたが球種を選ぶ、'swing'＝打ち方を選ぶ。選んだ key を返す
+function chooseTactic(kind) {
+  const g = game.g, keys = Object.keys(kind === 'pitch' ? C.PITCHES : C.SWINGS), tok = run;
+  const seen = (kind === 'pitch' ? game.seen.swing : game.seen.pitch).slice(-3);   // 相手がこれまでに見せた作戦
+  const fam = kind === 'pitch' && game.prev.last ? Math.min(C.CONFIG.famMax, game.prev.run + 1) : 0;
+  const box = $('hb-tactic'); box.innerHTML = '';
+  keys.forEach(k => {
+    const b = document.createElement('button'), used = fam && game.prev.last === k;
+    b.type = 'button'; b.className = `hb-tac ${k}`; b.dataset.k = k;
+    const bad = k === 'bunt' && !C.canSacrifice(g.bases, g.outs) ? T.buntSafe : T.bad[k];
+    b.innerHTML = `${tacImg(k)}<span><b>${nameOf(k)}</b><small class="g">${T.good[k]}</small><small class="b">${used ? `<em>${T.famTag} ${'●'.repeat(fam)}${'○'.repeat(C.CONFIG.famMax - fam)}</em>` : bad}</small></span>`;
+    b.addEventListener('click', () => pickTactic(k));
+    box.appendChild(b);
+  });
+  box.className = kind; $('hb-quiz').classList.add('tactic');
+  setRole(T.pick[kind]); showPlan();
+  setMsg(`<span class="hb-seen">${T.recent[kind]}${EN ? ': ' : '：'}${seen.length ? seen.map(k => `<i class="${k}">${nameOf(k)}</i>`).join('') : T.none}</span>`);
+  return new Promise(res => { choosing = { res }; }).then(k => { if (tok !== run) throw CANCEL; return k; });
+}
+function pickTactic(k) {
+  if (!choosing) return;
+  const c = choosing; choosing = null;
+  $('hb-tactic').querySelectorAll('.hb-tac').forEach(b => { b.disabled = true; b.classList.toggle('on', b.dataset.k === k); });
+  SND.select(); c.res(k);
+}
+function closeTactic() { choosing = null; $('hb-quiz').classList.remove('tactic'); }
+// 選んだ作戦の表示（3D の画面の左上）。相手の作戦は、わかるまで見せない（open）
+function showPlan(open = false) {
+  const el = $('hb-plan'), p = game.plan;
+  if (!p) { el.innerHTML = ''; return; }
+  const pb = C.playerBatting(game.g), chip = k => `<i class="${k}">${icon(k)}${nameOf(k)}</i>`;
+  if (!open) { el.innerHTML = chip(pb ? p.swing : p.pitch); return; }
+  const e = C.edgeOf(p.pitch, p.swing) * (pb ? 1 : -1);
+  el.innerHTML = `${chip(p.pitch)}×${chip(p.swing)}<b class="${e === 1 ? 'up' : e === -1 ? 'down' : ''}">${T.edge[e === 1 ? 1 : e === -1 ? 2 : 0]}</b>`;
+}
+const replan = () => { const p = game.plan; p.z = C.tactics(p); };   // 棒は updateTimer が描き直す
+const auraOn = () => !!(game.focus && (game.focus.armed || (game.plan && (game.plan.batFocus || game.plan.pitFocus))));
+function updateFocus() {
+  const f = game.focus, el = $('hb-focus'); if (!f) return;
+  const ready = C.focusReady(f) && !game.hrc, on = auraOn(), off = !f.uses && !on;
+  el.className = ready ? 'ready' : on ? 'on' : off ? 'off' : '';
+  el.style.setProperty('--f', on ? 1 : f.v / 100);
+  el.querySelector('b').textContent = ready ? T.focusGo : on ? T.focusOn : off ? T.focusOff : T.focus;
+  el.querySelector('small').textContent = '★'.repeat(f.uses) + '☆'.repeat(C.CONFIG.focusUses - f.uses);
+  el.setAttribute('aria-label', T.focusLabel(Math.round(f.v), f.uses)); el.setAttribute('aria-disabled', String(!ready));
+  $('game-section').classList.toggle('focus', on);
+}
+function gainFocus(ok) {
+  const was = C.focusReady(game.focus), d = C.addFocus(game.focus, ok); updateFocus();
+  if (!d) return;
+  const el = $('hb-focus'); el.classList.remove('gain'); void el.offsetWidth; el.classList.add('gain');
+  if (!was && C.focusReady(game.focus)) SND.full();
+}
+// いつでも使える。バッターとして答えている最中なら、その球にすぐ効く。それ以外は、次にあなたが投げる球・打つ球に効く
+function useFocus() {
+  if (!game.g || game.g.over || game.hrc || !C.fireFocus(game.focus)) return;   // ホームランチャレンジ中は効かないので使えない
+  const pb = C.playerBatting(game.g), el = $('hb-cutin');
+  if (asking && asking.mode === 'down') { game.focus.armed = false; game.plan.batFocus = true; replan(); }
+  SND.focus(); flash(.45); speedLines(700); st.cam.shake = .3;
+  el.innerHTML = `<b>${T.focusCall}</b><span>${T.focusSub[pb ? 'bat' : 'pitch']}</span>`;
+  el.className = ''; void el.offsetWidth; el.className = 'show';
+  updateFocus();
+}
+$('hb-focus').addEventListener('click', useFocus);
+$('hb-cutin').addEventListener('animationend', e => { if (e.target === $('hb-cutin')) e.target.className = ''; });
+
 /* ── 1打席 ── */
 // ふりかぶる（このあとキャッチャーのサインで問題が出る）
 async function pitcherWindup() { SND.windup(); setPitcher('windup', 520); await wait(560); }
@@ -1357,10 +1527,11 @@ async function playerPitch(n) {
   setRole(T.youPitch); lamps();
   showQuestion(n, T.yourPoem);
   setMsg('');
-  cheerStart(1);   // あなたが考えている間：攻めているライオンの応援
+  cheerStart(charaOf(1));   // あなたが考えている間：攻めている相手の応援
   const a = await ask(C.choicesFor(n, game.set), n, 'up').finally(() => cheerStop());
   const ok = a.pick === n;
   markChoices(n, a.pick);
+  gainFocus(ok);
   const S = game.stats.pit; S.n++; if (ok) { S.ok++; S.times.push(a.time); } else miss(n);
   game.answers.push({ n, ok });
   if (ok) { SND.ok(); setMsg(`<span><b class="ok">○</b>${T.okIn(a.time.toFixed(1))}</span>`); await wait(650); }
@@ -1375,46 +1546,56 @@ async function cpuPitch(n) {
   setMsg(T.cpuPitchMsg);
   const a = C.cpuAnswer(D().cpuPitcher);
   ui.timer = { mode: 'cpu', t0: gnow(), lim: 0 };
-  cheerStart(0);   // 相手が考えている間：攻めているパンダ（あなた）の応援
+  cheerStart(charaOf(0));   // 相手が考えている間：攻めているあなたの応援
   try { await wait(a.time * 1000); } finally { cheerStop(); }
   ui.timer = { ...ui.timer, stop: a.time };
   return a;
 }
-const RES_TEXT = T.res;
+// 1球の結果（core の resolvePitch）と、その短い言葉
+const judge = (correct, time, limit, take = false) => C.resolvePitch(game.plan.z, { correct, time, limit, take, bases: game.g.bases, outs: game.g.outs });
+const resText = r => (r.res === 'strike' ? `${T.why[r.why]}…` : r.why === 'mishit' ? `${T.why.mishit}… ${T.res[r.res]}` : T.res[r.res]);
 const ratioText = (time, lim) => (time == null ? '' : T.ratio(Math.round(time / lim * 100)));
 // あなたがバッター：ボールが飛んでくる間に1問
 async function playerBatQ(n, lim) {
   setRole(T.youBat); lamps();
   showQuestion(n, T.batter);
-  setMsg(T.batMsg);
+  const P = game.plan, note = P.wild ? T.wildMe : P.pitch === 'fork' ? T.takeFork : P.fam ? T.famMe(nameOf(P.pitch)) : '';
+  setMsg(`<span class="hb-batmsg">${note ? `<b class="y">${note}</b>` : T.ifNowBat}<br><span id="hb-now" aria-hidden="true"></span></span><button type="button" class="hb-take">${T.take}</button>`);
   lastTick = 0;
   const a = await ask(C.choicesFor(n, game.set), n, 'down', lim);
-  const ok = !a.timeout && a.pick === n, time = a.timeout ? null : a.time, res = C.atBatResult(ok, time, lim);
+  if (a.take) {   // 見送り：答えたことにはしない（成績・苦手札・集中力は変わらない）。正解の札は見せる
+    markChoices(n, null); setMsg(`<span><b class="y">${T.why.take}</b>${T.answerIs(ansOf(n))}</span>`); await wait(700);
+    return { ok: false, time: a.time, ...judge(false, a.time, lim, true) };
+  }
+  const ok = !a.timeout && a.pick === n, time = a.timeout ? null : a.time, r = judge(ok, time, lim);
+  gainFocus(ok);
   const S = game.stats.bat; S.n++; if (ok) { S.ok++; S.times.push(a.time); } else miss(n);
   game.answers.push({ n, ok });
   markChoices(n, a.pick);
-  if (ok) { SND.ok(); setMsg(`<span><b class="ok">○</b>${T.subOk(a.time.toFixed(2), ratioText(a.time, lim))} → <b class="y">${RES_TEXT[res]}</b><br><small>${T.no(n, poetOf(songOf(n)))}</small></span>`); await wait(420); }
+  if (ok) { SND.ok(); setMsg(`<span><b class="ok">○</b>${T.subOk(a.time.toFixed(2), ratioText(a.time, lim))} → <b class="y">${resText(r)}</b><br><small>${T.no(n, poetOf(songOf(n)))}</small></span>`); await wait(r.why ? 800 : 420); }
   else { if (!a.timeout) SND.ng(); setMsg(`<span><b class="ng">×</b>${a.timeout ? T.timeUp : T.wrong}${T.answerIs(ansOf(n))}</span>`); await wait(1300); }
-  return { ok, time, res };
+  return { ok, time, ...r };
 }
 // 相手（CPU）がバッター：1問（答えるのを見せる）
 async function cpuBatQ(n, lim) {
   setRole(T.cpuBatThink, 'cpu'); lamps();
   showQuestion(n, T.cpuBatter, true);
   const nums = C.choicesFor(n, game.set); renderChoices(nums, { clickable: false });
-  setMsg('');
-  const plan = C.cpuBat(D().cpuBatter, lim), res = C.atBatResult(plan.correct, plan.time, lim);
+  setMsg(game.plan.wild ? `<span><b class="y">${T.wildCpu}</b></span>` : game.plan.fam ? `<span><b class="y">${T.famCpu(nameOf(game.plan.pitch), sideName(1))}</b></span>` : '');
+  const take = C.cpuTakes({ pitch: game.plan.pitch, wild: game.plan.wild, strikes: game.strikes, balls: game.balls, read: D().read });
+  const plan = take ? { correct: false, time: Math.min(lim, rnd(.8, 1.6)) } : C.cpuBat(D().cpuBatter, lim), r = judge(plan.correct, plan.time, lim, take);
   ui.timer = { mode: 'cpudown', t0: gnow(), lim };
   if (st.ball) st.ball.force = true;   // 相手が考えている間もボールは進む
   await wait((plan.time ?? lim) * 1000);
   if (st.ball) st.ball.force = false;
   ui.timer = { ...ui.timer, stop: plan.time ?? lim };
+  if (take) { markChoices(n, null); setMsg(T.cpuTake); await wait(700); return { ok: false, time: plan.time, ...r }; }
   const wrong = nums.filter(x => x !== n);
   const picked = plan.time == null ? null : plan.correct ? n : wrong[Math.floor(Math.random() * wrong.length)];
   markChoices(n, picked);
-  setMsg(plan.correct ? T.cpuOk(plan.time.toFixed(2), RES_TEXT[res]) : T.cpuNg(plan.time == null));
+  setMsg(plan.correct ? T.cpuOk(plan.time.toFixed(2), resText(r)) : T.cpuNg(plan.time == null));
   await wait(plan.correct ? 420 : 800);
-  return { ok: plan.correct, time: plan.time, res };
+  return { ok: plan.correct, time: plan.time, ...r };
 }
 function miss(n) { if (!game.stats.missed.includes(n)) game.stats.missed.push(n); }
 
@@ -1471,7 +1652,7 @@ async function batterInsert(power) {
   insertProps();
   // 参考の絵のように：ピッチャー寄りの斜め前、腰くらいの低い所から、全身がコマいっぱいに入る
   ins.cam.position.set(bp.x + 4.2, .8, bp.z - 2.3); ins.cam.lookAt(bp.x + .35, .72, bp.z + .05);
-  ins.cap.userData.want = true;   // 打たれるのはいつも相手（ライオン）
+  ins.cap.userData.want = true;   // 打つのはいつも相手
   quiz.classList.add('away');
   el.querySelector('.onoma').textContent = T.insHit;
   el.className = 'show'; ins.on = true;
@@ -1540,7 +1721,7 @@ async function homerunChallenge(pb, before) {
     used += time;
     ok = !timeout && pick === n;
     marks[i] = ok ? 'ok' : 'ng'; showLamps(-1); if (ok) nOk++;
-    if (pb) game.answers.push({ n, ok });
+    if (pb) { game.answers.push({ n, ok }); gainFocus(ok); }
     markChoices(n, pick);
     if (ok) { SND.ok(); setMsg(TX.hrcOk(i + 1, Math.max(0, T - used).toFixed(1))); await wait(i < N - 1 ? 300 : 450); }
     else {
@@ -1588,11 +1769,11 @@ async function homerunChallenge(pb, before) {
   await Promise.all([runP, callP]);
   return 'hit';
 }
-async function hitAnim(before, sub, cpu = false) {
+async function hitAnim(before, sub, cpu = false, two = false) {   // two … 2塁打（外野の奥へ。全員が2つ進む）
   if (!(await swingAndContact(1, cpu))) batSound(); flash(.35); st.cam.shake = .25;
   // 打球の種類と方向を毎回変える：ライナー・フライ・内野を抜けるゴロ・ポテンヒット（内野と外野の間に落ちる）
-  const kind = pickOne(['liner', 'liner', 'fly', 'grounder', 'bloop']), a = rnd(-.74, .74);
-  const r = { liner: rnd(38, 62), fly: rnd(55, 82), grounder: rnd(40, 55), bloop: rnd(26, 36) }[kind], T = { liner: rnd(.9, 1.3), fly: rnd(2.1, 2.7), grounder: 1.4, bloop: rnd(1.5, 1.9) }[kind];
+  const kind = pickOne(two ? ['liner', 'fly'] : ['liner', 'liner', 'fly', 'grounder', 'bloop']), a = rnd(-.74, .74);
+  const r = { liner: rnd(38, 62), fly: rnd(55, 82), grounder: rnd(40, 55), bloop: rnd(26, 36) }[kind] + (two ? 12 : 0), T = { liner: rnd(.9, 1.3), fly: rnd(2.1, 2.7), grounder: 1.4, bloop: rnd(1.5, 1.9) }[kind];
   const to = v3(Math.sin(a) * r, 0, -Math.cos(a) * r);
   if (kind === 'grounder') st.ball = { mode: 'roll', s: ball.position.clone(), to, t0: gnow(), dur: T * 1000, bounces: 6, hb: .5 };
   else launch(to, T);
@@ -1604,9 +1785,9 @@ async function hitAnim(before, sub, cpu = false) {
   st.chase = { f: of, from: of.home.clone(), to: to.clone(), t0: gnow(), dur: T * 1000 + 300 };
   if (kind === 'bloop') { const inf = near(figs.field.slice(0, 4)); st.chase2 = { f: inf, from: inf.home.clone(), to: inf.home.clone().lerp(to, .75), t0: gnow(), dur: T * 1000 }; }
   figs.batter.root.visible = false;
-  const moves = [[0, 1], ...before.map((on, i) => (on ? [i + 1, i + 2] : null)).filter(Boolean)];
-  const runP = runBases(moves, 1350);
-  const callP = (async () => { await wait(Math.min(700, T * 600)); await call(TX.hit, 'hit', 1300, sub); })();
+  const adv = two ? 2 : 1, moves = [[0, adv], ...before.map((on, i) => (on ? [i + 1, Math.min(4, i + 1 + adv)] : null)).filter(Boolean)];
+  const runP = runBases(moves, two ? 1050 : 1350);
+  const callP = (async () => { await wait(Math.min(700, T * 600)); await call(two ? TX.double : TX.hit, 'hit', 1300, sub); })();
   await wait(T * 1000 + 250); st.ball = null;
   await Promise.all([runP, callP]);
 }
@@ -1644,20 +1825,59 @@ async function groundoutAnim(sub) {
   await call(T.out, 'out', 1100, sub);
   figs.pitcher.root.position.set(0, .25, MOUND_Z);
 }
+// バント：前に小さく転がす。res 'hit'＝セーフティ、'bunt'＝送りバント（打者はアウト・走者は進む）、'buntout'＝失敗
+async function buntAnim(res, before, sub) {
+  if (!playFile('bat')) noise(.06, { vol: .22, freq: 1200, q: .8 });
+  const a = rnd(-.6, .6), d = rnd(5, 9), to = v3(Math.sin(a) * d, 0, -Math.cos(a) * d), fb = figs.field[0], bag = v3(BASES[1][0] - .6, 0, BASES[1][1] + .3);
+  const dur = 900, t0 = gnow(), P = figs.pitcher, from = P.root.position.clone().setY(0), flight = Math.max(.35, to.distanceTo(bag) / 38);
+  st.ball = { mode: 'roll', s: ball.position.clone(), to, t0, dur, bounces: 4, hb: .35 };
+  P.root.position.y = 0;
+  st.chase = { f: P, from, to: to.clone().add(v3(0, 0, -.6)), t0, dur: dur + 150 };
+  st.chase2 = { f: fb, from: fb.home.clone(), to: bag, t0, dur: 800 };
+  $('hb-quiz').classList.add('away'); st.cam.mode = 'infield'; figs.batter.root.visible = false;
+  const safe = res === 'hit', br = figs.runners[3], brun = { f: br, path: [0, 1], t0, seg: safe ? 1400 : 2300, done: false };
+  if (res !== 'buntout') st.runners.forEach(r => { const i = r.path[0]; r.path = [i, i + 1]; r.t0 = t0; r.seg = 1500; r.done = false; });   // 走者は1つ進む
+  br.root.visible = true; st.runners.push(brun);
+  await wait(dur + 180); playFile('catch');
+  ball.position.copy(to).setY(.85); launch(v3(BASES[1][0] - .3, .8, BASES[1][1] + .2), flight);
+  await wait(flight * 1000 + 10); st.ball = null;
+  if (!playFile('catch')) SND.mitt();
+  if (safe) { SND.cheer(.12, 1.4); await call(T.buntHit, 'hit', 1300, sub); }
+  else {
+    SND.out(); br.root.visible = false; st.runners = st.runners.filter(r => r !== brun);
+    if (res === 'bunt') { SND.cheer(.1, 1.2); await call(before[2] ? T.squeeze : T.sac, 'hit', 1300, T.sacSub); }
+    else await call(T.buntOut, 'out', 1200, T.buntOutSub);
+  }
+  P.root.position.set(0, .25, MOUND_Z);
+}
+// ボール（すっぽぬけ・見送った外れ球）
+async function ballAnim(n) {
+  await catchBall(); updateHud();
+  const back = throwBack();
+  await call(T.ball, 'strike', 800);
+  await back; setMsg(T.ballMsg(n));
+}
+async function walkAnim([a, b, c]) {
+  await catchBall(); updateHud();
+  st.ball = null; $('hb-quiz').classList.add('away'); st.cam.mode = 'infield'; figs.batter.root.visible = false;
+  const push = [a, a && b, a && b && c];   // 押し出される走者
+  const moves = [[0, 1], ...[a, b, c].map((on, i) => (on ? [i + 1, push[i] ? i + 2 : i + 1] : null)).filter(Boolean)];
+  await Promise.all([runBases(moves, 1500), call(T.walk, 'hit', 1500, T.walkSub)]);
+}
 // ストライク（3つ目より前）：とって「ストライク！」、その間に投げ返す
-async function strikeAnim(swung, n) {
+async function strikeAnim(swung, n, why) {
   if (swung) { if (!playFile('swing')) SND.swing(); swingTo(1, 300); }
   await catchBall(swung);
   SND.strike(); updateHud();
   const back = throwBack();
-  await call(T.strike, 'strike', 1000, T.strikeSub(swung, n));
+  await call(T.strike, 'strike', 1000, T.strikeSub(T.why[why], n));
   await back;
 }
-async function strikeoutAnim(swung) {
+async function strikeoutAnim(swung, why) {
   if (swung) { if (!playFile('swing')) SND.swing(); swingTo(1, 300); }   // 空振りの音は sound/swing.mp3
   await catchBall(swung);
   SND.strike();
-  await call(swung ? T.swingK : T.lookK, 'strike', 900, swung ? T.wrong : T.timeUp);
+  await call(swung ? T.swingK : T.lookK, 'strike', 900, T.why[why]);
   SND.out();
   const back = throwBack();   // 「三振！」の間に、キャッチャーがピッチャーへ投げ返す
   await call(T.ko, 'out', 1100, T.batterOut);
@@ -1686,51 +1906,79 @@ async function atBat() {
   setMsg(pb ? T.yourAtBat : T.youThrow);
   await wait(700);
   // 3ストライクで三振：まちがい・時間切れはストライク。3つ目までは、同じバッターにもう1球（別の歌）
-  let res, swung, sub, per;
-  game.strikes = 0; updateHud();
+  let res, why, swung, sub, per;
+  game.strikes = 0; game.balls = 0; updateHud();
   for (;;) {
+    // 作戦：相手（CPU）は先に決めておく（あなたの選択は見ない）。それからあなたが選ぶ
+    const diff = g.score[g.half] - g.score[1 - g.half], sit = { prev: game.prev, strikes: game.strikes, balls: game.balls, bases: g.bases, outs: g.outs, diff, read: D().read };
+    const cpuKey = pb ? C.cpuChoosePitch({ ...sit, hist: game.mine.swing }) : C.cpuChooseSwing({ ...sit, hist: game.mine.pitch });
+    game.plan = null; showQuestion(null); renderChoices([]); ui.timer = null; updateFocus();
+    const myKey = await chooseTactic(pb ? 'swing' : 'pitch');
+    const plan = game.plan = { pitch: pb ? cpuKey : myKey, swing: pb ? myKey : cpuKey, sharp: .5, fam: 0, wild: false, out: false, pitFocus: false, batFocus: false };
+    game.mine[pb ? 'swing' : 'pitch'].push(myKey);
+    showPlan(); await wait(260); closeTactic(); setMsg('');
     // ピッチャーがふりかぶってから、1問
     await pitcherWindup();
     const np = game.deck.next();
     if (!pb) game.asked.push(np);   // あなたが答える歌（出会った歌に数える）
     const pitch = pb ? await cpuPitch(np) : await playerPitch(np);
-    per = C.batterLimit(pitch.time, pitch.correct, pb ? D().batterScale : 1); const kmh = C.speedKmh(per);
-    if (pb) setMsg(pitch.correct ? T.pitOk(pitch.time.toFixed(1), per, (per * C.CONFIG.homerunWithin).toFixed(2), (per * C.CONFIG.hitWithin).toFixed(2)) : T.pitNg(per));
+    plan.fam = C.usePitch(game.prev, plan.pitch); plan.sharp = C.sharpness(pitch.time, pitch.correct);
+    if (!pb && game.focus.armed) { game.focus.armed = false; plan.pitFocus = true; }
+    plan.wild = Math.random() < C.wildChance(plan.pitch, pitch.time, pitch.correct, plan.pitFocus);
+    plan.out = plan.wild || Math.random() < C.outChance(plan.pitch, pitch.time, pitch.correct, plan.pitFocus);   // 見送ればボールになる球か
+    const base = C.batterLimit(pitch.time, pitch.correct, pb ? D().batterScale : 1), kmh = C.pitchKmh(base, plan.pitch, plan.pitFocus);
+    per = C.pitchLimit(base, plan.pitch, plan.pitFocus);
+    replan(); updateFocus();
+    if (pb) { setMsg(T.yourTime(pitch.correct, pitch.time.toFixed(1), nameOf(plan.pitch), per)); showPlan(true); }
     else setMsg(T.cpuPer(pitch.correct, per));
     showSpeed(kmh);
     await wait(pb ? 1300 : 600);
     // 投げる
     showQuestion(null); renderChoices([], { hidden: true }); ui.timer = null;
-    await pitcherThrow(kmh >= FAST_KMH);
-    swingTo(.18, 420);   // バッターはボールが来るまでに「ため」をつくる（前の足を上げて、手を引く）
-    startPitch(per); ballSnd.stop(); ballSnd = ballSound(per / SPEED, kmh >= FAST_KMH);
+    const fast = kmh >= FAST_KMH || plan.pitFocus;
+    await pitcherThrow(fast);
+    showPlan(true); game.seen[pb ? 'pitch' : 'swing'].push(cpuKey);   // ここで相手の作戦がわかる
+    if (pb && game.focus.armed) { game.focus.armed = false; plan.batFocus = true; replan(); updateFocus(); }
+    if (plan.swing === 'bunt') swingTo(.45, 450); else swingTo(.18, 420);   // バントはバットを寝かせて待つ。ほかはボールが来るまでに「ため」をつくる（前の足を上げて、手を引く）
+    startPitch(per, { type: plan.pitch, brk: (.65 + .5 * plan.sharp) * (plan.pitFocus ? 1.45 : 1), side: plan.wild ? .5 : 0 }); ballSnd.stop(); ballSnd = ballSound(per / SPEED, fast);
     st.cam.mode = pb ? 'batSlow' : 'pitchSlow';
-    // ボールが飛んでくる間に、バッターが1問。答えた速さで結果が決まる
+    // ボールが飛んでくる間に、バッターが1問。答えた速さと作戦で結果が決まる
     const nb = game.deck.next();
     if (pb) game.asked.push(nb);
     const a = pb ? await playerBatQ(nb, per) : await cpuBatQ(nb, per);
     ui.timer = null;
-    res = a.res; swung = a.time != null;
-    sub = a.ok ? T.subOk(a.time.toFixed(2), ratioText(a.time, per)) : '';
-    // 一気にホームへ
+    res = a.res; why = a.why; swung = why !== 'timeup' && why !== 'take';
+    if (why === 'take' && plan.swing === 'bunt') swingTo(0, 200);   // バットを引く
+    sub = a.ok ? (why === 'mishit' ? `${T.why.mishit} ` : '') + T.subOk(a.time.toFixed(2), ratioText(a.time, per)) : '';
+    // 一気にホームへ（打たれない球は、最後にバットからそれる）
     st.cam.mode = pb ? 'bat' : 'pitch';
     ballSnd.zoom(.22 / SPEED);
-    await zoomBall(.22);
-    if (res !== 'strikeout') break;
+    const missed = res === 'strike' || res === 'ball';
+    await zoomBall(.22, missed ? { drop: plan.pitch === 'fork' && (swung || res === 'ball') ? .42 : plan.pitch === 'curve' && swung ? .2 : 0, side: plan.wild ? .6 : res === 'ball' && plan.pitch !== 'fork' ? -.5 : plan.pitch === 'slider' && swung ? .3 : 0 } : { side: 0 });
+    plan.pitFocus = plan.batFocus = false; updateFocus();
+    if (res === 'ball') {
+      game.balls++;
+      if (game.balls >= C.CONFIG.ballsPerWalk) { res = 'walk'; break; }
+      await ballAnim(game.balls); swingTo(0, 300); showSpeed(0); continue;
+    }
+    if (res !== 'strike') break;
     game.strikes++;
-    if (game.strikes >= C.CONFIG.strikesPerOut) break;
-    await strikeAnim(swung, game.strikes);   // まだ三振ではない：ストライク（キャッチャーが投げ返して、もう1球）
+    if (game.strikes >= C.CONFIG.strikesPerOut) { res = 'strikeout'; break; }
+    await strikeAnim(swung && plan.swing !== 'bunt', game.strikes, why);   // まだ三振ではない：ストライク（キャッチャーが投げ返して、もう1球）
     swingTo(0, 300); showSpeed(0);
     setMsg(T.strikeMsg(game.strikes, C.CONFIG.strikesPerOut - game.strikes));
   }
   const before = g.bases.slice(), snap = { inning: g.inning, half: g.half };
-  if (res === 'homerun') res = await homerunChallenge(pb, before);
-  else if (res === 'hit') await hitAnim(before, sub, !pb);
+  if (res === 'homerun') { game.hrc = true; updateFocus(); try { res = await homerunChallenge(pb, before); } finally { game.hrc = false; } }
+  else if (res === 'bunt' || res === 'buntout' || (res === 'hit' && game.plan.swing === 'bunt')) await buntAnim(res, before, sub);
+  else if (res === 'hit' || res === 'double') await hitAnim(before, sub, !pb, res === 'double');
   else if (res === 'groundout') await groundoutAnim(sub);
-  else await strikeoutAnim(swung);
-  game.strikes = 0;
+  else if (res === 'walk') await walkAnim(before);
+  else await strikeoutAnim(swung, why);
+  game.strikes = 0; game.balls = 0; game.plan = null; showPlan(); updateFocus();
   const ev = C.applyAtBat(g, res);
-  if (pb) game.stats.bat[{ homerun: 'hr', hit: 'hit', groundout: 'go', flyout: 'go', strikeout: 'so' }[res]]++; else if (res === 'strikeout' || res === 'groundout' || res === 'flyout') game.stats.pit.k++;
+  const kind = { homerun: 'hr', hit: 'hit', double: 'hit', groundout: 'go', flyout: 'go', bunt: 'go', buntout: 'go', strikeout: 'so' }[res];   // フォアボールは数えない
+  if (pb) { if (kind) game.stats.bat[kind]++; } else if (kind === 'go' || kind === 'so') game.stats.pit.k++;
   // 攻守交代になっても、チェンジの演出が終わるまでは終わった回のまま見せる
   const v = ev.change ? { ...snap, outs: ev.cycle ? 2 : 3, bases: ev.cycle ? C.advance(before, res).bases : [false, false, false] } : {};
   placeRunners(ev.change ? v.bases : g.bases);
@@ -1742,9 +1990,10 @@ async function atBat() {
 /* ── 試合 ── */
 async function halfIntro() {
   const g = game.g;
+  game.prev = {};   // 慣れは回ごとにもどす
   setSides(); updateHud(); showQuestion(null); renderChoices([]); setMsg(''); ui.timer = null; lamps(); showSpeed(0);
   $('hb-quiz').classList.add('away'); st.cam.mode = 'overview';
-  setRole(C.playerBatting(g) ? T.meBat : T.cpuBat, C.playerBatting(g) ? 'me' : 'cpu');
+  setRole(C.playerBatting(g) ? T.meBat(sideName(0)) : T.cpuBat(sideName(1)), C.playerBatting(g) ? 'me' : 'cpu');
   const extra = g.inning > g.innings;
   await call(T.inningCall(extra, g.inning, g.half), 'inning', 1500, T.inningSub(teamName(g.half), extra, g.inning >= g.innings));
 }
@@ -1758,6 +2007,7 @@ async function playGame() {
   const tok = ++run;
   game.g = C.newGame({ playerFirst: opt.first === 'first' }); game.strikes = 0;
   game.set = [...opt.set]; game.deck = C.makeDeck(game.set); game.asked = []; game.answers = [];
+  game.balls = 0; game.plan = null; game.prev = {}; game.mine = { pitch: [], swing: [] }; game.seen = { pitch: [], swing: [] }; game.focus = C.newFocus(); closeTactic(); showPlan(); updateFocus();   // prev … 同じ球種を続けた回数、mine … あなたが選んだ作戦（CPU が読む）、seen … 相手が見せた作戦
   game.stats = { bat: { n: 0, ok: 0, hr: 0, hit: 0, go: 0, so: 0, times: [] }, pit: { n: 0, ok: 0, times: [], k: 0 }, missed: [] };
   $('hb-result').classList.add('hidden'); fxList = [];
   setSides(); updateHud(); layout();
@@ -1816,7 +2066,7 @@ function showResult(res, r) {
   const text = T.outcome[res];
   const missed = S.missed.map(songItem).join('');
   $('hb-result-body').innerHTML = `
-    <p class="hb-outcome ${res}">${text}<small>${T.score(g.score[me], g.score[cpu])}</small></p>
+    <p class="hb-outcome ${res}">${text}<small>${T.score(g.score[me], g.score[cpu], sideName(0), sideName(1))}</small></p>
     ${lineScore()}
     <div class="hb-stats">
       ${[S.bat.hr, S.bat.hit, S.bat.go, S.bat.so, pct(S.bat.ok, S.bat.n), bavg, avg, S.pit.k].map((v, i) => `<div><small>${T.stats[i]}</small><b>${v}</b></div>`).join('')}
@@ -1880,6 +2130,7 @@ document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => r
 function startGame() {
   if (!SONGS) return;
   initAudio();
+  [...Object.keys(SWING_IMG).map(swingSrc), ...Object.keys(PITCH_IMG).map(pitchSrc)].forEach(u => { new Image().src = u; });   // 最初の打席で待たせないよう、先に読んでおく
   $('start-section').classList.add('hidden'); $('game-section').classList.remove('hidden');
   document.body.classList.add('game-active'); window.scrollTo(0, 0);
   syncViewport(); showSound();
@@ -1894,6 +2145,7 @@ function startGame() {
   playGame();
 }
 function quit() {
+  closeTactic(); $('hb-cutin').className = '';
   run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); ins.on = false; $('hb-insert').className = ''; st.catcher = null;
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
   looping = false; fxList = []; lines = null;
@@ -1950,6 +2202,9 @@ $('hb-back').addEventListener('click', quit);
 $('hb-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') { ballSnd.stop(); cheerStop(0); } showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('game-active') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'f' || e.key === 'F') { useFocus(); return; }
+  if (choosing) { const b = $('hb-tactic').children['1234'.indexOf(e.key)]; if (b) { e.preventDefault(); b.click(); } return; }
+  if (e.key === '4') { takePitch(); return; }
   const i = '123456789'.slice(0, C.CONFIG.choices).indexOf(e.key);
   if (i >= 0 && asking) { const b = $('hb-choices').querySelectorAll('.hb-choice')[i]; if (b && !b.disabled) { e.preventDefault(); b.click(); } }
 });
@@ -1967,7 +2222,7 @@ if (DEBUG) {
   window.HB = {
     get g() { return game.g; }, get stats() { return game.stats; }, get asking() { return asking; }, get ball() { return ball; }, st, C, opt, figs,
     answer(right) { if (!asking) return false; const nums = [...$('hb-choices').querySelectorAll('.hb-choice')].map(b => Number(b.dataset.n)); pick(right ? asking.correct : nums.find(x => x !== asking.correct)); return true; },
-    start: startGame, quit,
+    start: startGame, quit, game, get choosing() { return !!choosing; }, choose: pickTactic, useFocus, take: takePitch,
     sky() { $('hb-quiz').classList.add('away'); st.cam.mode = 'sky'; skyFinale(); },   // 花火だけを見る（テスト用）
     insert: () => batterInsert(1), ins,   // 打たれる瞬間のインサートだけを見る（テスト用）
   };

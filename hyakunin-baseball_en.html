@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>Karuta Baseball – Free 3D Game | Shigure no Hyakunin Isshu</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A free 3D baseball game for learning the Hyakunin Isshu upper and lower verses. Quiz either way, show the kimariji in red, and answer fast to hit a home run!">
+  <meta name="description" content="A free 3D baseball game for learning the Hyakunin Isshu. Play as the Pandas or the Lions, choose your pitches and swings, and answer fast to hit a home run!">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
   <script>
@@ -51,7 +51,7 @@
   "operatingSystem": "Web Browser",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Educational Game",
-  "description": "A free 3D baseball game for learning the Hyakunin Isshu upper and lower verses. Quiz either way, show the kimariji in red, and answer fast to hit a home run!",
+  "description": "A free 3D baseball game for learning the Hyakunin Isshu. Play as the Pandas or the Lions, choose your pitches and swings, and answer fast to hit a home run!",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -70,7 +70,7 @@
   <meta property="og:locale" content="en">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hyakunin Isshu Karuta Baseball – Free 3D Night Game">
-  <meta property="og:description" content="A free 3D baseball game for learning the Hyakunin Isshu upper and lower verses. Quiz either way, show the kimariji in red, and answer fast to hit a home run!">
+  <meta property="og:description" content="A free 3D baseball game for learning the Hyakunin Isshu. Play as the Pandas or the Lions, choose your pitches and swings, and answer fast to hit a home run!">
   <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_hyakunin_baseball_en.webp?20261215-01">
   <meta property="og:url" content="https://hyakuninisshu.com/hyakunin-baseball_en.html">
   <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261219-01">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261220-08">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -155,7 +155,14 @@
             <p class="hb-hint" id="hb-diff-hint"></p>
           </div>
           <div class="diff-section">
-            <p class="diff-label">Your team (🐼 Pandas)</p>
+            <p class="diff-label">Your team</p>
+            <div class="diff-row" data-opt="chara">
+              <button type="button" class="mode-btn" data-v="panda">🐼 Pandas</button>
+              <button type="button" class="mode-btn" data-v="lion">🦁 Lions</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Batting order</p>
             <div class="diff-row" data-opt="first">
               <button type="button" class="mode-btn" data-v="first">Bat first (top)</button>
               <button type="button" class="mode-btn" data-v="second">Bat second (bottom)</button>
@@ -177,16 +184,21 @@
           <p class="hb-hint" id="hb-load" role="status"></p>
 
           <h2 class="hb-h2">How to Play</h2>
-          <p class="hb-you">You control the Pandas and play the Lions for 1 inning (top and bottom). On defense you are the pitcher, and on offense you are the batter. Look at the upper verse and choose the card with its lower verse from 3 cards. With “Lower → upper verse”, it works the other way round.</p>
+          <p class="hb-you">Choose the Pandas or the Lions and play the other team for 1 inning (top and bottom). On defense you are the pitcher, and on offense you are the batter. Look at the upper verse and choose the card with its lower verse from 3 cards. With “Lower → upper verse”, it works the other way round.</p>
           <p class="hb-you">The faster you answer correctly as the pitcher, the faster you pitch. The faster you answer correctly as the batter, the farther you hit, and if you’re really fast you get a home run challenge (3 more right answers while the ball flies for a home run). A wrong answer is a strike, and 3 strikes is a strikeout. The team with more runs wins; if tied, one extra inning is played.</p>
+
+          <p class="hb-you">Before each pitch, you choose a tactic: one of 4 pitches on defense, or one of 3 swings on offense. Each matchup favors one side, and if you repeat the same pitch the batter gets used to it. Right answers fill your focus gauge. When it’s full, tap it for a super pitch or an easier hit (up to 2 times a game).</p>
 
           <h2 class="hb-h2">Detailed Rules</h2>
           <ul class="rules-list">
             <li>Only a fixed set of 20 poems comes up, and the wrong cards also come from these 20. With “Study the 20 poems first” you can look at them before playing. You keep the same 20 until you press “Switch to 20 different poems”. When you switch, your weak cards go in first, then poems you haven’t met yet.</li>
             <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the game. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.). It is shared by these 11 games, so a card you miss in one of them also shows up as a weak card in the others: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, Hyakunin Isshu Karuta Baseball, <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a> and <a href="/karuta-figure_en.html">Hyakunin Isshu Karuta Figure Skating</a>.</li>
-            <li>The difficulty changes your time to answer as the batter (longer on Easy, shorter on Hard) and how fast and accurately the Lions answer.</li>
+            <li>With no runners or with 2 outs, a bunt is an out unless you answer very fast.</li>
+            <li>If you answer slowly or wrongly as the pitcher, the pitch can slip and is easier to hit.</li>
+            <li>When you bat, you can let a pitch go (running out of time counts the same way). It’s a ball if it’s outside the strike zone and a strike if it’s inside, and 3 balls is a walk. Forkballs are often outside.</li>
+            <li>The difficulty changes your time to answer as the batter (longer on Easy, shorter on Hard) and how fast and accurately the other team answers.</li>
             <li>Once all 9 batters have batted, the sides change even without 3 outs.</li>
-            <li>On a computer, you can choose a card with the number keys <kbd>1</kbd>–<kbd>3</kbd>.</li>
+            <li>On a computer, you can choose a card with the number keys <kbd>1</kbd>–<kbd>3</kbd>, a tactic with <kbd>1</kbd>–<kbd>4</kbd>, and use focus with <kbd>F</kbd>. At bat, <kbd>4</kbd> lets the pitch go.</li>
             <li>Your record is kept only in the browser on your device.</li>
           </ul>
         </div>
@@ -200,7 +212,13 @@
       <div id="hb-flash"></div>
       <!-- 相手に打たれる瞬間のインサート（中はバッターのアップを js が描く） -->
       <div id="hb-insert" aria-hidden="true"><i class="lines"></i><i class="arc"></i><i class="spark"></i><b class="onoma"></b></div>
-      <div id="hb-speed" aria-hidden="true"></div>
+      <!-- 左上：集中力ゲージ（満タンになると押せる）・球速・選んだ作戦 -->
+      <div id="hb-info">
+        <button type="button" id="hb-focus"><span><b>Focus</b><small></small></span><i></i></button>
+        <div id="hb-speed" aria-hidden="true"></div>
+        <div id="hb-plan" aria-live="polite"></div>
+      </div>
+      <div id="hb-cutin" aria-live="polite"></div>
       <!-- 上：スコアボード -->
       <div id="hb-top">
         <div class="hb-inning"><b id="hb-inning"></b></div>
@@ -223,6 +241,8 @@
           <span id="hb-timer"></span>
         </div>
         <div id="hb-bar"></div>
+        <!-- 作戦を選ぶボタン（球種・打ち方） -->
+        <div id="hb-tactic" role="group" aria-label="Choose your tactic"></div>
         <div class="hb-qbody">
           <div id="hb-question" class="empty"><p id="hb-kami" lang="ja"></p></div>
           <div id="hb-choices" role="group" aria-label="Choose the answer card" lang="ja"></div>
@@ -281,7 +301,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す） -->
   <script src="js/karuta-analysis.js?20261218-02"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261217-01"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261220-08"></script>
 </body>
 
 </html>
