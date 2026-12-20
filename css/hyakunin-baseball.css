@@ -1,5 +1,5 @@
 @charset "UTF-8";
-/* 百人一首野球（hyakunin-baseball.html）。
+/* 百人一首野球（karuta-baseball.html）。
    スタート画面は かるたボウリング・かるた麻雀（css/dango-jokotoba.css）と同じ見た目（必要な分だけここに書く。dango-jokotoba.css は全体のリセットを含むので読まない）。
    ゲーム画面も かるたボウリング（css/karuta-bowling.css）と同じ作り：3D の球場を画面いっぱいに描き、上にスコアボード、
    縦長の画面では下に・横長の画面では右に出題パネル（上の句の札・下の句の取り札3枚・時間・ランプ）を重ねる。
@@ -401,7 +401,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-bar.hrc { height: 10px; }
 #hb-bar.hrc::before { background: linear-gradient(180deg, #ffd34a, #e0a100); }
 
-/* 英語版（hyakunin-baseball_en.html）：歌の英訳と、英語の長い掛け声 */
+/* 英語版（karuta-baseball_en.html）：歌の英訳と、英語の長い掛け声 */
 .hb-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
 #hb-study .hb-study-card p.hb-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
 html[lang="en"] #hb-call .big { max-width: 94vw; font-size: clamp(32px, 8vw, 84px); white-space: normal; }

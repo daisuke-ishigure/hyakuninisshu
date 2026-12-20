@@ -51,6 +51,8 @@ const REDIRECTS = {
   "karuta_tokkun.html": "/karuta.html",
   "uta-mahjong.html": "/karuta-mahjong.html",
   "uta-mahjong_en.html": "/karuta-mahjong_en.html",
+  "hyakunin-baseball.html": "/karuta-baseball.html",
+  "hyakunin-baseball_en.html": "/karuta-baseball_en.html",
   // 削除したページ
   "leaflet-map.html": "/utamakura.html",
   "takaramono-sugoroku.html": "/mubeyama-sugoroku.html",

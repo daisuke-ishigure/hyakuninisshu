@@ -1,5 +1,5 @@
-/* 百人一首野球（hyakunin-baseball.html）の画面・音・3D・試合の流れ。ルールと試合の状態は js/hyakunin-baseball-core.js、歌は js/hyakunin.json。
-   3D：three.js（hyakunin-baseball.html の import map。かるたボウリングと同じ版）。長さの単位はメートル、ホームベースが原点、マウンドは -z の向き。
+/* 百人一首野球（karuta-baseball.html）の画面・音・3D・試合の流れ。ルールと試合の状態は js/hyakunin-baseball-core.js、歌は js/hyakunin.json。
+   3D：three.js（karuta-baseball.html の import map。かるたボウリングと同じ版）。長さの単位はメートル、ホームベースが原点、マウンドは -z の向き。
    出題パネルは かるたボウリング（js/karuta-bowling.js の ask）と同じ見せ方：上の句の札（縦書き）と、下の句の取り札（js/fuda-face.js）3枚（CONFIG.choices）。
    1球の流れ：投手は球種・打者は打ち方を選ぶ（chooseTactic）→ ピッチャーが1問答える（時間を計る）→ 投げる → ボールが飛んでくる間にバッターが1問（スローモーション）→ 答えると一気にホームへ → 結果
    （答えた速さと作戦の相性で ホームラン・2塁打・ヒット・ゴロ・バント など。ゴロは守備がとって1塁へ投げてアウト）。球場はナイター（照明・星空）で、スタンドはホームの後ろまで一周。
@@ -7,7 +7,7 @@
    ?debug で window.HB（テスト用）、?debug&fast=8 で時間を8倍速にできる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as C from './hyakunin-baseball-core.js?20261220-04';
+import * as C from './hyakunin-baseball-core.js?20261220-05';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -38,7 +38,7 @@ function kamiHTML(n) {
 }
 const longest = ls => Math.max(...ls.map(l => [...l].length));   // 一番長い行の字数（それに合わせて、できるだけ大きく書く）
 
-/* ── 文言（英語版 hyakunin-baseball_en.html は <html lang="en">。札は日本語のまま、説明・表示は英語。かるたボウリングと同じしくみ） ── */
+/* ── 文言（英語版 karuta-baseball_en.html は <html lang="en">。札は日本語のまま、説明・表示は英語。かるたボウリングと同じしくみ） ── */
 const EN = document.documentElement.lang === 'en';
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const T = EN ? {

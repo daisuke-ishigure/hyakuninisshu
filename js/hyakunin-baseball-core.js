@@ -1,4 +1,4 @@
-/* 百人一首野球（hyakunin-baseball.html）のルールと試合の進み方。画面・音・3D は js/hyakunin-baseball.js。
+/* 百人一首野球（karuta-baseball.html）のルールと試合の進み方。画面・音・3D は js/hyakunin-baseball.js。
    ここは DOM を使わないので、node でもそのまま読み込んでテストできる（歌のデータは js/hyakunin.json を画面側で読む）。
 
    ルール
