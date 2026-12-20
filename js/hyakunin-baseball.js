@@ -7,7 +7,7 @@
    ?debug で window.HB（テスト用）、?debug&fast=8 で時間を8倍速にできる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as C from './hyakunin-baseball-core.js?20261220-05';
+import * as C from './hyakunin-baseball-core.js?20261220-06';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -51,7 +51,8 @@ const T = EN ? {
   wildMe: 'Bad pitch! A big chance!', wildCpu: 'Your pitch slipped!', yourTime: (ok, t, p, per) => `<span>The pitcher was ${ok ? `right in ${t}s` : 'wrong'} → <b class="y">${p}</b>! You have <b class="y">${per}s</b></span>`,
   zone: { power: ['Home run', 'Double', 'Grounder', 'Late'], contact: ['HR', 'Hit', 'Grounder', ''], bunt: ['', 'Safe', 'Sacrifice', 'Fail'], buntOut: 'Out', two: '2B', chance: 'Home run chance' },
   take: 'Let it go', takeFork: 'A Forkball! Let it go and it may be a ball', cpuTake: '<span>The opponent let it go</span>',
-  why: { take: 'Let it go', wrong: 'Wrong answer', timeup: 'Time’s up', late: 'Swung too late', whiff: 'Missed it', mishit: 'Off the sweet spot' },
+  why: { take: 'Let it go', wrong: 'Wrong answer', timeup: 'Time’s up', late: 'Swung too late', whiff: 'Mis-hit', mishit: 'Mis-hit · ' },
+  missNote: { whiff: 'The bat missed the ball', hrDouble: 'Mis-hit: home run chance → double', hrHit: 'Mis-hit: home run chance → single', hit: 'Mis-hit: double → single' },
   ball: 'Ball!', walk: 'Walk!', walkSub: `${C.CONFIG.ballsPerWalk} balls`, ballMsg: n => `<span>Ball ${n}</span>`, double: 'Double!', sac: 'Sacrifice bunt!', sacSub: 'Runners move up', squeeze: 'Squeeze!', buntHit: 'Safe bunt!', buntOut: 'Bunt failed!', buntOutSub: 'Out at first',
   focus: 'Focus', focusGo: 'Use focus!', focusHint: { pitch: 'Harder to hit', bat: 'Easier to hit' }, focusOn: 'Focused!', focusOff: 'Used up', focusCall: 'FOCUS!', focusSub: { pitch: 'A super pitch', bat: 'Much easier to hit' }, focusLabel: (v, u) => `Focus ${v}%, ${u} use${u === 1 ? '' : 's'} left`,
   board: 'HYAKUNIN ISSHU KARUTA BASEBALL', team: ['Pandas', 'Lions'], you: ' (you)', stamp: 'Correct',
@@ -63,11 +64,11 @@ const T = EN ? {
   answerIs: x => ` The answer: “<span class="ans" lang="ja">${x}</span>”`,
   lead: { kami: 'Look at the upper verse and choose the card with its lower verse.<br>The faster you answer, the farther the ball flies!', shimo: 'Look at the lower-verse card and choose its upper verse.<br>The faster you answer, the farther the ball flies!' },
   studyNote: { kami: 'Look at the right card (upper verse) and choose the left card (lower verse).', shimo: 'Look at the right card (lower verse) and choose the left card (upper verse).' },
-  cpuPitchThink: 'The pitcher is thinking…', sign: 'Catcher’s sign', cpuPitchMsg: '<span>The pitcher is choosing a card</span>',
+  cpuPitchThink: 'The pitcher is thinking…', sign: 'Pitcher’s question', cpuPitchMsg: '<span>The pitcher is choosing a card</span>',
   res: { homerun: 'Home run challenge!', double: 'Double!', hit: 'Hit!', groundout: 'Grounder…', bunt: 'Sacrifice bunt!', buntout: 'Bunt failed…', strikeout: 'Strikeout' }, ratio: p => `${p}% of the time`,
   youBat: 'You are batting', batter: 'Batter',
   timeUp: 'Time’s up', no: (n, name) => `${n}. ${name}`,
-  cpuBatThink: 'The batter is thinking…', cpuBatter: 'Opponent batter',
+  cpuBatThink: 'The batter is thinking…', cpuBatter: 'Batter’s question',
   cpuOk: (t, r) => `<span>The opponent was right in ${t}s → <b class="y">${r}</b></span>`, cpuNg: to => `<span><b class="ok">×</b>The opponent ${to ? 'ran out of time' : 'got it wrong'}!</span>`,
   hrc: 'Home run challenge!', cpuHrc: 'Opponent’s home run challenge',
   hrcMsg: (T, N) => `<span>Big hit! While the ball is flying (<b class="y">${T}s</b>), get all <b class="y">${N}</b> right for a home run!</span>`,
@@ -101,13 +102,14 @@ const T = EN ? {
   pick: { pitch: '球種を選ぼう', swing: '打ち方を選ぼう' },
   pitch: { straight: 'ストレート', curve: 'カーブ', slider: 'スライダー', fork: 'フォーク' }, swing: { power: 'パワー', contact: 'コンタクト', bunt: 'バント' },
   good: { straight: 'とても速い', curve: 'タイミングを外す', slider: '芯を外す', fork: '空振りをとれる', power: '2塁打・ホームラン', contact: 'ヒットになりやすい', bunt: 'ランナーを進める' },
-  bad: { straight: 'パワーに弱い', curve: '球がおそい', slider: 'バントに弱い', fork: 'ボールになりやすい', power: '空振りしやすい', contact: '長打は少ない', bunt: '打者はアウトになりやすい' },
+  bad: { straight: 'パワーに弱い', curve: '球がおそい', slider: 'バントに弱い', fork: 'ボールになりやすい', power: '打ち損じやすい', contact: '長打は少ない', bunt: '打者はアウトになりやすい' },
   buntSafe: 'とても速くないとアウト', recent: { pitch: '相手の前の打ち方', swing: '相手の前の球' }, none: 'まだなし', famTag: '慣れ',
   edge: ['互角', 'あなたが有利', '相手が有利'], famCpu: (p, t) => `${t}が${p}に慣れてきた！`, famMe: p => `${p}に慣れてきた！`,
   wildMe: 'すっぽぬけた球だ！ チャンス！', wildCpu: 'すっぽぬけた！', yourTime: (ok, t, p, per) => `<span>ピッチャーは${ok ? `${t}秒で正解` : 'まちがえた'} → <b class="y">${p}</b>！ あなたの時間は <b class="y">${per}秒</b></span>`,
   zone: { power: ['ホームラン', '2塁打', 'ゴロ', '振り遅れ'], contact: ['HR', 'ヒット', 'ゴロ', ''], bunt: ['', 'セーフ', '送りバント', '失敗'], buntOut: 'アウト', two: '2塁', chance: 'ホームランチャンス' },
   take: '見送る', takeFork: 'フォークだ！ 見送ればボールかも', cpuTake: '<span>相手は見送った</span>',
-  why: { take: '見送り', wrong: 'まちがい', timeup: '時間切れ', late: '振り遅れ', whiff: '空振り', mishit: '芯を外した' },
+  why: { take: '見送り', wrong: 'まちがい', timeup: '時間切れ', late: '振り遅れ', whiff: '打ち損じ', mishit: '打ち損じ・' },
+  missNote: { whiff: 'バットがボールに当たらなかった', hrDouble: '打ち損じ：芯を外れて、ホームラン級が2塁打に', hrHit: '打ち損じ：芯を外れて、ホームラン級がヒットに', hit: '打ち損じ：芯を外れて、2塁打がヒットに' },
   ball: 'ボール！', walk: 'フォアボール！', walkSub: `${C.CONFIG.ballsPerWalk}ボールで1塁へ`, ballMsg: n => `<span>ボール${n}</span>`, double: '2塁打！', sac: '送りバント成功！', sacSub: 'ランナーが進んだ', squeeze: 'スクイズ成功！', buntHit: 'バントヒット！', buntOut: 'バント失敗！', buntOutSub: '1塁でアウト',
   focus: '集中力', focusGo: '集中する！', focusHint: { pitch: '打たれにくくなる', bat: '打ちやすくなる' }, focusOn: '発動中！', focusOff: '使いきった', focusCall: '集中！', focusSub: { pitch: '渾身の一球', bat: '球がよく見える' }, focusLabel: (v, u) => `集中力 ${v}%、あと${u}回`,
   board: '時雨の百人一首 かるたベースボール', team: ['パンダ', 'ライオン'], you: '（あなた）', stamp: '正解',
@@ -119,11 +121,11 @@ const T = EN ? {
   answerIs: x => `　正解は「<span class="ans">${x}</span>」`,
   lead: { kami: '上の句を見て、下の句の札を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！', shimo: '下の句の札を見て、上の句を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！' },
   studyNote: { kami: '右の札（上の句）を見て、左の札（下の句）を選びます。', shimo: '右の札（下の句）を見て、左の札（上の句）を選びます。' },
-  cpuPitchThink: '相手ピッチャーが考え中…', sign: 'ピッチャーへのサイン', cpuPitchMsg: '<span>相手ピッチャーが札を選んでいます</span>',
+  cpuPitchThink: '相手ピッチャーが考え中…', sign: 'ピッチャーへの問題', cpuPitchMsg: '<span>ピッチャーが札を選んでいます</span>',
   res: { homerun: 'ホームランチャレンジへ！', double: '2塁打！', hit: 'ヒット！', groundout: 'ゴロ…', bunt: '送りバント！', buntout: 'バント失敗…', strikeout: '三振' }, ratio: p => `時間の${p}%`,
   youBat: 'あなたはバッター', batter: 'バッター',
   timeUp: '時間切れ', no: (n, name) => `${n}番　${name}`,
-  cpuBatThink: '相手バッターが考え中…', cpuBatter: '相手バッター',
+  cpuBatThink: '相手バッターが考え中…', cpuBatter: 'バッターへの問題',
   cpuOk: (t, r) => `<span>相手は${t}秒で正解 → <b class="y">${r}</b></span>`, cpuNg: to => `<span><b class="ok">×</b>相手が${to ? '時間切れ' : 'まちがえた'}！</span>`,
   hrc: 'ホームランチャレンジ！', cpuHrc: '相手のホームランチャレンジ',
   hrcMsg: (T, N) => `<span>大きい当たり！ ボールが飛んでいる<b class="y">${T}秒</b>の間に、<b class="y">${N}問</b>全部正解でホームラン！</span>`,
@@ -1357,8 +1359,8 @@ function updateTimer() {
     if (barFor !== z) drawZones();
     const zi = markZone(r), s = { best: '', good: '', good2: '', weak: 's1', bad: 's2' }[barZones[zi][2]], now = $('hb-now');
     if (now && t.stop == null) {   // いま正解したときの結果（打ち損じることもあるので、成功する割合も）
-      const L = T.zone[z.swing], label = zi === 2 && barZones[2][2] === 'weak' && z.swing === 'bunt' ? T.zone.buntOut : zi === 0 ? T.zone.chance : L[zi], pc = Math.round((1 - C.missChance(z, r)) * 20) * 5;
-      const html = `${nowPill(zi, label)}${zi < 2 || barZones[zi][2] === 'good2' ? `<small>${T.rate(pc)}</small>` : ''}`;
+      const L = T.zone[z.swing], label = zi === 2 && barZones[2][2] === 'weak' && z.swing === 'bunt' ? T.zone.buntOut : zi === 0 ? T.zone.chance : L[zi], pc = Math.round((1 - C.missChance(z, r)) * 20) * 5;   // 100% なら割合は出さない
+      const html = `${nowPill(zi, label)}${pc < 100 && (zi < 2 || barZones[zi][2] === 'good2') ? `<small>${T.rate(pc)}</small>` : ''}`;
       if (now.dataset.h !== html) { now.dataset.h = html; now.innerHTML = html; }
     }
     el.textContent = t.stop != null ? T.sec(t.stop.toFixed(2)) : T.of(e.toFixed(1), t.lim);
@@ -1581,7 +1583,9 @@ async function cpuThink(nums, sec, target) {
 const wrongOf = (nums, n) => { const w = nums.filter(x => x !== n); return w[Math.floor(Math.random() * w.length)]; };
 // 1球の結果（core の resolvePitch）と、その短い言葉
 const judge = (correct, time, limit, take = false) => C.resolvePitch(game.plan.z, { correct, time, limit, take, bases: game.g.bases, outs: game.g.outs });
-const resText = r => (r.res === 'strike' ? `${T.why[r.why]}…` : r.why === 'mishit' ? `${T.why.mishit}… ${T.res[r.res]}` : T.res[r.res]);
+const resText = r => (r.res === 'strike' ? `${T.why[r.why]}…` : T.res[r.res]);
+// 打ち損じたときの説明（結果の下の行）。ほかは ''
+const missNote = r => { const k = r.why === 'whiff' ? 'whiff' : r.why !== 'mishit' ? '' : r.res === 'double' ? 'hrDouble' : game.plan.swing === 'power' ? 'hit' : 'hrHit'; return k && `<small class="hb-miss">${T.missNote[k]}</small>`; };
 const ratioText = (time, lim) => (time == null ? '' : T.ratio(Math.round(time / lim * 100)));
 // あなたがバッター：ボールが飛んでくる間に1問
 async function playerBatQ(n, lim) {
@@ -1600,7 +1604,7 @@ async function playerBatQ(n, lim) {
   const S = game.stats.bat; S.n++; if (ok) { S.ok++; S.times.push(a.time); } else miss(n);
   game.answers.push({ n, ok });
   markChoices(n, a.pick);
-  if (ok) { SND.ok(); setMsg(`<span><b class="ok">○</b>${T.subOk(a.time.toFixed(2), ratioText(a.time, lim))} → <b class="y">${resText(r)}</b><br><small>${T.no(n, poetOf(songOf(n)))}</small></span>`); await wait(r.why ? 800 : 420); }
+  if (ok) { SND.ok(); setMsg(`<span><b class="ok">○</b>${T.subOk(a.time.toFixed(2), ratioText(a.time, lim))} → <b class="y">${resText(r)}</b><br>${missNote(r) || `<small>${T.no(n, poetOf(songOf(n)))}</small>`}</span>`); await wait(missNote(r) ? 1600 : r.why ? 800 : 420); }
   else { if (!a.timeout) SND.ng(); setMsg(`<span><b class="ng">×</b>${a.timeout ? T.timeUp : T.wrong}${T.answerIs(ansOf(n))}</span>`); await wait(1300); }
   return { ok, time, ...r };
 }
@@ -1620,8 +1624,9 @@ async function cpuBatQ(n, lim) {
   ui.timer = { ...ui.timer, stop: plan.time ?? lim };
   if (take) { markChoices(n, null); setMsg(T.cpuTake); await wait(700); return { ok: false, time: plan.time, ...r }; }
   markChoices(n, picked);
-  setMsg(plan.correct ? T.cpuOk(plan.time.toFixed(2), resText(r)) : T.cpuNg(plan.time == null));
-  await wait(plan.correct ? 420 : 800);
+  const note = plan.correct ? missNote(r) : '';
+  setMsg(plan.correct ? `<span>${T.cpuOk(plan.time.toFixed(2), resText(r))}${note && `<br>${note}`}</span>` : T.cpuNg(plan.time == null));
+  await wait(note ? 1600 : plan.correct ? 420 : 800);
   return { ok: plan.correct, time: plan.time, ...r };
 }
 function miss(n) { if (!game.stats.missed.includes(n)) game.stats.missed.push(n); }
@@ -1975,7 +1980,7 @@ async function atBat() {
     ui.timer = null;
     res = a.res; why = a.why; swung = why !== 'timeup' && why !== 'take';
     if (why === 'take' && plan.swing === 'bunt') swingTo(0, 200);   // バットを引く
-    sub = a.ok ? (why === 'mishit' ? `${T.why.mishit} ` : '') + T.subOk(a.time.toFixed(2), ratioText(a.time, per)) : '';
+    sub = a.ok ? (why === 'mishit' ? T.why.mishit : '') + T.subOk(a.time.toFixed(2), ratioText(a.time, per)) : '';
     // 一気にホームへ（打たれない球は、最後にバットからそれる）
     st.cam.mode = pb ? 'bat' : 'pitch';
     ballSnd.zoom(.22 / SPEED);

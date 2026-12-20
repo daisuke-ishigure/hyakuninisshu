@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261220-11">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261220-12">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -194,6 +194,7 @@
             <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
             <li>最後まで遊ぶと、あなたがまちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は試合の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・百人一首 かるたベースボール・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・<a href="/karuta-figure.html">百人一首 かるたフィギュアスケート</a>の11のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
             <li>バントは、ランナーがいないときと2アウトのときは、とても速く答えないとアウトになります。</li>
+            <li>ホームラン級・2塁打・ゴロの速さで正解しても、打ち損じることがあります。ホームラン級と2塁打は1段下がり（ホームラン級→2塁打かヒット、2塁打→ヒット）、ゴロは空振りになります。速く答えるほど、また集中力を使うと起きにくくなります。</li>
             <li>投手の答えがおそいときやまちがえたときは、球がすっぽぬけて打たれやすくなります。</li>
             <li>打つときは「見送る」こともできます（時間切れも同じです）。外れていればボール、入っていればストライクで、ボール3つでフォアボールです。フォークは外れやすい球です。</li>
             <li>難易度で変わるのは、バッターのときに答えられる時間（初級は長め・上級は短め）と、相手チームの速さと正確さです。</li>
@@ -301,7 +302,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261218-02"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261220-12"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261220-15"></script>
 </body>
 
 </html>

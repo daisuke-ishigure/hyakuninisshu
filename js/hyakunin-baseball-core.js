@@ -88,19 +88,19 @@ export function advance(bases, result) {
 }
 
 /* ── 投手と打者の駆け引き ── */
-/* 球種。kmh … 球速の表示に足す分、time … バッターの時間にかける倍率（小さいほど速い球）、wild … コントロールミスのしやすさ、out … 見送ったときボールになる割合、drop … 打ち損じが空振りになる（false なら芯を外して当たりが弱くなる） */
+/* 球種。kmh … 球速の表示に足す分、time … バッターの時間にかける倍率（小さいほど速い球）、wild … コントロールミスのしやすさ、out … 見送ったときボールになる割合 */
 export const PITCHES = {
-  straight: { kmh: 0, time: 0.85, wild: 0.03, out: 0.12, drop: true },
-  curve:    { kmh: -38, time: 1.12, wild: 0.07, out: 0.22, drop: true },
-  slider:   { kmh: -16, time: 1,    wild: 0.09, out: 0.26, drop: false },
-  fork:     { kmh: -14, time: 1,    wild: 0.17, out: 0.6, drop: true },
+  straight: { kmh: 0, time: 0.85, wild: 0.03, out: 0.12 },
+  curve:    { kmh: -38, time: 1.12, wild: 0.07, out: 0.22 },
+  slider:   { kmh: -16, time: 1,    wild: 0.09, out: 0.26 },
+  fork:     { kmh: -14, time: 1,    wild: 0.17, out: 0.6 },
 };
 /* 打ち方。hr・hit・weak … バッターの時間のうち、どの割合までに答えれば「ホームラン級・ヒット・弱い当たり」になるか。miss … 打ち損じる確率。
    power：ヒットは2塁打、weak より遅いと振り遅れ（ストライク）。contact：ふつうのヒット。
    bunt：hit まではセーフティバント（打者もセーフ）、weak までは送りバント、それより遅いと失敗（アウト） */
 export const SWINGS = {
-  power:   { hr: 0.18, hit: 0.29, weak: 0.6,  miss: 0.2 },
-  contact: { hr: 0.08, hit: 0.41, weak: 1,    miss: 0.04 },
+  power:   { hr: 0.17, hit: 0.27, weak: 0.6,  miss: 0.24 },
+  contact: { hr: 0.08, hit: 0.39, weak: 1,    miss: 0.04 },
   bunt:    { hr: 0,    hit: 0.2,  weak: 0.75, miss: 0.04 },
 };
 /* 相性。k … 帯の幅の倍率（1より大きいと打者が有利）、miss … 打ち損じる確率に足す分 */
@@ -118,8 +118,10 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const sharpness = (time, correct) => (correct ? clamp((6 - time) / 4.5, 0, 1) : 0);
 /* ピッチャーの時間の棒の区切り（秒）：最高の球・よい球・甘い球・危ない球。1.5秒と6秒は、キレとバッターの時間が変わらなくなる境目 */
 export const PITCH_GRADES = [1.5, 3, 6, CONFIG.pitcherMax];
-/* 打ち損じる確率：答えるまでの割合 r（0〜1）が小さいほど起きにくい */
-export const missChance = (z, r) => z.miss * (0.5 + r);
+/* 当たりの段：3＝ホームラン級・2＝2塁打（power）／ヒット・1＝ゴロ（弱い当たり）・0＝振り遅れ。r … 答えるまでの割合（0〜1） */
+export const levelOf = (z, r) => (r <= z.hr ? 3 : r <= z.hit ? 2 : r <= z.weak ? 1 : 0);
+/* 打ち損じる確率：r が小さいほど起きにくい。ヒットの帯（contact・bunt の2段目）では起きない（速く正解したのにアウトやストライクにしないため） */
+export const missChance = (z, r) => (levelOf(z, r) === 2 && z.swing !== 'power' ? 0 : z.miss * (0.5 + r));
 /* 球種を加えたバッターの時間。focus … ピッチャーが集中力を使った */
 export function pitchLimit(base, pitch, focus = false, cfg = CONFIG) {
   return round1(Math.max(cfg.minPitch, base * PITCHES[pitch].time * (focus ? 0.85 : 1)));
@@ -148,20 +150,21 @@ export function tactics({ pitch, swing, sharp = 0.5, fam = 0, wild = false, out 
 /* 送りバントに意味があるか：ランナーがいて、2アウトではない */
 export const canSacrifice = (bases, outs, cfg = CONFIG) => bases.some(Boolean) && outs < cfg.outsPerHalf - 1;
 /* 1球の結果。res … 'homerun'（チャレンジへ）・'double'・'hit'・'groundout'・'bunt'・'buntout'・'strike'・'ball'
-   why … 'wrong'・'timeup'（答えのまちがい・時間切れ）、'take'（見送り）、'late'（振り遅れ）、'whiff'（空振り）、'mishit'（芯を外した）、'' */
+   why … 'wrong'・'timeup'（答えのまちがい・時間切れ）、'take'（見送り）、'late'（振り遅れ）、'whiff'（打ち損じて空振り）、'mishit'（打ち損じて1段下がった）、'' */
 export function resolvePitch(z, { correct, time, limit, bases, outs, take = false }, rng = Math.random) {
   const inTime = time != null && time <= limit;
   if (take || !inTime) return { res: z.out ? 'ball' : 'strike', why: take ? 'take' : 'timeup' };
   if (!correct) return { res: z.wild ? 'ball' : 'strike', why: 'wrong' };
   const r = time / limit;
-  let lv = r <= z.hr ? 3 : r <= z.hit ? 2 : r <= z.weak ? 1 : 0, why = '';
+  const lv = levelOf(z, r);
   if (lv === 0) return z.swing === 'bunt' ? { res: 'buntout', why: 'late' } : { res: 'strike', why: 'late' };
-  if (rng() < missChance(z, r)) {   // 打ち損じ：速く答えるほど起きにくい
-    if (PITCHES[z.pitch].drop || z.swing === 'bunt' || lv === 1) return { res: 'strike', why: 'whiff' };
-    lv--; why = 'mishit';
+  const hit = z.swing === 'power' ? 'double' : 'hit';
+  if (rng() < missChance(z, r)) {   // 打ち損じ：ホームラン級・2塁打は1段下がる（必ず塁に出られる）。ゴロの帯では空振り
+    if (lv === 1) return { res: 'strike', why: 'whiff' };
+    return { res: lv === 3 ? hit : 'hit', why: 'mishit' };
   }
-  if (z.swing === 'bunt') return { res: lv >= 2 ? 'hit' : canSacrifice(bases, outs) ? 'bunt' : 'buntout', why };
-  return { res: lv === 3 ? 'homerun' : lv === 2 ? (z.swing === 'power' ? 'double' : 'hit') : 'groundout', why };
+  if (z.swing === 'bunt') return { res: lv >= 2 ? 'hit' : canSacrifice(bases, outs) ? 'bunt' : 'buntout', why: '' };
+  return { res: lv === 3 ? 'homerun' : lv === 2 ? hit : 'groundout', why: '' };
 }
 
 /* 慣れ：同じ球種を続けた回数 − 1（最初の1球は0）。別の球種を投げると0にもどる。p は { last, run } */

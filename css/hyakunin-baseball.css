@@ -310,7 +310,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* 相手が答える番：札は小さめ・青い枠で、押せないことがわかるように。顔のマーク（.hb-think）が札の上を行き来する */
 #hb-choices.cpu { position: relative; transform: scale(.9); }
 #hb-choices.cpu .hb-choice { box-shadow: 0 0 0 3px #2f5fa8; pointer-events: none; }
-.hb-think { position: absolute; bottom: -22px; z-index: 3; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-left: -19px; border: 2px solid #2f5fa8; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); font-size: 24px; line-height: 1; pointer-events: none; transition: left .22s cubic-bezier(.3, 1.3, .5, 1); }
+.hb-think { position: absolute; bottom: -12px; z-index: 3; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: -15px; border: 2px solid #2f5fa8; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); font-size: 19px; line-height: 1; pointer-events: none; transition: left .22s cubic-bezier(.3, 1.3, .5, 1); }
 .hb-think.pick { animation: hb-thinkpick .3s; }
 @keyframes hb-thinkpick { 40% { transform: scale(1.35); } }
 .hb-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
@@ -337,6 +337,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-msg b.y { color: #b82343; }
 #hb-msg .ans { font-family: "Kaisei HarunoUmi", serif; font-weight: 700; }
 #hb-msg small { color: #666; font-size: 12px; }
+#hb-msg small.hb-miss { color: #b45309; font-size: 13px; font-weight: 700; }
 
 /* ── 試合結果（かるたボウリングの終わりの画面と同じ見た目） ── */
 #hb-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
