@@ -25,7 +25,9 @@ function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); r
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
 Object.keys(OPT_VALUES).forEach(k => { if (!OPT_VALUES[k].includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
-const REV = () => opt.dir === 'shimo';
+// オンライン対戦の間は、先に入った人の設定（game.net.my）で2人とも遊ぶ。opt は自分の設定のまま残す
+const my = k => (game.net ? game.net.my[k] : opt[k]);
+const REV = () => my('dir') === 'shimo';
 C.setSong(opt.song);
 // 記録は曲とプログラムごと（カルメンは前からの記録をそのまま使えるよう、プログラムの名前だけ）
 const recKey = p => (C.SONG === 'carmen' ? p : `${C.SONG}:${p}`);
@@ -33,7 +35,7 @@ const recKey = p => (C.SONG === 'carmen' ? p : `${C.SONG}:${p}`);
 /* ── 言語：英語版 karuta-figure_en.html は <html lang="en">（同じ js。札と歌は日本語のまま） ── */
 const EN = document.documentElement.lang === 'en', LANG = EN ? 'en' : 'ja';
 const NAME = EN ? { panda: 'Panda', lion: 'Lion' } : { panda: 'パンダ', lion: 'ライオン' };
-const ME = () => opt.chara, RIVAL = () => (opt.chara === 'lion' ? 'panda' : 'lion');
+const ME = () => my('chara'), RIVAL = () => (my('chara') === 'lion' ? 'panda' : 'lion');
 
 /* ── ことば（EN … 英語版、その下が日本語） ── */
 const rotEn = r => (r % 1 ? `${Math.floor(r)}½ rotations` : `${r} rotation${r > 1 ? 's' : ''}`);
@@ -113,6 +115,12 @@ const T = EN ? {
   okList: 'Clean elements', ngList: 'Failed elements (including partly done)', none: 'None', listSep: ', ',
   studyNote: { kami: 'Look at the right card (upper verse) and choose the left card (lower verse).', shimo: 'Look at the right card (lower verse) and choose the left card (upper verse).' },
   lead: { kami: 'Look at the upper verse and choose its lower-verse card from 3.', shimo: 'Look at the lower-verse card and choose its upper verse from 3.' },
+  net: {
+    wait: w => `Waiting with the password “${w}”…`, joining: 'Connecting…', ready: 'Getting ready…', readyWait: 'Waiting for your opponent to get ready…', empty: 'Enter a password.', copied: 'Link copied', invite: w => `Let’s play Hyakunin Isshu figure skating! Password: ${w}`,
+    fail: { full: 'Two other players are already using this password. Please try another one.', version: 'One of you has an old version of the page open. Please both reload the page.', error: 'Could not connect. Please check your connection and try again.' },
+    away: 'Your opponent lost connection. Waiting…', gone: 'Your opponent left. A robot is skating instead', waitRes: 'Waiting for your opponent’s score…',
+    rec: 'Online matches are not counted in your record.', again: 'Skate again', againWait: 'Waiting for your opponent…', quitAsk: 'Quit? A robot will skate on in your place.', invited: 'The password is filled in. Press “Play with a password”.',
+  },
   weakIn: n => `${n} of these poem${n > 1 ? 's are' : ' is'} your weak card${n > 1 ? 's' : ''} (orange frame).`, weakTag: 'Weak card', swapped: n => `Switched to ${n} different poems.`,
   no: (n, name) => `${n}. ${name}`, stamp: 'Correct', board: 'KARUTA FIGURE',
 } : {
@@ -191,6 +199,12 @@ const T = EN ? {
   okList: '成功した技', ngList: '失敗した技（一部成功をふくむ）', none: 'なし', listSep: '、',
   studyNote: { kami: '右の札（上の句）を見て、左の札（下の句）を選びます。', shimo: '右の札（下の句）を見て、左の札（上の句）を選びます。' },
   lead: { kami: '上の句を見て、下の句の札を3枚から選びます。', shimo: '下の句の札を見て、上の句を3つから選びます。' },
+  net: {
+    wait: w => `合言葉「${w}」で、相手を待っています…`, joining: 'つないでいます…', ready: '準備しています…', readyWait: '相手の準備を待っています…', empty: '合言葉を入れてください。', copied: 'リンクをコピーしました', invite: w => `百人一首 かるたフィギュアスケートで対戦しよう！ 合言葉：${w}`,
+    fail: { full: 'この合言葉は、ほかの2人が使っています。別の合言葉にしてください。', version: 'どちらかのページが古いようです。2人ともページを読み込み直してください。', error: 'つながりませんでした。通信を確かめて、もう一度お試しください。' },
+    away: '相手の通信が切れました。待っています…', gone: '相手がいなくなったので、ロボットが代わっています', waitRes: '相手の得点を待っています…',
+    rec: 'オンライン対戦は、成績に数えません。', again: 'もう一度対戦する', againWait: '相手の返事を待っています…', quitAsk: '演技をやめますか？ あなたの代わりにロボットが続けます。', invited: '招待された合言葉が入っています。「合言葉で対戦」を押してください。',
+  },
   weakIn: n => `このうち${n}首が、あなたの苦手札です（オレンジの枠）。`, weakTag: '苦手札', swapped: n => `別の${n}首に入れ替えました。`,
   no: (n, name) => `${n}番　${name}`, stamp: '正解', board: 'かるたフィギュア',
 };
@@ -1418,9 +1432,9 @@ function applyView() {
 function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : window.innerHeight}px`); }
 
 /* ── ゲームの状態 ── */
-const game = { state: 'idle', prog: 'junior', vs: false, tl: null, deck: null, q: null, opened: -1, answers: [], stats: null, score: [0, 0], ded: [0, 0], jobs: [], called: new Set(), best: 0 };
-function at(t, fn) { game.jobs.push({ t, fn }); }
-function runJobs(t) { if (!game.jobs.length) return; const due = game.jobs.filter(j => t >= j.t); if (!due.length) return; game.jobs = game.jobs.filter(j => t < j.t); due.sort((a, b) => a.t - b.t).forEach(j => j.fn()); }
+const game = { state: 'idle', prog: 'junior', vs: false, tl: null, deck: null, q: null, opened: -1, answers: [], stats: null, score: [0, 0], ded: [0, 0], jobs: [], called: new Set(), best: 0, net: null, peer: null, rng: Math.random, wall0: 0 };
+function at(t, fn, must = false) { game.jobs.push({ t, fn, must }); }
+function runJobs(t) { if (!game.jobs.length) return; const due = game.jobs.filter(j => t >= j.t); if (!due.length) return; game.jobs = game.jobs.filter(j => t < j.t); due.sort((a, b) => a.t - b.t).forEach(j => { if (!game.net || j.must || t - j.t < 1.5) j.fn(); }); }   // オンラインで画面を離れて戻ったとき、過ぎた音はまとめて鳴らさない
 
 /* 上のバー：技の並び（①〜）と得点 */
 function renderHud() {
@@ -1440,7 +1454,7 @@ function lampsHTML(n, need, cls = '') { return Array.from({ length: need }, (_, 
 /* 出題パネルを開く（技 it の出題の時間が始まった） */
 function openQuiz(it) {
   game.opened = it.i;
-  const q = game.q = { it, streak: 0, misses: 0, times: [], cur: null, nextAt: null, done: false, cpu: game.vs ? C.simulateCpu(it, C.PROGRAMS[game.prog].cpu) : null, t0: it.open, lastTick: 0 };
+  const q = game.q = { it, streak: 0, misses: 0, times: [], cur: null, nextAt: null, done: false, cpu: !game.vs ? null : game.peer && !game.peer.gone ? peerEl(it.i) : C.simulateCpu(it, C.PROGRAMS[game.prog].cpu), t0: it.open, lastTick: 0 };
   const sz = sizeOf(it.el);
   $('fg-elname').innerHTML = `<em class="sz ${sz}">${T.size[sz]}</em><b>${it.i + 1}. ${elName(it.el)}</b>`;
   $('fg-need').textContent = T.need(it.need);
@@ -1460,7 +1474,7 @@ function cpuNow(q, t) {   // ライオンの今の連続正解数
 }
 function askNext() {
   const q = game.q; if (!q || q.done) return;
-  const n = game.deck.next(), nums = C.choicesFor(n, opt.set);
+  const n = game.deck.next(), nums = C.choicesFor(n, my('set'), game.rng);
   q.cur = { n, nums, t0: mt() }; q.nextAt = null;
   renderQuestion(n); renderChoices(nums); speedMeter(0, true);
 }
@@ -1490,8 +1504,9 @@ function renderChoices(nums) {
 }
 function pick(n) {
   const q = game.q; if (!q || !q.cur || q.done || q.cur.picked != null) return;
-  const t = mt(), time = t - q.cur.t0, ok = n === q.cur.n;
-  q.cur.picked = n;
+  const t = mt(), time = Math.round((t - q.cur.t0) * 1000) / 1000, ok = n === q.cur.n;   // ミリ秒まで（オンラインの相手の画面と同じ採点になるように）
+  q.cur.picked = n; sendNet(`a:${q.it.i}:${ok ? 1 : 0}:${Math.round(time * 1000)}`);
+  if (game.net && ac && ac.state !== 'running') ac.resume();
   game.answers.push({ n: q.cur.n, ok, time });
   const S = game.stats; S.q++; if (ok) { S.ok++; S.times.push(time); S.run++; S.best = Math.max(S.best, S.run); } else { S.run = 0; if (!S.missed.includes(q.cur.n)) S.missed.push(q.cur.n); }
   $('fg-choices').querySelectorAll('.fg-choice').forEach(b => {
@@ -1531,6 +1546,59 @@ function speedGot(sb) {   // 答えたとき：正解なら、もらえた点を
   if (sb == null) { box.classList.add('miss'); v.textContent = '+0'; v.className = 'val n'; spdShown = null; return; }
   box.classList.add('got');
 }
+/* ── オンライン対戦の相手の演技：相手の画面から届いた答え（game.peer.ev[技の番号]）で技の出来を決める。
+   2人は同じ曲を同時にすべり、送り合うのは答えだけ。採点はどちらの画面でも同じ計算になる ── */
+const NET_V = 1;   // 2人の画面で採点や時間割が変わる直し（core の数字・PROGRAMS など）をしたら1つ上げる（古いページと対戦させない）
+const peerEl = i => (game.peer.ev[i] ??= { peer: true, events: [], closed: false, res: null, sb: 0, called: false });
+const runOf = ev => ev.reduce((n, e) => (e.ok ? n + 1 : 0), 0);
+const peerDone = () => !game.peer || game.tl.every(it => peerEl(it.i).res);
+function addScore(i, x) { game.score[i] = Math.round((game.score[i] + x) * 100) / 100; }
+// 出来が決まった技から順に採点して、動きを予定する。自分の出題が閉じるまでは待つ（先に答えが届いていても）
+function peerSettle() {
+  const G = game.peer; if (!G) return;
+  for (const it of game.tl) {
+    const d = peerEl(it.i);
+    if (d.res) continue;
+    if (it.i > game.opened || (game.q && game.q.it === it)) break;
+    const n = Math.min(it.need, runOf(d.events));
+    if (!d.closed && n < it.need && !G.gone) break;
+    const times = d.events.filter(e => e.ok).map(e => e.dt);
+    const rc = C.judge(it, { n, misses: d.events.filter(e => !e.ok).length, avg: times.length ? times.reduce((a, b) => a + b, 0) / times.length : null });
+    rc.sb = d.sb; d.res = rc;   // 相手のスピードボーナスは、答えが届いたときに足してある（sb は代わりのロボットの分）
+    d.events.forEach(e => game.cpuAnswers.push({ ok: e.ok, time: e.dt }));
+    const sk = skaters[1], t = mt(), from = sk.turns.length;
+    sk.res[it.i] = rc; planElement(sk, it, rc);
+    sk.turns.slice(from).forEach(s => { if (s.t0 < t && s.t1 > t) s.t0 = t; });   // 届くのが少しおくれても、向きが急に変わらないように
+    if (d.called) { addScore(1, rc.pts + rc.sb - rc.ded); renderHud(); }
+  }
+  if (game.net && peerDone()) game.net.idle = true;
+}
+function peerMsg(p) {   // 相手から：a:技:正解か:ミリ秒 … 1問の答え、e:技 … その技の出題が終わった
+  const i = Number(p[1]); if (!game.peer || !game.tl[i]) return;
+  const d = peerEl(i); if (d.res || d.closed) return;
+  if (p[0] === 'e') d.closed = true;
+  else {
+    const ok = p[2] === '1', dt = Number(p[3]) / 1000;
+    d.events.push({ t: 0, ok, dt });
+    const sb = ok ? C.speedBonus(dt) : 0;
+    if (sb) { addScore(1, sb); $('fg-sc1').textContent = game.score[1].toFixed(2); }
+  }
+  peerSettle();
+}
+// 相手がもう戻らない：出題中の技の残りと、これからの技はロボットが代わる
+function peerGone() {
+  const G = game.peer; if (!G || G.gone) return; G.gone = true;
+  const q = game.q;
+  if (q && q.cpu && q.cpu.peer && runOf(q.cpu.events) < q.it.need) {
+    const from = Math.max(0, mt() - q.t0) + .5;
+    for (const e of C.simulateCpu({ need: q.it.need, window: q.it.window - from }, C.PROGRAMS[game.prog].cpu).events) {
+      if (runOf(q.cpu.events) >= q.it.need) break;
+      q.cpu.events.push({ ...e, t: e.t + from }); q.cpu.sb += e.ok ? C.speedBonus(e.dt) : 0;
+    }
+  }
+  peerSettle();
+}
+
 /* 出題を閉じて、技の出来を決める */
 function closeQuiz() {
   const q = game.q; if (!q) return;
@@ -1540,11 +1608,14 @@ function closeQuiz() {
   if (DEBUG && window.KF && KF.force && KF.force[it.i] != null) q.streak = KF.force[it.i];   // テスト：技の出来を決めておく
   const r = C.judge(it, { n: q.streak, misses: q.misses, avg });
   skaters[0].res[it.i] = r; planElement(skaters[0], it, r);
-  if (game.vs) {
+  sendNet(`e:${it.i}`);
+  if (game.vs && q.cpu.peer) peerSettle();
+  else if (game.vs) {
     const c = q.cpu, rc = C.judge(it, { n: c.n, misses: c.misses, avg: c.avg });
     c.events.forEach(e => game.cpuAnswers.push({ ok: e.ok, time: e.dt }));
     rc.sb = c.events.reduce((a, e) => a + (e.ok ? C.speedBonus(e.dt) : 0), 0);   // ライオンのスピードボーナス（得点には技の結果と一緒に足す）
     skaters[1].res[it.i] = rc; planElement(skaters[1], it, rc);
+    if (game.peer) peerEl(it.i).res = rc;
   }
   $('fg-quiz').classList.add('away'); $('fg-ans').classList.remove('on'); $('fg-choices').innerHTML = '';
   layout(); renderHud();
@@ -1552,8 +1623,8 @@ function closeQuiz() {
 }
 /* 技の音・文字・得点を、曲の時刻に合わせて予定する */
 function scheduleElement(it) {
-  const r = skaters[0].res[it.i], rc = game.vs ? skaters[1].res[it.i] : null;
-  const both = fn => { fn(skaters[0], r); if (rc) fn(skaters[1], rc); };
+  const r = skaters[0].res[it.i], rival = () => (game.vs ? skaters[1].res[it.i] : null);   // オンラインの相手の結果は、少しおくれて届くことがある
+  const both = fn => { fn(skaters[0], r); if (rival()) fn(skaters[1], rival()); };
   let callT;
   if (it.kind === 'jump') {
     at(r.takeoff, () => SND.jump());
@@ -1575,7 +1646,7 @@ function scheduleElement(it) {
     if (it.kind === 'step') (r.twz || []).forEach(t0 => at(t0, () => SND.scrape()));
     callT = it.key + .8;
   }
-  at(callT, () => elementCall(it, r, rc));
+  at(callT, () => { if (game.peer) peerEl(it.i).called = true; elementCall(it, r, rival()); }, true);
 }
 function resultText(it, r) {
   if (it.kind === 'jump') return r.ok ? `${T.jumpOf(r.rot)} ${T.res.jumpOk}` : r.fail ? `${elName(it.el)}　${T.res.jumpFail}` : `${elName(it.el)} → ${T.res.jumpPart(r.rot)}`;
@@ -1649,35 +1720,44 @@ function stepGame(t) {
     }
   }
   runJobs(t);
-  if (t >= C.CONFIG.musicEnd && game.state === 'play') finish();
+  if (t >= C.CONFIG.musicEnd && game.state === 'play' && !game.q && game.opened >= tl.length - 1) finish();
 }
 
 /* ── 開始・終了 ── */
 async function startGame() {
   if (!SONGS) return;
+  const net = game.net, gone = () => game.net !== net;   // 準備の間にやめた
   initAudio();
   $('fg-start').disabled = true; $('fg-load').textContent = T.musicLoad;
+  if (net) { $('fg-intro').innerHTML = `<p class="t">${T.net.ready}</p>`; $('fg-intro').classList.add('on'); $('fg-result').classList.add('hidden'); $('fg-quiz').classList.add('away'); $('start-section').classList.add('hidden'); $('game-section').classList.remove('hidden'); document.body.classList.add('game-active'); }
   if (ac) await decodeMusic();
   $('fg-start').disabled = false; $('fg-load').textContent = '';
+  if (gone()) return;
   $('start-section').classList.add('hidden'); $('game-section').classList.remove('hidden');
   document.body.classList.add('game-active'); window.scrollTo(0, 0);
   syncViewport(); showSound();
   if (!renderer) {
     // 看板・得点板の文字はキャンバスに描くので、先にフォントを読みこむ（最大 2 秒待つ）
     if (document.fonts) await Promise.race([Promise.all(['900 40px "Noto Sans JP"'].map(f => document.fonts.load(f, '時雨の百人一首かるたフィギュアKARUTA FIGURE'))).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
+    if (gone()) return;
     try { initGL(); watchView(); } catch (e) { console.error(e); quit(); $('fg-load').textContent = T.noWebgl; return; }
     layout(); warmUp();
   }
   layout();
-  if (!looping) { looping = true; lastReal = 0; requestAnimationFrame(frame); }
-  playGame();
+  if (net) netReady(); else playGame();
 }
 let introTimer = 0;
 function playGame() {
   stopMusic(); clock.mode = 'none';
-  C.setSong(opt.song); game.prog = opt.prog; game.vs = opt.mode === 'vs';
+  if (!looping) { looping = true; lastReal = 0; requestAnimationFrame(frame); }
+  const net = game.net;
+  C.setSong(my('song')); game.prog = my('prog'); game.vs = my('mode') === 'vs';
+  // オンライン：2人とも同じ歌・同じ札の並びから始まる（まちがえた歌がもう一度出るので、その後は人によって変わる）
+  game.rng = net ? netMod.makeRng(net.seed ^ 0x5bd1e995) : Math.random;
+  game.peer = net ? { ev: [], gone: !net.live } : null; if (net) { net.idle = false; net.last = Date.now(); }
+  $('fg-again').hidden = false; $('fg-again').disabled = false; $('fg-again').textContent = net ? T.net.again : againLabel;
   game.tl = C.timeline(game.prog); buildMotion(game.tl);
-  game.deck = C.makeDeck(opt.set); game.q = null; game.opened = -1; game.answers = []; game.cpuAnswers = []; game.jobs = []; game.score = [0, 0];
+  game.deck = C.makeDeck(my('set'), net ? netMod.makeRng(net.seed) : Math.random); game.q = null; game.opened = -1; game.answers = []; game.cpuAnswers = []; game.jobs = []; game.score = [0, 0];
   game.stats = { q: 0, ok: 0, times: [], missed: [], run: 0, best: 0 };
   setCast();
   skaters.forEach((sk, i) => { sk.res = []; sk.turns = []; sk.on = i === 0 || game.vs; sk.tr = null; sk.yaw = null; sk.ps = null; sk.mood = null; setExpr(sk.f, 'normal'); sk.f.root.position.y = BLADE; });
@@ -1693,6 +1773,7 @@ function playGame() {
   intro.classList.add('on');
   clearTimeout(introTimer);
   const tok = ++runId;
+  game.wall0 = Date.now() + 4150;   // 曲が始まる時刻（オンラインで2人の曲をそろえる。syncClock）
   introTimer = setTimeout(() => {
     if (tok !== runId) return;
     intro.classList.remove('on');   // 合図の音は鳴らさない（ユーザー指定）
@@ -1700,6 +1781,7 @@ function playGame() {
   }, 3600);
 }
 let runId = 0;
+const againLabel = $('fg-again').textContent;
 function finish() {
   game.state = 'end'; game.q = null;
   $('fg-quiz').classList.add('away'); layout();
@@ -1711,7 +1793,16 @@ function finish() {
   else playFile('applause', .7);
   flashBoost = 4; throwFlowers(26);
   const tok = runId;
-  setTimeout(() => { if (tok === runId && game.state === 'end') showResult(); }, 3000);
+  const lim = Date.now() + 23000; let told = false;
+  const show = () => {
+    if (tok !== runId || game.state !== 'end') return;
+    if (!peerDone()) {   // オンラインの相手の答えがまだ届かない：少し待ち、だめならロボットに代わる
+      if (Date.now() < lim) { if (!told) { told = true; $('fg-intro').innerHTML = `<p class="t">${T.net.waitRes}</p>`; $('fg-intro').classList.add('on'); } setTimeout(show, 400); return; }
+      if (game.net) game.net.giveUp(); peerGone();
+    }
+    $('fg-intro').classList.remove('on'); showResult();
+  };
+  setTimeout(show, 3000);
 }
 function showResult() {
   const prog = game.prog;
@@ -1722,10 +1813,10 @@ function showResult() {
   opt.met = [...new Set([...opt.met, ...game.answers.map(a => a.n)])]; saveJSON(OPT_KEY, opt);
   const ka = KA(); if (ka && ka.record) ka.record({ took: game.answers.filter(a => a.ok).map(a => a.n), lost: game.answers.filter(a => !a.ok).map(a => a.n) });
   const rec = readJSON(REC_KEY, {}); const R = rec[recKey(prog)] || { best: 0, w: 0, l: 0, d: 0 };
-  const newBest = tot0.total > (R.best || 0); if (newBest) R.best = tot0.total;
+  const net = game.net, newBest = !net && tot0.total > (R.best || 0); if (newBest) R.best = tot0.total;
   let outcome = '';
-  if (tot1) { outcome = tot0.total > tot1.total ? 'win' : tot0.total < tot1.total ? 'lose' : 'draw'; R[outcome === 'win' ? 'w' : outcome === 'lose' ? 'l' : 'd']++; }
-  rec[recKey(prog)] = R; saveJSON(REC_KEY, rec);
+  if (tot1) { outcome = tot0.total > tot1.total ? 'win' : tot0.total < tot1.total ? 'lose' : 'draw'; if (!net) R[outcome === 'win' ? 'w' : outcome === 'lose' ? 'l' : 'd']++; }
+  if (!net) { rec[recKey(prog)] = R; saveJSON(REC_KEY, rec); }   // オンライン対戦は成績に数えない
   const S = game.stats;
   const pct = S.q ? `${Math.round(S.ok / S.q * 100)}%` : '—';
   const avg = S.times.length ? T.sec((S.times.reduce((a, b) => a + b, 0) / S.times.length).toFixed(2)) : '—';
@@ -1742,10 +1833,11 @@ function showResult() {
     <p class="fg-ellist spd"><b>${T.spd}${T.colon}</b>${T.spdLine(tot0)}</p>
     <p class="fg-ellist"><b>${T.okList}${T.colon}</b>${okEl.map(it => elName(it.el)).join(T.listSep) || T.none}</p>
     <p class="fg-ellist ng"><b>${T.ngList}${T.colon}</b>${ngEl.map(it => elName(it.el)).join(T.listSep) || T.none}</p>
-    <p class="fg-rec">${T.progFull(prog)}　${T.rec(R.best)}${game.vs ? `　${T.vsRec(R)}` : ''}</p>
+    <p class="fg-rec">${T.progFull(prog)}　${net ? T.net.rec : `${T.rec(R.best)}${game.vs ? `　${T.vsRec(R)}` : ''}`}</p>
     <h3 class="fg-sub">${missed ? T.missed : T.noMiss}</h3>${missed ? `<ul class="fg-missed">${missed}</ul>` : ''}`;
   const box = document.createElement('div'); $('fg-result-body').appendChild(box);
   if (ka && ka.weakBox) ka.weakBox(box, { lang: LANG, cards: (ns, el) => { el.innerHTML = `<ul class="fg-missed">${ns.filter(n => songOf(n)).map(songItem).join('')}</ul>`; } });
+  if (net && !net.live) $('fg-again').hidden = true;   // 相手がもういない
   $('fg-result').classList.remove('hidden'); $('fg-result-body').scrollTop = 0;
   $('fg-again').focus({ preventScroll: true });
 }
@@ -1761,6 +1853,8 @@ function songItem(n) {
   return `<li><a href="${poemPage(n)}" target="_blank" rel="noopener"><img src="img/z${String(n).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${EN ? T.no(n, poetOf(s)) : `${n}：${s.name}`}</small><span class="uta" lang="ja">${kanaKamiHTML(n)}　${kanaShimo(n)}</span>${EN && s.modern_en ? `<span class="en">${s.modern_en}</span>` : ''}</span></a></li>`;
 }
 function quit() {
+  if (game.net) { const n = game.net; game.net = null; n.leave(); C.setSong(opt.song); showNet(''); $('fg-again').hidden = false; $('fg-again').disabled = false; $('fg-again').textContent = againLabel; }
+  game.peer = null;
   runId++; clearTimeout(introTimer); stopMusic(); clock.mode = 'none'; game.state = 'idle'; game.q = null; game.jobs = [];
   if (ac) ac.suspend();
   looping = false;
@@ -1799,6 +1893,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const real = Math.min(.05, (now - (lastReal || now)) / 1000); lastReal = now;
   if (document.hidden) return;
+  syncClock();
   let t = game.state === 'play' || game.state === 'end' ? mt() : -1;
   if (game.state === 'end' && clock.mode === 'none') t = C.CONFIG.musicEnd;
   const dt = lastT == null ? 0 : Math.max(0, Math.min(.1, t - lastT)); lastT = t;
@@ -1832,6 +1927,98 @@ document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => r
   initAudio(); SND.select();
 }));
 $('fg-start').addEventListener('click', startGame);
+
+/* ── 合言葉でオンライン対戦（通信は js/karuta-baseball-net.js：かるたベースボールと共用。押したときだけ読み込む） ── */
+let netMod = null, joining = null;   // joining … 相手を待っている間だけ { cancel }
+function showNet(k) { const el = $('fg-net'); el.className = k || ''; el.textContent = k === 'away' || k === 'gone' ? T.net[k] : ''; }
+const sendNet = s => { if (game.net && game.net.live) game.net.send(s); };
+function netStart(s) {
+  joining = null; $('fg-wait').close();
+  const c = s.cfg, chara = s.role === 'a' ? c.chara : c.chara === 'lion' ? 'panda' : 'lion';   // 後から入った人は、もう片方のスケーター
+  game.net = { my: { song: c.song, prog: c.prog, dir: c.dir, set: c.set, chara, mode: 'vs' }, seed: s.seed, get live() { return s.live; }, send: s.send, recv: s.recv, giveUp: s.giveUp, leave: s.leave, ready: false, peerReady: false, again: false, peerAgain: false, idle: false, last: Date.now() };
+  C.setSong(c.song); showNet(''); netLoop(game.net); startGame();
+}
+async function netLoop(n) {   // 相手から届いたものを順に受けとる
+  for (;;) {
+    const s = await n.recv(true);
+    if (game.net !== n) return;
+    if (s == null) { if (n.ready && !game.peer) playGame(); else peerGone(); return; }
+    n.last = Date.now();
+    const p = s.split(':');
+    if (p[0] === 'g') { n.peerReady = true; netGo(); }
+    else if (p[0] === 'r') { n.peerAgain = true; netRematch(); }
+    else peerMsg(p);
+  }
+}
+// 曲と3Dの準備ができたら知らせて、2人ともできたら始める
+function netReady() {
+  const n = game.net; n.ready = true;
+  if (!n.live) { playGame(); return; }
+  sendNet('g');
+  if (!n.peerReady) { $('fg-intro').innerHTML = `<p class="t">${T.net.readyWait}</p>`; $('fg-intro').classList.add('on'); }
+  netGo();
+}
+function netGo() { const n = game.net; if (n.ready && n.peerReady && !game.peer) playGame(); }
+function netRematch() {   // 2人とも「もう一度」を押したら、出題を変えて始める
+  const n = game.net; if (!n.again || !n.peerAgain) return;
+  n.again = n.peerAgain = false; n.seed = (Math.imul(n.seed, 31) + 7) >>> 0; playGame();
+}
+// つながっているのに長い間なにも届かない（アプリを切り替えたままなど）ときは、ロボットに代わる
+let netTick = Date.now();
+setInterval(() => {
+  const now = Date.now(), slept = now - netTick > 5000, n = game.net; netTick = now;
+  if (!n || !n.live) return;
+  if (slept || n.idle) n.last = now; else if (now - n.last > 75000) n.giveUp();
+}, 1000);
+/* 2人の曲の時刻をそろえる：画面を離れていた・音が止まったときも、実際の時刻（game.wall0）に追いつく */
+function syncClock() {
+  if (!game.net || game.state !== 'play') return;
+  const wall = (Date.now() - game.wall0) / 1000, ok = ac && musicBuf && ac.state === 'running';
+  if (clock.mode === 'audio' && ok && Math.abs(wall - mt()) < .5) return;
+  if (clock.mode === 'perf' && !ok && Math.abs(wall - mt()) < .5) return;
+  stopMusic(); skaters.forEach(sk => { sk.tr = null; sk.ps = null; });
+  if (ok) {
+    musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.connect(musicGain);
+    clock.mode = 'audio'; clock.t0 = ac.currentTime - wall; smooth.ok = false; musicSrc.start(0, Math.max(0, wall));
+  } else { clock.mode = 'perf'; clock.p0 = performance.now() - wall * 1000; clock.paused = 0; clock.pausedAt = null; }
+}
+async function netJoin() {
+  if (!SONGS || joining) return;
+  const box = $('fg-word'), word = box.value.trim().slice(0, 50), err = $('fg-word-err'); err.textContent = '';
+  if (!word) { err.textContent = T.net.empty; box.focus(); return; }
+  initAudio(); SND.select();   // 相手が来たときに音が出るように、押したときに用意する
+  $('fg-wait-msg').textContent = T.net.joining; $('fg-invite').hidden = true; $('fg-wait').showModal();
+  const me = joining = { cancel() {} };
+  const fail = why => { if (joining !== me) return; joining = null; $('fg-wait').close(); err.textContent = T.net.fail[why] || T.net.fail.error; };
+  try {
+    netMod = netMod || await import('./karuta-baseball-net.js?20261220-02');
+    if (joining !== me) return;
+    const cfg = { v: NET_V, song: opt.song, prog: opt.prog, dir: opt.dir, chara: opt.chara, set: opt.set };
+    const room = await netMod.joinRoom(word, cfg, NET_V, {
+      start: s => { if (joining === me) netStart(s); else s.leave(); },
+      wait: () => { if (joining === me) { $('fg-wait-msg').textContent = T.net.wait(word); $('fg-invite').hidden = false; } },
+      state: k => { if (!game.net) return; showNet(k); if (k === 'gone' && !$('fg-result').classList.contains('hidden')) $('fg-again').hidden = true; },
+      fail,
+    }, 'karuta-figure');
+    if (joining === me) me.cancel = room.cancel; else if (!game.net) room.cancel();
+  } catch (e) { console.error(e); fail('error'); }
+}
+$('fg-join').addEventListener('click', netJoin);
+$('fg-word').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); netJoin(); } });
+$('fg-wait').addEventListener('close', () => { if (joining) { const j = joining; joining = null; j.cancel(); } });   // やめる・Esc
+$('fg-wait-cancel').addEventListener('click', () => $('fg-wait').close());
+$('fg-invite').addEventListener('click', async () => {   // 合言葉の入ったリンクを送る（スマホは共有メニュー、パソコンはコピー）
+  const word = $('fg-word').value.trim().slice(0, 50), url = `${location.origin}${location.pathname}?room=${encodeURIComponent(word)}`, text = T.net.invite(word);
+  try {
+    if (navigator.share) { await navigator.share({ title: document.title, text, url }); return; }
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    const b = $('fg-invite'), label = b.textContent; b.textContent = T.net.copied; setTimeout(() => { b.textContent = label; }, 2000);
+  } catch (e) { if (e && e.name !== 'AbortError') prompt(T.net.copied, url); }
+});
+if (params.get('room')) {   // 招待のリンクから開いた：合言葉を入れておく（音を鳴らすため、入るのはボタンを押してから）
+  $('fg-word').value = params.get('room').slice(0, 50); $('fg-word-err').textContent = T.net.invited;
+  setTimeout(() => $('fg-online').scrollIntoView({ block: 'center' }), 300);
+}
 
 /* ── 先に20首を見て覚える（かるたラグビーと同じ） ── */
 function renderStudy() {
@@ -1870,8 +2057,10 @@ $('fg-study').addEventListener('click', e => { if (e.target === $('fg-study')) $
 $('fg-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
 
 function showSound() { $('fg-sound').textContent = opt.sound === 'on' ? T.soundOn : T.soundOff; $('fg-sound').setAttribute('aria-pressed', String(opt.sound === 'on')); }
-$('fg-quit').addEventListener('click', () => { if (!$('fg-result').classList.contains('hidden') || game.state === 'idle' || confirm(T.quitAsk)) quit(); });
-$('fg-again').addEventListener('click', () => { $('fg-result').classList.add('hidden'); initAudio(); playGame(); });
+$('fg-quit').addEventListener('click', () => { if (!$('fg-result').classList.contains('hidden') || game.state === 'idle' || confirm(game.net && game.net.live ? T.net.quitAsk : T.quitAsk)) quit(); });
+$('fg-again').addEventListener('click', () => {
+  if (game.net) { const n = game.net, b = $('fg-again'); if (n.again || !n.live) return; n.again = true; b.disabled = true; b.textContent = T.net.againWait; sendNet('r'); initAudio(); netRematch(); return; }
+  $('fg-result').classList.add('hidden'); initAudio(); playGame(); });
 $('fg-back').addEventListener('click', quit);
 $('fg-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); setMute(); showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
@@ -1887,7 +2076,7 @@ $('game-section').addEventListener('touchmove', e => { if (!e.target.closest('#f
 /* ── 起動 ── */
 showStart();
 $('fg-load').textContent = T.loading;
-loadData().then(() => { $('fg-start').disabled = false; $('fg-study-btn').disabled = false; $('fg-load').textContent = ''; }).catch(() => { $('fg-load').textContent = T.loadErr; });
+loadData().then(() => { $('fg-start').disabled = false; $('fg-join').disabled = false; $('fg-study-btn').disabled = false; $('fg-load').textContent = ''; }).catch(() => { $('fg-load').textContent = T.loadErr; });
 
 if (DEBUG) {
   window.KF = {

@@ -2301,7 +2301,7 @@ async function netJoin() {
   const me = joining = { cancel() {} };
   const fail = why => { if (joining !== me) return; joining = null; $('hb-wait').close(); err.textContent = T.net.fail[why] || T.net.fail.error; };
   try {
-    netMod = netMod || await import('./karuta-baseball-net.js?20261220-01');
+    netMod = netMod || await import('./karuta-baseball-net.js?20261220-02');
     if (joining !== me) return;
     const cfg = { v: NET_V, dir: opt.dir, diff: opt.diff, chara: opt.chara, first: opt.first, set: opt.set };
     const room = await netMod.joinRoom(word, cfg, NET_V, {

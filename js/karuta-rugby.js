@@ -26,13 +26,15 @@ function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); r
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
 Object.entries(OPT_VALUES).forEach(([k, vs]) => { if (!vs.includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
-const D = () => C.CONFIG.difficulty[opt.diff];
+// オンライン対戦の間は、先に入った人の設定（game.net.my）で2人とも遊ぶ。opt は自分の設定のまま残す
+const my = k => (game.net ? game.net.my[k] : opt[k]);
+const D = () => C.CONFIG.difficulty[my('diff')];
 // いまの作戦の有利・不利（あなたから見て）。作戦を選ぶ前は互角
 const EG = () => C.EDGE[String(game.tac ? game.tac.edge : 0)];
 const PROF = () => C.cpuProf(D().cpu, String(game.tac ? game.tac.edge : 0));
 const LIM = () => D().limit * EG().limit;
-const DL = k => T.diffLabel[k || opt.diff];
-const REV = () => opt.dir === 'shimo';
+const DL = k => T.diffLabel[k || my('diff')];
+const REV = () => my('dir') === 'shimo';
 // 歌はすべてひらがな（読み札の表記）で見せる。上の句は頭から決まり字の字数を赤い文字に
 const kanaLines = n => songOf(n).yomihuda.split('<br>');
 const kanaKami = n => kanaLines(n).slice(0, 3).join('　');
@@ -50,6 +52,18 @@ const longest = ls => Math.max(...ls.map(l => [...l].length));
 /* ── 文言（英語版 karuta-rugby_en.html は <html lang="en">。札は日本語のまま） ── */
 const EN = document.documentElement.lang === 'en';
 const T = EN ? {
+  net: {
+    wait: w => `Waiting with the password “${w}”…`, joining: 'Connecting…', empty: 'Enter a password.', copied: 'Link copied', invite: w => `Let’s play Hyakunin Isshu rugby! Password: ${w}`,
+    fail: { full: 'Two other players are already using this password. Please try another one.', version: 'One of you has an old version of the page open. Please both reload the page.', error: 'Could not connect. Please check your connection and try again.' },
+    hold: 'Waiting for your opponent…', away: 'Your opponent lost connection. Waiting…', gone: 'Your opponent left. A robot is playing instead',
+    left: s => `⏱ ${s}s left`, watch: '<span>Your opponent is answering…</span>', cpuOk: t => `<span>Your opponent was right in ${t}s</span>`, cpuNg: '<span>Your opponent got it wrong!</span>',
+    duel: (a, b) => `<span>You: <b class="y">${a}</b>　Opponent: <b class="y">${b}</b></span>`, sec: t => `${t}s`, miss: '×',
+    ko: '<span>Answer correctly before your opponent to get the ball!</span>', punt: '<span>Answer correctly before your opponent and your team catches a long kick!</span>', puntDef: '<span>Answer correctly before your opponent to catch the kick!</span>',
+    drop: '<span>Get there before your opponent to kick!</span>', dropDef: '<span>Get there before your opponent to block the kick!</span>', chase: '<span>Get there before your opponent to make the tackle!</span>', first: n => `Be first to ${n} correct!`,
+    charged: 'Kick｜blocked…', touchBad: 'The kick｜fell short!', opFever: 'Opponent in the zone!', opFeverSub: 'A run of correct answers gives your opponent the edge',
+    descKick: 'Punt: one question each. Answer correctly before your opponent and your team catches it (<b>15–22 m</b>).', descDrop: (n, d) => `Close enough for a drop goal! ${d} m to the try line: get <b>${n}</b> right before your opponent can block it (3 points). Faster answers raise your chances.`,
+    rec: 'Online matches are not counted in your record.', again: 'Play again', againWait: 'Waiting for your opponent…', quitAsk: 'Quit? A robot will play on in your place.', invited: 'The password is filled in. Press “Play with a password”.',
+  },
   board: 'HYAKUNIN ISSHU KARUTA RUGBY', team: ['Pandas', 'Lions'], you: ' (you)', stamp: 'Correct',
   half: h => (h === 1 ? '1st half' : '2nd half'), left: m => `${m} min left`, over: 'Full time',
   toGo: m => `${m} m to the try line`, cpuToGo: m => `Lions: ${m} m to go`, ownHalf: 'Your try line', oppHalf: 'Their try line',
@@ -146,6 +160,18 @@ const T = EN ? {
   noWebgl: 'This device can’t display the 3D view.', weakIn: n => `${n} of these poem${n > 1 ? 's are' : ' is'} your weak card${n > 1 ? 's' : ''} (orange frame).`, weakTag: 'Weak card',
   swapped: n => `Switched to ${n} different poems.`, quitAsk: 'Quit the game?', loading: 'Loading poems…', loadErr: 'Failed to load. Please reload the page.', no: (n, name) => `${n}. ${name}`,
 } : {
+  net: {
+    wait: w => `合言葉「${w}」で、相手を待っています…`, joining: 'つないでいます…', empty: '合言葉を入れてください。', copied: 'リンクをコピーしました', invite: w => `百人一首 かるたラグビーで対戦しよう！ 合言葉：${w}`,
+    fail: { full: 'この合言葉は、ほかの2人が使っています。別の合言葉にしてください。', version: 'どちらかのページが古いようです。2人ともページを読み込み直してください。', error: 'つながりませんでした。通信を確かめて、もう一度お試しください。' },
+    hold: '相手を待っています…', away: '相手の通信が切れました。待っています…', gone: '相手がいなくなったので、ロボットが代わっています',
+    left: s => `⏱ 残り ${s}秒`, watch: '<span>相手が答えています…</span>', cpuOk: t => `<span>相手は${t}秒で正解</span>`, cpuNg: '<span>相手がまちがえた！</span>',
+    duel: (a, b) => `<span>あなた <b class="y">${a}</b>　相手 <b class="y">${b}</b></span>`, sec: t => `${t}秒`, miss: '×',
+    ko: '<span>相手より速く正解すれば、ボールを取れる！</span>', punt: '<span>相手より速く正解すれば、大きく蹴って味方がキャッチ！</span>', puntDef: '<span>相手より速く正解すれば、キックをキャッチできる！</span>',
+    drop: '<span>相手より先に決まった数だけ正解すれば、キックできる！</span>', dropDef: '<span>相手より先に決まった数だけ正解して、キックを止めろ！</span>', chase: '<span>相手より先に決まった数だけ正解して、タックルしろ！</span>', first: n => `先に${n}問正解しろ！`,
+    charged: 'キックを｜止められた…', touchBad: '相手のキックが｜短い！', opFever: '相手がゾーン！', opFeverSub: '連続正解のパワーで、相手が有利',
+    descKick: 'パント：2人とも1問。相手より速く正解すると、高く蹴って味方がキャッチ（<b>15〜22m</b>）。', descDrop: (n, d) => `ゴールに近いので、ドロップゴール！ トライラインまで${d}m：相手に止められる前に<b>${n}問</b>正解すれば蹴る（3点）。速く答えるほど成功率アップ。`,
+    rec: 'オンライン対戦は、成績に数えません。', again: 'もう一試合', againWait: '相手の返事を待っています…', quitAsk: '試合をやめますか？ あなたの代わりにロボットが続けます。', invited: '招待された合言葉が入っています。「合言葉で対戦」を押してください。',
+  },
   board: '時雨の百人一首 かるたラグビー', team: ['パンダ', 'ライオン'], you: '（あなた）', stamp: '正解',
   half: h => (h === 1 ? '前半' : '後半'), left: m => `残り ${m}分`, over: '試合終了',
   toGo: m => `トライまで ${m}m`, cpuToGo: m => `相手トライまで ${m}m`, ownHalf: '自陣', oppHalf: '敵陣',
@@ -276,7 +302,7 @@ saveJSON(OPT_KEY, opt);
 let pausedAt = null, pausedTotal = 0;
 const gnow = () => ((pausedAt ?? performance.now()) - pausedTotal) * SPEED;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); }
+  if (document.hidden) { if (pausedAt == null && !game.net) pausedAt = performance.now(); if (ac) ac.suspend(); }
   else { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.sound === 'on') ac.resume(); }
 });
 
@@ -1267,7 +1293,7 @@ function stepTweens() {
 }
 
 /* ── 出題パネル（かるたベースボールと同じ見せ方。選択肢は3枚） ── */
-const game = { m: null, deck: null, set: ALL, asked: [], answers: [], stats: null, state: '' };
+const game = { m: null, deck: null, set: ALL, asked: [], answers: [], stats: null, state: '', net: null, play: 0 };
 let asking = null;
 const ui = { timer: null };
 function setRole(text, kind = 'me') { const el = $('kr-role'); el.textContent = text; el.className = kind === 'me' ? '' : kind; }
@@ -1421,7 +1447,7 @@ const TIP_KEY = 'karuta-rugby-tips';
 let tipEnd = null;
 async function tip(k) {
   const seen = readJSON(TIP_KEY, {}), t = T.tips[k];
-  if (!t || seen[k]) return;
+  if (!t || seen[k] || game.net) return;   // オンラインでは相手を待たせないように出さない
   seen[k] = 1; saveJSON(TIP_KEY, seen);
   const el = $('kr-tip');
   el.innerHTML = `<div class="in"><span class="lb">${T.tipLabel}</span><b>${t[0]}</b><p>${t[1]}</p><button type="button">${T.tipOk}</button></div>`;
@@ -1482,15 +1508,245 @@ async function setFormation(att, bx, bz, ms = 900) {
 }
 const ballSpot = () => { const m = game.m; return { x: game.bx, z: zOf(m.pos) }; };
 
+/* ── オンライン対戦：どちらの画面でも「あなた＝パンダ・相手＝ライオン」。左右（位置・ボール・得点）は鏡写しで、同じ試合を進める。
+   送り合うのは作戦と答えだけ（短い文字列）：s:印 … 次の勝負の準備ができた、t:作戦:ゾーンか:印、q:歌:選択肢 と a:正解か:ミリ秒:選んだ歌 … 1問、
+   x:正解か:ミリ秒 … 競走の1問、f:ミリ秒（先に決まった数だけ正解した時刻）か f:- （相手が先）、r … もう一試合。
+   結果に関わる乱数は dice(名前)（2人とも同じ種・同じプレーの番号から作る）、見た目だけの乱数は Math.random ── */
+const NET_V = 1;         // 2人の画面で計算や順番が変わる直し（core の数字など）をしたら1つ上げる（古いページと対戦させない）
+const PICK_SEC = 20, REVIEW_SEC = 40;   // 作戦を選ぶ時間・ハーフタイムのおさらいの時間
+let netMod = null;
+const NET = () => (game.net && game.net.live ? game.net : null);
+const tell = t => { const n = NET(); if (n) n.send(t); };
+const edgeNow = () => (game.tac ? game.tac.edge : 0);
+const opLIM = () => D().limit * C.EDGE[String(-edgeNow() || 0)].limit;   // 相手の持ち時間（有利・不利は逆）
+function dice(key) {
+  if (!game.net) return Math.random;
+  let h = 2166136261; for (const ch of `${game.net.seed}:${game.play}:${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return netMod.makeRng(h);
+}
+const diceIn = (key, a, b) => a + dice(key)() * (b - a);
+// 2人の画面で試合の進み方が同じか確かめる印（先に入った人から見た形にそろえる）
+function digest() {
+  const m = game.m, a = game.net.role === 'a';
+  return [game.play, Math.round(m.clock * 10), m.half, a ? m.pos : 100 - m.pos, (m.ball === 'me') === a ? 'a' : 'b', a ? m.score.join('-') : [...m.score].reverse().join('-')].join('.');
+}
+function showNet(k) { const el = $('kr-net'); el.className = k || ''; el.textContent = k && k !== 'ok' ? T.net[k] : ''; }
+// 相手の次の内容を待つ。相手がいなくなった・食いちがったときは null（あとはロボットが代わる）。hold … 長く待つときに「待っています」を出す
+async function peerMsg(kinds, hold = false) {
+  const n = NET(); if (!n) return null;
+  const tok = run, t = hold ? setTimeout(() => { const k = $('kr-net').className; if (!k || k === 'ok') showNet('hold'); }, 1200) : 0;
+  const x = await n.recv(); clearTimeout(t);
+  if (tok !== run) throw CANCEL;
+  if ($('kr-net').className === 'hold') showNet('');
+  const p = x ? x.split(':') : null;
+  if (p && kinds.includes(p[0])) return p;
+  if (p) desync(x);
+  return null;
+}
+function desync(x) { console.error('[karuta-rugby] 相手の画面と食いちがいました', x, digest()); const n = NET(); if (n) n.giveUp(); }
+// 2人とも準備ができるまで待つ（演出の長さがちがっても、勝負は同時に始まる）
+async function netSync() {
+  if (!NET()) return;
+  tell(`s:${digest()}`);
+  const p = await peerMsg(['s'], true); if (p && p[1] !== digest()) desync(p.join(':'));
+}
+async function netTactic(kind, key, fever) {   // 自分の作戦を送り、相手の作戦（kind）を待つ
+  if (!NET()) return null;
+  tell(`t:${key}:${fever ? 1 : 0}:${digest()}`);
+  const p = await peerMsg(['t'], true); if (!p) return null;
+  if (p[3] !== digest() || !C.TACTICS[kind][p[1]]) { desync(p.join(':')); return null; }
+  return { key: p[1], fever: p[2] === '1' };
+}
+// ゾーンの人が有利（2人ともゾーンなら、じゃんけんどおり）
+const tacEdge = (fever, op, e) => (fever && !(op && op.fever) ? 1 : !fever && op && op.fever ? -1 : e);
+// 1問の早押し：2人とも1問に答え、正解して速いほうの勝ち（持ち時間に対する割合でくらべるので、有利なほうは少し遅くてもよい）。tie … 2人ともまちがえた・同時のとき、あなたの勝ちか
+async function netDuel({ tag, msg, clk, tie }) {
+  await netSync();
+  const lim = LIM(), opl = opLIM(), r = await quiz('down', lim, tag, { msg, onAns: (ok, t) => tell(`a:${ok ? 1 : 0}:${Math.round(t * 1000)}`) });
+  const p = await peerMsg(['a'], true);
+  let op; if (p) op = { ok: p[1] === '1', time: Number(p[2]) / 1000 }; else { const c = C.cpuAnswer(PROF()); op = { ok: c.correct, time: Math.min(opl, c.time) }; }
+  tickClock(clk);
+  setMsg(T.net.duel(r.ok ? T.net.sec(r.time.toFixed(1)) : T.net.miss, op.ok ? T.net.sec(op.time.toFixed(1)) : T.net.miss)); await wait(1100); hideQuiz();
+  const a = r.ok ? r.time / lim : 9, b = op.ok ? op.time / opl : 9;
+  return a === b ? tie : a < b;
+}
+// 相手が1問に答えるのを見る。戻り値は quiz と同じ { ok, time }
+async function netWatch(tag, lim) {
+  const robot = async () => { const c = C.cpuAnswer(PROF()); await wait(800); return { ok: c.correct, time: c.correct ? Math.min(lim, c.time) : null }; };
+  const q = await peerMsg(['q'], true); if (!q) return robot();
+  const n = Number(q[1]), nums = String(q[2]).split(',').map(Number);
+  if (![n, ...nums].every(x => ALL.includes(x))) { desync(q.join(':')); return robot(); }
+  showQuestion(n, tag, true); renderChoices(nums); setMsg(T.net.watch); $('kr-quiz').classList.remove('away');
+  const box = $('kr-choices'), el = document.createElement('span'); box.classList.add('cpu');
+  el.className = 'kr-think'; el.textContent = '🦁'; el.setAttribute('aria-hidden', 'true'); box.appendChild(el);
+  let at = 0; const go = i => { at = i; el.style.left = `${(i + .5) / nums.length * 100}%`; }; go(Math.floor(Math.random() * nums.length));
+  const iv = setInterval(() => { if (Math.random() < .5) go((at + 1 + Math.floor(Math.random() * (nums.length - 1))) % nums.length); }, 320 / SPEED);   // 顔のマークが札の上で迷う
+  ui.timer = { mode: 'down', t0: gnow(), lim };
+  try {
+    const a = await peerMsg(['a']); clearInterval(iv);
+    if (!a) { ui.timer = null; return await robot(); }
+    const ok = a[1] === '1', time = Number(a[2]) / 1000, k = nums.indexOf(Number(a[3]));
+    ui.timer = { ...ui.timer, stop: time };
+    if (k >= 0) go(k); else el.remove();
+    markChoices(n, Number(a[3])); if (ok) SND.ok(); else SND.ng();
+    setMsg(ok ? T.net.cpuOk(time.toFixed(1)) : T.net.cpuNg); showPoem(n, ok);
+    await wait(ok ? 1300 : 2500);
+    return { ok, time: ok ? time : null };
+  } finally { clearInterval(iv); box.classList.remove('cpu'); }
+}
+/* 競走の相手側：相手の正解が届くたびに onCpu(正解か, 正解数)。先に決まった数だけ正解した時刻（自分の画面で勝負が始まってからのミリ秒）を
+   2人とも送り、早いほうが勝ち。届くまでの時間差があっても、2人の画面で同じ結果になる。相手がいなくなったら、ロボットが続きを答える */
+function netRival({ need, back = false, slow = 1, atk, onCpu, onPart, stop }) {
+  const t0 = gnow(), tok = run, opl = opLIM(), sp = [];
+  let cpu = 0, mine = null, ended = false, human = true, tx = t0;
+  const since = () => Math.round(gnow() - t0);
+  const halt = () => { stop(); const go = () => { if (!ended && tok === run) { abortAsk(); setTimeout(go, 80); } }; go(); };   // 相手が先に決めた：答えている途中でも止める
+  const think = () => { if (ended || !human || mine !== null || tok !== run) return; onPart(Math.min(.92, (gnow() - tx) / (opl * 1000))); setTimeout(think, 90); };   // 考えている間、相手のバーが少しずつ伸びる
+  const count = (ok, time) => { if (ok) { cpu++; sp.push(C.speedOf(time, opl)); } else if (back) cpu = Math.max(0, cpu - 1); tx = gnow(); onCpu(ok, cpu); };
+  think();
+  const theirs = (async () => {
+    for (;;) {
+      const p = await peerMsg(['x', 'f']); if (!p) break;
+      if (p[0] === 'x') { count(p[1] === '1', Number(p[2]) / 1000); continue; }
+      if (mine === null) { mine = '-'; tell('f:-'); halt(); }
+      return p[1] === '-' ? null : Number(p[1]);
+    }
+    human = false; const prof = PROF();
+    while (mine === null) {
+      if (cpu >= need) { mine = '-'; const f = since(); halt(); return f; }
+      const t = rnd(prof.min, prof.max) * slow, ok = Math.random() < prof.acc;
+      await tween(t * 1000, q => { if (mine === null) onPart(q); });
+      if (mine === null) count(ok, t);
+    }
+    return null;
+  })();
+  theirs.catch(() => {});
+  return {
+    sp, send(ok, time) { if (mine === null) tell(`x:${ok ? 1 : 0}:${Math.round(time * 1000)}`); },
+    async settle() {   // 自分の勝負が終わった。戻り値 'me'（あなたの勝ち）・'cpu'
+      ended = true;
+      if (mine === null) { mine = since(); tell(`f:${mine}`); }
+      const f = await theirs;
+      return mine === '-' ? 'cpu' : f === null || mine < f || (mine === f && atk) ? 'me' : 'cpu';
+    },
+  };
+}
+// 競走（モール・スクラム・ドロップゴール・タックル）：同時に答えて、先に決まった数だけ正解したほうの勝ち。back … まちがえると1つ戻る
+async function netRace({ needMe, needCpu, back = false, lim, tag, msg, cpu = false, atk, pause = 0, on = () => {} }) {
+  raceShow(needMe, needCpu); await netSync();
+  let me = 0, op = 0, done = null; const sp = [];
+  const lk = netRival({ need: needCpu, back, atk, stop: () => { done = 'cpu'; }, onPart: q => raceSet(me, op, q), onCpu: (ok, c) => { op = c; raceHit('cpu', ok); raceSet(me, op, 0); on('cpu', ok, me, op); } });
+  while (!done) {
+    const r = await quiz('down', lim, typeof tag === 'function' ? tag(me) : tag, { msg, keep: true, cpu, onAns: lk.send });
+    if (r.aborted || done) break;
+    if (r.ok) { me++; sp.push(C.speedOf(r.time, lim)); } else if (back) me = Math.max(0, me - 1);
+    raceHit('me', r.ok); raceSet(me, op, null); on('me', r.ok, me, op);
+    if (me >= needMe) done = 'me'; else if (r.ok && pause) await wait(pause);
+  }
+  done = await lk.settle();
+  return { win: done === 'me', sp, csp: lk.sp };
+}
+// 作戦で不利なほうは、競走で1問多く必要になる。side 1 … あなた・-1 … 相手
+const needPlus = side => (side * edgeNow() < 0 ? 1 : 0);
+// ランニング攻撃で1問正解したときの前進（トライラインは最後の1問で越える）
+const dashStep = m => { const g = Math.min(C.CONFIG.dashPerQ, Math.max(0, C.toLine(m) - 3)); C.gain(m, g); updateHud(); return g; };
+const tickTimes = (k, n) => { for (let i = 0; i < n; i++) tickClock(k); };
+// 相手のランニング攻撃を追いかける（相手の画面では dash）
+async function netRunDef() {
+  const m = game.m, sp = ballSpot(), base = C.dashNeedFor(m), needMe = base + needPlus(1), needCpu = base + needPlus(-1);
+  hideQuiz(); setRole(T.role.cpu_dash, 'cpu'); lamps();
+  await setFormation(1, sp.x, sp.z, 700);
+  focusOn(teams[1][0].f.root.position, 'dash', 1);
+  await call(T.net.first(needMe), 'combo', 900);
+  slowmo(true); st.cam.follow = teams[1][0].f.root.position;
+  let win;
+  try {
+    ({ win } = await netRace({ needMe, needCpu, lim: LIM() * C.CONFIG.dashLimitScale, tag: T.tag.duel, msg: T.net.chase, cpu: true, atk: false, pause: 450, on: (side, ok, me, op) => {
+      if (side !== 'cpu' || !ok || op >= needCpu) return;
+      const g = dashStep(m); SND.dash();
+      teams.forEach((tm, t) => tm.forEach((q, i) => {
+        const has = t === 1 && i === 0, to = q.f.root.position.clone().add(v3(0, 0, has ? g : g * rnd(.85, 1)));
+        moveTo(q, to, 1000, { carry: has, linear: true, fast: true, look: v3(to.x, 0, to.z + 10) });
+      }));
+    } }));
+  } finally { slowmo(false); raceHide(); st.cam.follow = null; }
+  hideQuiz(); tickTimes('dash', base);
+  game.bx = teams[1][0].f.root.position.x;
+  if (win) { await tackleWin(); return 'pick'; }
+  await tryAnim(1); C.gain(m, 100); return scoreTry(1);
+}
+// パント（ゴールから遠いとき）：1問の早押し。蹴ったほうが勝てば前進して味方がキャッチ、負ければ短いキックで相手のボール
+async function netPunt(team) {
+  const m = game.m, sp = ballSpot(), mine = team === 0;
+  hideQuiz(); setRole(mine ? T.role.punt : T.role.cpu_kick, mine ? 'me' : 'cpu'); lamps();
+  await setFormation(team, sp.x, sp.z, 600);
+  focusOn(teams[team][0].f.root.position, 'behind', attDir(team));
+  const w = await netDuel({ tag: mine ? T.tag.punt : T.tag.duelKick, msg: mine ? T.net.punt : T.net.puntDef, clk: 'kickLong', tie: mine }), good = w === mine;
+  const g = good ? Math.round(diceIn('gain', ...C.TACTIC_NUM.kickGain) * (mine ? EG().gainMe : EG().gainCpu)) : Math.round(diceIn('gain', ...C.TACTIC_NUM.kickFail));
+  const dist = Math.max(3, Math.min(g, C.toLine(m) - 5)), bounce = good && dice('bounce')() < C.CONFIG.bounceMiss;
+  await puntAnim(team, dist, good && !bounce, { bounce });
+  C.gain(m, dist); if (!good || bounce) C.turnover(m); updateHud();
+  if (bounce) {
+    if (mine) { SND.turnover(); await call(T.bounce, 'turnover', 1500, T.bounceSub); } else { SND.goalFan(); SND.applause(); await call(T.bounceMine, 'good', 1500, T.bounceMineSub); }
+  } else if (good) {
+    if (mine) { SND.goalFan(); SND.applause(); await call(T.kickGood(dist), 'gain big', 1100, T.kickGoodSub); } else await call(T.cpuKickLong(dist), 'gain cpu', 1100);
+  } else if (mine) { SND.turnover(); await call(T.kickBad, 'turnover', 1200, T.kickBadSub); }
+  else { game.stats.tackles++; SND.goalFan(); SND.applause(); await call(T.cpuKickCaught, 'good', 1200, T.cpuKickCaughtSub); }
+  return 'pick';
+}
+// ゴールをねらうキック（goalAttempt のオンライン版）。ペナルティゴール：蹴る人だけが答える。ドロップゴール：守りも同時に答え、先に決まった数だけ正解すれば止められる（守りは1問多い）
+async function netGoal(team, type) {
+  const m = game.m, mine = team === 0, pg = type === 'pg', base = C.kickNeedFor(m), lim = mine ? LIM() : opLIM();
+  hideQuiz(); setRole(mine ? (pg ? T.role.pg : T.role.kick) : (pg ? T.role.cpu_pg : T.role.cpu_kick), mine ? 'me' : 'cpu'); lamps(pg ? base : 0, []);
+  heartStart(mine ? 80 : 92);
+  if (pg) await kickSetup(team); else await dropSetup(team);
+  const far = kickFar(team); let sp = [], won = true;
+  if (pg) {
+    await call(mine ? T.pen.pg : T.pen.cpuPg, mine ? 'combo' : 'event cpu', 1100, mine ? T.evSub.kick(base) : '');
+    const marks = [];
+    for (let i = 0; i < base; i++) {
+      lamps(base, marks, i);
+      if (mine) { game.kr = { sp, far, w: game.wind }; if (!i) rateShow(C.kickRate([1], game.wind, far)); }
+      const r = mine ? await quiz('down', lim, T.tag.kick(i + 1, base), { msg: T.msg.kick(i, base), share: true }) : await netWatch(T.tag.kick(i + 1, base), lim);
+      tickClock('penalty'); hideQuiz(); game.kr = null; marks.push(r.ok ? 'ok' : 'ng'); lamps(base, marks);
+      if (!r.ok) { won = false; break; }
+      sp.push(C.speedOf(r.time, lim)); if (mine) rateShow(C.kickRate(sp, game.wind, far));
+      if (i < base - 1) { SND.select(); await call(T.combo(i + 1), 'combo', 600); }
+    }
+  } else {
+    const needA = base + needPlus(mine ? 1 : -1), needD = base + 1 + needPlus(mine ? -1 : 1), needMe = mine ? needA : needD;
+    await call(mine ? T.tac.attack.kick.call : T.role.cpu_kick, mine ? 'combo' : 'event cpu', 1100, T.net.first(needMe));
+    const res = await netRace({ needMe, needCpu: mine ? needD : needA, lim: LIM(), tag: mine ? i => T.tag.kick(i + 1, needA) : T.tag.duelKick, msg: mine ? T.net.drop : T.net.dropDef, cpu: !mine, atk: mine });
+    raceHide(); hideQuiz(); tickTimes('kick', base);
+    won = res.win === mine; sp = mine ? res.sp : res.csp;
+    if (!won) {
+      await chargeDown(team); C.turnover(m); updateHud();
+      if (mine) { SND.turnover(); await call(T.net.charged, 'turnover', 1300, T.lostBall); } else { game.stats.tackles++; SND.goalFan(); SND.applause(); await call(T.charge, 'good', 1300, T.chargeSub); }
+      return 'pick';
+    }
+  }
+  let how = null;
+  if (won) { const rate = C.kickRate(sp, game.wind, far); rateShow(rate, !mine); await wait(500); how = kickRoll(rate); } else rateShow(0, !mine);
+  await kickBall(team, won && !how, how); rateHide();
+  if (won && !how) return scoreGoal(team);
+  if (mine) SND.lose(); else { SND.goalFan(); SND.applause(); }
+  C.kickMissed(m); updateHud();
+  if (how) await kickResultCall(how, mine); else await call(mine ? T.kickMiss : T.cpuKickMiss, mine ? 'miss' : 'good', 1300, mine ? T.kickMissSub : T.cpuKickMissSub);
+  return 'pick';
+}
+
 /* ── 出題（1問）。戻り値 { n, ok, time（正解した秒。不正解・時間切れは null）} ── */
-async function quiz(mode, lim, tag, { cpu = false, msg = '', keep = false, tu = '' } = {}) {
+async function quiz(mode, lim, tag, { cpu = false, msg = '', keep = false, tu = '', share = false, onAns = null } = {}) {   // share … オンラインで、相手にも見せる（netWatch）。onAns(正解か, 秒) … 答えてすぐ呼ぶ
   const n = game.deck.next(); game.asked.push(n);
   showQuestion(n, tag, cpu); setMsg(game.again.delete(n) ? `<b class="y">${T.revenge}</b>${EN ? ' ' : '　'}${msg}` : msg);
   $('kr-quiz').classList.remove('away');
   cheerStart(game.m.ball === 'me' ? 0 : 1);
-  let r;
-  try { r = await ask(C.choicesFor(n, game.set), n, mode, lim); } finally { cheerStop(); }
+  const nums = C.choicesFor(n, game.set); let r;
+  if (share) tell(`q:${n}:${nums.join(',')}`);
+  try { r = await ask(nums, n, mode, lim); } finally { cheerStop(); }
   const ok = !r.timeout && r.pick === n, S = game.stats;
+  r.time = Math.min(lim, Math.round(r.time * 1000) / 1000);   // ミリ秒まで（オンラインの相手の画面と同じ計算になるように）
+  if (!r.aborted) { if (share) tell(`a:${ok ? 1 : 0}:${Math.round(r.time * 1000)}:${r.pick || 0}`); if (onAns) onAns(ok, r.time); }
   if (r.aborted) { $('kr-choices').querySelectorAll('.kr-choice').forEach(b => { b.disabled = true; b.classList.add('dim'); }); return { n, ok: false, aborted: true }; }
   markChoices(n, r.pick);
   S.q++; if (ok) { S.ok++; S.times.push(r.time); S.streak++; S.best = Math.max(S.best, S.streak); } else { S.streak = 0; if (!S.missed.includes(n)) S.missed.push(n); }
@@ -1593,7 +1849,7 @@ async function kickSetup(att, spot = ballSpot()) {
   teams[att].slice(1).forEach((q, i) => moveTo(q, tee.clone().addScaledVector(dirv, -8 - i).add(v3((i - 2.5) * 2.4, 0, 0)), 900, { look: aim }));
   teams[1 - att].forEach((q, i) => moveTo(q, v3((i - 3) * 2.6 + (i < 3 ? -2 : 2), 0, d * (TRY_Z + 3)), 900, { look: tee }));   // 守りはゴールラインのうしろで待つ
   focusOn(tee, 'kick', d);
-  game.wind = game.forceWind || C.rollWind(); game.kickAtt = att; windChip();   // forceWind・forceHow はテスト用（?debug）
+  game.wind = game.forceWind || C.rollWind(dice('wind')); game.kickAtt = att; windChip();   // forceWind・forceHow はテスト用（?debug）
   await wait(950);
   act(p, 'tee', { look: aim });
   game.kick = { tee, aim, dirv, p };
@@ -1712,9 +1968,9 @@ function rateHide() { heartStop(); $('kr-kickrate').hidden = true; $('kr-qrate')
 // 成功率で蹴った結果：null（入る）か、外れ方（'post' ポストに当たる・'wind' 風に流される・'pull' それる）。forceHow はテスト用（?debug）
 function kickRoll(rate) {
   if (game.forceHow !== undefined) return game.forceHow;
-  if (Math.random() < rate) return null;
+  if (dice('roll')() < rate) return null;
   const w = game.wind || { s: 0 };
-  return w.s >= 2 && Math.random() < C.CONFIG.wind.postHit ? 'post' : w.s >= 1 ? 'wind' : 'pull';
+  return w.s >= 2 && dice('post')() < C.CONFIG.wind.postHit ? 'post' : w.s >= 1 ? 'wind' : 'pull';
 }
 const kickFar = att => Math.abs(attDir(att) * TRY_Z - game.kick.tee.z);
 // ライオンの成功率：ライオンが答える速さ（難易度の cpu.min〜max 秒）で決まる。バーが伸びて見える
@@ -1732,7 +1988,7 @@ async function dropSetup(att) {
   const p = teams[att][0], spot = v3(clampX(sp.x), 0, sp.z - d * 3), aim = v3(0, 0, d * TRY_Z), dirv = aim.clone().sub(spot).normalize();
   moveTo(p, spot.clone().addScaledVector(dirv, -1.2), 500, { carry: true, look: aim });
   focusOn(spot, 'kick', d);
-  game.wind = game.forceWind || C.rollWind(); game.kickAtt = att; windChip();
+  game.wind = game.forceWind || C.rollWind(dice('wind')); game.kickAtt = att; windChip();
   game.kick = { tee: spot, aim, dirv, p, drop: true };
   await wait(650);
 }
@@ -1758,6 +2014,7 @@ async function chargeDown(att) {
 // あなた：距離で決まる問題数を連続正解（まちがえたら失敗）。答えが速いほど成功率が上がる（バーで見せる）。
 // ライオン：ペナルティゴールは止められない。ドロップゴールは、先に正解すればチャージダウン
 async function goalAttempt(team, type) {
+  if (NET()) return netGoal(team, type);
   const m = game.m, mine = team === 0, pg = type === 'pg', need = C.kickNeedFor(m);
   hideQuiz(); setRole(mine ? (pg ? T.role.pg : T.role.kick) : (pg ? T.role.cpu_pg : T.role.cpu_kick), mine ? 'me' : 'cpu'); lamps(mine ? need : 0, []);
   heartStart(mine ? 80 : 92);   // ライオンのキックでも、ドキドキ
@@ -1806,13 +2063,18 @@ async function touchKick(P) {
   let dist, ok = true;
   if (mine) {
     await call(T.pen.touch, 'event', 1600, T.pen.touchWhy);   // なぜタッチキックなのか（ゴールまで遠い）をひとことで
-    const r = await quiz('down', LIM(), T.tag.touch, { msg: `<span>${T.pen.touchSub}</span>` });
+    const r = await quiz('down', LIM(), T.tag.touch, { msg: `<span>${T.pen.touchSub}</span>`, share: true });
     tickClock('penalty'); hideQuiz(); lamps(1, [r.ok ? 'ok' : 'ng']); ok = r.ok;
     const [a, b] = C.TACTIC_NUM.touchGain;
-    dist = ok ? Math.round(a + (b - a) * C.speedOf(r.time, LIM())) : Math.round(rnd(...C.TACTIC_NUM.touchFail));   // 速く答えるほど遠くへ
+    dist = ok ? Math.round(a + (b - a) * C.speedOf(r.time, LIM())) : Math.round(diceIn('touch', ...C.TACTIC_NUM.touchFail));   // 速く答えるほど遠くへ
+  } else if (NET()) {
+    await call(T.pen.touch, 'event cpu', 1600, T.pen.touchWhy);
+    const r = await netWatch(T.tag.touch, opLIM()), [a, b] = C.TACTIC_NUM.touchGain;
+    tickClock('penalty'); hideQuiz(); ok = r.ok;
+    dist = ok ? Math.round(a + (b - a) * C.speedOf(r.time, opLIM())) : Math.round(diceIn('touch', ...C.TACTIC_NUM.touchFail));
   } else { await call(T.pen.touch, 'event cpu', 1600, T.pen.touchWhy); tickClock('penalty'); dist = Math.round(rnd(...C.TACTIC_NUM.touchGain)); }
   dist = Math.max(3, Math.min(dist, C.toLine(m) - 5));
-  if (!ok) { await puntAnim(P, dist, false); C.gain(m, dist); C.turnover(m); updateHud(); SND.turnover(); await call(T.pen.touchBad, 'turnover', 1300, T.pen.touchBadSub); return 'pick'; }
+  if (!ok) { await puntAnim(P, dist, false); C.gain(m, dist); C.turnover(m); updateHud(); if (!mine) { SND.goalFan(); SND.applause(); await call(T.net.touchBad, 'good', 1300, T.cpuKickCaughtSub); return 'pick'; } SND.turnover(); await call(T.pen.touchBad, 'turnover', 1300, T.pen.touchBadSub); return 'pick'; }
   await touchAnim(P, dist); C.gain(m, dist); updateHud();
   if (mine) { SND.goalFan(); SND.applause(); await call(T.pen.touchOk(dist), 'gain big', 1300, T.pen.touchOkSub); }
   else await call(T.pen.cpuTouch(dist), 'gain cpu', 1300, T.pen.cpuTouchSub);
@@ -1892,7 +2154,7 @@ function chooseTactic(kind, { near = false, toGo = 0 } = {}) {
     go.disabled = false; go.textContent = T.tac.go;
   };
   keys.forEach((k, i) => {
-    const t = list[k], b = document.createElement('button'), dm = Math.round(C.toLine(game.m)), desc = k === 'kick' && near ? t.descNear(C.kickNeedFor(game.m), dm) : typeof t.desc === 'function' ? t.desc(C.dashNeedFor(game.m), dm) : t.desc;
+    const t = list[k], b = document.createElement('button'), dm = Math.round(C.toLine(game.m)), desc = k === 'kick' && NET() ? (near ? T.net.descDrop(C.kickNeedFor(game.m), dm) : T.net.descKick) : k === 'kick' && near ? t.descNear(C.kickNeedFor(game.m), dm) : typeof t.desc === 'function' ? t.desc(C.dashNeedFor(game.m), dm) : t.desc;
     b.type = 'button'; b.className = 'kr-tac-card'; b.dataset.k = k; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
     const h = C.HANDS[kind][k], other = kind === 'attack' ? 'defense' : 'attack', rel = r => Object.keys(T.tac[other]).filter(o => C.janken(h, C.HANDS[other][o]) === r).map(o => `${T.tac[other][o].name}${EN ? ' (' : '（'}${T.tac.handIcon[C.HANDS[other][o]]}${EN ? ')' : '）'}<small class="why">${kind === 'attack' ? T.tac.why[k][o] : T.tac.why[o][k]}</small>`).join('');
     b.innerHTML = `<span class="no">${i + 1}</span><span class="hd" aria-label="${T.tac.handName[h]}">${T.tac.handIcon[h]}<small>${T.tac.handName[h]}</small></span><canvas aria-hidden="true"></canvas><span class="tx"><b class="nm">${t.name}</b>${t.stars ? `<span class="st">${T.tac.stars} ${'★'.repeat(t.stars)}${'☆'.repeat(3 - t.stars)}</span>` : ''}<span class="ds">${desc}</span><span class="gd">${T.tac.win(rel(1))}</span><span class="tie">${T.tac.tie(rel(0))}</span><span class="bd">${T.tac.lose(rel(-1))}</span></span>`;
@@ -1902,7 +2164,17 @@ function chooseTactic(kind, { near = false, toGo = 0 } = {}) {
   });
   el.classList.remove('hidden'); el.querySelector('.kr-tac-in').scrollTop = 0;
   return new Promise((res, rej) => {
-    tacWait = { keys, choose, rej, go: () => { if (!sel) return; tacWait = null; el.classList.add('hidden'); SND.whistle(); res(sel); } };
+    let iv = 0;
+    if (NET()) {   // オンライン：時間を過ぎたら、選んでいた作戦（なければおまかせ）で決まる
+      const t0 = gnow(), el2 = document.createElement('b'); el2.className = 'kr-tac-left'; el2.textContent = T.net.left(PICK_SEC); $('kr-tac-sub').appendChild(el2);
+      iv = setInterval(() => {
+        if (!tacWait) { clearInterval(iv); return; }
+        const left = PICK_SEC - (gnow() - t0) / 1000;
+        el2.textContent = T.net.left(Math.max(0, Math.ceil(left))); el2.classList.toggle('hurry', left < 6);
+        if (left <= 0) { if (!sel) choose(keys[Math.floor(Math.random() * keys.length)]); tacWait.go(); }
+      }, 200);
+    }
+    tacWait = { keys, choose, rej, go: () => { if (!sel) return; tacWait = null; clearInterval(iv); el.classList.add('hidden'); SND.whistle(); res(sel); } };
   });
 }
 function cancelTactic() { closeReview(true); feverClear(); $('game-section').classList.remove('spurt'); $('kr-tac').classList.add('hidden'); $('kr-vs').className = ''; if (tacWait) { const w = tacWait; tacWait = null; w.rej(CANCEL); } }
@@ -1914,7 +2186,7 @@ async function revealTactics() {
   const myK = mine ? t.atk : t.def, cpuK = mine ? t.def : t.atk, myKind = mine ? 'attack' : 'defense', cpuKind = mine ? 'defense' : 'attack';
   const el = $('kr-vs');
   const card = (cls, who, k, kind) => { const h = C.HANDS[kind][k]; return `<div class="side ${cls}"><span class="who">${who}</span><div class="fc"><div class="fr"><span class="hd">${T.tac.handIcon[h]}<small>${T.tac.handName[h]}</small></span><canvas aria-hidden="true"></canvas><b>${tacName(k, kind)}</b></div><div class="bk" aria-hidden="true">?</div></div></div>`; };
-  const big = t.fever ? T.tac.edge.fever : T.tac.edge[side][e], sub = t.fever ? T.tac.edgeSub.fever : T.tac.edgeSub[side][e];
+  const big = t.opFever ? T.net.opFever : t.fever ? T.tac.edge.fever : T.tac.edge[side][e], sub = t.opFever ? T.net.opFeverSub : t.fever ? T.tac.edgeSub.fever : T.tac.edgeSub[side][e];
   const why = T.tac.why[t.atk][t.def];
   el.innerHTML = `${card('me', `🐼 ${T.tac.you}`, myK, myKind)}<div class="mid">VS</div>${card('cpu', `🦁 ${T.tac.lions}`, cpuK, cpuKind)}<p class="edge">${big}<small>${sub}</small><small class="why">💡 ${why}</small></p>`;
   const cvs = el.querySelectorAll('canvas'); tacArt(cvs[0], myK); tacArt(cvs[1], cpuK, { swap: true });
@@ -2052,13 +2324,13 @@ const STATES = {
     focusOn(v3(0, 0, -d * 10), 'tv', d);
     await call(T.kickoff, 'kickoff', 1100, T.kickoffSub(T.team[kickT]));
     await tip('kickoff');
-    const w = await duel('kickoff', { tag: T.tag.duelKickoff, msg: recv === 0 ? T.koMsgRecv : T.koMsgKick }), win = w ? 0 : 1;
+    const w = NET() ? await netDuel({ tag: T.tag.duelKickoff, msg: T.net.ko, clk: 'kickoff', tie: recv === 0 }) : await duel('kickoff', { tag: T.tag.duelKickoff, msg: recv === 0 ? T.koMsgRecv : T.koMsgKick }), win = w ? 0 : 1;
     SND.whistle(); await wait(300);
     moveTo(kk, v3(0, 0, d * .3), 320, { carry: true, look: v3(0, 0, -d * 10) }); await wait(330);
     st.ball = { mode: 'rest', p: ball.position.clone() }; act(kk, 'kick', { dur: 360, look: v3(0, 0, -d * 10) });
     await flyBall(v3(0, .16, -d * .2), .17);   // ドロップキック
     SND.kick();
-    const land = v3(rnd(-8, 8), 1.6, -d * rnd(12, 20)), near = (tm, ex) => tm.filter(q => q !== ex).reduce((b, q) => (q.f.root.position.distanceTo(land) < b.f.root.position.distanceTo(land) ? q : b));
+    const land = v3(rnd(-8, 8), 1.6, -d * Math.round(diceIn('land', 12, 20))), near = (tm, ex) => tm.filter(q => q !== ex).reduce((b, q) => (q.f.root.position.distanceTo(land) < b.f.root.position.distanceTo(land) ? q : b));
     const rc = near(teams[win], kk), rival = near(teams[1 - win], kk);
     moveTo(rc, land.clone().setY(0), 1900, { fast: true }); moveTo(rival, land.clone().setY(0).add(v3(1.1, 0, d * .8)), 1900, { fast: true });
     teams[kickT].forEach(p => { if (p !== kk && p !== rc && p !== rival) moveTo(p, v3(p.f.root.position.x * .9, 0, -d * rnd(6, 12)), 2000); });
@@ -2082,7 +2354,7 @@ const STATES = {
     await spurtCheck();
     // アクシデント（反則・ノックフォワード）：ときどき起きる（続けては起きない）。forceInc はテスト用（?debug）
     if (game.justInc) game.justInc = false;
-    else { const inc = game.forceInc || C.rollIncident(); game.forceInc = null; if (inc) { game.justInc = true; game.inc = inc; return 'incident'; } }
+    else { const inc = game.forceInc || C.rollIncident(dice('inc')); game.forceInc = null; if (inc) { game.justInc = true; game.inc = inc; return 'incident'; } }
     return m.ball === 'me' ? 'atk_select' : 'def_select';
   },
   // あなたの攻撃：作戦を選ぶ（ライオンも同時に守備の作戦を選ぶ）→ 両方を見せる
@@ -2091,11 +2363,12 @@ const STATES = {
     hideQuiz(); setRole(T.tac.titleAtk, 'none'); lamps(); game.tac = null; tacChip(); $('game-section').classList.remove('fever');
     await setFormation(0, sp.x, sp.z, 700);
     focusOn(v3(sp.x, 0, sp.z), 'tv', -1);
-    const cpuDef = C.cpuDefense(m, Math.random, D().read);
+    let cpuDef = C.cpuDefense(m, Math.random, D().read);
     const atk = await chooseTactic('attack', { near });
+    const fever = !!game.fever, op = await netTactic('defense', atk, fever); game.fever = false;
+    if (op) cpuDef = op.key;
     C.noteTactics(m, { myAtk: atk, cpuDef });
-    const fever = !!game.fever; game.fever = false;
-    game.tac = { atk, def: cpuDef, edge: fever ? 1 : C.edgeOf(atk, cpuDef, true), mine: true, fever };
+    game.tac = { atk, def: cpuDef, edge: tacEdge(fever, op, C.edgeOf(atk, cpuDef, true)), mine: true, fever: fever && !(op && op.fever), opFever: !fever && !!op && op.fever };
     await revealTactics();
     return atk === 'scrum' ? 'scrum' : atk === 'run' ? 'dash' : near ? 'kick' : 'kick_long';
   },
@@ -2105,17 +2378,19 @@ const STATES = {
     hideQuiz(); setRole(T.tac.titleDef, 'cpu'); lamps(); game.tac = null; tacChip(); $('game-section').classList.remove('fever');
     await setFormation(1, sp.x, sp.z, 700);
     focusOn(v3(sp.x, 0, sp.z), 'tv', 1);
-    const cpuAtk = C.cpuAttack(m, Math.random, D().read);
+    let cpuAtk = C.cpuAttack(m, Math.random, D().read);
     const def = await chooseTactic('defense', { toGo: Math.round(C.toLine(m)) });
+    const fever = !!game.fever, op = await netTactic('attack', def, fever); game.fever = false;
+    if (op) cpuAtk = op.key;
     C.noteTactics(m, { cpuAtk, myDef: def });
-    const fever = !!game.fever; game.fever = false;
-    game.tac = { atk: cpuAtk, def, edge: fever ? 1 : C.edgeOf(cpuAtk, def, false), mine: false, fever };
+    game.tac = { atk: cpuAtk, def, edge: tacEdge(fever, op, C.edgeOf(cpuAtk, def, false)), mine: false, fever: fever && !(op && op.fever), opFever: !fever && !!op && op.fever };
     await revealTactics();
     return cpuAtk === 'scrum' ? 'cpu_scrum' : cpuAtk === 'run' ? 'cpu_dash' : near ? 'cpu_kick' : 'cpu_kick_long';
   },
   // パント（ゴールから遠いとき）：1問正解で高く蹴って、味方が追いかけてキャッチする。速く答えるほどキャッチしやすい（成功率のバー）。
   // キャッチできないと、ライオンがキャッチするか、楕円のボールが不規則にはねてライオンの前へ（進んだ分は残る）。まちがえるとキックが短く、ライオンのボール
   async kick_long() {
+    if (NET()) return netPunt(0);
     const m = game.m, sp = ballSpot();
     hideQuiz(); setRole(T.role.punt); lamps(1, [], 0);
     await setFormation(0, sp.x, sp.z, 600);
@@ -2141,7 +2416,8 @@ const STATES = {
   // ランニング攻撃：ライオンとの競走（スクラムと同じ競り合いのバー）。先に need 問正解すれば独走トライ。ライオンが先に need 問正解したら、
   // その時点で後ろから追いつかれてタックル（攻撃失敗）。1問正解で10m進み、タックルされても進んだ分は残る。まちがえても止まらないが、その間にライオンが追いつく
   async dash() {
-    const m = game.m, need = C.dashNeedFor(m), needCpu = need, sp = ballSpot(), lim = LIM() * C.CONFIG.dashLimitScale;
+    const N = NET(), base = C.dashNeedFor(game.m);   // N … オンライン（相手の画面では netRunDef）
+    const m = game.m, need = base + (N ? needPlus(1) : 0), needCpu = base + (N ? needPlus(-1) : 0), sp = ballSpot(), lim = LIM() * C.CONFIG.dashLimitScale;
     hideQuiz(); setRole(T.role.dash); lamps(need, []);
     await setFormation(0, sp.x, sp.z, 700);
     let p = teams[0][0]; focusOn(p.f.root.position, 'dash', -1);
@@ -2178,6 +2454,7 @@ const STATES = {
     };
     st.cam.lineSide = sSide; cutTo('race');
     { const z = p.f.root.position.z; line.forEach((q, i) => q.f.root.position.copy(slotAt(i, z))); trail.forEach((q, i) => q.f.root.position.copy(trailAt(i, z))); }
+    if (N) await netSync();
     let me = 0, cpu = 0, part = 0, done = null, beeper = 0;
     const tok = run;
     runOn(0); supOn(0);
@@ -2195,7 +2472,8 @@ const STATES = {
     chase();
     // ライオン：考えている間バーが伸びていき、正解すると1つ進む（スクラムと同じ）
     const prof = PROF(), slow = C.CONFIG.dashCpuSlow;
-    (async () => {
+    const lk = N ? netRival({ need: needCpu, slow, atk: true, stop: () => { done = 'cpu'; }, onPart: q => { if (!done) { part = q; raceSet(me, cpu, q); } }, onCpu: (ok, k) => { cpu = k; part = 0; raceHit('cpu', ok); raceSet(me, cpu, 0); } }) : null;
+    if (!N) (async () => {
       while (!done) {
         const t = rnd(prof.min, prof.max) * slow, ok = Math.random() < prof.acc;
         await tween(t * 1000, q => { if (!done) { part = q; raceSet(me, cpu, q); } });
@@ -2211,14 +2489,14 @@ const STATES = {
         lamps(need, marks, me);
         SND.alarm(me);   // 警報が低い音から高い音へ上がって、次の問題
         clearInterval(beeper); beeper = setInterval(() => { if (asking) SND.beep(me); }, Math.max(260, 620 - me * 80) / SPEED);
-        const r = await quiz('down', lim, T.tag.dash(me + 1, need), { msg: T.dashRace(need), keep: true });
+        const r = await quiz('down', lim, T.tag.dash(me + 1, need), { msg: T.dashRace(need), keep: true, onAns: lk && lk.send });
         clearInterval(beeper);
         if (r.aborted || done) break;
-        tickClock('dash');
+        if (!N) tickClock('dash');
         if (!r.ok) { raceHit('me', false); raceSet(me, cpu, null); continue; }   // まちがえても止まらない（その間にライオンが追いつく）
         me++; marks.push('ok'); lamps(need, marks); raceHit('me', true, T.dodge); raceSet(me, cpu, null);
         if (me >= need) { done = 'me'; break; }
-        C.gain(m, C.CONFIG.dashPerQ); updateHud();   // 1問正解で10m
+        if (N) dashStep(m); else { C.gain(m, C.CONFIG.dashPerQ); updateHud(); }   // 1問正解で10m
         // パスでかわす：前から守りが飛びこむ直前に、横うしろの味方へパス。受けた味方が次の区切りへ走り、パスした人がうしろについていく
         const at = p.f.root.position.clone(), dfd = others[(me - 1) % others.length];
         dfd.f.root.position.copy(at.clone().add(v3(far * 1.8, 0, -2.4)));
@@ -2235,6 +2513,7 @@ const STATES = {
         SND.whoosh(); call(T.combo(me), 'combo', 700);
       }
     } finally { clearInterval(beeper); if (!done) done = 'quit'; }
+    if (lk) { done = await lk.settle(); tickTimes('dash', base); }
     if (done === 'cpu') {   // 先にライオンが決めた：後ろから腰に飛びつかれて、前へ倒れる
       const at = p.f.root.position.clone();
       moveTo(p, at.clone(), 0, { carry: true, look: v3(at.x, 0, at.z - 10) });
@@ -2280,6 +2559,7 @@ const STATES = {
   // ── 相手（ライオン）のボール：守りの勝負 ──
   async cpu_scrum() { return scrumState(1); },
   async cpu_dash() {
+    if (NET()) return netRunDef();
     const m = game.m, sp = ballSpot();
     hideQuiz(); setRole(T.role.cpu_dash, 'cpu'); lamps();
     await setFormation(1, sp.x, sp.z, 700);
@@ -2296,6 +2576,7 @@ const STATES = {
   async cpu_kick() { return goalAttempt(1, 'dg'); },   // ライオンのドロップゴール（先に正解すればチャージダウン）
   // ライオンのキック攻撃（ゴールから遠いとき）：勝てば、短いキックをキャッチしてあなたのボール。負けると大きく下がる
   async cpu_kick_long() {
+    if (NET()) return netPunt(1);
     const m = game.m, sp = ballSpot();
     hideQuiz(); setRole(T.role.cpu_kick, 'cpu'); lamps();
     await setFormation(1, sp.x, sp.z, 600);
@@ -2316,7 +2597,9 @@ const STATES = {
     teams.forEach(tm => tm.forEach(p => act(p, 'stand')));
     st.cam.mode = 'overview';
     await call(T.halftime, 'half', 1800, T.halftimeSub);
-    await reviewHalf();
+    const auto = NET() ? setTimeout(() => closeReview(false), REVIEW_SEC * 1000 / SPEED) : 0;
+    try { await reviewHalf(); } finally { clearTimeout(auto); }
+    await netSync();
     C.startSecondHalf(m); updateHud();
     swapEnds(true); await call(T.secondHalf, 'kickoff', 1100, T.endSwap);
     return 'kickoff';
@@ -2355,7 +2638,7 @@ async function incident() {
   focusOn(v3(sp.x, 0, sp.z), 'tv', d);
   const p = teams[A][0], at = p.f.root.position.clone();
   if (kind === 'knock') {
-    const thr = Math.random() < .4, f = thr ? T.inc.throwf : T.inc.knock;
+    const thr = dice('thr')() < .4, f = thr ? T.inc.throwf : T.inc.knock;
     moveTo(p, at.clone().add(v3(0, 0, d * 2)), 500, { carry: true, fast: true, look: v3(at.x, 0, at.z + d * 10) });
     await wait(300);
     st.ball = { mode: 'rest', p: ball.position.clone() };
@@ -2366,7 +2649,7 @@ async function incident() {
     C.turnover(m); updateHud(); game.bx = clampX(ball.position.x);
     return scrumState(D, { set: true });
   }
-  const off = kind === 'defFoul' ? D : A, P = 1 - off, list = T.inc.fouls[kind], f = list[Math.floor(Math.random() * list.length)];
+  const off = kind === 'defFoul' ? D : A, P = 1 - off, list = T.inc.fouls[kind], f = list[Math.floor(dice('foul')() * list.length)];
   SND.whistle(); st.cam.shake = .1;
   teams[off].slice(1, 4).forEach(q => act(q, 'down', { look: q.f.root.position.clone().add(v3(0, 0, attDir(off))) }));
   await call(T.inc.whistle, P === 0 ? 'good' : 'miss', 2400, `<b class="lg">${T.inc.chance(T.team[off], T.team[P], P === 0)}</b>`);
@@ -2381,7 +2664,8 @@ async function incident() {
 // あなたはまちがえる（時間切れも）と1つ戻る。正解の差だけスクラムが押し合う
 async function scrumState(team, { set = false } = {}) {
   const m = game.m, sp = ballSpot(), mine = team === 0, d = attDir(team), maul = !set;
-  const needMe = mine ? C.CONFIG.scrumNeed : C.CONFIG.scrumNeed + 1, needCpu = mine ? C.CONFIG.scrumNeed + 1 : C.CONFIG.scrumNeed;
+  const N = NET();   // オンライン：相手も同じ競走をする。作戦で不利なほうは1問多い
+  const needMe = (mine ? C.CONFIG.scrumNeed : C.CONFIG.scrumNeed + 1) + (N ? needPlus(1) : 0), needCpu = (mine ? C.CONFIG.scrumNeed + 1 : C.CONFIG.scrumNeed) + (N ? needPlus(-1) : 0);
   hideQuiz(); setRole(set ? (mine ? T.role.setScrum : T.role.cpu_setScrum) : (mine ? T.role.scrum : T.role.cpu_scrum), mine ? 'me' : 'cpu'); lamps();
   setDirs(team);
   const x = clampX(sp.x), z = sp.z;
@@ -2410,8 +2694,10 @@ async function scrumState(team, { set = false } = {}) {
   const pushTo = dir => { const s2 = st.scrum; if (!s2) return; s2.target = -(me - cpu) * C.CONFIG.scrumPush; s2.dirPush = dir; s2.push = 1; SND.push(); st.cam.shake = .3; };
   raceShow(needMe, needCpu);
   const prof = PROF();
-  // ライオン：考えている間バーが伸びていき、正解すると1つ進む
-  (async () => {
+  if (N) {
+    const r = await netRace({ needMe, needCpu, back: true, lim: LIM(), tag: set ? T.tag.setScrum : T.tag.race, msg: T.msg.race, cpu: !mine, atk: mine, on: (side, ok, a, b) => { me = a; cpu = b; pushTo((side === 'me') === ok ? -1 : 1); } });
+    done = r.win ? 'me' : 'cpu';
+  } else (async () => {   // ライオン：考えている間バーが伸びていき、正解すると1つ進む
     while (!done) {
       const t = rnd(prof.min, prof.max), ok = Math.random() < prof.acc;
       await tween(t * 1000, q => { if (!done) raceSet(me, cpu, q); });
@@ -2436,8 +2722,9 @@ async function scrumState(team, { set = false } = {}) {
     st.scrum = null; teams.forEach(tm => tm.forEach(p => act(p, 'stand')));
     const tk = iWin ? 0 : 1, pk = teams[tk][0];
     moveTo(pk, v3(x, 0, z), 400); await wait(400); carry(pk);
+    if (N) C.gain(m, -Math.min(3, C.attackPos(m)));   // オンライン：守りが勝ったときも同じだけ押し戻す（2人の画面で位置がそろうように）
     if (iWin) { C.turnover(m); updateHud(); game.stats.tackles++; SND.goalFan(); SND.applause(); await call(set ? T.setHeld : T.maulHeld, 'good', 1200, set ? T.setHeldSub : T.maulHeldSub); }
-    else { C.gain(m, -3); C.turnover(m); updateHud(); SND.turnover(); await call(set ? T.setLost : T.maulStopped, 'turnover', 1200, set ? T.setLostSub : T.maulStoppedSub); }   // 押し戻されて、ボールも奪われる
+    else { if (!N) C.gain(m, -3); C.turnover(m); updateHud(); SND.turnover(); await call(set ? T.setLost : T.maulStopped, 'turnover', 1200, set ? T.setLostSub : T.maulStoppedSub); }   // 押し戻されて、ボールも奪われる
     return 'pick';
   }
   // ボールを持つチームが勝った
@@ -2446,14 +2733,14 @@ async function scrumState(team, { set = false } = {}) {
   moveTo(sh, v3(x, 0, z + d * .5), 350, { carry: true }); await wait(350); carry(sh); SND.catch();
   teams.forEach((tm, t) => tm.forEach((p, i) => { if (i >= 1 && i <= 5) act(p, t === team ? 'cheer' : 'fall', { from: p.f.root.position.clone(), to: p.f.root.position.clone().add(v3(0, 0, d * .8)), dur: 500, look: v3(p.f.root.position.x, 0, p.f.root.position.z + d * 5) }); }));
   if (set) {   // スクラム：ボールを確保して、少し前進
-    const g = Math.round(rnd(...C.TACTIC_NUM.setScrumGain)); C.gain(m, g);
+    const g = Math.round(diceIn('gain', ...C.TACTIC_NUM.setScrumGain)); C.gain(m, g);
     await runCarrier(team, g, { stop: false }); updateHud();
     if (mine) { SND.applause(); await call(T.setWin, 'gain', 1100, T.setWinSub(g)); } else await call(T.cpuSetWin, 'gain cpu', 1000);
     return 'pick';
   }
   if (mine) { flash(.4); SND.applause(); await call(T.maulWin, 'gain big', 800); }
   // 大きく前進（トライラインに届けばトライ）
-  const g = Math.round(rnd(...C.TACTIC_NUM.scrumGain) * (mine ? EG().gainMe : EG().gainCpu));
+  const g = Math.round(diceIn('gain', ...C.TACTIC_NUM.scrumGain) * (mine ? EG().gainMe : EG().gainCpu));
   if (C.gain(m, g)) { await tryAnim(team); return scoreTry(team); }
   await runCarrier(team, g, { fast: true }); updateHud();
   await call(mine ? T.gain(g) : T.cpuGain(g), mine ? 'gain big' : 'gain cpu', 900);
@@ -2508,9 +2795,12 @@ async function conversion(team) {
   if (mine) {
     lamps(1, [], 0);
     game.kr = { sp: [], far: kickFar(team), w: game.wind }; rateShow(C.kickRate([1], game.wind, game.kr.far));
-    const r = await quiz('down', D().limit, T.tag.conv, { msg: T.msg.conv });
+    const r = await quiz('down', D().limit, T.tag.conv, { msg: T.msg.conv, share: true });
     hideQuiz(); lamps(1, [r.ok ? 'ok' : 'ng']); game.kr = null;
     if (r.ok) { rate = C.kickRate([C.speedOf(r.time, D().limit)], game.wind, kickFar(team)); rateShow(rate); } else { answered = false; rateShow(0); }
+  } else if (NET()) {
+    const r = await netWatch(T.tag.conv, D().limit); hideQuiz();
+    if (r.ok) { rate = C.kickRate([C.speedOf(r.time, D().limit)], game.wind, kickFar(team)); rateShow(rate, true); await wait(500); } else answered = false;
   } else rate = await cpuRate(team, 1);
   const how = answered ? kickRoll(rate) : null, ok = answered && !how;   // 速く答えるほど成功率が高い。まちがえたら失敗
   await kickBall(team, ok, how); rateHide();
@@ -2563,10 +2853,12 @@ async function scoreGoal(team) {
   return 'kickoff';
 }
 
+const againLabel = $('kr-again').textContent;
 async function playGame() {
   const tok = ++run;
-  game.m = C.newMatch({ playerFirst: opt.first === 'first' });
-  game.set = [...opt.set]; game.deck = C.makeDeck(game.set); game.asked = []; game.answers = []; game.log = []; game.bx = 0;
+  game.m = C.newMatch({ playerFirst: my('first') === 'first' });
+  game.play = 0; $('kr-again').disabled = false; $('kr-again').hidden = false; $('kr-again').textContent = game.net ? T.net.again : againLabel;
+  game.set = [...my('set')]; game.deck = C.makeDeck(game.set); game.asked = []; game.answers = []; game.log = []; game.bx = 0;
   game.stats = { q: 0, ok: 0, times: [], tries: 0, goals: 0, tackles: 0, streak: 0, best: 0, missed: [] };
   game.again = new Set(); game.missH1 = []; game.fever = false; game.spurt = false; cancelTactic();
   $('kr-result').classList.add('hidden'); $('kr-call').className = ''; $('kr-call').innerHTML = '';
@@ -2574,7 +2866,7 @@ async function playGame() {
   updateHud();
   let s = 'kickoff';
   try {
-    while (s !== 'end') { game.state = s; s = await STATES[s](); if (tok !== run) return; }
+    while (s !== 'end') { game.state = s; game.play++; s = await STATES[s](); if (tok !== run) return; }
   } catch (e) {
     if (e === CANCEL) return;
     throw e;
@@ -2589,7 +2881,7 @@ async function gameSet() {
   SND[res === 'lose' ? 'lose' : 'win']();
   if (res === 'win' && !REDUCED) { firework(.3, .25); setTimeout(() => firework(.7, .22), 400 / SPEED); setTimeout(() => firework(.5, .15), 800 / SPEED); }
   const rec = readJSON(REC_KEY, {}); const r = rec[opt.diff] || { w: 0, l: 0, d: 0 };
-  r[res === 'win' ? 'w' : res === 'lose' ? 'l' : 'd']++; rec[opt.diff] = r; saveJSON(REC_KEY, rec);
+  r[res === 'win' ? 'w' : res === 'lose' ? 'l' : 'd']++; if (!game.net) { rec[opt.diff] = r; saveJSON(REC_KEY, rec); }   // オンライン対戦は成績に数えない
   showResult(res, r);
 }
 function songItem(n) {
@@ -2608,10 +2900,11 @@ function showResult(res, r) {
       ${[S.tries, S.goals, S.ok, pct, avg, S.tackles, S.q, S.best].map((v, i) => `<div><small>${T.stats[i]}</small><b>${v}</b></div>`).join('')}
     </div>
     <h3 class="kr-sub">${T.log}</h3>${log}
-    <p class="kr-rec">${T.rec(DL(), r)}</p>
+    <p class="kr-rec">${game.net ? T.net.rec : T.rec(DL(), r)}</p>
     <h3 class="kr-sub">${missed ? T.missed : T.noMiss}</h3>${missed ? `<ul class="kr-missed">${missed}</ul>` : ''}`;
   const ka = KA(), box = document.createElement('div'); $('kr-result-body').appendChild(box);
   if (ka && ka.weakBox) ka.weakBox(box, { lang: LANG, cards: (ns, el) => { el.innerHTML = `<ul class="kr-missed">${ns.filter(n => songOf(n)).map(songItem).join('')}</ul>`; } });
+  if (game.net && !game.net.live) $('kr-again').hidden = true;   // 相手がもういない
   $('kr-result').classList.remove('hidden'); $('kr-result-body').scrollTop = 0;
   $('kr-again').focus({ preventScroll: true });
 }
@@ -2665,6 +2958,7 @@ function startGame() {
   playGame();
 }
 function quit() {
+  if (game.net) { const n = game.net; run++; game.net = null; n.leave(); } showNet('');
   run++; asking = null; ui.timer = null; cheerStop(0); cancelTactic(); tipClose(); heartStop(); game.tac = null; tacChip(); game.wind = null; windChip();
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
   looping = false; fxList = []; lines = null;
@@ -2675,6 +2969,60 @@ function quit() {
   window.scrollTo(0, 0); showStart();
 }
 $('kr-start').addEventListener('click', startGame);
+
+/* ── 合言葉でオンライン対戦（通信は js/karuta-baseball-net.js：かるたベースボールと共用。押したときだけ読み込む） ── */
+let joining = null;   // 相手を待っている間だけ { cancel }
+function netStart(s) {
+  joining = null; $('kr-wait').close();
+  const c = s.cfg, a = s.role === 'a';   // キックオフは、後から入った人がもう片方
+  game.net = { my: { dir: c.dir, diff: c.diff, set: c.set, first: a === (c.first === 'first') ? 'first' : 'second' }, role: s.role, seed: s.seed >>> 0, get live() { return s.live; }, send: s.send, recv: s.recv, giveUp: s.giveUp, leave: s.leave };
+  showNet(''); startGame();
+}
+async function netJoin() {
+  if (!SONGS || joining) return;
+  const box = $('kr-word'), word = box.value.trim().slice(0, 50), err = $('kr-word-err'); err.textContent = '';
+  if (!word) { err.textContent = T.net.empty; box.focus(); return; }
+  initAudio(); SND.select();   // 相手が来たときに音が出るように、押したときに用意する
+  $('kr-wait-msg').textContent = T.net.joining; $('kr-invite').hidden = true; $('kr-wait').showModal();
+  const me = joining = { cancel() {} };
+  const fail = why => { if (joining !== me) return; joining = null; $('kr-wait').close(); err.textContent = T.net.fail[why] || T.net.fail.error; };
+  try {
+    netMod = netMod || await import('./karuta-baseball-net.js?20261220-02');
+    if (joining !== me) return;
+    const cfg = { v: NET_V, dir: opt.dir, diff: opt.diff, first: opt.first, set: opt.set };
+    const room = await netMod.joinRoom(word, cfg, NET_V, {
+      start: s => { if (joining === me) netStart(s); else s.leave(); },
+      wait: () => { if (joining === me) { $('kr-wait-msg').textContent = T.net.wait(word); $('kr-invite').hidden = false; } },
+      state: k => { if (!game.net) return; showNet(k); if (k === 'gone') $('kr-again').hidden = !$('kr-result').classList.contains('hidden'); },
+      fail,
+    }, 'karuta-rugby');
+    if (joining === me) me.cancel = room.cancel; else if (!game.net) room.cancel();
+  } catch (e) { console.error(e); fail('error'); }
+}
+$('kr-join').addEventListener('click', netJoin);
+$('kr-word').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); netJoin(); } });
+$('kr-wait').addEventListener('close', () => { if (joining) { const j = joining; joining = null; j.cancel(); } });   // やめる・Esc
+$('kr-wait-cancel').addEventListener('click', () => $('kr-wait').close());
+$('kr-invite').addEventListener('click', async () => {   // 合言葉の入ったリンクを送る（スマホは共有メニュー、パソコンはコピー）
+  const word = $('kr-word').value.trim().slice(0, 50), url = `${location.origin}${location.pathname}?room=${encodeURIComponent(word)}`, text = T.net.invite(word);
+  try {
+    if (navigator.share) { await navigator.share({ title: document.title, text, url }); return; }
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    const b = $('kr-invite'), label = b.textContent; b.textContent = T.net.copied; setTimeout(() => { b.textContent = label; }, 2000);
+  } catch (e) { if (e && e.name !== 'AbortError') prompt(T.net.copied, url); }
+});
+if (params.get('room')) {   // 招待のリンクから開いた：合言葉を入れておく（音を鳴らすため、入るのはボタンを押してから）
+  $('kr-word').value = params.get('room').slice(0, 50); $('kr-word-err').textContent = T.net.invited;
+  setTimeout(() => $('kr-online').scrollIntoView({ block: 'center' }), 300);
+}
+async function netAgain() {   // もう一試合：2人とも押したら、キックオフを入れかえて始める
+  const b = $('kr-again'), n = game.net, tok = run; b.disabled = true; b.textContent = T.net.againWait;
+  n.send('r'); const s = await n.recv(true);
+  if (tok !== run || game.net !== n) return;
+  if (s !== 'r') { b.hidden = true; return; }
+  n.my.first = n.my.first === 'first' ? 'second' : 'first';
+  n.seed = (Math.imul(n.seed, 31) + 7) >>> 0; clearStage(); playGame();
+}
 
 /* ── 先に20首を見て覚える（かるたベースボールと同じ） ── */
 function renderStudy() {
@@ -2714,8 +3062,9 @@ $('kr-study-close').addEventListener('click', () => $('kr-study').close());
 $('kr-study-start').addEventListener('click', () => { $('kr-study').close(); startGame(); });
 $('kr-study').addEventListener('click', e => { if (e.target === $('kr-study')) $('kr-study').close(); });
 $('kr-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
-$('kr-quit').addEventListener('click', () => { if (!$('kr-result').classList.contains('hidden') || confirm(T.quitAsk)) quit(); });
-$('kr-again').addEventListener('click', () => { cheerStop(0); cancelTactic(); tipClose(); heartStop(); game.tac = null; tacChip(); game.wind = null; windChip(); for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } playGame(); });
+$('kr-quit').addEventListener('click', () => { if (!$('kr-result').classList.contains('hidden') || confirm(NET() ? T.net.quitAsk : T.quitAsk)) quit(); });
+const clearStage = () => { cheerStop(0); cancelTactic(); tipClose(); heartStop(); game.tac = null; tacChip(); game.wind = null; windChip(); for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } };
+$('kr-again').addEventListener('click', () => { if (game.net) { netAgain(); return; } clearStage(); playGame(); });
 $('kr-back').addEventListener('click', quit);
 $('kr-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') cheerStop(0); showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
@@ -2737,7 +3086,7 @@ $('game-section').addEventListener('touchmove', e => { if (!e.target.closest('#k
 /* ── 起動 ── */
 showStart();
 $('kr-load').textContent = T.loading;
-loadData().then(() => { $('kr-start').disabled = false; $('kr-study-btn').disabled = false; $('kr-load').textContent = ''; }).catch(() => { $('kr-load').textContent = T.loadErr; });
+loadData().then(() => { $('kr-start').disabled = false; $('kr-join').disabled = false; $('kr-study-btn').disabled = false; $('kr-load').textContent = ''; }).catch(() => { $('kr-load').textContent = T.loadErr; });
 
 if (DEBUG) {
   window.KR = {

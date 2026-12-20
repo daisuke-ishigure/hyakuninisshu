@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/karuta-rugby.css?20261219-01">
+  <link rel="stylesheet" href="css/karuta-rugby.css?20261220-01">
   <!-- three.js（3D のラグビー場・選手・ボール）。かるたベースボールと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -176,6 +176,17 @@
           <button id="kr-start" class="action-btn" type="button" disabled>キックオフ！</button>
           <p class="kr-hint" id="kr-load" role="status"></p>
 
+          <!-- 合言葉でオンライン対戦（js/karuta-rugby.js の netJoin。通信は js/karuta-baseball-net.js） -->
+          <div id="kr-online">
+            <h2 class="kr-h2">合言葉でオンライン対戦</h2>
+            <p>友だちと同じ合言葉を入れると、試合が始まります。出題・難易度と20首は、先に入った人の設定になります。どちらの画面でも、自分がパンダ、相手がライオンです。</p>
+            <div class="kr-word-row">
+              <input type="text" id="kr-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="合言葉" placeholder="合言葉（例：ちはやふる）">
+              <button id="kr-join" class="kr-btn main" type="button" disabled>合言葉で対戦</button>
+            </div>
+            <p id="kr-word-err" role="status"></p>
+          </div>
+
           <h2 class="kr-h2">遊び方</h2>
           <p class="kr-you">パンダチームを動かして、ライオンチームと80分（前半・後半40分ずつ）戦います。下の句の札を見て、上の句を3枚から選んでください。「上の句 → 下の句」にすると逆になります。</p>
           <p class="kr-you">プレーのたびに作戦を選びます。作戦にはグー・チョキ・パーがあって、ライオンとのじゃんけんで有利か不利かが決まります。正解して前に進み、トライ（5点）やゴールで点を取ってください。キックは速く答えるほど入りやすくなります。</p>
@@ -185,6 +196,7 @@
             <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
             <li>最後まで遊ぶと、あなたがまちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は試合の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/karuta-baseball.html">百人一首 かるたベースボール</a>・百人一首 かるたラグビー・<a href="/karuta-figure.html">百人一首 かるたフィギュアスケート</a>の11のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
             <li>難易度で変わるのは、答えられる時間（初級8秒・中級6秒・上級4秒）と、ライオンの速さと正確さです。</li>
+            <li>オンライン対戦では、キックオフとパントは速く正解したほうが勝ちます。同時に答える勝負では、作戦で不利なほうが1問多く正解する必要があります。作戦は20秒以内に選びます（過ぎると自動で決まります）。相手の通信が切れて戻らないときは、ロボットが代わって続けます。オンライン対戦は成績に数えません。ほかの人と重なりにくい合言葉にしてください。</li>
             <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>で札や作戦を選べます。作戦は<kbd>Enter</kbd>で決まります。</li>
             <li>成績は、お使いの機器のブラウザだけに記録されます。</li>
           </ul>
@@ -264,6 +276,7 @@
         </div>
       </div>
       <canvas id="kr-fx"></canvas>
+      <div id="kr-net" role="status"></div>
       <!-- 試合結果 -->
       <div id="kr-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kr-result-title">
         <div class="kr-result-in">
@@ -292,6 +305,16 @@
       </div>
     </dialog>
 
+    <!-- オンライン対戦：相手を待つ -->
+    <dialog id="kr-wait" aria-labelledby="kr-wait-title">
+      <h2 id="kr-wait-title">オンライン対戦</h2>
+      <p id="kr-wait-msg" role="status"></p>
+      <div class="kr-result-btns">
+        <button type="button" class="kr-btn main" id="kr-invite" hidden>友だちを招待する</button>
+        <button type="button" class="kr-btn" id="kr-wait-cancel">やめる</button>
+      </div>
+    </dialog>
+
   </main>
 
   <!-- フッター -->
@@ -314,7 +337,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261218-02"></script>
-  <script type="module" src="js/karuta-rugby.js?20261217-51"></script>
+  <script type="module" src="js/karuta-rugby.js?20261220-01"></script>
 </body>
 
 </html>

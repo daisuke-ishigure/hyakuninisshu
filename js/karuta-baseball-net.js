@@ -1,8 +1,8 @@
-/* 百人一首 かるたベースボールの「合言葉でオンライン対戦」の通信（Firebase Realtime Database）。画面のことは js/hyakunin-baseball.js が受けもつ。
-   js/hyakunin-baseball.js が「合言葉で対戦」を押したときだけ読み込む（ひとりで遊ぶときは Firebase に何も送らない）。
+/* 「合言葉でオンライン対戦」の通信（Firebase Realtime Database）。かるたベースボール（js/hyakunin-baseball.js）と かるたフィギュア（js/karuta-figure.js）が使う。
+   「合言葉で対戦」を押したときだけ読み込む（ひとりで遊ぶときは Firebase に何も送らない）。
 
    しくみ：2人の画面が、同じ種（seed）の乱数で同じ試合を進める。送り合うのは、それぞれが選んだ作戦と答えだけ（短い文字列）。
-   部屋  baseball_rooms/{合言葉のハッシュ}
+   部屋  baseball_rooms/{ゲームの名前＋合言葉のハッシュ}（フィギュアも同じ場所を使う。ゲームの名前がちがうので、合言葉が同じでも部屋は別）
      at    … 作った時刻
      seed  … 乱数の種
      cfg   … 先に入った人（a）の設定（JSON の文字列）
@@ -31,8 +31,8 @@ async function load() {
 }
 // 合言葉：全角・半角、大文字・小文字、前後の空白のちがいは同じとみなす
 export const normalizeWord = w => String(w || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 50);
-async function roomKey(word) {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`karuta-baseball:${normalizeWord(word)}`));
+async function roomKey(word, game) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${game}:${normalizeWord(word)}`));
   return [...new Uint8Array(b)].slice(0, 20).map(x => x.toString(16).padStart(2, '0')).join('');
 }
 // 種から作る乱数（mulberry32）。2人の画面で同じ順に同じ数が出る
@@ -42,12 +42,12 @@ export function makeRng(seed) {
 }
 const rand32 = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-/* 部屋に入る。cfg … 自分が先に入ったときに使う設定。
+/* 部屋に入る。cfg … 自分が先に入ったときに使う設定。game … ゲームの名前（部屋を分ける）。
    on.wait() … 部屋を作った（相手を待つ）、on.start(session) … 2人そろった、on.state('ok'|'away'|'gone') … 相手のようす、on.fail('full'|'version'|'error') … 入れなかった
    戻り値の cancel() で、待つのをやめる */
-export async function joinRoom(word, cfg, version, on) {
+export async function joinRoom(word, cfg, version, on, game = 'karuta-baseball') {
   const { db, ref, set, remove, onValue, onChildAdded, runTransaction, onDisconnect, serverTimestamp } = await load();
-  const path = `baseball_rooms/${await roomKey(word)}`, at = p => ref(db, p ? `${path}/${p}` : path);
+  const path = `baseball_rooms/${await roomKey(word, game)}`, at = p => ref(db, p ? `${path}/${p}` : path);
   const id = `${rand32().toString(36)}${rand32().toString(36)}`;
   let role = null, room = null, state = 'wait', stops = [], claiming = false, awayT = 0;   // state … wait（相手を待つ）・play（対戦中）・end（終わった）
   const inbox = [], waiters = [];

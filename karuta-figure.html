@@ -87,7 +87,7 @@
   <!-- 選択肢の取り札：かるたラグビーと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
-  <link rel="stylesheet" href="css/karuta-figure.css?20261219-01">
+  <link rel="stylesheet" href="css/karuta-figure.css?20261220-02">
   <!-- three.js（3D のアイスリンク・スケーター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -193,6 +193,17 @@
           <button id="fg-start" class="action-btn" type="button" disabled>演技スタート</button>
           <p class="fg-hint" id="fg-load" role="status"></p>
 
+          <!-- 合言葉でオンライン対戦（js/karuta-figure.js の netJoin。通信は js/karuta-baseball-net.js） -->
+          <div id="fg-online">
+            <h2 class="fg-h2">合言葉でオンライン対戦</h2>
+            <p>友だちと同じ合言葉を入れると、同じ曲を同時にすべって得点を競います。曲・プログラム・出題と20首は、先に入った人の設定になります。スケーターは、後から入った人がもう片方です。</p>
+            <div class="fg-word-row">
+              <input type="text" id="fg-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="合言葉" placeholder="合言葉（例：ちはやふる）">
+              <button id="fg-join" class="fg-btn main" type="button" disabled>合言葉で対戦</button>
+            </div>
+            <p id="fg-word-err" role="status"></p>
+          </div>
+
           <h2 class="fg-h2">遊び方</h2>
           <p class="fg-you">技の前に問題が出ます。上の句を見て、下の句の札を3枚から選んでください。小技は1問、中技は2問、大技は3問、超大技は4問続けて正解すると技が決まります。</p>
           <p class="fg-you">まちがえると連続正解は0にもどり、2.5秒後に次の問題になります。早く答えるほど点が高くなります。</p>
@@ -206,6 +217,7 @@
             <li>まちがえた歌は苦手札として記録されます。苦手札は次のゲームと共通です：<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/karuta-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>。</li>
             <li>曲ごとにプログラムがちがいます。成績は曲とプログラムごとに、この機器のブラウザに記録されます。</li>
             <li>対戦では、もう1匹が同じプログラムを同時にすべります。</li>
+            <li>オンライン対戦で相手の通信が切れて戻らないときは、ロボットが代わって続けます。オンライン対戦は成績に数えません。ほかの人と重なりにくい合言葉にしてください。</li>
             <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>でも選べます。</li>
           </ul>
         </div>
@@ -224,6 +236,7 @@
           <button type="button" id="fg-sound" aria-label="音"></button>
           <button type="button" id="fg-quit">やめる</button>
         </div>
+        <div id="fg-net" role="status"></div>
       </div>
       <!-- 出題パネル：上に技・連続正解・残り時間・上の句、下に下の句の札3枚 -->
       <div id="fg-quiz" class="away">
@@ -272,6 +285,16 @@
       </div>
     </dialog>
 
+    <!-- オンライン対戦：相手を待つ -->
+    <dialog id="fg-wait" aria-labelledby="fg-wait-title">
+      <h2 id="fg-wait-title">オンライン対戦</h2>
+      <p id="fg-wait-msg" role="status"></p>
+      <div class="fg-result-btns">
+        <button type="button" class="fg-btn main" id="fg-invite" hidden>友だちを招待する</button>
+        <button type="button" class="fg-btn" id="fg-wait-cancel">やめる</button>
+      </div>
+    </dialog>
+
   </main>
 
   <!-- フッター -->
@@ -292,7 +315,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。演技の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261218-02"></script>
-  <script type="module" src="js/karuta-figure.js?20261219-24"></script>
+  <script type="module" src="js/karuta-figure.js?20261220-01"></script>
 </body>
 
 </html>

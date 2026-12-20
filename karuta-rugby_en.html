@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/karuta-rugby.css?20261219-01">
+  <link rel="stylesheet" href="css/karuta-rugby.css?20261220-01">
   <!-- three.js（3D のラグビー場・選手・ボール）。かるたベースボールと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -176,6 +176,17 @@
           <button id="kr-start" class="action-btn" type="button" disabled>Kick off!</button>
           <p class="kr-hint" id="kr-load" role="status"></p>
 
+          <!-- 合言葉でオンライン対戦（js/karuta-rugby.js の netJoin。通信は js/karuta-baseball-net.js） -->
+          <div id="kr-online">
+            <h2 class="kr-h2">Play online with a password</h2>
+            <p>Enter the same password as your friend and the match starts. The cards, difficulty and 20 poems follow the settings of whoever enters first. On both screens, you are the Pandas and your opponent is the Lions.</p>
+            <div class="kr-word-row">
+              <input type="text" id="kr-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="Password" placeholder="Password (e.g. chihayafuru)">
+              <button id="kr-join" class="kr-btn main" type="button" disabled>Play with a password</button>
+            </div>
+            <p id="kr-word-err" role="status"></p>
+          </div>
+
           <h2 class="kr-h2">How to Play</h2>
           <p class="kr-you">You control the Pandas and play the Lions for 80 minutes (two halves of 40 minutes). Look at the lower-verse card and choose its upper verse from 3 cards. With “Upper → lower verse”, it works the other way round.</p>
           <p class="kr-you">Before each play you choose a tactic. Every tactic is rock, paper or scissors, and the match-up with the Lions’ tactic decides who has the edge. Answer correctly to move forward, and score with tries (5 points) and goals. When you kick, the faster you answer, the better your chance of scoring.</p>
@@ -185,6 +196,7 @@
             <li>Only a fixed set of 20 poems comes up, and the wrong cards also come from these 20. With “Study the 20 poems first” you can look at them before playing. You keep the same 20 until you press “Switch to 20 different poems”. When you switch, your weak cards go in first, then poems you haven’t met yet.</li>
             <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the game. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.). It is shared by these 11 games, so a card you miss in one of them also shows up as a weak card in the others: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/karuta-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>, Hyakunin Isshu Karuta Rugby and <a href="/karuta-figure_en.html">Hyakunin Isshu Karuta Figure Skating</a>.</li>
             <li>The difficulty changes your time to answer (Easy 8s, Normal 6s, Hard 4s) and how fast and accurately the Lions answer.</li>
+            <li>In an online match, the faster correct answer wins kick-offs and punts, and whoever loses the tactics matchup needs one more correct answer in races. Choose your tactic within 20 seconds, or one is chosen for you. If your opponent loses connection and does not return, a robot takes over. Online matches are not counted in your record. Choose a password that others are unlikely to use.</li>
             <li>On a computer, you can choose cards and tactics with the number keys <kbd>1</kbd>–<kbd>3</kbd>, and confirm a tactic with <kbd>Enter</kbd>.</li>
             <li>Your record is kept only in the browser on your device.</li>
           </ul>
@@ -264,6 +276,7 @@
         </div>
       </div>
       <canvas id="kr-fx"></canvas>
+      <div id="kr-net" role="status"></div>
       <!-- 試合結果 -->
       <div id="kr-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kr-result-title">
         <div class="kr-result-in">
@@ -292,6 +305,16 @@
       </div>
     </dialog>
 
+    <!-- オンライン対戦：相手を待つ -->
+    <dialog id="kr-wait" aria-labelledby="kr-wait-title">
+      <h2 id="kr-wait-title">Online match</h2>
+      <p id="kr-wait-msg" role="status"></p>
+      <div class="kr-result-btns">
+        <button type="button" class="kr-btn main" id="kr-invite" hidden>Invite a friend</button>
+        <button type="button" class="kr-btn" id="kr-wait-cancel">Cancel</button>
+      </div>
+    </dialog>
+
   </main>
 
   <!-- フッター -->
@@ -314,7 +337,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261218-02"></script>
-  <script type="module" src="js/karuta-rugby.js?20261217-51"></script>
+  <script type="module" src="js/karuta-rugby.js?20261220-01"></script>
 </body>
 
 </html>

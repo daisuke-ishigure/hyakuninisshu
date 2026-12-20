@@ -234,6 +234,33 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
   #kr-call .big, #kr-call .sub, #kr-call::before, #kr-call::after, .kr-choice .kr-stamp, #kr-lamps i.now, #kr-question.pop { animation: none !important; }
 }
 
+/* 合言葉でオンライン対戦 */
+#kr-online { margin: 18px 0; padding: 4px 14px 10px; border: 2px solid #b82343; border-radius: 10px; background: #fff; text-align: center; }
+#start-section #kr-online h2.kr-h2 { margin-top: .6em; }
+#kr-online p { margin: 0 0 10px; font-size: 14px; line-height: 1.7; text-align: left; }
+.kr-word-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#kr-word { flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border: 2px solid #bdc3c7; border-radius: 8px; background: #fff; color: #333; font: inherit; font-size: 16px; }
+#kr-join { min-height: 44px; }
+#kr-join:disabled { opacity: .6; }
+#kr-online #kr-word-err { margin: 8px 0 0; color: #b82343; font-weight: 700; text-align: center; }
+#kr-online #kr-word-err:empty { display: none; }
+#kr-wait { width: min(420px, calc(100% - 24px)); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#kr-wait::backdrop { background: rgba(0, 0, 0, .6); }
+#kr-wait-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#kr-wait-msg { margin: 0; padding: 22px 16px; font-size: 16px; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
+#kr-wait .kr-btn { min-height: 44px; }
+.kr-btn[hidden] { display: none; }
+/* 相手のようす（待っている・通信が切れた・ロボットが代わった）：上のスコアボードのすぐ下、いちばん手前に出す */
+#kr-net { position: absolute; left: 50%; top: calc(var(--kr-top) + 2px); z-index: 60; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; padding: 3px 12px; border-radius: 99px; background: rgba(160, 60, 20, .95); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5; transform: translateX(-50%); pointer-events: none; }
+#kr-net.hold { background: rgba(28, 80, 150, .95); }
+#kr-net:empty { display: none; }
+.kr-tac-left { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 99px; background: #eef2f8; color: #24487f; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.kr-tac-left.hurry { background: #c62828; color: #fff; }
+/* 相手が答えるのを見ている間：押せない札と、迷っている顔のマーク */
+#kr-choices.cpu { position: relative; }
+#kr-choices.cpu .kr-choice { pointer-events: none; }
+.kr-think { position: absolute; bottom: -10px; z-index: 3; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-left: -15px; border: 2px solid #c47a12; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); font-size: 19px; line-height: 1; transition: left .22s; }
+
 /* ── 先に20首を見て覚える（スタート画面のボタンと、開く一覧。かるたボウリングの #kb-study と同じ） ── */
 #kr-study-btn { display: block; margin: 6px auto 4px; min-height: 44px; }
 .kr-study-sub { margin: 0 0 12px; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }   /* ボタンのすぐ下の補足：出題する札の入れ替えもできる */

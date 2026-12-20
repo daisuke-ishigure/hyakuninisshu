@@ -53,6 +53,26 @@ kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #
 #fg-study-btn:disabled { opacity: .6; }
 .fg-kmr { color: #c8102e; }
 
+/* 合言葉でオンライン対戦 */
+#fg-online { margin: 18px 0; padding: 4px 14px 10px; border: 2px solid var(--fg-red); border-radius: 10px; background: #fff; text-align: center; }
+#start-section #fg-online h2.fg-h2 { margin-top: .6em; }
+#fg-online p { margin: 0 0 10px; font-size: 14px; line-height: 1.7; text-align: left; }
+.fg-word-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#fg-word { flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border: 2px solid #bdc3c7; border-radius: 8px; background: #fff; color: #333; font: inherit; font-size: 16px; }
+#fg-join { min-height: 44px; }
+#fg-join:disabled { opacity: .6; }
+#fg-online #fg-word-err { margin: 8px 0 0; color: var(--fg-red); font-weight: 700; text-align: center; }
+#fg-online #fg-word-err:empty { display: none; }
+#fg-wait { width: min(420px, calc(100% - 24px)); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#fg-wait::backdrop { background: rgba(0, 0, 0, .6); }
+#fg-wait-title { margin: 0; padding: 12px 16px; border: 0; background: var(--fg-red); color: #fff; font-size: 18px; text-align: center; }
+#fg-wait-msg { margin: 0; padding: 22px 16px; font-size: 16px; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
+#fg-wait .fg-btn { min-height: 44px; }
+.fg-btn[hidden] { display: none; }
+/* 相手の通信が切れた・いなくなったときだけ、上のバーのすぐ下に出す */
+#fg-net { position: absolute; left: 50%; top: 100%; z-index: 7; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; padding: 2px 12px; border-radius: 0 0 10px 10px; background: rgba(160, 60, 20, .95); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5; transform: translateX(-50%); }
+#fg-net:empty { display: none; }
+
 /* ── 先に20首を見て覚える（かるたラグビーと同じ） ── */
 #fg-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
 #fg-study[open] { display: flex; flex-direction: column; }
@@ -108,6 +128,16 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .fg-tools { display: flex; flex: none; gap: 4px; }
 .fg-tools button { padding: 5px 9px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 8px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
 @media (max-width: 520px) { #fg-score b { font-size: 16px; } #fg-score { gap: 6px; } .fg-tools button { padding: 4px 6px; } }
+
+/* スマホの縦画面：番号を並べると重なるので、バーの下の端に、技の数だけ区切った線で進みを出す（今の技の番号と名前は出題パネルにある） */
+@media (max-width: 700px) {
+  #fg-top { justify-content: flex-end; padding-bottom: 13px; }
+  #fg-els { position: absolute; left: 8px; right: 8px; bottom: 4px; gap: 3px; }
+  #fg-els li, #fg-els li.now { flex: 1 1 0; padding: 0; border: 0; border-radius: 0; background: none; }
+  #fg-els li b { flex: 1; width: auto; height: 5px; border-radius: 3px; font-size: 0; }
+  #fg-els li.now span { display: none; }
+  #fg-score { margin-right: auto; }
+}
 
 /* 出題パネル */
 #fg-quiz { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
