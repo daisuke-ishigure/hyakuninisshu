@@ -88,6 +88,9 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-focus.gain i { animation: hb-gain .5s; }
 #hb-focus.ready { border-color: #fff3b0; background: linear-gradient(180deg, #e0661f, #b8322a); cursor: pointer; animation: hb-ready .9s ease-in-out infinite; }
 #hb-focus.ready small { color: #fff; }
+#hb-focus em { display: none; font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.3; text-align: left; white-space: nowrap; }
+#hb-focus.ready em { display: block; }
+#hb-focus.ready i { display: none; }
 #hb-focus.on { border-color: #ffd84a; box-shadow: 0 0 18px 4px rgba(255, 200, 60, .7); }
 #hb-focus.off { opacity: .6; }
 @keyframes hb-gain { 30% { filter: brightness(1.9); } }

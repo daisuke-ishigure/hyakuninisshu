@@ -53,7 +53,7 @@ const T = EN ? {
   take: 'Let it go', takeFork: 'A Forkball! Let it go and it may be a ball', cpuTake: '<span>The opponent let it go</span>',
   why: { take: 'Let it go', wrong: 'Wrong answer', timeup: 'Time’s up', late: 'Swung too late', whiff: 'Missed it', mishit: 'Off the sweet spot' },
   ball: 'Ball!', walk: 'Walk!', walkSub: `${C.CONFIG.ballsPerWalk} balls`, ballMsg: n => `<span>Ball ${n}</span>`, double: 'Double!', sac: 'Sacrifice bunt!', sacSub: 'Runners move up', squeeze: 'Squeeze!', buntHit: 'Safe bunt!', buntOut: 'Bunt failed!', buntOutSub: 'Out at first',
-  focus: 'Focus', focusGo: 'Use focus!', focusOn: 'Focused!', focusOff: 'Used up', focusCall: 'FOCUS!', focusSub: { pitch: 'A super pitch', bat: 'Much easier to hit' }, focusLabel: (v, u) => `Focus ${v}%, ${u} use${u === 1 ? '' : 's'} left`,
+  focus: 'Focus', focusGo: 'Use focus!', focusHint: { pitch: 'Harder to hit', bat: 'Easier to hit' }, focusOn: 'Focused!', focusOff: 'Used up', focusCall: 'FOCUS!', focusSub: { pitch: 'A super pitch', bat: 'Much easier to hit' }, focusLabel: (v, u) => `Focus ${v}%, ${u} use${u === 1 ? '' : 's'} left`,
   board: 'HYAKUNIN ISSHU KARUTA BASEBALL', team: ['Pandas', 'Lions'], you: ' (you)', stamp: 'Correct',
   left: x => `⏱ ${x}s left`, sec: x => `⏱ ${x}s`, of: (e, l) => `⏱ ${e} / ${l}s`,
   ifNow: (pill, lim, kmh) => `<span>Correct now → ${pill}<br>The batter gets <b class="y">${lim}s</b> (${kmh} km/h)</span>`, ifNowBat: 'If you’re right now:',
@@ -109,7 +109,7 @@ const T = EN ? {
   take: '見送る', takeFork: 'フォークだ！ 見送ればボールかも', cpuTake: '<span>相手は見送った</span>',
   why: { take: '見送り', wrong: 'まちがい', timeup: '時間切れ', late: '振り遅れ', whiff: '空振り', mishit: '芯を外した' },
   ball: 'ボール！', walk: 'フォアボール！', walkSub: `${C.CONFIG.ballsPerWalk}ボールで1塁へ`, ballMsg: n => `<span>ボール${n}</span>`, double: '2塁打！', sac: '送りバント成功！', sacSub: 'ランナーが進んだ', squeeze: 'スクイズ成功！', buntHit: 'バントヒット！', buntOut: 'バント失敗！', buntOutSub: '1塁でアウト',
-  focus: '集中力', focusGo: '集中する！', focusOn: '発動中！', focusOff: '使いきった', focusCall: '集中！', focusSub: { pitch: '渾身の一球', bat: '球がよく見える' }, focusLabel: (v, u) => `集中力 ${v}%、あと${u}回`,
+  focus: '集中力', focusGo: '集中する！', focusHint: { pitch: '打たれにくくなる', bat: '打ちやすくなる' }, focusOn: '発動中！', focusOff: '使いきった', focusCall: '集中！', focusSub: { pitch: '渾身の一球', bat: '球がよく見える' }, focusLabel: (v, u) => `集中力 ${v}%、あと${u}回`,
   board: '時雨の百人一首 かるたベースボール', team: ['パンダ', 'ライオン'], you: '（あなた）', stamp: '正解',
   left: x => `⏱ 残り ${x}秒`, sec: x => `⏱ ${x}秒`, of: (e, l) => `⏱ ${e} / ${l}秒`,
   ifNow: (pill, lim, kmh) => `<span>いま正解すると ${pill}<br>相手の時間は <b class="y">${lim}秒</b>（球速 ${kmh}km/h）</span>`, ifNowBat: 'いま正解すると',
@@ -1500,7 +1500,9 @@ function updateFocus() {
   el.style.setProperty('--f', on ? 1 : f.v / 100);
   el.querySelector('b').textContent = ready ? T.focusGo : on ? T.focusOn : off ? T.focusOff : T.focus;
   el.querySelector('small').textContent = '★'.repeat(f.uses) + '☆'.repeat(C.CONFIG.focusUses - f.uses);
-  el.setAttribute('aria-label', T.focusLabel(Math.round(f.v), f.uses)); el.setAttribute('aria-disabled', String(!ready));
+  const hint = ready ? T.focusHint[C.playerBatting(game.g) ? 'bat' : 'pitch'] : '';   // 押せるときは、ゲージの代わりに何が起きるかを出す
+  el.querySelector('em').textContent = hint;
+  el.setAttribute('aria-label', (hint ? `${T.focusGo} ${hint} ` : '') + T.focusLabel(Math.round(f.v), f.uses)); el.setAttribute('aria-disabled', String(!ready));
   $('game-section').classList.toggle('focus', on);
 }
 function gainFocus(ok) {
@@ -1906,7 +1908,7 @@ async function throwBack() {
 
 async function atBat() {
   const g = game.g, pb = C.playerBatting(g);
-  setSides(); updateHud(); showSpeed(0);
+  setSides(); updateHud(); updateFocus(); showSpeed(0);
   $('hb-quiz').classList.remove('away');
   st.cam.mode = pb ? 'bat' : 'pitch';
   showQuestion(null); renderChoices([]); ui.timer = null; lamps();

@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261220-09">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261220-10">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -214,7 +214,7 @@
       <div id="hb-insert" aria-hidden="true"><i class="lines"></i><i class="arc"></i><i class="spark"></i><b class="onoma"></b></div>
       <!-- 左上：集中力ゲージ（満タンになると押せる）・球速・選んだ作戦 -->
       <div id="hb-info">
-        <button type="button" id="hb-focus"><span><b>Focus</b><small></small></span><i></i></button>
+        <button type="button" id="hb-focus"><span><b>Focus</b><small></small></span><em></em><i></i></button>
         <div id="hb-speed" aria-hidden="true"></div>
         <div id="hb-plan" aria-live="polite"></div>
       </div>
@@ -301,7 +301,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す） -->
   <script src="js/karuta-analysis.js?20261218-02"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261220-10"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261220-11"></script>
 </body>
 
 </html>
