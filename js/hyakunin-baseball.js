@@ -25,9 +25,11 @@ function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
 Object.entries(OPT_VALUES).forEach(([k, vs]) => { if (!vs.includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
 delete opt.innings;   // イニング数を選べたころの設定
-const D = () => C.CONFIG.difficulty[opt.diff];
+// オンライン対戦（js/karuta-baseball-net.js）の間は、先に入った人の設定で2人とも遊ぶ（game.net.my）。opt は自分の設定のまま残す
+const S = k => (game.net ? game.net.my[k] : opt[k]);
+const D = () => C.CONFIG.difficulty[S('diff')];
 const DL = k => T.diffLabel[k || opt.diff];   // 難易度の名前（core の label は日本語なので、画面にはこちらを使う）
-const REV = () => opt.dir === 'shimo';   // 下の句を見て上の句を選ぶモード
+const REV = () => S('dir') === 'shimo';   // 下の句を見て上の句を選ぶモード
 const ansOf = n => plain(REV() ? songOf(n).first : songOf(n).second);   // 答えの句（まちがえたときに出す）
 const kamiLines = n => songOf(n).yomihuda.split('<br>').slice(0, 3);   // 上の句の札の3行
 // 上の句の札の HTML。設定「決まり字を赤く」がオンなら、頭から決まり字の字数（hyakunin.json の kimariji。行をまたぐこともある）を赤くする
@@ -55,6 +57,13 @@ const T = EN ? {
   missNote: { whiff: 'The bat missed the ball', hrDouble: 'Mis-hit: home run chance → double', hrHit: 'Mis-hit: home run chance → single', hit: 'Mis-hit: double → single' },
   ball: 'Ball!', walk: 'Walk!', walkSub: `${C.CONFIG.ballsPerWalk} balls`, ballMsg: n => `<span>Ball ${n}</span>`, double: 'Double!', sac: 'Sacrifice bunt!', sacSub: 'Runners move up', squeeze: 'Squeeze!', buntHit: 'Safe bunt!', buntOut: 'Bunt failed!', buntOutSub: 'Out at first',
   focus: 'Focus', focusGo: 'Use focus!', focusHint: { pitch: 'Harder to hit', bat: 'Easier to hit' }, focusOn: 'Focused!', focusOff: 'Used up', focusCall: 'FOCUS!', focusSub: { pitch: 'A super pitch', bat: 'Much easier to hit' }, focusLabel: (v, u) => `Focus ${v}%, ${u} use${u === 1 ? '' : 's'} left`,
+  net: {
+    wait: w => `Waiting with the password “${w}”…`, joining: 'Connecting…', empty: 'Enter a password.', copied: 'Link copied', invite: w => `Let’s play Hyakunin Isshu baseball! Password: ${w}`,
+    fail: { full: 'Two other players are already using this password. Please try another one.', version: 'One of you has an old version of the page open. Please both reload the page.', error: 'Could not connect. Please check your connection and try again.' },
+    on: 'Online match', away: 'Your opponent lost connection. Waiting…', gone: 'Your opponent left. A robot is playing instead',
+    pick: { pitch: 'The batter is choosing…', swing: 'The pitcher is choosing…' }, focus: 'Opponent’s focus!',
+    rec: 'Online matches are not counted in your record.', again: 'Play again', againWait: 'Waiting for your opponent…', quitAsk: 'Quit? A robot will play on in your place.', invited: 'The password is filled in. Press “Play with a password”.',
+  },
   board: 'HYAKUNIN ISSHU KARUTA BASEBALL', team: ['Pandas', 'Lions'], you: ' (you)', stamp: 'Correct',
   left: x => `⏱ ${x}s left`, sec: x => `⏱ ${x}s`, of: (e, l) => `⏱ ${e} / ${l}s`,
   ifNow: (pill, lim, kmh) => `<span>Correct now → ${pill}<br>The batter gets <b class="y">${lim}s</b> (${kmh} km/h)</span>`, ifNowBat: 'If you’re right now:',
@@ -112,6 +121,13 @@ const T = EN ? {
   missNote: { whiff: 'バットがボールに当たらなかった', hrDouble: '打ち損じ：芯を外れて、ホームラン級が2塁打に', hrHit: '打ち損じ：芯を外れて、ホームラン級がヒットに', hit: '打ち損じ：芯を外れて、2塁打がヒットに' },
   ball: 'ボール！', walk: 'フォアボール！', walkSub: `${C.CONFIG.ballsPerWalk}ボールで1塁へ`, ballMsg: n => `<span>ボール${n}</span>`, double: '2塁打！', sac: '送りバント成功！', sacSub: 'ランナーが進んだ', squeeze: 'スクイズ成功！', buntHit: 'バントヒット！', buntOut: 'バント失敗！', buntOutSub: '1塁でアウト',
   focus: '集中力', focusGo: '集中する！', focusHint: { pitch: '打たれにくくなる', bat: '打ちやすくなる' }, focusOn: '発動中！', focusOff: '使いきった', focusCall: '集中！', focusSub: { pitch: '渾身の一球', bat: '球がよく見える' }, focusLabel: (v, u) => `集中力 ${v}%、あと${u}回`,
+  net: {
+    wait: w => `合言葉「${w}」で、相手を待っています…`, joining: 'つないでいます…', empty: '合言葉を入れてください。', copied: 'リンクをコピーしました', invite: w => `百人一首 かるたベースボールで対戦しよう！ 合言葉：${w}`,
+    fail: { full: 'この合言葉は、ほかの2人が使っています。別の合言葉にしてください。', version: 'どちらかのページが古いようです。2人ともページを読み込み直してください。', error: 'つながりませんでした。通信を確かめて、もう一度お試しください。' },
+    on: 'オンライン対戦', away: '相手の通信が切れました。待っています…', gone: '相手がいなくなったので、ロボットが代わっています',
+    pick: { pitch: '相手が打ち方を選んでいます…', swing: '相手が球種を選んでいます…' }, focus: '相手が集中！',
+    rec: 'オンライン対戦は、成績に数えません。', again: 'もう一試合', againWait: '相手の返事を待っています…', quitAsk: '試合をやめますか？ あなたの代わりにロボットが続けます。', invited: '招待された合言葉が入っています。「合言葉で対戦」を押してください。',
+  },
   board: '時雨の百人一首 かるたベースボール', team: ['パンダ', 'ライオン'], you: '（あなた）', stamp: '正解',
   left: x => `⏱ 残り ${x}秒`, sec: x => `⏱ ${x}秒`, of: (e, l) => `⏱ ${e} / ${l}秒`,
   ifNow: (pill, lim, kmh) => `<span>いま正解すると ${pill}<br>相手の時間は <b class="y">${lim}秒</b>（球速 ${kmh}km/h）</span>`, ifNowBat: 'いま正解すると',
@@ -188,11 +204,11 @@ const newSet = (now = []) => {
 if (!Array.isArray(opt.set) || opt.set.length !== SET_N || new Set(opt.set).size !== SET_N || !opt.set.every(n => ALL.includes(n))) opt.set = newSet();
 saveJSON(OPT_KEY, opt);
 
-/* ── 時計（タブを離れている間は止まる。?debug&fast で速くできる） ── */
+/* ── 時計（タブを離れている間は止まる。オンライン対戦中は相手を待たせないよう止めない。?debug&fast で速くできる） ── */
 let pausedAt = null, pausedTotal = 0;
 const gnow = () => ((pausedAt ?? performance.now()) - pausedTotal) * SPEED;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); }
+  if (document.hidden) { if (pausedAt == null && !game.net) pausedAt = performance.now(); if (ac) ac.suspend(); }
   else { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.sound === 'on') ac.resume(); }
 });
 
@@ -1221,11 +1237,11 @@ function stepTweens() {
 }
 
 /* ── 出題パネル（かるたボウリングと同じ見せ方） ── */
-const game = { g: null, deck: null, set: ALL, asked: [], answers: [], stats: null };   // answers … あなたが答えた歌 { n, ok }（苦手札の記録用）
+const game = { net: null, rng: Math.random, g: null, deck: null, set: ALL, asked: [], answers: [], stats: null };   // answers … あなたが答えた歌 { n, ok }（苦手札の記録用）
 let asking = null;   // 答えを待っている間だけ { res, t0, mode, lim, correct }
 const ui = { timer: null };   // { mode: 'up'|'down'|'cpu'|'cpudown', t0, lim, stop }
 const ownerOf = t => (t === C.playerTeam(game.g) ? 0 : 1);   // 0＝あなた・1＝相手（CPU）
-const charaOf = owner => (opt.chara === 'lion' ? 1 - owner : owner);   // その人が動かす動物：0＝パンダ・1＝ライオン（TEAM_COL・SPECIES・T.team・CHEER の番号）
+const charaOf = owner => (S('chara') === 'lion' ? 1 - owner : owner);   // その人が動かす動物：0＝パンダ・1＝ライオン（TEAM_COL・SPECIES・T.team・CHEER の番号）
 const sideName = owner => T.team[charaOf(owner)];
 const teamName = t => sideName(ownerOf(t));
 function setRole(text, kind = 'me') { const el = $('hb-role'); el.textContent = text; el.className = kind === 'me' ? '' : kind; }
@@ -1288,10 +1304,11 @@ function ask(nums, correct, mode, lim, extra = {}) {
     }));
   }).then(r => { if (tok !== run || r == null) throw CANCEL; return r; });
 }
+const sinceAsk = a => Math.round(gnow() - a.t0) / 1000;   // 1/1000秒にそろえる（オンラインで2人の画面が同じ数で計算するように）
 function pick(n) {   // 札を押したとき（2回目以降・時間切れの後は何もしない）
   if (!asking) return;
   const a = asking; asking = null;
-  const time = (gnow() - a.t0) / 1000;
+  const time = sinceAsk(a);
   ui.timer = { ...ui.timer, stop: time };
   SND.select();
   a.res({ pick: n, time, timeout: false });
@@ -1299,7 +1316,7 @@ function pick(n) {   // 札を押したとき（2回目以降・時間切れの�
 function takePitch() {   // 見送る（バッターとして答えている間だけ）
   if (!asking || asking.mode !== 'down') return;
   const a = asking; asking = null;
-  const time = (gnow() - a.t0) / 1000;
+  const time = sinceAsk(a);
   ui.timer = { ...ui.timer, stop: time };
   SND.select(); a.res({ pick: null, time, timeout: false, take: true });
 }
@@ -1342,6 +1359,11 @@ function updateTimer() {
   if (!bar.firstChild) bar.innerHTML = BAR_HTML;
   if (!t) { el.textContent = ''; el.className = ''; bar.className = ''; bar.style.setProperty('--p', 0); return; }
   const e = t.stop != null ? t.stop : (gnow() - t.t0) / 1000;
+  if (t.mode === 'pick') {   // オンライン：作戦を選ぶ残り時間。過ぎたら、おまかせで決まる
+    const left = Math.max(0, t.lim - e); el.textContent = T.sec(Math.ceil(left)); el.className = left > 5 ? '' : 's2';
+    if (left <= 0 && choosing) { const ks = [...$('hb-tactic').children].map(b => b.dataset.k).filter(k => k !== 'bunt'); pickTactic(pickOne(ks)); }
+    return;
+  }
   if (t.mode === 'hr' || t.mode === 'cpuhr') {
     // ホームランチャレンジ：3問で通しの残り時間（バーは残りの割合）
     const left = Math.max(0, t.lim - e);
@@ -1376,7 +1398,7 @@ function updateTimer() {
     el.className = `${['', '', 's1', 's2'][zi]}${t.stop != null ? ' stop' : ''}`; bar.className = `zone${t.stop != null ? ' stop' : ''}`;
     bar.style.setProperty('--p', r);
     if (t.mode === 'up' && t.stop == null) {
-      const base = C.batterLimit(e, true), P = game.plan.pitch, f = game.focus.armed;
+      const base = C.batterLimit(e, true, game.net ? D().batterScale : 1), P = game.plan.pitch, f = game.focus.armed;
       setMsg(T.ifNow(nowPill(zi, T.gradeLong[zi]), C.pitchLimit(base, P, f), C.pitchKmh(base, P, f)));
       if (e >= C.CONFIG.pitcherMax) timeUp();
     }
@@ -1453,7 +1475,7 @@ const ICON = {   // 球種は球の通り道、打ち方は打球の形
 // 打ち方のボタンの絵（img/panda_*.png・lion_*.png から作った webp。あなたのチームの動物で出す）
 const SWING_IMG = { power: 'homerun', contact: 'hit', bunt: 'bant' };
 const PITCH_IMG = { straight: ['straight', 306, 207], curve: ['curve', 287, 293], slider: ['slider', 295, 247], fork: ['folk', 220, 304] };   // 球種のボタンの絵（img/baseball_*.webp。ファイル名・幅・高さ）
-const swingSrc = k => `img/${opt.chara}_${SWING_IMG[k]}.webp?20261220-01`, pitchSrc = k => `img/baseball_${PITCH_IMG[k][0]}.webp?20261220-01`;
+const swingSrc = k => `img/${S('chara')}_${SWING_IMG[k]}.webp?20261220-01`, pitchSrc = k => `img/baseball_${PITCH_IMG[k][0]}.webp?20261220-01`;
 const tacImg = k => { const p = PITCH_IMG[k]; return p ? `<img src="${pitchSrc(k)}" alt="" width="${p[1]}" height="${p[2]}">` : `<img src="${swingSrc(k)}" alt="" width="337" height="357">`; };
 const icon = k => `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k]}</svg>`;
 const nameOf = k => T.pitch[k] || T.swing[k];
@@ -1474,12 +1496,13 @@ function chooseTactic(kind) {
   });
   box.className = kind; $('hb-quiz').classList.add('tactic');
   setRole(T.pick[kind]); showPlan();
+  if (NET()) ui.timer = { mode: 'pick', t0: gnow(), lim: PICK_SEC };
   setMsg(`<span class="hb-seen">${T.recent[kind]}${EN ? ': ' : '：'}${seen.length ? seen.map(k => `<i class="${k}">${nameOf(k)}</i>`).join('') : T.none}</span>`);
   return new Promise(res => { choosing = { res }; }).then(k => { if (tok !== run) throw CANCEL; return k; });
 }
 function pickTactic(k) {
   if (!choosing) return;
-  const c = choosing; choosing = null;
+  const c = choosing; choosing = null; if (ui.timer && ui.timer.mode === 'pick') ui.timer = null;
   $('hb-tactic').querySelectorAll('.hb-tac').forEach(b => { b.disabled = true; b.classList.toggle('on', b.dataset.k === k); });
   SND.select(); c.res(k);
 }
@@ -1513,14 +1536,18 @@ function gainFocus(ok) {
   const el = $('hb-focus'); el.classList.remove('gain'); void el.offsetWidth; el.classList.add('gain');
   if (!was && C.focusReady(game.focus)) SND.full();
 }
+function cutIn(big, sub) {   // 集中力を使ったときの帯
+  const el = $('hb-cutin');
+  SND.focus(); flash(.45); speedLines(700); st.cam.shake = .3;
+  el.innerHTML = `<b>${big}</b><span>${sub}</span>`;
+  el.className = ''; void el.offsetWidth; el.className = 'show';
+}
 // いつでも使える。バッターとして答えている最中なら、その球にすぐ効く。それ以外は、次にあなたが投げる球・打つ球に効く
 function useFocus() {
   if (!game.g || game.g.over || game.hrc || !C.fireFocus(game.focus)) return;   // ホームランチャレンジ中は効かないので使えない
-  const pb = C.playerBatting(game.g), el = $('hb-cutin');
+  const pb = C.playerBatting(game.g);
   if (asking && asking.mode === 'down') { game.focus.armed = false; game.plan.batFocus = true; replan(); }
-  SND.focus(); flash(.45); speedLines(700); st.cam.shake = .3;
-  el.innerHTML = `<b>${T.focusCall}</b><span>${T.focusSub[pb ? 'bat' : 'pitch']}</span>`;
-  el.className = ''; void el.offsetWidth; el.className = 'show';
+  cutIn(T.focusCall, T.focusSub[pb ? 'bat' : 'pitch']);
   updateFocus();
 }
 $('hb-focus').addEventListener('click', useFocus);
@@ -1540,26 +1567,31 @@ async function playerPitch(n) {
   showQuestion(n, T.yourPoem);
   setMsg('');
   cheerStart(charaOf(1));   // あなたが考えている間：攻めている相手の応援
-  const a = await ask(C.choicesFor(n, game.set), n, 'up').finally(() => cheerStop());
-  const ok = a.pick === n;
+  const a = await ask(C.choicesFor(n, game.set, game.rng), n, 'up').finally(() => cheerStop());
+  const ok = a.pick === n, focus = !!NET() && game.focus.armed;   // オンライン：集中力を使ったかは、答えた時点で決めて相手に送る
+  if (focus) game.focus.armed = false;
+  sendAns(a, focus);
   markChoices(n, a.pick);
   gainFocus(ok);
   const S = game.stats.pit; S.n++; if (ok) { S.ok++; S.times.push(a.time); } else miss(n);
   game.answers.push({ n, ok });
   if (ok) { SND.ok(); setMsg(`<span><b class="ok">○</b>${T.okIn(a.time.toFixed(1))}</span>`); await wait(650); }
   else { SND.ng(); setMsg(`<span><b class="ng">×</b>${a.timeout ? T.late : T.wrong}${T.answerIs(ansOf(n))}</span>`); await wait(1700); }
-  return { correct: ok, time: a.time };
+  return { correct: ok, time: a.time, focus };
 }
 // 相手（CPU）がピッチャー
 async function cpuPitch(n) {
   setRole(T.cpuPitchThink, 'cpu'); lamps();
   showQuestion(n, T.sign, true);
-  const nums = C.choicesFor(n, game.set); renderChoices(nums, { clickable: false });
+  const nums = C.choicesFor(n, game.set, game.rng); renderChoices(nums, { clickable: false });
   setMsg(T.cpuPitchMsg);
-  const a = C.cpuAnswer(D().cpuPitcher), picked = a.correct ? n : wrongOf(nums, n);
+  let a = C.cpuAnswer(D().cpuPitcher), picked = a.correct ? n : wrongOf(nums, n);
   ui.timer = { mode: 'cpu', t0: gnow(), lim: 0 };
   cheerStart(charaOf(0));   // 相手が考えている間：攻めているあなたの応援
-  try { await cpuThink(nums, a.time, picked); } finally { cheerStop(); }
+  try {
+    const m = await netThink(nums);   // オンライン：相手の答え（いなくなったら null で、ロボットが答える）
+    if (m) { a = { correct: m.pick === n, time: m.time, focus: m.focus }; picked = m.pick; } else await cpuThink(nums, a.time, picked);
+  } finally { cheerStop(); }
   ui.timer = { ...ui.timer, stop: a.time };
   markChoices(n, picked);
   return a;
@@ -1581,8 +1613,48 @@ async function cpuThink(nums, sec, target) {
   else el.remove();
 }
 const wrongOf = (nums, n) => { const w = nums.filter(x => x !== n); return w[Math.floor(Math.random() * w.length)]; };
+/* ── オンライン対戦：送り合うのは作戦と答えだけ（短い文字列）。乱数（game.rng）は2人とも同じ種なので、同じ試合になる ── */
+const NET_V = 1;         // 2人の画面で計算が変わる直し（core の数字・出題の順など）をしたら1つ上げる（古いページと対戦させない）
+const PICK_SEC = 20;     // 作戦を選ぶ時間
+const NET = () => (game.net && game.net.live ? game.net : null);
+// 2人の画面で試合の進み方が同じか確かめるための印
+const digest = () => { const g = game.g; return [g.inning, g.half, g.outs, g.bases.map(Number).join(''), g.score.join('-'), game.strikes, game.balls].join('.'); };
+function sendAns(a, focus) { const n = NET(); if (n) n.send(`a:${a.take ? -1 : a.timeout ? 0 : a.pick}:${Math.round(a.time * 1000)}:${focus ? 1 : 0}`); }
+// 相手の次の内容を待つ。kind … 't'（作戦）・'a'（答え）。相手がいなくなった・食いちがったときは null（あとはロボットが代わる）
+async function peer(kind) {
+  const n = NET(); if (!n) return null;
+  const tok = run, s = await n.recv();
+  if (tok !== run) throw CANCEL;
+  const p = s ? s.split(':') : null;
+  if (p && p[0] === kind) {
+    if (kind === 'a') { const k = Number(p[1]); return { pick: k > 0 ? k : null, take: k === -1, timeout: k === 0, time: Number(p[2]) / 1000, focus: p[3] === '1' }; }
+    if (p[2] === digest()) return { key: p[1] };
+  }
+  if (p) { console.error('[karuta-baseball] 相手の画面と食いちがいました', s, digest()); n.giveUp(); }
+  return null;
+}
+// 相手が答えるまで、顔のマークが札の上を行き来する
+async function netThink(nums) {
+  if (!NET()) return null;
+  const box = $('hb-choices'), el = document.createElement('span'); let got, err, at = Math.floor(Math.random() * nums.length);
+  el.className = 'hb-think'; el.textContent = charaOf(1) === 1 ? '🦁' : '🐼'; el.setAttribute('aria-hidden', 'true');
+  const go = i => { at = i; el.style.left = `${(i + .5) / nums.length * 100}%`; };
+  go(at); box.appendChild(el);
+  peer('a').then(x => { got = x; }, e => { err = e; got = null; });
+  for (let next = gnow() + rnd(380, 720); got === undefined;) {
+    await wait(50);
+    if (gnow() > next) { next = gnow() + rnd(380, 720); go((at + 1 + Math.floor(Math.random() * (nums.length - 1))) % nums.length); }
+  }
+  if (err) throw err;
+  if (got && got.pick) { go(nums.indexOf(got.pick)); await wait(240); el.classList.add('pick'); } else el.remove();
+  return got;
+}
+function showNet(state) {   // 画面の左上の札（オンライン対戦・相手のようす）
+  const el = $('hb-net'); if (!el) return;
+  el.className = state || ''; el.textContent = state ? T.net[state === 'ok' ? 'on' : state] : '';
+}
 // 1球の結果（core の resolvePitch）と、その短い言葉
-const judge = (correct, time, limit, take = false) => C.resolvePitch(game.plan.z, { correct, time, limit, take, bases: game.g.bases, outs: game.g.outs });
+const judge = (correct, time, limit, take = false) => C.resolvePitch(game.plan.z, { correct, time, limit, take, bases: game.g.bases, outs: game.g.outs }, game.rng);
 const resText = r => (r.res === 'strike' ? `${T.why[r.why]}…` : T.res[r.res]);
 // 打ち損じたときの説明（結果の下の行）。ほかは ''
 const missNote = r => { const k = r.why === 'whiff' ? 'whiff' : r.why !== 'mishit' ? '' : r.res === 'double' ? 'hrDouble' : game.plan.swing === 'power' ? 'hit' : 'hrHit'; return k && `<small class="hb-miss">${T.missNote[k]}</small>`; };
@@ -1594,7 +1666,8 @@ async function playerBatQ(n, lim) {
   const P = game.plan, note = P.wild ? T.wildMe : P.pitch === 'fork' ? T.takeFork : P.fam ? T.famMe(nameOf(P.pitch)) : '';
   setMsg(`<span class="hb-batmsg">${note ? `<b class="y">${note}</b>` : T.ifNowBat}<br><span id="hb-now" aria-hidden="true"></span></span><button type="button" class="hb-take">${T.take}</button>`);
   lastTick = 0;
-  const a = await ask(C.choicesFor(n, game.set), n, 'down', lim);
+  const a = await ask(C.choicesFor(n, game.set, game.rng), n, 'down', lim);
+  sendAns(a, P.batFocus);
   if (a.take) {   // 見送り：答えたことにはしない（成績・苦手札・集中力は変わらない）。正解の札は見せる
     markChoices(n, null); setMsg(`<span><b class="y">${T.why.take}</b>${T.answerIs(ansOf(n))}</span>`); await wait(700);
     return { ok: false, time: a.time, ...judge(false, a.time, lim, true) };
@@ -1612,14 +1685,19 @@ async function playerBatQ(n, lim) {
 async function cpuBatQ(n, lim) {
   setRole(T.cpuBatThink, 'cpu'); lamps();
   showQuestion(n, T.cpuBatter, true);
-  const nums = C.choicesFor(n, game.set); renderChoices(nums, { clickable: false });
+  const nums = C.choicesFor(n, game.set, game.rng); renderChoices(nums, { clickable: false });
   setMsg(game.plan.wild ? `<span><b class="y">${T.wildCpu}</b></span>` : game.plan.fam ? `<span><b class="y">${T.famCpu(nameOf(game.plan.pitch), sideName(1))}</b></span>` : '');
-  const take = C.cpuTakes({ pitch: game.plan.pitch, wild: game.plan.wild, strikes: game.strikes, balls: game.balls, read: D().read });
-  const plan = take ? { correct: false, time: Math.min(lim, rnd(.8, 1.6)) } : C.cpuBat(D().cpuBatter, lim), r = judge(plan.correct, plan.time, lim, take);
+  let take = C.cpuTakes({ pitch: game.plan.pitch, wild: game.plan.wild, strikes: game.strikes, balls: game.balls, read: D().read });
+  let plan = take ? { correct: false, time: Math.min(lim, rnd(.8, 1.6)) } : C.cpuBat(D().cpuBatter, lim);
   ui.timer = { mode: 'cpudown', t0: gnow(), lim };
   if (st.ball) st.ball.force = true;   // 相手が考えている間もボールは進む
-  const picked = take || plan.time == null ? null : plan.correct ? n : wrongOf(nums, n);
-  await cpuThink(nums, plan.time ?? lim, picked);
+  let picked = take || plan.time == null ? null : plan.correct ? n : wrongOf(nums, n);
+  const m = await netThink(nums);
+  if (m) {   // オンライン：相手の答え
+    take = m.take; picked = m.pick; plan = { correct: m.pick === n, time: m.timeout ? null : m.time };
+    if (m.focus) { game.plan.batFocus = true; replan(); updateFocus(); cutIn(T.net.focus, T.focusSub.bat); }
+  } else await cpuThink(nums, plan.time ?? lim, picked);
+  const r = judge(plan.correct, plan.time, lim, take);
   if (st.ball) st.ball.force = false;
   ui.timer = { ...ui.timer, stop: plan.time ?? lim };
   if (take) { markChoices(n, null); setMsg(T.cpuTake); await wait(700); return { ok: false, time: plan.time, ...r }; }
@@ -1738,15 +1816,18 @@ async function homerunChallenge(pb, before) {
     let pick, time, timeout;
     if (pb) {
       lastTick = 0;
-      const r = await ask(C.choicesFor(n, game.set), n, 'hr', left, { total: T, used });
+      const r = await ask(C.choicesFor(n, game.set, game.rng), n, 'hr', left, { total: T, used }); sendAns(r, false);
       pick = r.pick; time = r.time; timeout = r.timeout;
     } else {
-      const nums = C.choicesFor(n, game.set), p = plan.answers[i];
+      const nums = C.choicesFor(n, game.set, game.rng), p = plan.answers[i] || { correct: false, time: T * .15 };
       renderChoices(nums, { clickable: false });
       timeout = p.time == null || p.time > left; time = timeout ? left : p.time;
       ui.timer = { mode: 'cpuhr', t0: gnow(), lim: left, total: T, used };
       pick = timeout ? null : p.correct ? n : wrongOf(nums, n);
-      st.ball.force = true; await cpuThink(nums, time, pick); st.ball.force = false;
+      st.ball.force = true;
+      const m = await netThink(nums);
+      if (m) { pick = m.pick; timeout = m.timeout; time = timeout ? left : m.time; } else await cpuThink(nums, time, pick);
+      st.ball.force = false;
       ui.timer = { ...ui.timer, stop: time };
     }
     used += time;
@@ -1942,9 +2023,16 @@ async function atBat() {
   for (;;) {
     // 作戦：相手（CPU）は先に決めておく（あなたの選択は見ない）。それからあなたが選ぶ
     const diff = g.score[g.half] - g.score[1 - g.half], sit = { prev: game.prev, strikes: game.strikes, balls: game.balls, bases: g.bases, outs: g.outs, diff, read: D().read };
-    const cpuKey = pb ? C.cpuChoosePitch({ ...sit, hist: game.mine.swing }) : C.cpuChooseSwing({ ...sit, hist: game.mine.pitch });
+    let cpuKey = pb ? C.cpuChoosePitch({ ...sit, hist: game.mine.swing }) : C.cpuChooseSwing({ ...sit, hist: game.mine.pitch });
     game.plan = null; showQuestion(null); renderChoices([]); ui.timer = null; updateFocus();
     const myKey = await chooseTactic(pb ? 'swing' : 'pitch');
+    if (NET()) {   // オンライン：選んだ作戦を送り、相手のを待つ（投げるまで画面には出さない）
+      NET().send(`t:${myKey}:${digest()}`);
+      const tok = run; let done = false;
+      wait(500).then(() => { if (!done && tok === run) setMsg(`<span>${T.net.pick[pb ? 'swing' : 'pitch']}</span>`); }, () => { /* やめたとき */ });
+      const m = await peer('t'); done = true;
+      if (m && (pb ? C.PITCHES : C.SWINGS)[m.key]) cpuKey = m.key;
+    }
     const plan = game.plan = { pitch: pb ? cpuKey : myKey, swing: pb ? myKey : cpuKey, sharp: .5, fam: 0, wild: false, out: false, pitFocus: false, batFocus: false };
     game.mine[pb ? 'swing' : 'pitch'].push(myKey);
     showPlan(); await wait(260); closeTactic(); setMsg('');
@@ -1954,10 +2042,12 @@ async function atBat() {
     if (!pb) game.asked.push(np);   // あなたが答える歌（出会った歌に数える）
     const pitch = pb ? await cpuPitch(np) : await playerPitch(np);
     plan.fam = C.usePitch(game.prev, plan.pitch); plan.sharp = C.sharpness(pitch.time, pitch.correct);
-    if (!pb && game.focus.armed) { game.focus.armed = false; plan.pitFocus = true; }
-    plan.wild = Math.random() < C.wildChance(plan.pitch, pitch.time, pitch.correct, plan.pitFocus);
-    plan.out = plan.wild || Math.random() < C.outChance(plan.pitch, pitch.time, pitch.correct, plan.pitFocus);   // 見送ればボールになる球か
-    const base = C.batterLimit(pitch.time, pitch.correct, pb ? D().batterScale : 1), kmh = C.pitchKmh(base, plan.pitch, plan.pitFocus);
+    if (pitch.focus) plan.pitFocus = true;   // オンライン（自分が投げるときも、相手が投げるときも）
+    else if (!pb && !NET() && game.focus.armed) { game.focus.armed = false; plan.pitFocus = true; }
+    if (pb && pitch.focus) cutIn(T.net.focus, T.focusSub.pitch);
+    plan.wild = game.rng() < C.wildChance(plan.pitch, pitch.time, pitch.correct, plan.pitFocus);
+    plan.out = plan.wild || game.rng() < C.outChance(plan.pitch, pitch.time, pitch.correct, plan.pitFocus);   // 見送ればボールになる球か
+    const base = C.batterLimit(pitch.time, pitch.correct, pb || game.net ? D().batterScale : 1), kmh = C.pitchKmh(base, plan.pitch, plan.pitFocus);
     per = C.pitchLimit(base, plan.pitch, plan.pitFocus);
     replan(); updateFocus();
     if (pb) { setMsg(T.yourTime(pitch.correct, pitch.time.toFixed(1), nameOf(plan.pitch), per)); showPlan(true); }
@@ -2036,8 +2126,8 @@ async function change(ev) {
 }
 async function playGame() {
   const tok = ++run;
-  game.g = C.newGame({ playerFirst: opt.first === 'first' }); game.strikes = 0;
-  game.set = [...opt.set]; game.deck = C.makeDeck(game.set); game.asked = []; game.answers = [];
+  game.g = C.newGame({ playerFirst: S('first') === 'first' }); game.strikes = 0;
+  game.set = [...S('set')]; game.deck = C.makeDeck(game.set, game.rng); game.asked = []; game.answers = [];
   game.balls = 0; game.plan = null; game.prev = {}; game.mine = { pitch: [], swing: [] }; game.seen = { pitch: [], swing: [] }; game.focus = C.newFocus(); closeTactic(); showPlan(); updateFocus();   // prev … 同じ球種を続けた回数、mine … あなたが選んだ作戦（CPU が読む）、seen … 相手が見せた作戦
   game.stats = { bat: { n: 0, ok: 0, hr: 0, hit: 0, go: 0, so: 0, times: [] }, pit: { n: 0, ok: 0, times: [], k: 0 }, missed: [] };
   $('hb-result').classList.add('hidden'); fxList = [];
@@ -2074,6 +2164,7 @@ async function gameSet() {
   SND[res === 'lose' ? 'lose' : 'win']();
   if (res === 'win' && !REDUCED) { firework(.3, .25); setTimeout(() => firework(.7, .22), 400 / SPEED); setTimeout(() => firework(.5, .15), 800 / SPEED); }
   await call(T.gameset, 'gameset', 1800);
+  if (game.net) { showResult(res, null); return; }   // オンライン対戦は成績に数えない
   const rec = readJSON(REC_KEY, {}); const r = rec[opt.diff] || { w: 0, l: 0, d: 0 };
   r[res === 'win' ? 'w' : res === 'lose' ? 'l' : 'd']++; rec[opt.diff] = r; saveJSON(REC_KEY, rec);
   showResult(res, r);
@@ -2102,11 +2193,12 @@ function showResult(res, r) {
     <div class="hb-stats">
       ${[S.bat.hr, S.bat.hit, S.bat.go, S.bat.so, pct(S.bat.ok, S.bat.n), bavg, avg, S.pit.k].map((v, i) => `<div><small>${T.stats[i]}</small><b>${v}</b></div>`).join('')}
     </div>
-    <p class="hb-rec">${T.rec(DL(), r)}</p>
+    <p class="hb-rec">${r ? T.rec(DL(), r) : T.net.rec}</p>
     <h3 class="hb-sub">${missed ? T.missed : T.noMiss}</h3>${missed ? `<ul class="hb-missed">${missed}</ul>` : ''}`;
   // あなたの苦手札（これまでの記録から。js/karuta-analysis.js の weakBox。ほかのゲームと共通）。まちがえた歌と同じ一覧で並べる
   const ka = KA(), box = document.createElement('div'); $('hb-result-body').appendChild(box);
   if (ka && ka.weakBox) ka.weakBox(box, { lang: LANG, cards: (ns, el) => { el.innerHTML = `<ul class="hb-missed">${ns.filter(n => songOf(n)).map(songItem).join('')}</ul>`; } });
+  $('hb-again').disabled = false; $('hb-again').textContent = T.net.again; $('hb-again').hidden = !!game.net && !game.net.live;   // 相手がいなくなったら、もう一試合はできない
   $('hb-result').classList.remove('hidden'); $('hb-result-body').scrollTop = 0;
   $('hb-again').focus({ preventScroll: true });
 }
@@ -2176,6 +2268,7 @@ function startGame() {
   playGame();
 }
 function quit() {
+  if (game.net) { const n = game.net; run++; game.net = null; game.rng = Math.random; n.leave(); } showNet('');
   closeTactic(); $('hb-cutin').className = '';
   run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); ins.on = false; $('hb-insert').className = ''; st.catcher = null;
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
@@ -2187,6 +2280,63 @@ function quit() {
   window.scrollTo(0, 0); showStart();
 }
 $('hb-start').addEventListener('click', startGame);
+
+/* ── 合言葉でオンライン対戦（通信は js/karuta-baseball-net.js。押したときだけ読み込む） ── */
+let joining = null;   // 相手を待っている間だけ { cancel }
+function netStart(s) {
+  joining = null; $('hb-wait').close();
+  const c = s.cfg, a = s.role === 'a', other = { panda: 'lion', lion: 'panda', first: 'second', second: 'first' };   // 後から入った人は、もう片方のチーム・もう片方の順番
+  const my = { dir: c.dir, diff: c.diff, set: c.set, chara: a ? c.chara : other[c.chara], first: a ? c.first : other[c.first] };
+  game.net = { my, seed: s.seed, get live() { return s.live; }, send: s.send, recv: s.recv, giveUp: s.giveUp, leave: s.leave };
+  netSeed(s.seed); showNet('ok'); startGame();
+}
+function netSeed(seed) { game.net.seed = seed >>> 0; game.rng = netMod.makeRng(game.net.seed); }
+let netMod = null;
+async function netJoin() {
+  if (!SONGS || joining) return;
+  const box = $('hb-word'), word = box.value.trim().slice(0, 50), err = $('hb-word-err'); err.textContent = '';
+  if (!word) { err.textContent = T.net.empty; box.focus(); return; }
+  initAudio(); SND.select();   // 相手が来たときに音が出るように、押したときに用意する
+  $('hb-wait-msg').textContent = T.net.joining; $('hb-invite').hidden = true; $('hb-wait').showModal();
+  const me = joining = { cancel() {} };
+  const fail = why => { if (joining !== me) return; joining = null; $('hb-wait').close(); err.textContent = T.net.fail[why] || T.net.fail.error; };
+  try {
+    netMod = netMod || await import('./karuta-baseball-net.js?20261220-01');
+    if (joining !== me) return;
+    const cfg = { v: NET_V, dir: opt.dir, diff: opt.diff, chara: opt.chara, first: opt.first, set: opt.set };
+    const room = await netMod.joinRoom(word, cfg, NET_V, {
+      start: s => { if (joining === me) netStart(s); else s.leave(); },
+      wait: () => { if (joining === me) { $('hb-wait-msg').textContent = T.net.wait(word); $('hb-invite').hidden = false; } },
+      state: k => { if (!game.net) return; showNet(k); if (k === 'gone') $('hb-again').hidden = !$('hb-result').classList.contains('hidden'); },
+      fail,
+    });
+    if (joining === me) me.cancel = room.cancel; else if (!game.net) room.cancel();
+  } catch (e) { console.error(e); fail('error'); }
+}
+$('hb-join').addEventListener('click', netJoin);
+$('hb-word').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); netJoin(); } });
+$('hb-wait').addEventListener('close', () => { if (joining) { const j = joining; joining = null; j.cancel(); } });   // やめる・Esc
+$('hb-wait-cancel').addEventListener('click', () => $('hb-wait').close());
+$('hb-invite').addEventListener('click', async () => {   // 合言葉の入ったリンクを送る（スマホは共有メニュー、パソコンはコピー）
+  const word = $('hb-word').value.trim().slice(0, 50), url = `${location.origin}${location.pathname}?room=${encodeURIComponent(word)}`, text = T.net.invite(word);
+  try {
+    if (navigator.share) { await navigator.share({ title: document.title, text, url }); return; }
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    const b = $('hb-invite'), label = b.textContent; b.textContent = T.net.copied; setTimeout(() => { b.textContent = label; }, 2000);
+  } catch (e) { if (e && e.name !== 'AbortError') prompt(T.net.copied, url); }
+});
+if (params.get('room')) {   // 招待のリンクから開いた：合言葉を入れておく（音を鳴らすため、入るのはボタンを押してから）
+  $('hb-word').value = params.get('room').slice(0, 50); $('hb-word-err').textContent = T.net.invited;
+  setTimeout(() => $('hb-online').scrollIntoView({ block: 'center' }), 300);
+}
+async function netAgain() {   // もう一試合：2人とも押したら、先攻・後攻を入れかえて始める
+  const b = $('hb-again'), n = game.net, tok = run; b.disabled = true; b.textContent = T.net.againWait;
+  n.send('r'); const s = await n.recv(true);
+  if (tok !== run || game.net !== n) return;
+  if (s !== 'r') { b.hidden = true; return; }
+  n.my.first = n.my.first === 'first' ? 'second' : 'first';
+  netSeed(Math.imul(n.seed, 31) + 7); playGame();
+}
 
 /* ── 先に20首を見て覚える（スタート画面。かるたボウリングと同じ）。右に問題の札・左に答えの札（ふつうは右が上の句、下の句→上の句のモードでは右が下の句の取り札） ── */
 function renderStudy() {
@@ -2227,8 +2377,8 @@ $('hb-study-close').addEventListener('click', () => $('hb-study').close());
 $('hb-study-start').addEventListener('click', () => { $('hb-study').close(); startGame(); });
 $('hb-study').addEventListener('click', e => { if (e.target === $('hb-study')) $('hb-study').close(); });   // 外側をタップしたら閉じる
 $('hb-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
-$('hb-quit').addEventListener('click', () => { if (!$('hb-result').classList.contains('hidden') || confirm(T.quitAsk)) quit(); });
-$('hb-again').addEventListener('click', () => { ballSnd.stop(); for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } playGame(); });
+$('hb-quit').addEventListener('click', () => { if (!$('hb-result').classList.contains('hidden') || confirm(NET() ? T.net.quitAsk : T.quitAsk)) quit(); });
+$('hb-again').addEventListener('click', () => { ballSnd.stop(); if (game.net) { netAgain(); return; } for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } playGame(); });
 $('hb-back').addEventListener('click', quit);
 $('hb-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') { ballSnd.stop(); cheerStop(0); } showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
@@ -2248,7 +2398,7 @@ $('game-section').addEventListener('touchmove', e => { if (!e.target.closest('#h
 /* ── 起動 ── */
 showStart();
 $('hb-load').textContent = T.loading;
-loadData().then(() => { $('hb-start').disabled = false; $('hb-study-btn').disabled = false; $('hb-load').textContent = ''; }).catch(() => { $('hb-load').textContent = T.loadErr; });
+loadData().then(() => { $('hb-start').disabled = false; $('hb-study-btn').disabled = false; $('hb-join').disabled = false; $('hb-load').textContent = ''; }).catch(() => { $('hb-load').textContent = T.loadErr; });
 
 if (DEBUG) {
   window.HB = {

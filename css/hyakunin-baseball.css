@@ -60,6 +60,23 @@ main { display: block; padding: 0; }
 kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #f4f4f4; font-size: .9em; }
 @media (max-width: 400px) { .hb-box { padding: 10px 8px; } .hb-table { font-size: 14px; } }
 
+/* 合言葉でオンライン対戦 */
+#hb-online { margin: 18px 0; padding: 4px 14px 10px; border: 2px solid #b82343; border-radius: 10px; background: #fff; text-align: center; }
+#start-section #hb-online h2.hb-h2 { margin-top: .6em; }
+#hb-online p { margin: 0 0 10px; font-size: 14px; line-height: 1.7; text-align: left; }
+.hb-word-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#hb-word { flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border: 2px solid #bdc3c7; border-radius: 8px; background: #fff; color: #333; font: inherit; font-size: 16px; }
+#hb-join { min-height: 44px; }
+#hb-join:disabled { opacity: .6; }
+#hb-online #hb-word-err { margin: 8px 0 0; color: #b82343; font-weight: 700; text-align: center; }
+#hb-online #hb-word-err:empty { display: none; }
+#hb-wait { width: min(420px, calc(100% - 24px)); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#hb-wait::backdrop { background: rgba(0, 0, 0, .6); }
+#hb-wait-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#hb-wait-msg { margin: 0; padding: 22px 16px; font-size: 16px; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
+#hb-wait .hb-btn { min-height: 44px; }
+.hb-btn[hidden] { display: none; }
+
 /* ── ゲーム画面（ゲーム中はヘッダー・フッター・スマホの下のバーを隠して画面いっぱい） ── */
 body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
 body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
@@ -103,6 +120,10 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #hb-cutin b { display: block; font-size: clamp(32px, 8vw, 56px); font-style: italic; font-weight: 900; line-height: 1.1; text-shadow: 0 3px 0 #7a1e00; }
 #hb-cutin span { font-size: 16px; font-weight: 700; }
 @keyframes hb-cutin { 0% { transform: translateX(-60%) scaleY(.2); opacity: 0; } 18%, 72% { transform: none; opacity: 1; } 100% { transform: translateX(40%) scaleY(.5); opacity: 0; } }
+/* オンライン対戦のしるし・相手のようす */
+#hb-net { width: fit-content; padding: 2px 10px; border-radius: 99px; background: rgba(28, 122, 88, .92); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5; }
+#hb-net:empty { display: none; }
+#hb-net.away, #hb-net.gone { background: rgba(160, 60, 20, .95); }
 /* 選んだ作戦 */
 #hb-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; width: 100%; color: #fff; font-size: 13px; font-weight: 700; }
 #hb-plan:empty { display: none; }
@@ -119,7 +140,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* 作戦を選ぶボタン（出題パネルの中。札の代わりに出す） */
 #hb-tactic { display: none; }
 #hb-quiz.tactic #hb-tactic { display: grid; flex: 1; align-content: center; gap: 8px; min-height: 0; }
-#hb-quiz.tactic .hb-qbody, #hb-quiz.tactic #hb-bar, #hb-quiz.tactic #hb-timer { display: none; }
+#hb-quiz.tactic .hb-qbody, #hb-quiz.tactic #hb-bar, #hb-quiz.tactic #hb-timer:empty { display: none; }
 #hb-tactic.pitch { grid-template-columns: 1fr 1fr; }
 .hb-tac { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 72px; padding: 8px 10px; border: 2px solid var(--tc); border-radius: 10px; background: #fff; color: #333; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hb-tac svg { box-sizing: border-box; width: 40px; height: 40px; padding: 6px; border-radius: 8px; background: var(--tc); color: #fff; }

@@ -89,7 +89,7 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261209-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261220-12">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261220-14">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -183,6 +183,17 @@
           <button id="hb-start" class="action-btn" type="button" disabled>Play ball!</button>
           <p class="hb-hint" id="hb-load" role="status"></p>
 
+          <!-- 合言葉でオンライン対戦（js/hyakunin-baseball.js の netJoin。通信は js/karuta-baseball-net.js） -->
+          <div id="hb-online">
+            <h2 class="hb-h2">Play online with a password</h2>
+            <p>Enter the same password as your friend and the game starts. The cards, difficulty and 20 poems follow the settings of whoever enters first. The second player gets the other team and the other batting order.</p>
+            <div class="hb-word-row">
+              <input type="text" id="hb-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="Password" placeholder="Password (e.g. chihayafuru)">
+              <button id="hb-join" class="hb-btn main" type="button" disabled>Play with a password</button>
+            </div>
+            <p id="hb-word-err" role="status"></p>
+          </div>
+
           <h2 class="hb-h2">How to Play</h2>
           <p class="hb-you">Choose the Pandas or the Lions and play the other team for 1 inning (top and bottom). On defense you are the pitcher, and on offense you are the batter. Look at the upper verse and choose the card with its lower verse from 3 cards. With “Lower → upper verse”, it works the other way round.</p>
           <p class="hb-you">The faster you answer correctly as the pitcher, the faster you pitch. The faster you answer correctly as the batter, the farther you hit, and if you’re really fast you get a home run challenge (3 more right answers while the ball flies for a home run). A wrong answer is a strike, and 3 strikes is a strikeout. The team with more runs wins; if tied, one extra inning is played.</p>
@@ -200,6 +211,7 @@
             <li>Even with a correct answer you can mis-hit. A home run chance drops to a double or a single, a double drops to a single, and a grounder becomes a miss. Answering faster or using focus makes this less likely.</li>
             <li>Once all 9 batters have batted, the sides change even without 3 outs.</li>
             <li>On a computer, you can choose a card with the number keys <kbd>1</kbd>–<kbd>3</kbd>, a tactic with <kbd>1</kbd>–<kbd>4</kbd>, and use focus with <kbd>F</kbd>. At bat, <kbd>4</kbd> lets the pitch go.</li>
+            <li>In an online match, choose your tactic within 20 seconds, or one is chosen for you. If your opponent loses connection and does not return, a robot takes over. Online matches are not counted in your record. Choose a password that others are unlikely to use.</li>
             <li>Your record is kept only in the browser on your device.</li>
           </ul>
         </div>
@@ -218,6 +230,7 @@
         <button type="button" id="hb-focus"><span><b>Focus</b><small></small></span><em></em><i></i></button>
         <div id="hb-speed" aria-hidden="true"></div>
         <div id="hb-plan" aria-live="polite"></div>
+        <div id="hb-net" role="status"></div>
       </div>
       <div id="hb-cutin" aria-live="polite"></div>
       <!-- 上：スコアボード -->
@@ -280,6 +293,16 @@
       </div>
     </dialog>
 
+    <!-- オンライン対戦：相手を待つ -->
+    <dialog id="hb-wait" aria-labelledby="hb-wait-title">
+      <h2 id="hb-wait-title">Online match</h2>
+      <p id="hb-wait-msg" role="status"></p>
+      <div class="hb-result-btns">
+        <button type="button" class="hb-btn main" id="hb-invite" hidden>Invite a friend</button>
+        <button type="button" class="hb-btn" id="hb-wait-cancel">Cancel</button>
+      </div>
+    </dialog>
+
   </main>
 
   <!-- フッター -->
@@ -302,7 +325,7 @@
   <script src="js/fuda-face.js?20261211-31"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す） -->
   <script src="js/karuta-analysis.js?20261218-02"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261220-15"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261220-16"></script>
 </body>
 
 </html>
