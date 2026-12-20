@@ -1037,14 +1037,16 @@ function layout() {
   sec.style.setProperty('--hb-top', `${top}px`);
   let pw, ph;
   if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .6)) : Math.min(600, Math.max(360, w * .46))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
-  else { ph = Math.round(Math.min(h * .58, 600, Math.max(h * .48, 360), h - top - 110)); sec.style.setProperty('--ph', `${ph}px`); pw = w; }
+  else {   // 縦長：3D が見える高さ（170px）を残して、札をできるだけ大きく。背の低い画面はこれまでの大きさを下回らない
+    ph = Math.round(Math.max(Math.min(h * .58, 600, Math.max(h * .48, 360), h - top - 110), Math.min(h * .64, 640, h - top - 170))); sec.style.setProperty('--ph', `${ph}px`); pw = w;
+  }
   // 札の大きさ：問題の札（高さ --qh）と、選択肢 K 枚（幅 --cw）
   const gap = 8, K = C.CONFIG.choices; let cw, qh;
   if (row) {
     const innerH = ph - 16 - 26 - 46 - 22, innerW = pw - 20 - 36;
     qh = Math.floor(Math.max(80, Math.min(innerH, (innerW - K * gap) / (.7 + K * 312 / 438), 260))); cw = Math.floor(qh * 312 / 438);
   } else {
-    const innerH = ph - 16 - 26 - 46 - 48, innerW = pw - 20 - 16;
+    const innerH = ph - (side ? 136 : 152), innerW = pw - 20 - 16;
     const cwByW = Math.floor((innerW - (K - 1) * gap) / K), cwByH = Math.floor(innerH * .46 * 312 / 438);   // .46：出題札（上の句）に少し多く高さを回す
     cw = Math.max(56, Math.min(cwByW, cwByH, 160));
     qh = Math.max(96, Math.min(innerH - cw * 438 / 312, side ? 280 : 240));   // 出題札はできるだけ大きく（文字も札に合わせて大きくなる）
@@ -1070,7 +1072,13 @@ function applyView() {
   camera.setViewOffset(w, h, w / 2 - (c.x + c.w / 2), h / 2 - (c.y + c.h / 2), w, h);
   camera.updateProjectionMatrix();
 }
-function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : window.innerHeight}px`); }
+/* 画面の高さ。スマホのアドレスバーが縮んだあとに visualViewport の値が古いままだと下に余白が残るので、100dvh の実測と比べて大きいほうを使う */
+const dvhProbe = document.createElement('div');
+dvhProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100dvh;visibility:hidden;pointer-events:none';
+document.body.appendChild(dvhProbe);
+let vhNow = 0;
+const screenH = () => Math.round(Math.max(window.visualViewport ? window.visualViewport.height : window.innerHeight, dvhProbe.offsetHeight));
+function syncViewport() { vhNow = screenH(); document.documentElement.style.setProperty('--vh100', `${vhNow}px`); }
 
 /* ── 2D の効果（花火・スピードの線） ── */
 let fxList = [], lines = null;
@@ -2211,6 +2219,7 @@ document.addEventListener('keydown', e => {
 const relayout = () => { syncViewport(); if (document.body.classList.contains('game-active')) layout(); };
 window.addEventListener('resize', relayout);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
+setInterval(() => { if (document.body.classList.contains('game-active') && screenH() !== vhNow) relayout(); }, 500);   // resize が届かないブラウザのため
 $('game-section').addEventListener('touchmove', e => { if (!e.target.closest('#hb-result-body')) e.preventDefault(); }, { passive: false });
 
 /* ── 起動 ── */
