@@ -63,7 +63,7 @@ const T = EN ? {
   answerIs: x => ` The answer: “<span class="ans" lang="ja">${x}</span>”`,
   lead: { kami: 'Look at the upper verse and choose the card with its lower verse.<br>The faster you answer, the farther the ball flies!', shimo: 'Look at the lower-verse card and choose its upper verse.<br>The faster you answer, the farther the ball flies!' },
   studyNote: { kami: 'Look at the right card (upper verse) and choose the left card (lower verse).', shimo: 'Look at the right card (lower verse) and choose the left card (upper verse).' },
-  cpuPitchThink: 'The pitcher is thinking…', sign: 'Catcher’s sign', cpuPitchMsg: '<span>The pitcher is looking for the lower verse from the catcher’s sign</span>',
+  cpuPitchThink: 'The pitcher is thinking…', sign: 'Catcher’s sign', cpuPitchMsg: '<span>The pitcher is choosing a card</span>',
   res: { homerun: 'Home run challenge!', double: 'Double!', hit: 'Hit!', groundout: 'Grounder…', bunt: 'Sacrifice bunt!', buntout: 'Bunt failed…', strikeout: 'Strikeout' }, ratio: p => `${p}% of the time`,
   youBat: 'You are batting', batter: 'Batter',
   timeUp: 'Time’s up', no: (n, name) => `${n}. ${name}`,
@@ -119,7 +119,7 @@ const T = EN ? {
   answerIs: x => `　正解は「<span class="ans">${x}</span>」`,
   lead: { kami: '上の句を見て、下の句の札を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！', shimo: '下の句の札を見て、上の句を選ぼう。<br>速く答えるほど、ボールは遠くへ飛ぶ！' },
   studyNote: { kami: '右の札（上の句）を見て、左の札（下の句）を選びます。', shimo: '右の札（下の句）を見て、左の札（上の句）を選びます。' },
-  cpuPitchThink: '相手ピッチャーが考え中…', sign: 'ピッチャーへのサイン', cpuPitchMsg: '<span>キャッチャーのサインを見て、ピッチャーが下の句を考えています</span>',
+  cpuPitchThink: '相手ピッチャーが考え中…', sign: 'ピッチャーへのサイン', cpuPitchMsg: '<span>相手ピッチャーが札を選んでいます</span>',
   res: { homerun: 'ホームランチャレンジへ！', double: '2塁打！', hit: 'ヒット！', groundout: 'ゴロ…', bunt: '送りバント！', buntout: 'バント失敗…', strikeout: '三振' }, ratio: p => `時間の${p}%`,
   youBat: 'あなたはバッター', batter: 'バッター',
   timeUp: '時間切れ', no: (n, name) => `${n}番　${name}`,
@@ -1248,7 +1248,7 @@ function showQuestion(n, tag, cpu = false) {
   q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
 }
 function renderChoices(nums, { hidden = false, clickable = true } = {}) {
-  const box = $('hb-choices'); box.innerHTML = ''; box.classList.toggle('wait', hidden);
+  const box = $('hb-choices'); box.innerHTML = ''; box.classList.toggle('wait', hidden); box.classList.toggle('cpu', !clickable);   // cpu＝相手が答える番（小さめ・青い枠・押せない）
   nums.forEach((n, i) => {
     const s = songOf(n), b = document.createElement('button');
     b.type = 'button'; b.dataset.n = n; b.innerHTML = '<p></p>';
@@ -1269,7 +1269,7 @@ function markChoices(correct, picked) {
     const n = Number(b.dataset.n); b.disabled = true;
     if (n === correct && picked === correct) { b.classList.add('ok'); b.insertAdjacentHTML('beforeend', `<span class="hb-stamp">${T.stamp}</span>`); }
     else if (n === correct) b.classList.add('answer');
-    else if (n === picked) b.classList.add('ng');
+    else if (n === picked) { b.classList.add('ng'); if ($('hb-choices').classList.contains('cpu')) b.insertAdjacentHTML('beforeend', '<span class="hb-stamp ng">×</span>'); }
     else b.classList.add('dim');
   });
 }
@@ -1552,15 +1552,33 @@ async function playerPitch(n) {
 async function cpuPitch(n) {
   setRole(T.cpuPitchThink, 'cpu'); lamps();
   showQuestion(n, T.sign, true);
-  renderChoices(C.choicesFor(n, game.set), { hidden: true, clickable: false });
+  const nums = C.choicesFor(n, game.set); renderChoices(nums, { clickable: false });
   setMsg(T.cpuPitchMsg);
-  const a = C.cpuAnswer(D().cpuPitcher);
+  const a = C.cpuAnswer(D().cpuPitcher), picked = a.correct ? n : wrongOf(nums, n);
   ui.timer = { mode: 'cpu', t0: gnow(), lim: 0 };
   cheerStart(charaOf(0));   // 相手が考えている間：攻めているあなたの応援
-  try { await wait(a.time * 1000); } finally { cheerStop(); }
+  try { await cpuThink(nums, a.time, picked); } finally { cheerStop(); }
   ui.timer = { ...ui.timer, stop: a.time };
+  markChoices(n, picked);
   return a;
 }
+// 相手が迷っている様子：顔のマークが札の上を行き来して、sec 秒ちょうどで終わる。target＝最後に選ぶ札（見送り・時間切れは null）。答えの時間や正解率には影響しない
+async function cpuThink(nums, sec, target) {
+  const box = $('hb-choices'), el = document.createElement('span'), end = gnow() + sec * 1000;
+  el.className = 'hb-think'; el.textContent = charaOf(1) === 1 ? '🦁' : '🐼'; el.setAttribute('aria-hidden', 'true');
+  let at = Math.floor(Math.random() * nums.length);
+  const go = i => { at = i; el.style.left = `${(i + .5) / nums.length * 100}%`; };
+  go(at); box.appendChild(el);
+  const last = target == null ? 0 : Math.min(420, sec * 400);   // 最後に選ぶ札へ動いて、決めるまで
+  for (let left; (left = end - last - gnow()) > 30;) {
+    const step = rnd(380, 720);
+    await wait(left - step < 250 ? left : step);
+    if (end - last - gnow() > 30) go((at + 1 + Math.floor(Math.random() * (nums.length - 1))) % nums.length);
+  }
+  if (target != null) { go(nums.indexOf(target)); await wait(Math.max(0, end - gnow())); el.classList.add('pick'); }
+  else el.remove();
+}
+const wrongOf = (nums, n) => { const w = nums.filter(x => x !== n); return w[Math.floor(Math.random() * w.length)]; };
 // 1球の結果（core の resolvePitch）と、その短い言葉
 const judge = (correct, time, limit, take = false) => C.resolvePitch(game.plan.z, { correct, time, limit, take, bases: game.g.bases, outs: game.g.outs });
 const resText = r => (r.res === 'strike' ? `${T.why[r.why]}…` : r.why === 'mishit' ? `${T.why.mishit}… ${T.res[r.res]}` : T.res[r.res]);
@@ -1596,12 +1614,11 @@ async function cpuBatQ(n, lim) {
   const plan = take ? { correct: false, time: Math.min(lim, rnd(.8, 1.6)) } : C.cpuBat(D().cpuBatter, lim), r = judge(plan.correct, plan.time, lim, take);
   ui.timer = { mode: 'cpudown', t0: gnow(), lim };
   if (st.ball) st.ball.force = true;   // 相手が考えている間もボールは進む
-  await wait((plan.time ?? lim) * 1000);
+  const picked = take || plan.time == null ? null : plan.correct ? n : wrongOf(nums, n);
+  await cpuThink(nums, plan.time ?? lim, picked);
   if (st.ball) st.ball.force = false;
   ui.timer = { ...ui.timer, stop: plan.time ?? lim };
   if (take) { markChoices(n, null); setMsg(T.cpuTake); await wait(700); return { ok: false, time: plan.time, ...r }; }
-  const wrong = nums.filter(x => x !== n);
-  const picked = plan.time == null ? null : plan.correct ? n : wrong[Math.floor(Math.random() * wrong.length)];
   markChoices(n, picked);
   setMsg(plan.correct ? T.cpuOk(plan.time.toFixed(2), resText(r)) : T.cpuNg(plan.time == null));
   await wait(plan.correct ? 420 : 800);
@@ -1723,10 +1740,9 @@ async function homerunChallenge(pb, before) {
       renderChoices(nums, { clickable: false });
       timeout = p.time == null || p.time > left; time = timeout ? left : p.time;
       ui.timer = { mode: 'cpuhr', t0: gnow(), lim: left, total: T, used };
-      st.ball.force = true; await wait(time * 1000); st.ball.force = false;
+      pick = timeout ? null : p.correct ? n : wrongOf(nums, n);
+      st.ball.force = true; await cpuThink(nums, time, pick); st.ball.force = false;
       ui.timer = { ...ui.timer, stop: time };
-      const wrong = nums.filter(x => x !== n);
-      pick = timeout ? null : p.correct ? n : wrong[Math.floor(Math.random() * wrong.length)];
     }
     used += time;
     ok = !timeout && pick === n;

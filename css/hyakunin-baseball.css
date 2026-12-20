@@ -307,6 +307,12 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* 選択肢：下の句の取り札（js/fuda-face.js） */
 #hb-choices { display: flex; flex: none; justify-content: center; gap: 8px; }
 #hb-choices.wait { visibility: hidden; }
+/* 相手が答える番：札は小さめ・青い枠で、押せないことがわかるように。顔のマーク（.hb-think）が札の上を行き来する */
+#hb-choices.cpu { position: relative; transform: scale(.9); }
+#hb-choices.cpu .hb-choice { box-shadow: 0 0 0 3px #2f5fa8; pointer-events: none; }
+.hb-think { position: absolute; bottom: -22px; z-index: 3; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-left: -19px; border: 2px solid #2f5fa8; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); font-size: 24px; line-height: 1; pointer-events: none; transition: left .22s cubic-bezier(.3, 1.3, .5, 1); }
+.hb-think.pick { animation: hb-thinkpick .3s; }
+@keyframes hb-thinkpick { 40% { transform: scale(1.35); } }
 .hb-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
 .hb-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 /* 下の句 → 上の句のモードの選択肢：上の句の札（問題の札と同じ見た目。文字の大きさの決め方も同じ） */
@@ -319,6 +325,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .hb-choice.answer { box-shadow: 0 0 0 4px #2e9d5b, 0 0 16px 4px rgba(46, 157, 91, .6) !important; }
 .hb-choice.dim { opacity: .35; }
 .hb-choice .hb-stamp { position: absolute; left: 50%; top: 50%; z-index: 2; padding: 4px 8px; border: 3px solid currentColor; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #c8102e; font-size: calc(var(--cw, 80px) * .2); font-weight: 900; white-space: nowrap; transform: translate(-50%, -50%) rotate(-12deg); animation: hb-stamp .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+.hb-choice .hb-stamp.ng { color: #2b4c9b; font-size: calc(var(--cw, 80px) * .34); line-height: 1; }
 @keyframes hb-stamp { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
 @keyframes hb-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 #hb-msg { display: flex; flex: none; align-items: center; justify-content: center; gap: .6em; min-height: 2.8em; color: #333; font-size: 14px; line-height: 1.45; text-align: center; }
@@ -369,6 +376,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
   .hb-tools button { padding: 2px 5px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hb-think { transition: none; animation: none !important; }
   #hb-call .big, #hb-call .sub, #hb-call::before, #hb-call::after, .hb-choice .hb-stamp, #hb-lamps i.now, #hb-question.pop { animation: none !important; }
 }
 
