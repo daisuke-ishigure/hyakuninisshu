@@ -83,7 +83,7 @@ const T = EN ? {
   hrcMsg: (T, N) => `<span>Big hit! While the ball is flying (<b class="y">${T}s</b>), get all <b class="y">${N}</b> right for a home run!</span>`,
   cpuHrcMsg: (T, N) => `<span>Big hit! It’s a home run if the opponent gets all ${N} right in ${T}s</span>`,
   hrcTag: (i, N) => `Home run challenge ${i}/${N}`, hrcOk: (i, l) => `<span><b class="ok">○</b>Q${i} correct! ${l}s left</span>`,
-  insHit: 'CRACK!',
+  insHit: 'CRACK!', insGo: 'THUD!', insBunt: 'TAP!',
   homerun: 'HOME RUN!!', allOk: N => `All ${N} correct!`, flyout: 'Fly out!', flyoutSub: 'Just a pop fly… caught for an out',
   fence: 'Off the wall!', fenceSub: 'No home run… a hit', hit: 'Hit!', out: 'Out!',
   strike: 'Strike!', strikeSub: (why, n) => `${why} · strike ${n}`,
@@ -147,7 +147,7 @@ const T = EN ? {
   hrcMsg: (T, N) => `<span>大きい当たり！ ボールが飛んでいる<b class="y">${T}秒</b>の間に、<b class="y">${N}問</b>全部正解でホームラン！</span>`,
   cpuHrcMsg: (T, N) => `<span>大きい当たり！ 相手が${T}秒の間に${N}問全部正解するとホームラン</span>`,
   hrcTag: (i, N) => `ホームランチャレンジ ${i}/${N}`, hrcOk: (i, l) => `<span><b class="ok">○</b>${i}問目 正解！　残り ${l}秒</span>`,
-  insHit: 'カキーン！',
+  insHit: 'カキーン！', insGo: 'ゴツッ！', insBunt: 'コツン！',
   homerun: 'ホームラン！！', allOk: N => `${N}問全部正解！`, flyout: 'フライアウト！', flyoutSub: '打ち上げただけ… とられてアウト',
   fence: 'フェンス直撃！', fenceSub: 'ホームランならず… ヒット', hit: 'ヒット！', out: 'アウト！',
   strike: 'ストライク！', strikeSub: (why, n) => `${why}　${n}ストライク`,
@@ -399,7 +399,7 @@ const RELEASE = new THREE.Vector3(-.3, 1.15, MOUND_Z + .9), PLATE = new THREE.Ve
 const TEAM_COL = [0x2f9e5a, 0xf08a1c];   // ユニフォームの色。0＝パンダチーム（竹の緑）・1＝ライオンチーム（オレンジ）
 const SPECIES = ['panda', 'lion'];        // チームの動物（頭と手を、攻守に合わせて付け替える）
 let aura = null;   // 集中力を使った選手のまわりの光
-let renderer = null, scene = null, camera = null, ball = null, ballShadow = null, trail = [], board3D = null, boardCtx = null;
+let renderer = null, scene = null, camera = null, ball = null, ballShadow = null, trail = [], glowTex = null, board3D = null, boardCtx = null;
 const mats = {};
 const figs = { field: [], pitcher: null, catcher: null, batter: null, runners: [] };
 
@@ -885,9 +885,10 @@ function initGL() {
   initSkyFireworks();
   const glow = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,240,180,1)'); r.addColorStop(.4, 'rgba(255,200,80,.6)'); r.addColorStop(1, 'rgba(255,160,40,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffc23a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); scene.add(aura);
-  trail = Array.from({ length: 10 }, (_, i) => {
+  glowTex = { gold: glow, white: canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }) };
+  trail = Array.from({ length: 24 }, (_, i) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-    s.scale.setScalar(.5 - i * .03); s.visible = false; scene.add(s); return s;
+    s.visible = false; scene.add(s); return s;
   });
 }
 
@@ -899,7 +900,7 @@ const st = {
   ball: null,          // { mode: 'pitch'|'zoom'|'catch'|'fly', ... }
   runners: [],         // { f, path:[塁…], t0, seg（1区間のミリ秒）, done }
   chase: null,         // { f, from, to, t0, dur }
-  cam: { mode: 'overview', pos: new THREE.Vector3(0, 30, 40), look: new THREE.Vector3(0, 0, -40), tPos: new THREE.Vector3(), tLook: new THREE.Vector3(), fov: 0, shake: 0 },
+  cam: { mode: 'overview', pos: new THREE.Vector3(0, 30, 40), look: new THREE.Vector3(0, 0, -40), tPos: new THREE.Vector3(), tLook: new THREE.Vector3(), fov: 0, near: 0, shake: 0 },
   hist: [],
 };
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -908,12 +909,12 @@ const pickOne = list => list[Math.floor(Math.random() * list.length)];
 const lerp = (a, b, p) => a + (b - a) * p;
 const ease = p => 1 - (1 - p) * (1 - p);
 const pitchPos = p => { const v = RELEASE.clone().lerp(PLATE, p); v.y += Math.sin(Math.PI * p) * .35; v.x += Math.sin(p * Math.PI) * .12; return v; };
-// 球種ごとの曲がり（どれも最後はバットの届く所に来る）。b … { type, brk（曲がりの大きさ）, drop・side（打たれない球が最後にそれる分） }
+// 球種ごとの曲がり（どれも最後はバットの届く所に来る）。b … { type, brk（曲がりの大きさ）, see（斜め上から見るので、カーブとフォークは大きめに）, drop・side（打たれない球が最後にそれる分） }
 function breakPos(p, b) {
   const v = pitchPos(p), k = b.brk ?? 1;
-  if (b.type === 'curve') { v.y += Math.sin(Math.PI * p) * 1.05 * k; v.x += Math.sin(Math.PI * p) * .7 * k; }   // 山なりに大きく曲がる
+  if (b.type === 'curve') { v.y += Math.sin(Math.PI * p) * 1.05 * k; v.x += Math.sin(Math.PI * p) * (b.see ? 1.3 : .7) * k; }   // 山なりに大きく曲がる
   else if (b.type === 'slider') v.x -= Math.sin(Math.PI * Math.pow(p, 1.9)) * .95 * k;                          // 途中から横にすべる
-  else if (b.type === 'fork') v.y += p * (1 - Math.pow(p, 7)) * .62 * k;                                        // まっすぐ来て、手前でストンと落ちる
+  else if (b.type === 'fork') v.y += p * (1 - Math.pow(p, b.see ? 10 : 7)) * (b.see ? 1.15 : .62) * k;                                        // まっすぐ来て、手前でストンと落ちる
   if (b.drop) v.y -= b.drop * Math.pow(p, 8);
   if (b.side) v.x += b.side * Math.pow(p, 3);
   return v;
@@ -922,18 +923,31 @@ function breakPos(p, b) {
 function setPitcher(ph, dur = 1) { st.pitcher = { ph, t0: gnow(), dur }; }
 function swingNow(now) { const s = st.swing; const p = s.dur ? Math.min(1, (now - s.t0) / s.dur) : 1; return lerp(s.from, s.to, p); }
 function swingTo(to, dur) { const now = gnow(); st.swing = { from: swingNow(now), to, t0: now, dur }; }
+/* あなたがバッターのとき（startPitch の shape.see）は、球の動きを見せる：
+   答えている間は半分の所（SEE_END）までしか来ない。答えたあと、残りをゆっくり（zoomBall の slow）飛ばして、手元の曲がり・落ちを見せる。
+   光の尾は球種の色（作戦の札 --tc と同じ色を、明るくしたもの） */
+const SEE_END = .5, SEE_SEC = .7;
+const TRAIL_COL = { straight: 0xff5a48, curve: 0x3f9dff, slider: 0x0c9a78, fork: 0xb07bff };
 // 投げる：qClock（問題に答えている間だけ進む時計）で、全体の時間 total のうち 88% の所まで進む（スローモーション）
 function startPitch(totalSec, shape = {}) {
-  st.ball = { mode: 'pitch', total: totalSec * 1000, q: 0, ...shape };
+  st.ball = { mode: 'pitch', total: totalSec * 1000, q: 0, end: shape.see ? SEE_END : .88, ...shape };
   ball.visible = true; ballShadow.visible = true; st.hist = [];
 }
-function zoomBall(sec = .22, miss = null) {   // miss … 打たれない球のとき、最後にそれる分 { drop, side }
+function zoomBall(sec = .22, miss = null, hit = '') {   // miss … 打たれない球のとき、最後にそれる分 { drop, side }
   const b = st.ball;
-  const from = b && b.mode === 'pitch' ? Math.min(.88, b.q / b.total * .88) : .88;
-  st.ball = { mode: 'zoom', from, t0: gnow(), dur: sec * 1000, type: b && b.type, brk: b && b.brk, side: b && b.side, ...miss };
-  st.cam.fov = 9; st.cam.shake = .35;
-  speedLines(sec * 1000 + 120);
-  return wait(sec * 1000);
+  const from = b && b.mode === 'pitch' ? Math.min(b.end, b.q / b.total * b.end) : .88, see = !!(b && b.see);
+  if (see) sec = SEE_SEC + (SEE_END - from) * .4;   // 早く答えたときは、まだ遠いので少し長く
+  st.ball = { mode: 'zoom', from, t0: gnow(), dur: sec * 1000, type: b && b.type, brk: b && b.brk, side: b && b.side, see, to: hit ? HIT_AT : 1, ...miss };
+  if (hit) {   // 'swing'・'bunt'：目線のバットに当たる
+    eyeRig(); const P = charaOf(0) === 0; eye.hands.forEach(h => { h.material = P ? mats.pandaB : mats.glove; }); eye.arms.forEach(a => { a.material = P ? mats.pandaB : mats.under; });
+    eye.at = breakPos(HIT_AT, st.ball); eye.bunt = hit === 'bunt'; eye.mode = 'in';
+    if (!eye.bunt) wait(sec * 620).then(() => { if (!playFile('swing')) SND.swing(); }, () => { /* やめたとき */ });
+    $('hb-quiz').classList.add('away');   // 当たるときは画面いっぱいに
+  }
+  if (!see) { st.cam.fov = 9; st.cam.shake = .35; speedLines(sec * 1000 + 120); }
+  ballSnd.zoom(sec / SPEED);
+  $('hb-info').classList.toggle('see', see);   // スローの間は、球筋にかかる札（集中力・球速・作戦）を消す
+  return wait(sec * 1000).finally(() => $('hb-info').classList.remove('see'));
 }
 // 空振りのときは sound/catch.mp3（見逃しは作った音）
 async function catchBall(swung = false) { st.ball = { mode: 'catch', from: ball.position.clone(), t0: gnow(), dur: 140 }; await wait(160); if (!playFile('catch')) SND.mitt(); st.cam.shake = .15; }   // とった音は sound/catch.mp3（読み込み前は合成音）
@@ -949,11 +963,11 @@ function stepBall(dt) {
   const now = gnow();
   if (b.mode === 'pitch') {
     if (asking || b.force) b.q += dt;
-    ball.position.copy(breakPos(Math.min(.88, b.q / b.total * .88), b));
+    b.p = Math.min(b.end, b.q / b.total * b.end); ball.position.copy(breakPos(b.p, b));
     ball.rotation.x -= dt * .02;
   } else if (b.mode === 'zoom') {
     const p = Math.min(1, (now - b.t0) / b.dur);
-    ball.position.copy(breakPos(lerp(b.from, 1, p * p), b));
+    b.p = lerp(b.from, b.to ?? 1, b.see ? p * (.7 + .3 * p) : p * p); ball.position.copy(breakPos(b.p, b));
     ball.rotation.x -= dt * .06;
   } else if (b.mode === 'catch') {
     const p = Math.min(1, (now - b.t0) / b.dur);
@@ -982,11 +996,14 @@ function stepBall(dt) {
   // 光の尾（ボールのうしろ。速いほど長く見える）
   st.hist.unshift(ball.position.clone()); if (st.hist.length > 30) st.hist.length = 30;
   const on = b.mode !== 'catch', step = b.mode === 'pitch' ? 2 : 1;
+  const see = b.see && on, N = see ? trail.length : 10;
   trail.forEach((s, i) => {
-    const p = st.hist[Math.min(st.hist.length - 1, (i + 1) * step)];
+    const m = s.material; m.map = see ? glowTex.white : glowTex.gold; m.color.setHex(see ? TRAIL_COL[b.type] : 0xffffff); m.blending = see ? THREE.NormalBlending : THREE.AdditiveBlending;
+    if (i >= N) { s.visible = false; return; }
+    const q = see ? b.p - (i + 1) * .018 : 0, p = see ? (q > 0 ? breakPos(q, b) : null) : st.hist[Math.min(st.hist.length - 1, (i + 1) * step)];   // 球種の色の尾は、通ってきた道すじにそのまま残す
     s.visible = on && !!p; if (p) s.position.copy(p);
-    s.scale.setScalar((.5 - i * .03) * far);
-    s.material.opacity = on ? (b.mode === 'pitch' ? .3 : .55) * (1 - i / trail.length) : 0;
+    s.scale.setScalar(see ? (.4 - i * .011) * far : (.5 - i * .03) * far);
+    m.opacity = on ? (see ? (b.mode === 'pitch' ? .4 : .85) : b.mode === 'pitch' ? .3 : .55) * (1 - i / N) : 0;
   });
 }
 function stepFigures(now) {
@@ -996,7 +1013,7 @@ function stepFigures(now) {
     if (p < 1) { figs.pitcher.root.lookAt(pc.to.x, 0, pc.to.z); poseRun(figs.pitcher, now / 70); } else { figs.pitcher.root.lookAt(0, 0, 0); poseReady(figs.pitcher, now); }
   } else posePitcher(figs.pitcher, pp.ph, Math.min(1, (now - pp.t0) / pp.dur));
   poseCatcher(figs.catcher);
-  poseBatter(figs.batter, swingNow(now));
+  poseBatter(figs.batter, swingNow(now)); stepEyeBat(now);
   if (aura) {
     const on = auraOn(), f = game.g && C.playerBatting(game.g) ? figs.batter : figs.pitcher, m = aura.material;
     m.opacity += ((on && f.root.visible ? .75 + Math.sin(now / 90) * .2 : 0) - m.opacity) * .15; aura.visible = m.opacity > .02;
@@ -1023,12 +1040,19 @@ function stepFigures(now) {
     if (k >= segs && !r.done) { r.done = true; if (r.path[segs] === 4 && !fileBuf.point) SND.score(); }   // 得点の音は、ファイルがあれば「N点！」のときに1回（sound/point.mp3）
   });
 }
+/* あなたが打つときのカメラ：構えは、キャッチャーの背後からピッチャーを真正面に見る（back）。ピッチャーが投げると、スーッとバッターの目線（eye）へ進む。
+   答えたあとは、目でボールを追う（batEye）。near … 画角をせまくして、ボールを大きく見せる（半分、度） */
+const BAT_CAM = { back: [0, 2.4, 8.5], backLook: [0, -.35, MOUND_Z], eye: [-.4, 1.3, 1.2], eyeLook: [-.1, 2.6, MOUND_Z], near: 12, hitNear: 7 };
+const camCut = mode => { st.cam.mode = mode; st.cam.cut = true; };   // 動かさずに、ぱっと切りかえる
 // カメラ：バッターのうしろ（あなたが打つ）・ピッチャーのうしろ（あなたが投げる）・打球を追う・球場全体
 function stepCamera(real) {
-  const c = st.cam, b = ball.position, home = v3(0, .95, MOUND_Z);
+  const c = st.cam, b = ball.position;
   switch (c.mode) {
-    case 'bat': c.tPos.set(.3, 1.95, 5.6); c.tLook.set(-.25, .85, MOUND_Z); break;
-    case 'batSlow': c.tPos.set(.2, 1.65, 4.5); c.tLook.copy(st.ball ? b : home).lerp(home, .55); break;
+    case 'bat': c.tPos.set(...BAT_CAM.back); c.tLook.set(...BAT_CAM.backLook); break;
+    case 'batSlow': c.tPos.set(...BAT_CAM.eye); c.tLook.set(...BAT_CAM.eyeLook); break;
+    case 'batEye': c.tPos.set(...BAT_CAM.eye); {   // ボールのほうへ、向きで寄せる（近くに来ても画面から出ないように）
+      const e = c.tPos, far = v3(...BAT_CAM.eyeLook).sub(e).normalize(); c.tLook.copy(b).sub(e).normalize().lerp(far, .3).multiplyScalar(18).add(e); break;
+    }
     case 'pitch': c.tPos.set(1.5, 2.9, MOUND_Z - 6.6); c.tLook.set(-.2, .75, -1); break;
     case 'pitchSlow': c.tPos.set(1.1, 2.4, MOUND_Z - 5); c.tLook.copy(st.ball ? b : v3(0, .75, 0)).lerp(v3(0, .75, -1), .55); break;
     case 'follow': c.tLook.copy(b); c.tPos.set(b.x * .3, Math.max(6, b.y * .45 + 5), Math.max(-30, 11 + b.z * .25)); break;
@@ -1037,12 +1061,14 @@ function stepCamera(real) {
     case 'free': break;   // テスト用（?debug で tPos・tLook を直接決める）
     default: c.tPos.set(0, 24, 16); c.tLook.set(0, 0, -44); break;   // overview（ホームの後ろのスタンドの手前、高い所から）
   }
-  const k = 1 - Math.exp(-real * (c.mode === 'follow' ? 4 : c.mode.endsWith('Slow') ? 2.2 : 3));
-  c.pos.lerp(c.tPos, k); c.look.lerp(c.tLook, k);
+  if (eye.mode === 'out') c.tPos.set(...BAT_CAM.eye);   // 振りぬく間は、目線のまま打球を見送る
+  const k = c.cut ? 1 : 1 - Math.exp(-real * (c.mode === 'batEye' ? 9 : c.mode === 'follow' ? 4 : c.mode.endsWith('Slow') ? 2.2 : 3));
+  c.cut = false; c.pos.lerp(c.tPos, k); c.look.lerp(c.tLook, k);
   camera.position.copy(c.pos);
   if (c.shake > 0) { c.shake -= real; const a = Math.max(0, c.shake) * .25; camera.position.x += (Math.random() - .5) * a; camera.position.y += (Math.random() - .5) * a; }
   camera.lookAt(c.look);
   c.fov = Math.max(0, c.fov - real * 25);
+  c.near += ((c.mode.startsWith('bat') ? (eye.mode ? BAT_CAM.hitNear : BAT_CAM.near) : 0) - c.near) * k;
 }
 
 /* ── 画面の大きさ（かるたボウリングの layout と同じ考え方：縦長は下に、横長は右にパネル。3D はパネルのない所の真ん中に見せる） ── */
@@ -1083,7 +1109,7 @@ function applyView() {
   const want = $('hb-quiz').classList.contains('away') || !$('hb-result').classList.contains('hidden') ? view.full : view.quiz;
   const c = view.cur; ['x', 'y', 'w', 'h'].forEach(key => { c[key] += (want[key] - c[key]) * .12; });
   const { w, h } = view, ar = c.w / c.h;
-  const base = ar >= 1.2 ? 22 : 25;   // 見せたい所の縦の画角（半分、度）
+  const base = (ar >= 1.2 ? 22 : 25) - st.cam.near;   // 見せたい所の縦の画角（半分、度）
   const fovRect = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(base + st.cam.fov * .5)) / Math.min(1, ar / 1.2));
   camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(fovRect / 2) * h / c.h));
   camera.aspect = w / h;
@@ -1713,9 +1739,64 @@ function miss(n) { if (!game.stats.missed.includes(n)) game.stats.missed.push(n)
 // バットに当たった音（sound/bat.mp3。読み込む前は作った音）
 function batSound() { if (!playFile('bat')) SND.hit(); }
 async function swingAndContact(power = 1, insert = false) {
+  if (insert === 'me') return eyeHit(T.insHit);
   if (insert && !REDUCED && renderer) return batterInsert(power);
   if (!playFile('swing')) SND.swing(); swingTo(.45, 110 / power); await wait(110 / power);   // スイングの音は sound/swing.mp3
   swingTo(1, 260); return false;
+}
+/* あなたが打つとき：バッターの目線のまま、自分の腕とバットが振り出されて、ボールに当たる（ユーザー指定）。
+   当たる球は zoomBall の hit で、ホームの少し手前（HIT_AT）で止まる。バットは stepEyeBat がボールの進みに合わせて動かすので、必ずボールに当たる */
+const HIT_AT = .945, eye = { rig: null, bat: null, hands: [], arms: [], mode: '', bunt: false, t0: 0, from: null, at: null, word: null };
+// s … 0＝引いた所・1＝当たる所・2＝振りぬいた所。p＝握る所（当たる所では、ボールから逆算）、d＝バットの向き
+const EYE_KEYS = [{ s: 0, p: [.55, .8, .75], d: [.45, .75, .5] }, { s: .55, p: [.1, .75, .35], d: [.85, .15, .5] }, { s: 1, p: null, d: [.95, .14, -.12] }, { s: 1.5, p: [-.75, .95, -.45], d: [-.05, .45, -.9] }, { s: 2, p: [-1.1, 1.2, .1], d: [-.8, .5, -.2] }];
+const EYE_BAT = { wide: 2.3, long: 1.35, sweet: .58 };
+function eyeRig() {
+  if (eye.rig) return;
+  const g = eye.rig = new THREE.Group(); g.visible = false; scene.add(g);
+  eye.bat = new THREE.Group(); const m = new THREE.Mesh(geos().bat, mats.wood); m.position.y = .34 * EYE_BAT.long; m.scale.set(EYE_BAT.wide, EYE_BAT.long, EYE_BAT.wide); eye.bat.add(m); g.add(eye.bat);
+  const hand = new THREE.SphereGeometry(.085, 16, 12), arm = new THREE.CylinderGeometry(.062, .085, 1, 14);
+  eye.hands = [0, 1].map(() => { const h = new THREE.Mesh(hand, mats.glove); g.add(h); return h; });
+  eye.arms = [0, 1].map(() => { const a = new THREE.Mesh(arm, mats.under); g.add(a); return a; });
+}
+function poseEyeBat(s) {
+  const L = EYE_BAT.sweet * EYE_BAT.long, dir = k => v3(...k.d).normalize();
+  const at = k => (k.p ? v3(...k.p) : eye.at.clone().addScaledVector(dir(k), -L).add(v3(0, 0, .14)));   // バットはボールの手前（カメラ側）の面に当たる
+  let i = 0; while (i < EYE_KEYS.length - 2 && s > EYE_KEYS[i + 1].s) i++;
+  const a = EYE_KEYS[i], b = EYE_KEYS[i + 1], q = Math.max(0, Math.min(1, (s - a.s) / (b.s - a.s)));
+  const p = at(a).lerp(at(b), q), d = dir(a).lerp(dir(b), q).normalize();
+  eye.bat.position.copy(p); eye.bat.quaternion.setFromUnitVectors(UP, d);
+  eye.hands.forEach((h, n) => {
+    h.position.copy(p).addScaledVector(d, .03 + n * .15);
+    const sh = v3(BAT_CAM.eye[0] + (n ? .3 : -.3), BAT_CAM.eye[1] - .45, BAT_CAM.eye[2] - .1), v = h.position.clone().sub(sh), len = v.length(), arm = eye.arms[n];   // 肩（カメラのすぐ下）から手まで
+    arm.position.copy(sh).addScaledVector(v, .5); arm.quaternion.setFromUnitVectors(UP, v.normalize()); arm.scale.set(1, len, 1);
+  });
+}
+function stepEyeBat(now) {
+  if (!eye.rig || !eye.mode) return;
+  const b = st.ball;
+  if (eye.mode === 'in') {
+    const q = b && b.mode === 'zoom' ? Math.min(1, (now - b.t0) / b.dur) : 1;
+    if (eye.bunt) { const u = ease(Math.min(1, q / .4)); poseEyeBat(1); eye.rig.position.set(0, (u - 1) * .9, 0); eye.rig.visible = true; }   // バントは、寝かせたバットを下から出して待つ
+    else { const s = Math.max(0, (q - .62) / .38); eye.rig.position.set(0, 0, 0); eye.rig.visible = s > 0; poseEyeBat(Math.pow(s, 1.3)); }
+  } else {
+    const q = (now - eye.t0) / 320;
+    if (q >= 1) { eye.mode = ''; eye.rig.visible = false; return; }
+    if (!eye.bunt) poseEyeBat(1 + ease(q)); else eye.rig.position.y = -q * .9;
+  }
+}
+function placeWord() {   // 火花と言葉を、いつもボールの所に
+  if (!eye.word) return;
+  const p = ball.position.clone().project(camera); eye.word.style.left = `${((p.x + 1) / 2 * 100).toFixed(2)}%`; eye.word.style.top = `${((1 - p.y) / 2 * 100).toFixed(2)}%`;
+}
+// 当たった瞬間：音・火花・言葉を出して、ほんの少し止める。そのあと振りぬき、打球はこの目線から飛んでいく
+async function eyeHit(word) {
+  const el = $('hb-crack') || $('hb-insert').insertAdjacentElement('afterend', Object.assign(document.createElement('div'), { id: 'hb-crack', innerHTML: '<i class="spark"></i><b class="onoma"></b>' }));
+  el.setAttribute('aria-hidden', 'true');
+  el.querySelector('.onoma').textContent = word; eye.word = el; placeWord(); el.className = 'hit';
+  batSound(); speedLines(420); st.cam.shake = .15;
+  try { await wait(420); } finally { el.className = ''; eye.word = null; }
+  eye.mode = 'out'; eye.t0 = gnow();
+  return true;   // 当たる音はここで鳴らした
 }
 /* 相手（CPU）に打たれる瞬間のインサート（ユーザー指定。参考：構え→テイクバック→スイング＆インパクト→フォロースルー→フィニッシュの5コマの絵）。
    画面の真ん中に縦長の漫画のコマのような枠（#hb-insert）を出し、その中だけを別のカメラ（ins.cam：ピッチャー側の斜め前から
@@ -1794,7 +1875,7 @@ async function batterInsert(power) {
 // 時間は3問で通し（答えている間だけボールが進み、残りの時間が減る）。全問正解でホームラン、まちがい・時間切れはフェンス直撃のヒット、
 // 1問も正解できなければ打ち上げただけで外野フライのアウト。返り値は 'homerun'・'hit'・'flyout'
 async function homerunChallenge(pb, before) {
-  if (!(await swingAndContact(1.3, !pb))) batSound(); flash(.8); st.cam.shake = .5;   // 相手が打つときはインサートの中で当たる音を鳴らす
+  if (!(await swingAndContact(1.3, pb ? 'me' : true))) batSound(); flash(.8); st.cam.shake = .5;   // 相手が打つときはインサートの中で当たる音を鳴らす
   const T = D().hrFlight, N = C.CONFIG.homerunQuestions, a = rnd(-.62, .62);
   // フェンスの少し下に当たる放物線（成功したら、そこから伸びてスタンドへ）。頂点が 28m くらいになるよう重力を時間に合わせる
   const s = ball.position.clone(), H = 28, gv = 8 * H / (T * T);
@@ -1882,7 +1963,7 @@ async function homerunChallenge(pb, before) {
   return 'hit';
 }
 async function hitAnim(before, sub, cpu = false, two = false) {   // two … 2塁打（外野の奥へ。全員が2つ進む）
-  if (!(await swingAndContact(1, cpu))) batSound(); flash(.35); st.cam.shake = .25;
+  if (!(await swingAndContact(1, cpu || 'me'))) batSound(); flash(.35); st.cam.shake = .25;
   // 打球の種類と方向を毎回変える：ライナー・フライ・内野を抜けるゴロ・ポテンヒット（内野と外野の間に落ちる）
   const kind = pickOne(two ? ['liner', 'fly'] : ['liner', 'liner', 'fly', 'grounder', 'bloop']), a = rnd(-.74, .74);
   const r = { liner: rnd(38, 62), fly: rnd(55, 82), grounder: rnd(40, 55), bloop: rnd(26, 36) }[kind] + (two ? 12 : 0), T = { liner: rnd(.9, 1.3), fly: rnd(2.1, 2.7), grounder: 1.4, bloop: rnd(1.5, 1.9) }[kind];
@@ -1906,8 +1987,10 @@ async function hitAnim(before, sub, cpu = false, two = false) {   // two … 2�
 // ゴロ：ボールが内野に転がり、いちばん近い守備（3塁手・遊撃手・2塁手・1塁手・ピッチャー）がとって1塁へ投げてアウト。
 // 1塁手がとったときは自分で1塁を踏む。方向・はね方・強さは毎回変える
 async function groundoutAnim(sub) {
-  if (!playFile('swing')) SND.swing(); swingTo(.45, 140); await wait(140); swingTo(1, 300);
-  if (!playFile('bat')) noise(.08, { vol: .25, freq: 1500, q: .6 }); st.cam.shake = .12;
+  const seen = C.playerBatting(game.g);
+  if (seen) await eyeHit(T.insGo);
+  else { if (!playFile('swing')) SND.swing(); swingTo(.45, 140); await wait(140); swingTo(1, 300); }
+  if (!seen && !playFile('bat')) noise(.08, { vol: .25, freq: 1500, q: .6 }); st.cam.shake = .12;
   const a = rnd(-.72, .72), d = rnd(14, 31), P = v3(Math.sin(a) * d, 0, -Math.cos(a) * d);
   const cands = [...figs.field.slice(0, 4), figs.pitcher];
   const f = cands.reduce((m, x) => (x.root.position.distanceTo(P) < m.root.position.distanceTo(P) ? x : m));
@@ -1939,7 +2022,9 @@ async function groundoutAnim(sub) {
 }
 // バント：前に小さく転がす。res 'hit'＝セーフティ、'bunt'＝送りバント（打者はアウト・走者は進む）、'buntout'＝失敗
 async function buntAnim(res, before, sub) {
-  if (!playFile('bat')) noise(.06, { vol: .22, freq: 1200, q: .8 });
+  const seen = C.playerBatting(game.g);
+  if (seen) await eyeHit(T.insBunt);
+  if (!seen && !playFile('bat')) noise(.06, { vol: .22, freq: 1200, q: .8 });
   const a = rnd(-.6, .6), d = rnd(5, 9), to = v3(Math.sin(a) * d, 0, -Math.cos(a) * d), fb = figs.field[0], bag = v3(BASES[1][0] - .6, 0, BASES[1][1] + .3);
   const dur = 900, t0 = gnow(), P = figs.pitcher, from = P.root.position.clone().setY(0), flight = Math.max(.35, to.distanceTo(bag) / 38);
   st.ball = { mode: 'roll', s: ball.position.clone(), to, t0, dur, bounces: 4, hb: .35 };
@@ -2061,7 +2146,7 @@ async function atBat() {
     showPlan(true); game.seen[pb ? 'pitch' : 'swing'].push(cpuKey);   // ここで相手の作戦がわかる
     if (pb && game.focus.armed) { game.focus.armed = false; plan.batFocus = true; replan(); updateFocus(); }
     if (plan.swing === 'bunt') swingTo(.45, 450); else swingTo(.18, 420);   // バントはバットを寝かせて待つ。ほかはボールが来るまでに「ため」をつくる（前の足を上げて、手を引く）
-    startPitch(per, { type: plan.pitch, brk: (.65 + .5 * plan.sharp) * (plan.pitFocus ? 1.45 : 1), side: plan.wild ? .5 : 0 }); ballSnd.stop(); ballSnd = ballSound(per / SPEED, fast);
+    startPitch(per, { type: plan.pitch, brk: (.65 + .5 * plan.sharp) * (plan.pitFocus ? 1.45 : 1), side: plan.wild ? .5 : 0, see: pb }); ballSnd.stop(); ballSnd = ballSound(per / SPEED, fast);
     st.cam.mode = pb ? 'batSlow' : 'pitchSlow';
     // ボールが飛んでくる間に、バッターが1問。答えた速さと作戦で結果が決まる
     const nb = game.deck.next();
@@ -2072,10 +2157,10 @@ async function atBat() {
     if (why === 'take' && plan.swing === 'bunt') swingTo(0, 200);   // バットを引く
     sub = a.ok ? (why === 'mishit' ? T.why.mishit : '') + T.subOk(a.time.toFixed(2), ratioText(a.time, per)) : '';
     // 一気にホームへ（打たれない球は、最後にバットからそれる）
-    st.cam.mode = pb ? 'bat' : 'pitch';
-    ballSnd.zoom(.22 / SPEED);
+    st.cam.mode = pb ? 'batEye' : 'pitch';
     const missed = res === 'strike' || res === 'ball';
-    await zoomBall(.22, missed ? { drop: plan.pitch === 'fork' && (swung || res === 'ball') ? .42 : plan.pitch === 'curve' && swung ? .2 : 0, side: plan.wild ? .6 : res === 'ball' && plan.pitch !== 'fork' ? -.5 : plan.pitch === 'slider' && swung ? .3 : 0 } : { side: 0 });
+    await zoomBall(.22, missed ? { drop: plan.pitch === 'fork' && (swung || res === 'ball') ? .42 : plan.pitch === 'curve' && swung ? .2 : 0, side: plan.wild ? .6 : res === 'ball' && plan.pitch !== 'fork' ? -.5 : plan.pitch === 'slider' && swung ? .3 : 0 } : { side: 0 }, !pb || missed ? '' : plan.swing === 'bunt' ? 'bunt' : 'swing');
+    if (pb && missed) camCut('bat');   // 打ったときは、バッターの目線のまま
     plan.pitFocus = plan.batFocus = false; updateFocus();
     if (res === 'ball') {
       game.balls++;
@@ -2212,7 +2297,9 @@ function frame(now) {
   const real = Math.min(.05, (now - (lastReal || now)) / 1000); lastReal = now;
   const gn = gnow(), dt = Math.max(0, Math.min(100 * SPEED, gn - (lastG || gn))); lastG = gn;
   stepTweens(); stepBall(dt); stepFigures(gn); stepCamera(real); skyStep(dt / 1000);
-  applyView(); renderer.render(scene, camera); renderInsert();
+  applyView(); const inEye = st.cam.mode === 'batSlow' || st.cam.mode === 'batEye';   // バッターの目線に入るとき、カメラの前をふさぐ2人は描かない（打ったあと、目線から離れるときも、近いうちは）
+  const pass = !!(game.g && C.playerBatting(game.g)), hide = [[figs.catcher.root, 4.2], [figs.batter.root, 3.4], [aura, 3.4], [figs.runners[3].root, -9]].filter(([o, at]) => o && pass && o.visible && ((inEye && st.cam.pos.z < at) || camera.position.distanceTo(o.position) < 2 || (eye.mode && o === figs.runners[3].root))).map(([o]) => o);
+  hide.forEach(o => { o.visible = false; }); renderer.render(scene, camera); hide.forEach(o => { o.visible = true; }); renderInsert(); placeWord();
   updateTimer(); fxStep(real * 1000);
 }
 
@@ -2270,7 +2357,7 @@ function startGame() {
 function quit() {
   if (game.net) { const n = game.net; run++; game.net = null; game.rng = Math.random; n.leave(); } showNet('');
   closeTactic(); $('hb-cutin').className = '';
-  run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); ins.on = false; $('hb-insert').className = ''; st.catcher = null;
+  run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); ins.on = false; $('hb-insert').className = ''; st.catcher = null; eye.mode = ''; if (eye.rig) eye.rig.visible = false;
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
   looping = false; fxList = []; lines = null;
   sky.p = []; sky.rockets = []; sky.flashes.forEach(f => scene.remove(f.s)); sky.flashes = []; sky.dirty = true;
@@ -2406,6 +2493,6 @@ if (DEBUG) {
     answer(right) { if (!asking) return false; const nums = [...$('hb-choices').querySelectorAll('.hb-choice')].map(b => Number(b.dataset.n)); pick(right ? asking.correct : nums.find(x => x !== asking.correct)); return true; },
     start: startGame, quit, game, get choosing() { return !!choosing; }, choose: pickTactic, useFocus, take: takePitch,
     sky() { $('hb-quiz').classList.add('away'); st.cam.mode = 'sky'; skyFinale(); },   // 花火だけを見る（テスト用）
-    insert: () => batterInsert(1), ins,   // 打たれる瞬間のインサートだけを見る（テスト用）
+    insert: () => batterInsert(1), ins, BAT_CAM, startPitch, zoomBall,   // 打たれる瞬間のインサートだけを見る（テスト用）
   };
 }
