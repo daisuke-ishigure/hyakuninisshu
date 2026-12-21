@@ -645,6 +645,11 @@ function smile(parent, dir, depth, w = .045) {
   const g = onFace(parent, dir, depth), m = new THREE.Mesh(new THREE.TorusGeometry(w, .007, 6, 16, Math.PI * .8), mats.mouth);
   m.rotation.z = Math.PI + Math.PI * .1; g.add(m); return g;
 }
+// 閉じた目（まばたき）：下にふくらむ細い弧。s は目の大きさ（eye と同じ）。ふだんは見えない（blinkStep で出す）
+function lid(parent, dir, depth, s, mat) {
+  const g = onFace(parent, dir, depth + s * .3), m = new THREE.Mesh(new THREE.TorusGeometry(s * 1.05, .009, 6, 14, Math.PI * .62), mat);
+  m.rotation.z = Math.PI * 1.19; m.position.y = s * .75; g.add(m); return g;
+}
 function figure(team, num) {
   const sp = SPECIES[team], P = sp === 'panda';
   const G = geos(), R = HEAD_R, add = (parent, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
@@ -673,13 +678,15 @@ function figure(team, num) {
   const face = new THREE.Group(); head.add(face);
   // まゆは顔とは別のグループに置く（顔は bake で1つにまとめるので、まゆだけ動かせるように）。ふだんはきりっと、肩を落とすときは八の字
   const brows = [], bw = new THREE.Group(); head.add(bw);
+  // 目も顔とは別にまとめる（まばたきのとき、目を消して閉じた目 lids を出す）
+  const eyes = new THREE.Group(), lids = new THREE.Group(); lids.visible = false; head.add(eyes, lids);
   const U = G.round;
   if (P) {   // パンダ：白い大きな顔・黒い丸い耳・目のまわりの黒いもよう（下が外へ流れるしずく形）・茶色の大きな目・黒いまゆ・黒い鼻・にっこり口・ほっぺ
     part(face, G.head, mats.pandaW, 0, 0, 0, 1.06, .97, 1);
     [-1, 1].forEach(s => {
       part(face, U, mats.pandaB, s * R * .78, R * .76, -.03, .13, .13, .085);
       const pg = onFace(face, [s * .4, -.02, 1], R * .93); const pt = part(pg, U, mats.pandaB, 0, 0, 0, .088, .12, .03); pt.rotation.z = s * .55;
-      eye(face, [s * .4, -.0, 1], R * .985, .064, .95);   // 目は黒いもようより手前に出す（もようにうもれて真っ黒に見えないように）
+      eye(eyes, [s * .4, -.0, 1], R * .985, .064, .95); lid(lids, [s * .4, -.0, 1], R * .985, .064 * .95, mats.eyeWhite);   // 閉じた目は黒いもようの上なので白   // 目は黒いもようより手前に出す（もようにうもれて真っ黒に見えないように）
       brows.push(brow(bw, s, [s * .36, .42, 1], R * .985, mats.pandaB, .06).children[0]);
       part(onFace(face, [s * .62, -.36, 1], R * .9), U, mats.cheek, 0, 0, 0, .055, .032, .02);
     });
@@ -694,7 +701,7 @@ function figure(team, num) {
     ring(14, R * 1.2, -.12, .115, [mats.mane[1], mats.mane[0]], .5);
     [-1, 1].forEach(s => {
       const eg = onFace(face, [s * .66, .8, .25], R * 1.02); part(eg, U, mats.lion, 0, 0, 0, .075, .075, .05); part(eg, U, mats.earIn, 0, 0, .028, .045, .045, .025);
-      eye(face, [s * .36, .06, 1], R * .955, .07, .88);
+      eye(eyes, [s * .36, .06, 1], R * .955, .07, .88); lid(lids, [s * .36, .06, 1], R * .955, .07 * .88, mats.mouth);
       brows.push(brow(bw, s, [s * .36, .38, 1], R * .99, mats.browL, .065).children[0]);
       part(onFace(face, [s * .17, -.3, 1], R * .96), U, mats.muzzle, 0, 0, 0, .07, .055, .04);
       part(onFace(face, [s * .6, -.3, 1], R * .9), U, mats.cheek, 0, 0, 0, .05, .03, .02);
@@ -703,7 +710,7 @@ function figure(team, num) {
     part(onFace(face, [0, -.18, 1], R * 1.0), U, mats.noseL, 0, 0, 0, .048, .032, .03);
     smile(face, [0, -.33, 1], R * 1.04, .032);
   }
-  bake(face);
+  bake(face); bake(eyes, { shadow: false });
   // 腕：半そでのジャージ（白い線）、その先はパンダは黒い腕、ライオンは黄色い腕。手はにぎりこぶし
   const limb = (x) => {
     const p = new THREE.Group(); p.position.set(x, .34, 0); torso.add(p);
@@ -714,7 +721,7 @@ function figure(team, num) {
   };
   const armL = limb(-.235), armR = limb(.235);
   scene.add(root);
-  return { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, brows, t: Math.random() * 10, team };
+  return { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, brows, eyes, lids, blinkAt: 800 + Math.random() * 4000, blinkEnd: 0, t: Math.random() * 10, team };
 }
 
 /* ── ポーズ（かるたベースボールの poseReset・poseReady・poseRun と同じ書き方。前は +z、ひざの曲げは +x＝すねが後ろへ） ── */
@@ -992,7 +999,21 @@ function faceTo(f, x, z) {
   if (dx * dx + dz * dz >= 1e-4) f.yaw = Math.atan2(dx, dz);
   f.root.rotation.set(0, f.yaw || 0, 0);   // 倒れる・飛びこむポーズが毎フレーム足す傾きも、ここで元にもどす
 }
+// まばたき：2〜6秒ごとに 0.13秒だけ目を閉じる（ときどき2回続けて）。だれも同じ時にならないよう、選手ごとにばらばら
+const BLINK_MS = 130;
+function blinkStep(f, now) {
+  if (!f.lids) return;
+  if (f.blinkEnd) {   // 閉じている。コマ落ちしても、閉じた目が少なくとも1コマは描かれる
+    if (now < f.blinkEnd && now > f.blinkEnd - BLINK_MS * 4) return;
+    f.blinkEnd = 0; f.eyes.visible = true; f.lids.visible = false;
+    f.blinkAt = now + (Math.random() < .15 ? 150 : 2000 + Math.random() * 4000);
+  } else if (now >= f.blinkAt) {
+    if (now > f.blinkAt + 30000) { f.blinkAt = now + 500 + Math.random() * 4000; return; }   // 時計が大きく飛んだとき
+    f.blinkEnd = now + BLINK_MS; f.eyes.visible = false; f.lids.visible = true;
+  }
+}
 function stepFigures(now) {
+  teams.forEach(tm => tm.forEach(p => blinkStep(p.f, now)));
   teams.forEach(tm => tm.forEach(p => {
     const f = p.f, a = p.act || { kind: 'stand' }, t = a.dur ? Math.min(1, (now - a.t0) / a.dur) : 1;
     const face = a.look || v3(f.root.position.x, 0, f.root.position.z + (p.dir || 1));

@@ -528,6 +528,12 @@ function letterTexture(kind, back) {
   });
   return t;
 }
+// 閉じた目（まばたき）：下にふくらむ細い弧。顔の丸みに合わせて少し横へ向ける。ふだんは見えない（blinkStep で出す）
+function lid(parent, x, y, z, r, mat) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.atan2(x, z); g.visible = false; parent.add(g);
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r, .008, 6, 14, Math.PI * .62), mat); m.rotation.z = Math.PI * 1.19; m.position.y = r * .75; g.add(m);
+  return g;
+}
 function figure(teamMat, { mitt = false } = {}) {
   const G = geos(), R = HEAD_R, add = (parent, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
   const root = new THREE.Group(), hip = new THREE.Group(); hip.position.y = HIP; root.add(hip);
@@ -556,11 +562,13 @@ function figure(teamMat, { mitt = false } = {}) {
   const head = new THREE.Group(); head.position.y = .45 + R * .82; torso.add(head);
   // パンダ：白い顔・黒い丸い耳・たれ目の黒いもよう（白く光る目）・白い口もと・黒い鼻・ほっぺ
   const panda = new THREE.Group(); head.add(panda);
+  const eyes = [], lids = [];   // まばたき：目（eyes）を消して、閉じた目（lids）を出す
   add(panda, G.head, mats.pandaW);
   [-1, 1].forEach(s => {
     add(panda, G.ear, mats.pandaB, s * R * .82, R * .7, -.02);
     const p = add(panda, G.patch, mats.pandaB, s * .13, .01, R * .84); p.scale.set(1, 1.4, .5); p.rotation.z = s * .55;
-    add(panda, G.eye, mats.eyeW, s * .125, .035, R * .94).scale.setScalar(.75);
+    const pe = add(panda, G.eye, mats.eyeW, s * .125, .035, R * .94); pe.scale.setScalar(.75); eyes.push(pe);
+    lids.push(lid(panda, s * .125, .035, R * .94 + .012, .03, mats.eyeW));   // 黒いもようの上なので白
     add(panda, G.cheek, mats.cheek, s * .22, -.12, R * .72).scale.set(.9, .55, .35);
   });
   add(panda, G.muzzle, mats.pandaW, 0, -.11, R * .8).scale.set(1.35, .85, .7);
@@ -576,8 +584,9 @@ function figure(teamMat, { mitt = false } = {}) {
   [-1, 1].forEach(s => {
     add(lion, G.ear, mats.lion, s * R * .78, R * .8, .06).scale.setScalar(.75);
     add(lion, G.muzzle, mats.muzzle, s * .07, -.12, R * .8);
-    add(lion, G.eye, mats.eyeL, s * .12, .04, R * .87).scale.set(1.3, 1.5, 1);
-    add(lion, G.dot, mats.eyeW, s * .11, .065, R * .97);
+    const le = add(lion, G.eye, mats.eyeL, s * .12, .04, R * .87); le.scale.set(1.3, 1.5, 1);
+    eyes.push(le, add(lion, G.dot, mats.eyeW, s * .11, .065, R * .97));
+    lids.push(lid(lion, s * .12, .04, R * .87 + .036, .05, mats.noseL));
     const b = add(lion, G.brow, mats.mane, s * .12, .13, R * .9); b.rotation.z = Math.PI / 2 - s * .25;
     add(lion, G.cheek, mats.cheek, s * .21, -.06, R * .74).scale.set(.85, .5, .35);
   });
@@ -588,7 +597,7 @@ function figure(teamMat, { mitt = false } = {}) {
   const hands = [add(armL, G.hand, mats.pandaB, 0, -ARM), add(armR, G.hand, mats.pandaB, 0, -ARM)];
   const mittMesh = mitt ? add(armR, G.mitt, mats.mitt, 0, -ARM - .03, .04) : null;   // グラブは左手（前が +z なので +x 側）
   scene.add(root);
-  const f = { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, letters, tails, arms: [armMeshL, armMeshR], faces: { panda, lion }, hands, mitt: mittMesh, t: Math.random() * 10 };
+  const f = { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, letters, tails, arms: [armMeshL, armMeshR], faces: { panda, lion }, hands, mitt: mittMesh, eyes, lids, blinkAt: 800 + Math.random() * 4000, blinkEnd: 0, t: Math.random() * 10 };
   setSpecies(f, 'panda');
   return f;
 }
@@ -1008,7 +1017,22 @@ function stepBall(dt) {
     m.opacity = on ? (see ? (b.mode === 'pitch' ? .4 : .85) : b.mode === 'pitch' ? .3 : .55) * (1 - i / N) : 0;
   });
 }
+// まばたき：2〜6秒ごとに 0.13秒だけ目を閉じる（ときどき2回続けて）。選手ごとにばらばら（かるたラグビーと同じ）
+const BLINK_MS = 130;
+function blinkStep(f, now) {
+  if (!f || !f.lids) return;
+  const show = closed => { f.eyes.forEach(e => { e.visible = !closed; }); f.lids.forEach(l => { l.visible = closed; }); };
+  if (f.blinkEnd) {   // 閉じている。コマ落ちしても、閉じた目が少なくとも1コマは描かれる
+    if (now < f.blinkEnd && now > f.blinkEnd - BLINK_MS * 4) return;
+    f.blinkEnd = 0; show(false);
+    f.blinkAt = now + (Math.random() < .15 ? 150 : 2000 + Math.random() * 4000);
+  } else if (now >= f.blinkAt) {
+    if (now > f.blinkAt + 30000) { f.blinkAt = now + 500 + Math.random() * 4000; return; }   // 時計が大きく飛んだとき
+    f.blinkEnd = now + BLINK_MS; show(true);
+  }
+}
 function stepFigures(now) {
+  [figs.pitcher, figs.catcher, figs.batter, ...figs.field, ...figs.runners].forEach(f => blinkStep(f, now));
   const pp = st.pitcher, pc = st.chase && st.chase.f === figs.pitcher ? st.chase : null;
   if (pc) {   // ゴロをとりに行くピッチャー
     const p = Math.min(1, (now - pc.t0) / pc.dur); figs.pitcher.root.position.copy(pc.from.clone().lerp(pc.to, ease(p)));
