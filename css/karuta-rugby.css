@@ -556,8 +556,9 @@ html[lang="en"] #kr-call.try .big { font-size: clamp(46px, 13vw, 120px); }
 #kr-feverpop.on { animation: kr-feverpop 2.6s ease-out both; }
 @keyframes kr-feverpop { 0% { opacity: 0; transform: translateX(-50%) scale(.5); } 12% { opacity: 1; transform: translateX(-50%) scale(1.08); } 20% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 #game-section.fever-ready #kr-top, #game-section.fever #kr-top { box-shadow: 0 0 0 2px #ffd84a, 0 0 18px #ff9a2a; }
-#game-section.fever #kr-canvas { animation: kr-fever 1.2s ease-in-out infinite; }
-@keyframes kr-fever { 50% { filter: saturate(1.5) brightness(1.12); } }
+/* ゾーンのプレー中：左上の作戦のバッジだけが、明るくなったり暗くなったりする（画面全体は変えない） */
+#kr-tacinfo.fv { animation: kr-fever 1.2s ease-in-out infinite; }
+@keyframes kr-fever { 0%, 100% { background: rgba(255, 255, 255, .94); } 50% { background: #ffd27a; box-shadow: 0 0 0 2px #ffd84a, 0 0 16px #ff9a2a; } }
 
 /* ラストスパート（後半の残り10分） */
 #game-section.spurt #kr-time { color: #ff6a6a; animation: kr-blink 1s ease-in-out infinite; }
@@ -576,7 +577,7 @@ html[lang="en"] #kr-call.try .big { font-size: clamp(46px, 13vw, 120px); }
 #kr-review-list .nm { margin: 0; color: #444; font-size: 13px; }
 #kr-review-go { min-width: 240px; min-height: 54px; margin-top: 14px; padding: 8px 24px; border: 0; border-radius: 999px; background: #b82343; color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: 21px; font-weight: 900; box-shadow: 0 4px 0 #7d1530, 0 6px 14px rgba(0, 0, 0, .25); cursor: pointer; touch-action: manipulation; }
 @media (max-width: 600px) { #kr-review-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } #kr-review-list li { padding: 8px 4px; } #kr-review-list .uta { font-size: 14px; line-height: 1.6; letter-spacing: 0; } #kr-review-go { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { #kr-poem, #kr-feverpop.on, #game-section.fever #kr-canvas, #game-section.spurt #kr-time, .kr-review-in { animation: none; } #kr-feverpop.on { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #kr-poem, #kr-feverpop.on, #kr-tacinfo.fv, #game-section.spurt #kr-time, .kr-review-in { animation: none; } #kr-feverpop.on { opacity: 1; } }
 
 /* 反則の表示：大きく「だれのチャンスか」、反則の名前は小さく */
 #kr-call .sub b.lg { display: block; font-size: 1.15em; font-weight: 900; }
