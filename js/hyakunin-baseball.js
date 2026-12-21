@@ -1900,6 +1900,7 @@ async function homerunChallenge(pb, before) {
   st.ball = { mode: 'hrfly', s, v: v3((wall.x - s.x) / T, (wall.y - s.y + .5 * gv * T * T) / T, (wall.z - s.z) / T), g: gv, T: T * 1000, q: 0 };
   st.cam.mode = 'follow'; figs.batter.root.visible = false;
   SND.cheer(.1, 2.2);
+  $('hb-quiz').classList.remove('away');   // あなたが打ったときは、当たる瞬間に札の領域を下げているので戻す（このあと3問）
   setRole(pb ? TX.hrc : TX.cpuHrc, pb ? 'me' : 'cpu');
   const marks = []; const showLamps = now => { $('hb-lamps').innerHTML = Array.from({ length: N }, (_, i) => `<i class="${marks[i] || (i === now ? 'now' : '')}"></i>`).join(''); };
   showLamps(0); showQuestion(null); renderChoices([], { hidden: true }); ui.timer = null;
