@@ -923,7 +923,7 @@ function breakPos(p, b) {
 function setPitcher(ph, dur = 1) { st.pitcher = { ph, t0: gnow(), dur }; }
 function swingNow(now) { const s = st.swing; const p = s.dur ? Math.min(1, (now - s.t0) / s.dur) : 1; return lerp(s.from, s.to, p); }
 function swingTo(to, dur) { const now = gnow(); st.swing = { from: swingNow(now), to, t0: now, dur }; }
-/* あなたがバッターのとき（startPitch の shape.see）は、球の動きを見せる：
+/* 球の動きを見せる（startPitch の shape.see。いまは投げる側・打つ側とも）：
    答えている間は半分の所（SEE_END）までしか来ない。答えたあと、残りをゆっくり（zoomBall の slow）飛ばして、手元の曲がり・落ちを見せる。
    光の尾は球種の色（作戦の札 --tc と同じ色を、明るくしたもの） */
 const SEE_END = .5, SEE_SEC = .7;
@@ -1044,6 +1044,10 @@ function stepFigures(now) {
 }
 /* あなたが打つときのカメラ：構えは、キャッチャーの背後からピッチャーを真正面に見る（back）。ピッチャーが投げると、スーッとバッターの目線（eye）へ進む。
    答えたあとは、目でボールを追う（batEye）。near … 画角をせまくして、ボールを大きく見せる（半分、度） */
+// あなたが投げて、相手が答えている間：札の領域の高さ（縦長。画面の高さに対して）・幅（横長。画面の幅に対して）・カメラ（テレビの中継のように、センターのうしろの高い所から望遠で。
+// ピッチャーのすぐうしろからだと、球がまっすぐ遠ざかるだけで動きが見えない）
+const PIT_VIEW = { panel: .5, side: .4, pos: [-2.2, 5.5, -34], look: [-.4, 1.6, 0], near: 12 };
+function setWatch(on) { if (view.watch === on) return; view.watch = on; layout(); }
 const BAT_CAM = { back: [0, 2.4, 8.5], backLook: [0, -.35, MOUND_Z], eye: [-.4, 1.3, 1.2], eyeLook: [-.1, 2.6, MOUND_Z], near: 12, hitNear: 7 };
 // カメラ：バッターのうしろ（あなたが打つ）・ピッチャーのうしろ（あなたが投げる）・打球を追う・球場全体
 function stepCamera(real) {
@@ -1055,7 +1059,7 @@ function stepCamera(real) {
       const e = c.tPos, far = v3(...BAT_CAM.eyeLook).sub(e).normalize(); c.tLook.copy(b).sub(e).normalize().lerp(far, .3).multiplyScalar(18).add(e); break;
     }
     case 'pitch': c.tPos.set(1.5, 2.9, MOUND_Z - 6.6); c.tLook.set(-.2, .75, -1); break;
-    case 'pitchSlow': c.tPos.set(1.1, 2.4, MOUND_Z - 5); c.tLook.copy(st.ball ? b : v3(0, .75, 0)).lerp(v3(0, .75, -1), .55); break;
+    case 'pitchSlow': c.tPos.set(...PIT_VIEW.pos); c.tLook.set(...PIT_VIEW.look); break;   // 動かさない（球の曲がりがわかるように）
     case 'follow': c.tLook.copy(b); c.tPos.set(b.x * .3, Math.max(6, b.y * .45 + 5), Math.max(-30, 11 + b.z * .25)); break;
     case 'infield': c.tPos.set(b.x * .35, 10, 13); c.tLook.set(b.x * .6, 0, Math.max(-24, Math.min(-12, b.z))); break;
     case 'sky': c.tPos.set(0, 3, 14); c.tLook.set(0, 72, -140); break;   // ホームランの花火：ホームの後ろから外野の夜空を見上げる
@@ -1063,17 +1067,17 @@ function stepCamera(real) {
     default: c.tPos.set(0, 24, 16); c.tLook.set(0, 0, -44); break;   // overview（ホームの後ろのスタンドの手前、高い所から）
   }
   if (eye.mode === 'out') c.tPos.set(...BAT_CAM.eye);   // 振りぬく間は、目線のまま打球を見送る
-  const k = 1 - Math.exp(-real * (c.mode === 'batEye' ? 9 : c.mode === 'follow' ? 4 : c.mode.endsWith('Slow') ? 2.2 : 3));
+  const k = 1 - Math.exp(-real * (c.mode === 'batEye' ? 9 : c.mode === 'follow' ? 4 : c.mode === 'pitchSlow' ? 3.5 : c.mode.endsWith('Slow') ? 2.2 : 3));
   c.pos.lerp(c.tPos, k); c.look.lerp(c.tLook, k);
   camera.position.copy(c.pos);
   if (c.shake > 0) { c.shake -= real; const a = Math.max(0, c.shake) * .25; camera.position.x += (Math.random() - .5) * a; camera.position.y += (Math.random() - .5) * a; }
   camera.lookAt(c.look);
   c.fov = Math.max(0, c.fov - real * 25);
-  c.near += ((c.mode.startsWith('bat') ? (eye.mode ? BAT_CAM.hitNear : BAT_CAM.near) : 0) - c.near) * k;
+  c.near += ((c.mode.startsWith('bat') ? (eye.mode ? BAT_CAM.hitNear : BAT_CAM.near) : c.mode === 'pitchSlow' ? PIT_VIEW.near : 0) - c.near) * k;
 }
 
 /* ── 画面の大きさ（かるたボウリングの layout と同じ考え方：縦長は下に、横長は右にパネル。3D はパネルのない所の真ん中に見せる） ── */
-const view = { w: 1, h: 1, quiz: null, full: null, cur: null };
+const view = { w: 1, h: 1, quiz: null, full: null, cur: null, watch: false };   // watch … あなたが投げて、相手が答えている間（縦長では札の領域を低くして、球を見やすく）
 function layout() {
   const sec = $('game-section'), w = sec.clientWidth || window.innerWidth, h = sec.clientHeight || window.innerHeight;
   const quiz = $('hb-quiz'), top = $('hb-top').offsetHeight + 6;
@@ -1081,9 +1085,11 @@ function layout() {
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row);
   sec.style.setProperty('--hb-top', `${top}px`);
   let pw, ph;
-  if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .6)) : Math.min(600, Math.max(360, w * .46))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
+  if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .6)) : Math.min(600, Math.max(360, w * .46))); if (view.watch) pw = Math.min(pw, Math.round(Math.max(340, w * PIT_VIEW.side))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
   else {   // 縦長：3D が見える高さ（170px）を残して、札をできるだけ大きく。背の低い画面はこれまでの大きさを下回らない
-    ph = Math.round(Math.max(Math.min(h * .58, 600, Math.max(h * .48, 360), h - top - 110), Math.min(h * .64, 640, h - top - 170))); sec.style.setProperty('--ph', `${ph}px`); pw = w;
+    ph = Math.round(Math.max(Math.min(h * .58, 600, Math.max(h * .48, 360), h - top - 110), Math.min(h * .64, 640, h - top - 170)));
+    if (view.watch) ph = Math.min(ph, Math.round(Math.max(h * PIT_VIEW.panel, 300)));
+    sec.style.setProperty('--ph', `${ph}px`); pw = w;
   }
   // 札の大きさ：問題の札（高さ --qh）と、選択肢 K 枚（幅 --cw）
   const gap = 8, K = C.CONFIG.choices; let cw, qh;
@@ -1710,8 +1716,11 @@ async function playerBatQ(n, lim) {
 }
 // 相手（CPU）がバッター：1問（答えるのを見せる）
 async function cpuBatQ(n, lim) {
+  try { return await cpuBatQ1(n, lim); } catch (e) { setWatch(false); throw e; }   // ふつうは、球がホームに届いてから戻す（atBat）
+}
+async function cpuBatQ1(n, lim) {
   setRole(T.cpuBatThink, 'cpu'); lamps();
-  showQuestion(n, T.cpuBatter, true);
+  showQuestion(n, T.cpuBatter, true); setWatch(true);
   const nums = C.choicesFor(n, game.set, game.rng); renderChoices(nums, { clickable: false });
   setMsg(game.plan.wild ? `<span><b class="y">${T.wildCpu}</b></span>` : game.plan.fam ? `<span><b class="y">${T.famCpu(nameOf(game.plan.pitch), sideName(1))}</b></span>` : '');
   let take = C.cpuTakes({ pitch: game.plan.pitch, wild: game.plan.wild, strikes: game.strikes, balls: game.balls, read: D().read });
@@ -2144,7 +2153,7 @@ async function atBat() {
     per = C.pitchLimit(base, plan.pitch, plan.pitFocus);
     replan(); updateFocus();
     if (pb) { setMsg(T.yourTime(pitch.correct, pitch.time.toFixed(1), nameOf(plan.pitch), per)); showPlan(true); }
-    else setMsg(T.cpuPer(pitch.correct, per));
+    else { setMsg(T.cpuPer(pitch.correct, per)); st.cam.mode = 'pitchSlow'; }   // 投げる前から、センターのうしろへ動きはじめる
     showSpeed(kmh);
     await wait(pb ? 1300 : 600);
     // 投げる
@@ -2154,7 +2163,7 @@ async function atBat() {
     showPlan(true); game.seen[pb ? 'pitch' : 'swing'].push(cpuKey);   // ここで相手の作戦がわかる
     if (pb && game.focus.armed) { game.focus.armed = false; plan.batFocus = true; replan(); updateFocus(); }
     if (plan.swing === 'bunt') swingTo(.45, 450); else swingTo(.18, 420);   // バントはバットを寝かせて待つ。ほかはボールが来るまでに「ため」をつくる（前の足を上げて、手を引く）
-    startPitch(per, { type: plan.pitch, brk: (.65 + .5 * plan.sharp) * (plan.pitFocus ? 1.45 : 1), side: plan.wild ? .5 : 0, see: pb }); ballSnd.stop(); ballSnd = ballSound(per / SPEED, fast);
+    startPitch(per, { type: plan.pitch, brk: (.65 + .5 * plan.sharp) * (plan.pitFocus ? 1.45 : 1), side: plan.wild ? .5 : 0, see: true }); ballSnd.stop(); ballSnd = ballSound(per / SPEED, fast);
     st.cam.mode = pb ? 'batSlow' : 'pitchSlow';
     // ボールが飛んでくる間に、バッターが1問。答えた速さと作戦で結果が決まる
     const nb = game.deck.next();
@@ -2165,9 +2174,10 @@ async function atBat() {
     if (why === 'take' && plan.swing === 'bunt') swingTo(0, 200);   // バットを引く
     sub = a.ok ? (why === 'mishit' ? T.why.mishit : '') + T.subOk(a.time.toFixed(2), ratioText(a.time, per)) : '';
     // 一気にホームへ（打たれない球は、最後にバットからそれる）
-    st.cam.mode = pb ? 'batEye' : 'pitch';
+    if (pb) st.cam.mode = 'batEye';   // あなたが投げたときは、センターのうしろから見たまま
     const missed = res === 'strike' || res === 'ball';
     await zoomBall(.22, missed ? { drop: plan.pitch === 'fork' && (swung || res === 'ball') ? .42 : plan.pitch === 'curve' && swung ? .2 : 0, side: plan.wild ? .6 : res === 'ball' && plan.pitch !== 'fork' ? -.5 : plan.pitch === 'slider' && swung ? .3 : 0 } : { side: 0 }, !pb || (missed && !swung) ? '' : missed ? (plan.swing === 'bunt' ? 'missBunt' : why === 'late' ? 'missLate' : 'miss') : plan.swing === 'bunt' ? 'bunt' : 'swing');
+    if (!pb) { st.cam.mode = 'pitch'; setWatch(false); }
     plan.pitFocus = plan.batFocus = false; updateFocus();
     if (res === 'ball') {
       game.balls++;
@@ -2500,6 +2510,6 @@ if (DEBUG) {
     answer(right) { if (!asking) return false; const nums = [...$('hb-choices').querySelectorAll('.hb-choice')].map(b => Number(b.dataset.n)); pick(right ? asking.correct : nums.find(x => x !== asking.correct)); return true; },
     start: startGame, quit, game, get choosing() { return !!choosing; }, choose: pickTactic, useFocus, take: takePitch,
     sky() { $('hb-quiz').classList.add('away'); st.cam.mode = 'sky'; skyFinale(); },   // 花火だけを見る（テスト用）
-    insert: () => batterInsert(1), ins, BAT_CAM, startPitch, zoomBall,   // 打たれる瞬間のインサートだけを見る（テスト用）
+    insert: () => batterInsert(1), ins, PIT_VIEW, setWatch, BAT_CAM, startPitch, zoomBall,   // 打たれる瞬間のインサートだけを見る（テスト用）
   };
 }
