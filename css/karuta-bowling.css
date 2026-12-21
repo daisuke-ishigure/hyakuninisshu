@@ -197,7 +197,6 @@
   80% { opacity: 1; }
   100% { transform: translate(var(--dx), 70vh) rotate(var(--r)); opacity: 0; }
 }
-}
 
 /* 終わりの画面 */
 #kb-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
