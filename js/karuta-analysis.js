@@ -20,8 +20,8 @@
     // style.css を読み込んでいないページ（3D版）では、同じものをここで読み込む
     fonts: ['https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap',
       'https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap'],
-    rows: '/js/list-rows.js?20261222-01',
-    rowsEn: '/js/list-rows_en.js?20261222-01',
+    rows: '/js/list-rows.js?20261222-03',
+    rowsEn: '/js/list-rows_en.js?20261222-03',
     json: '/js/hyakunin.json?20261212-01',
     // 「一覧｜札」の切り替えの「札」（取り札。押すと裏返して上の句・下の句）。決まり字弓矢・決まり字花火と同じもの
     fudaJs: '/js/fuda-cards.js?20261209-03',

@@ -27,8 +27,10 @@ function escapeHTMLText(s) {
 // hyakunin.json の1首分から、表の <tr>…</tr> のHTML文字列を作る
 // opts.detailLink：現代語訳の下に「N番「初句」の意味・解説を詳しく見る」のリンクを入れる（list.html だけ。
 // 番号のバッジだけではリンクの文字が数字だけになり、どの歌の解説か伝わらないため）
+// opts.audio：決まり字の右に「▶ 音声」ボタン（その歌の読み上げ。音声の種類・連続再生は js/list-audio.js。list.html だけ）
 function buildPoemRowHTML(poem, opts) {
   const detailLink = !!(opts && opts.detailLink);
+  const audio = !!(opts && opts.audio);
   const num = poem.number;
   const flat = (s) => s.replace(/<br\s*\/?>/g, " ");
   const hiragana = poem.hiragana || (poem.yomihuda || "").replace(/<br\s*\/?>/g, "");
@@ -69,6 +71,9 @@ function buildPoemRowHTML(poem, opts) {
     // 決まり字：いつも作者名の行の左端（セルの左下）に、「決まり字：」の文字なしでカプセル形の枠に入れて出す（list.css の .kimariji-label）。
     // 何の文字か分かるよう、title（マウスを乗せると出る）と読み上げ用の文字で「決まり字」と伝える
     (poem.kimariji ? '<span class="kimariji-label" title="決まり字"><span class="visually-hidden">決まり字：</span>' + escapeHTMLText(poem.kimariji) + "</span>" : "") +
+    (audio
+      ? `<button type="button" class="poem-audio-btn" aria-pressed="false" aria-label="${num}番の歌の読み上げを聞く"><span class="poem-audio-icon" aria-hidden="true"></span><span class="poem-audio-text">音声</span></button>`
+      : "") +
     '<span class="small">' + poem.name + (poem.date ? "（" + poem.date + "）" : "") + "</span>" +
     "</div>";
 

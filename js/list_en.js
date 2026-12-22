@@ -28,7 +28,6 @@ function initTable(table) {
   });
 
   initSortButtons(table);
-  updateBadgeWave(table);
 
   // Coming from the top page's search form (list_en.html?q=...), open with the list filtered by that term
   const initialQuery = new URLSearchParams(location.search).get("q");
@@ -49,7 +48,7 @@ if (prebuiltTable) {
     .then((response) => response.json())
     .then((data) => {
       const table = document.createElement("table");
-      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true })).join("") + "</tbody>";
+      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true, audio: true })).join("") + "</tbody>";
       document.getElementById("table").appendChild(table);
       initTable(table);
     })
@@ -104,7 +103,6 @@ function applyFilters(table) {
     row.style.display = ok ? "" : "none";
     if (ok) shown++;
   });
-  updateBadgeWave(table);
   updateResultCount(rows.length, shown, !!(searchValue || activeColorFilter || activeThemeFilter || activeKimarijiFilter));
 }
 
@@ -125,18 +123,6 @@ function updateResultCount(total, shown, filtering) {
   }
 }
 
-// Chain the pulsing of the left-column numbers from top to bottom: number the visible rows 0,1,2…
-// from the top as --wave-i, and the page CSS sets animation-delay = --wave-i × step.
-// Renumber after every sort or filter.
-function updateBadgeWave(table) {
-  let i = 0;
-  Array.from(table.querySelectorAll("tbody tr")).forEach((row) => {
-    const badge = row.querySelector(".num-badge");
-    if (!badge) return;
-    if (row.style.display === "none") return;
-    badge.style.setProperty("--wave-i", i++);
-  });
-}
 
 function initSortButtons(table) {
   const btnNumber = document.getElementById("sortByNumber");
@@ -160,7 +146,6 @@ function initSortButtons(table) {
     const parent = rows[0].parentNode;
     rows.sort(compareFn);
     rows.forEach((row) => parent.appendChild(row));
-    updateBadgeWave(table);
   }
 
   btnNumber.addEventListener("click", () => {

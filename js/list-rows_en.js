@@ -137,8 +137,10 @@ function stripRuby(html) {
 // Build the <tr>…</tr> HTML string for one poem from hyakunin.json
 // opts.detailLink: add a "Read the full commentary on No. N by <poet>" link under the translation (list_en.html only;
 // the number badge alone gives the link nothing but a number as its text, which says little about the page it leads to)
+// opts.audio: a "▶ Listen" button right of the kimariji (the poem read aloud in Japanese; voice choice and continuous play are in js/list-audio.js; list_en.html only)
 function buildPoemRowHTML(poem, opts) {
   const detailLink = !!(opts && opts.detailLink);
+  const audio = !!(opts && opts.audio);
   const num = poem.number;
   const hiragana = poem.hiragana || (poem.yomihuda || "").replace(/<br\s*\/?>/g, "");
   const bg = poem.color && colorMap[poem.color];
@@ -175,6 +177,9 @@ function buildPoemRowHTML(poem, opts) {
     // (.kimariji-label in list.css). title (on hover) and screen-reader text still say what it is
     (poem.kimariji
       ? `<span class="kimariji-label" title="Kimariji"><span class="visually-hidden">Kimariji: </span>${escapeHTMLText(poem.kimariji)} (${escapeHTMLText(hiraganaToRomaji(poem.kimariji))})</span>`
+      : "") +
+    (audio
+      ? `<button type="button" class="poem-audio-btn" aria-pressed="false" aria-label="Listen to poem No. ${num} read aloud in Japanese"><span class="poem-audio-icon" aria-hidden="true"></span><span class="poem-audio-text">Listen</span></button>`
       : "") +
     `<span class="small">${poetName}（${poetNameEN || dates}）</span>` +
     "</div>";
