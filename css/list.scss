@@ -172,17 +172,40 @@ table {
   }
 }
 
-/* 決まり字（いつも作者名の行の左端＝セルの左下に、カプセル形の枠に入れて出す。和歌を押して開くのは現代語訳だけ） */
+/* 決まり字（いつも作者名の行の左端＝セルの左下に、赤い枠の［決まり字｜○○］の形で出す。和歌を押して開くのは現代語訳だけ） */
 .kimariji-label {
-  display: inline-block;
-  padding: 1px 10px;
-  border: 1px solid #e8aab8;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: stretch;
+  padding: 0 8px 0 0;
+  border: 2px solid #b82343;
+  border-radius: 0;
   background: #fff;
   font-size: 0.85em;
+  font-weight: bold;
   line-height: 1.6;
   color: #b82343;
   white-space: nowrap;
+}
+
+/* 決まり字の左の「決まり字」（赤地に白抜き）。右の白地に決まり字が入り、全体を赤い枠で囲む（［決まり字｜よのなかは］）。
+   文字は CSS で出すだけなので、決まり字の字数の数え方（js/list.js の textContent）には入らない。
+   読み上げソフトには .visually-hidden の「決まり字：」を読ませ、この文字は読ませない（content の「/ ""」）。英語のページは「Kimariji」 */
+.kimariji-label::before {
+  content: "決まり字";
+  content: "決まり字" / "";
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+  padding: 0 6px;
+  background: #b82343;
+  color: #fff;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+:lang(en) .kimariji-label::before {
+  content: "Kimariji";
+  content: "Kimariji" / "";
 }
 
 /* 読み上げソフトにだけ読ませる文字（決まり字の「決まり字：」） */

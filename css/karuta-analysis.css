@@ -424,18 +424,43 @@
   font-size: 0.8em;
 }
 
-/* 決まり字はいつも作者名の行の左端（セルの左下）に、カプセル形の枠に入れて出す（list.css と同じ） */
+/* 決まり字はいつも作者名の行の左端（セルの左下）に、赤い枠の［決まり字｜○○］の形で出す（list.css と同じ） */
 .ka-overlay .kimariji-label,
 .ka-list .kimariji-label {
-  display: inline-block;
-  padding: 1px 10px;
-  border: 1px solid #e8aab8;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: stretch;
+  padding: 0 8px 0 0;
+  border: 2px solid #b82343;
+  border-radius: 0;
   background: #fff;
   font-size: 0.85em;
+  font-weight: bold;
   line-height: 1.6;
   color: #b82343;
   white-space: nowrap;
+}
+
+/* 決まり字の左の「決まり字」（赤地に白抜き）。右の白地に決まり字が入り、全体を赤い枠で囲む（［決まり字｜よのなかは］）。
+   文字は CSS で出すだけなので、決まり字の字数の数え方（js/list.js の textContent）には入らない。list.css と同じ。
+   読み上げソフトには .visually-hidden の「決まり字：」を読ませ、この文字は読ませない（content の「/ ""」）。英語のページは「Kimariji」 */
+.ka-overlay .kimariji-label::before,
+.ka-list .kimariji-label::before {
+  content: "決まり字";
+  content: "決まり字" / "";
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+  padding: 0 6px;
+  background: #b82343;
+  color: #fff;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+:lang(en) .ka-overlay .kimariji-label::before,
+:lang(en) .ka-list .kimariji-label::before {
+  content: "Kimariji";
+  content: "Kimariji" / "";
 }
 
 .ka-overlay .visually-hidden,
