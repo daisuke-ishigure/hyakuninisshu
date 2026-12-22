@@ -25,6 +25,7 @@ function initTable(table) {
     el.style.display = isOpen ? "none" : "block";
     toggle.textContent = isOpen ? "▼ 現代語訳" : "▲ 閉じる";
     td.classList.toggle("is-open", !isOpen);
+    showTorifuda(td, !isOpen);
   });
 
   initSortButtons(table);
@@ -48,11 +49,36 @@ if (prebuiltTable) {
     .then((response) => response.json())
     .then((data) => {
       const table = document.createElement("table");
-      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true, audio: true })).join("") + "</tbody>";
+      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true, audio: true, torifuda: true })).join("") + "</tbody>";
       document.getElementById("table").appendChild(table);
       initTable(table);
     })
     .catch((error) => console.error("Error fetching JSON:", error));
+}
+
+// 現代語訳を開いたとき、決まり字の段の下に取り札を出す（閉じたら隠す）。札は初めて開いたときに、
+// 行の data-torihuda（js/list-rows.js の opts.torifuda）から js/fuda-face.js の FudaFace で描く（取り札一覧と同じ札）。
+// 解説ページへのリンクは札の下に移す
+function showTorifuda(td, open) {
+  const row = td.closest("tr");
+  if (!row || !row.dataset.torihuda || !window.FudaFace) return;
+  let box = td.querySelector(".row-torifuda");
+  if (!box) {
+    if (!open) return;
+    const lines = row.dataset.torihuda.split("|");
+    box = document.createElement("div");
+    box.className = "row-torifuda";
+    box.innerHTML =
+      '<div class="row-torifuda__card" role="img" aria-label="取り札：' + escapeHTMLText(lines.join(" ")) + '">' +
+      FudaFace.html(lines.join("<br>"), { noNumber: true }) + "</div>";
+    // 解説ページへのリンク（.modern-detail-link。HTML では現代語訳の中）を、札の下へ移す
+    const link = td.querySelector(".modern-detail-link");
+    if (link) box.appendChild(link);
+    const after = td.querySelector(".waka-game-links");
+    if (after) after.after(box); else td.appendChild(box);
+  }
+  box.hidden = !open;
+  if (open) FudaFace.fit(box);
 }
 
 ////////////////////////////////////////////////////////////

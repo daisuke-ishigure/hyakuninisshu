@@ -141,6 +141,11 @@ function stripRuby(html) {
 function buildPoemRowHTML(poem, opts) {
   const detailLink = !!(opts && opts.detailLink);
   const audio = !!(opts && opts.audio);
+  // opts.torifuda: put the grabbing card's text (3 lines joined with "|") in the row's data-torihuda. When the translation is opened,
+  // js/list_en.js draws the card (FudaFace in js/fuda-face.js) under the kimariji. list_en.html only
+  const torifudaAttr = opts && opts.torifuda && poem.torihuda
+    ? ` data-torihuda="${escapeHTMLText(poem.torihuda.split(/<br\s*\/?>/).map((s) => s.replace(/<[^>]*>/g, "").trim()).join("|"))}"`
+    : "";
   const num = poem.number;
   const hiragana = poem.hiragana || (poem.yomihuda || "").replace(/<br\s*\/?>/g, "");
   const bg = poem.color && colorMap[poem.color];
@@ -186,7 +191,7 @@ function buildPoemRowHTML(poem, opts) {
 
   // The line break between upper and lower verse only shows below 960px (.waka-br in list.css)
   return (
-    `<tr data-number="${num}" data-color="${escapeHTMLText(poem.color || "")}" data-theme="${escapeHTMLText(poem.theme || "")}" data-hiragana="${escapeHTMLText(hiragana)}" data-search="${escapeHTMLText(searchText)}">` +
+    `<tr data-number="${num}" data-color="${escapeHTMLText(poem.color || "")}" data-theme="${escapeHTMLText(poem.theme || "")}" data-hiragana="${escapeHTMLText(hiragana)}" data-search="${escapeHTMLText(searchText)}"${torifudaAttr}>` +
     `<td${bg ? ` style="background-color: ${bg};"` : ""}>` +
     `<a class="num-badge" href="/${num}_en.html" data-number="${num}" data-tooltip="Poem details">${num}</a></td>` +
     `<td style="background-color: #F7F1E0; cursor: pointer; position: relative;"${modernText ? ' data-has-modern="1"' : ""}>` +

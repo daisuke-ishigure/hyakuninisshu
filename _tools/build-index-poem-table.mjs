@@ -34,10 +34,10 @@ const LIST_HEAD_EN =
 const TARGETS = [
   {
     template: "js/list-rows.js",
-    // rowOpts は buildPoemRowHTML の第2引数。detailLink：現代語訳の下に各歌の解説ページへのリンクを入れる。audio：決まり字の右に「▶ 音声」ボタン（js/list-audio.js）
-    pages: [{ page: "list.html", head: LIST_HEAD, rowOpts: { detailLink: true, audio: true } }],
+    // rowOpts は buildPoemRowHTML の第2引数。detailLink：現代語訳の下に各歌の解説ページへのリンクを入れる。audio：決まり字の右に「▶ 音声」ボタン（js/list-audio.js）。torifuda：現代語訳を開いたとき決まり字の下に出す取り札の文字
+    pages: [{ page: "list.html", head: LIST_HEAD, rowOpts: { detailLink: true, audio: true, torifuda: true } }],
   },
-  { template: "js/list-rows_en.js", pages: [{ page: "list_en.html", head: LIST_HEAD_EN, rowOpts: { detailLink: true, audio: true } }] },
+  { template: "js/list-rows_en.js", pages: [{ page: "list_en.html", head: LIST_HEAD_EN, rowOpts: { detailLink: true, audio: true, torifuda: true } }] },
 ];
 
 const data = JSON.parse(read("js/hyakunin.json"));

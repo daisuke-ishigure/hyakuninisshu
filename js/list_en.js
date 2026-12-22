@@ -25,6 +25,7 @@ function initTable(table) {
     el.style.display = isOpen ? "none" : "block";
     toggle.textContent = isOpen ? "▼ translation" : "▲ close";
     td.classList.toggle("is-open", !isOpen);
+    showTorifuda(td, !isOpen);
   });
 
   initSortButtons(table);
@@ -48,11 +49,35 @@ if (prebuiltTable) {
     .then((response) => response.json())
     .then((data) => {
       const table = document.createElement("table");
-      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true, audio: true })).join("") + "</tbody>";
+      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true, audio: true, torifuda: true })).join("") + "</tbody>";
       document.getElementById("table").appendChild(table);
       initTable(table);
     })
     .catch((error) => console.error("Error fetching JSON:", error));
+}
+
+// When the translation is opened, show the grabbing card under the kimariji line (hide it when closed). The card is drawn the first
+// time it is opened, from the row's data-torihuda (opts.torifuda in js/list-rows_en.js), with FudaFace in js/fuda-face.js (same card as the Torifuda Card List)
+function showTorifuda(td, open) {
+  const row = td.closest("tr");
+  if (!row || !row.dataset.torihuda || !window.FudaFace) return;
+  let box = td.querySelector(".row-torifuda");
+  if (!box) {
+    if (!open) return;
+    const lines = row.dataset.torihuda.split("|");
+    box = document.createElement("div");
+    box.className = "row-torifuda";
+    box.innerHTML =
+      '<div class="row-torifuda__card" role="img" aria-label="Grabbing card: ' + escapeHTMLText(lines.join(" ")) + '">' +
+      FudaFace.html(lines.join("<br>"), { noNumber: true }) + "</div>";
+    // Move the commentary link (.modern-detail-link; inside the translation in the HTML) below the card
+    const link = td.querySelector(".modern-detail-link");
+    if (link) box.appendChild(link);
+    const after = td.querySelector(".waka-game-links");
+    if (after) after.after(box); else td.appendChild(box);
+  }
+  box.hidden = !open;
+  if (open) FudaFace.fit(box);
 }
 
 ////////////////////////////////////////////////////////////

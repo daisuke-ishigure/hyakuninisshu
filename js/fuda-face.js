@@ -15,7 +15,8 @@
      FudaFace.observe(root)                … root の大きさが変わるたびに fit する（ResizeObserver）
      FudaFace.render(host, torihuda, { number }) … すでにある札の中の要素 host に札の表を描いて縮める（札流し・枕詞ゲーム）
      { center: true } を渡すと、1行だけを札の左右・天地の真ん中に置く（枕詞ゲーム）
-     { vcenter: true } を渡すと、3行の文字を札の天地の真ん中に置く（札流し。歌番号の正方形はそのまま） */
+     { vcenter: true } を渡すと、3行の文字を札の天地の真ん中に置く（札流し。歌番号の正方形はそのまま）
+     { noNumber: true } を渡すと、設定「札に歌番号を表示」が「なし」のときと同じく、歌番号の場所を空けずに文字を大きくする（百人一首一覧 list.html の取り札） */
 (() => {
   'use strict';
   const W = 312, H = 438, M = 15;
@@ -33,9 +34,9 @@
     return ls;
   }
 
-  function html(torihuda, { number = null, center = false, vcenter = false } = {}) {
+  function html(torihuda, { number = null, center = false, vcenter = false, noNumber = false } = {}) {
     const nb = NUM[window.innerWidth >= 768 ? 'pc' : 'sp'];
-    const numOff = !!window.CardNumber && !window.CardNumber.on();   // 設定で「なし」：歌番号の場所を空けず、文字を大きくする
+    const numOff = noNumber || (!!window.CardNumber && !window.CardNumber.on());   // 設定で「なし」（または noNumber）：歌番号の場所を空けず、文字を大きくする
     const cell = (H - M * 2 - 26 - (numOff ? 0 : nb.size + 4)) / 5, fs = cell * 0.9;
     const colW = (W - M * 2 - 16) / 3;
     let chars = '';

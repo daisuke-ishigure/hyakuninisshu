@@ -31,6 +31,11 @@ function escapeHTMLText(s) {
 function buildPoemRowHTML(poem, opts) {
   const detailLink = !!(opts && opts.detailLink);
   const audio = !!(opts && opts.audio);
+  // opts.torifuda：取り札の文字（3行を「|」でつないだもの）を行の data-torihuda に入れておく。現代語訳を開いたときに
+  // js/list.js が決まり字の下に取り札（js/fuda-face.js の FudaFace）を描く。list.html だけ
+  const torifudaAttr = opts && opts.torifuda && poem.torihuda
+    ? ` data-torihuda="${escapeHTMLText(poem.torihuda.split(/<br\s*\/?>/).map((s) => s.replace(/<[^>]*>/g, "").trim()).join("|"))}"`
+    : "";
   const num = poem.number;
   const flat = (s) => s.replace(/<br\s*\/?>/g, " ");
   const hiragana = poem.hiragana || (poem.yomihuda || "").replace(/<br\s*\/?>/g, "");
@@ -78,7 +83,7 @@ function buildPoemRowHTML(poem, opts) {
     "</div>";
 
   return (
-    `<tr data-number="${num}" data-color="${escapeHTMLText(poem.color || "")}" data-theme="${escapeHTMLText(poem.theme || "")}" data-hiragana="${escapeHTMLText(hiragana)}" data-search="${escapeHTMLText(searchText)}"${fudaAttr}>` +
+    `<tr data-number="${num}" data-color="${escapeHTMLText(poem.color || "")}" data-theme="${escapeHTMLText(poem.theme || "")}" data-hiragana="${escapeHTMLText(hiragana)}" data-search="${escapeHTMLText(searchText)}"${fudaAttr}${torifudaAttr}>` +
     `<td${bg ? ` style="background-color: ${bg};"` : ""}>` +
     `<a class="num-badge" href="/${num}.html" data-number="${num}" data-tooltip="解説ページへ">${num}</a></td>` +
     `<td style="background-color: #F7F1E0; cursor: pointer; position: relative;"${modernText ? ' data-has-modern="1"' : ""}>` +
