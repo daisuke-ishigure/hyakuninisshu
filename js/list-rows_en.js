@@ -135,7 +135,10 @@ function stripRuby(html) {
 }
 
 // Build the <tr>…</tr> HTML string for one poem from hyakunin.json
-function buildPoemRowHTML(poem) {
+// opts.detailLink: add a "Read the full commentary on No. N by <poet>" link under the translation (list_en.html only;
+// the number badge alone gives the link nothing but a number as its text, which says little about the page it leads to)
+function buildPoemRowHTML(poem, opts) {
+  const detailLink = !!(opts && opts.detailLink);
   const num = poem.number;
   const hiragana = poem.hiragana || (poem.yomihuda || "").replace(/<br\s*\/?>/g, "");
   const bg = poem.color && colorMap[poem.color];
@@ -153,6 +156,9 @@ function buildPoemRowHTML(poem) {
   const poetNameEN = poem.name_en || "";
   const dates = poem.date ? translateDate(poem.date) : "";
   const modernText = poem.modern_en || "";
+  const detailHTML = detailLink
+    ? `<a class="modern-detail-link" href="/${num}_en.html">Read the full commentary on No. ${num} by ${escapeHTMLText(poetNameEN || poetName)}</a>`
+    : "";
 
   // Search text (kana of the reading card, romaji, source anthology). It used to sit in 3 hidden <td>s;
   // now it is one data-search attribute so the same text isn't repeated invisibly in the page (js/list_en.js reads it)
@@ -182,7 +188,7 @@ function buildPoemRowHTML(poem) {
     `<span class="kanji-text">${kanjiFirst} <br class="waka-br">${kanjiSecond}</span> ` +
     `<span class="romaji-text">${romajiFirst} <br class="waka-br">${romajiSecond}</span>` +
     (modernText ? '<span class="modern-toggle">▼ translation</span>' : "") +
-    (modernText ? `<span class="modern-text" style="display:none;">${modernText}</span>` : "") +
+    (modernText ? `<span class="modern-text" style="display:none;">${modernText}${detailHTML}</span>` : "") +
     gameLinksHTML +
     "</td>" +
     "</tr>"

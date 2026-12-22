@@ -17,7 +17,8 @@ function initTable(table) {
   // 和歌をクリックすると現代語訳を開閉（バッジのリンクは除く）
   table.addEventListener("click", (event) => {
     const td = event.target.closest("td[data-has-modern]");
-    if (!td || event.target.closest(".waka-game-links")) return;
+    // 解説ページへのリンク（.modern-detail-link）などを押したときは開閉せず、リンクに任せる
+    if (!td || event.target.closest(".waka-game-links") || event.target.closest("a[href]")) return;
     const el = td.querySelector(".modern-text");
     const toggle = td.querySelector(".modern-toggle");
     const isOpen = el.style.display !== "none";
@@ -33,7 +34,7 @@ function initTable(table) {
   const initialQuery = new URLSearchParams(location.search).get("q");
   if (initialQuery && searchInput) {
     searchInput.value = initialQuery;
-    searchInput.dispatchEvent(new Event("keyup"));
+    searchInput.dispatchEvent(new Event("input"));
   }
 }
 
@@ -48,7 +49,7 @@ if (prebuiltTable) {
     .then((response) => response.json())
     .then((data) => {
       const table = document.createElement("table");
-      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key])).join("") + "</tbody>";
+      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true })).join("") + "</tbody>";
       document.getElementById("table").appendChild(table);
       initTable(table);
     })
@@ -77,20 +78,49 @@ function getRowKimarijiLength(row) {
   return label.textContent.length - (hidden ? hidden.textContent.length : 0);
 }
 
+// 検索用に文字をそろえる：空白（半角・全角）を除き、カタカナをひらがなに、英字を小文字にする。
+// 「秋の田の かりほ」のように句の間に空白を入れても、「アキノタ」とカタカナで打っても見つかるように
+function normalizeSearchText(s) {
+  return String(s)
+    .replace(/[\s\u3000]+/g, "")
+    .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .toLowerCase();
+}
+
 // 色・テーマ・検索語をすべて満たす行だけを表示する
 function applyFilters(table) {
   const rows = Array.from(table.querySelectorAll("tbody tr"));
-  const searchValue = searchInput ? searchInput.value.toLowerCase() : "";
+  const searchValue = searchInput ? normalizeSearchText(searchInput.value) : "";
+  let shown = 0;
   rows.forEach((row) => {
     const colorOk = !activeColorFilter || row.dataset.color === activeColorFilter;
     const themeOk = !activeThemeFilter || row.dataset.theme === activeThemeFilter;
     const kimarijiOk = matchKimarijiFilter(row);
     // 画面の文字（ルビ込み）に加え、data-search（仮名・漢字の歌と歌人名）・data-hiragana（現代仮名の読み）も対象にする
-    const haystack = (row.textContent + " " + (row.dataset.search || "") + " " + (row.dataset.hiragana || "")).toLowerCase();
+    const haystack = normalizeSearchText(row.textContent + " " + (row.dataset.search || "") + " " + (row.dataset.hiragana || ""));
     const textOk = !searchValue || haystack.includes(searchValue);
-    row.style.display = colorOk && themeOk && kimarijiOk && textOk ? "" : "none";
+    const ok = colorOk && themeOk && kimarijiOk && textOk;
+    row.style.display = ok ? "" : "none";
+    if (ok) shown++;
   });
   updateBadgeWave(table);
+  updateResultCount(rows.length, shown, !!(searchValue || activeColorFilter || activeThemeFilter || activeKimarijiFilter));
+}
+
+// 検索・絞り込みの結果の首数（list.html の #result-count。無いページでは何もしない）。絞り込みが無いときは消す
+function updateResultCount(total, shown, filtering) {
+  const el = document.getElementById("result-count");
+  if (!el) return;
+  if (!filtering) {
+    el.textContent = "";
+    el.hidden = true;
+  } else if (shown === 0) {
+    el.textContent = "該当する歌が見つかりませんでした。歌の一部をひらがなで（例：あきのた）、または歌人名で検索してみてください。";
+    el.hidden = false;
+  } else {
+    el.textContent = `全${total}首中 ${shown}首を表示しています。`;
+    el.hidden = false;
+  }
 }
 
 // 左列の番号の拡大・縮小を上から順番につなげる：表示中の行に上から 0,1,2… の番号を --wave-i として付け、
@@ -235,7 +265,9 @@ function initSortButtons(table) {
 let searchInput = document.getElementById("searchInput");
 
 if (searchInput) {
-  searchInput.addEventListener("keyup", () => {
+  // 入力のたびに絞り込む。keyup ではなく input にして、スマホの長押しメニューでの貼り付け・切り取りなど、キーを押さない入力でも動くようにする
+  // （日本語の変換中も input は起きるので、打っている途中の読みでも絞り込まれる）
+  searchInput.addEventListener("input", () => {
     // 色・テーマのフィルター中は、その条件も満たす行だけを表示
     applyFilters(document.getElementById("table"));
   });

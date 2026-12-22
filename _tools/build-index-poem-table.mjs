@@ -34,9 +34,10 @@ const LIST_HEAD_EN =
 const TARGETS = [
   {
     template: "js/list-rows.js",
-    pages: [{ page: "list.html", head: LIST_HEAD }],
+    // rowOpts は buildPoemRowHTML の第2引数。detailLink：現代語訳の下に各歌の解説ページへのリンクを入れる
+    pages: [{ page: "list.html", head: LIST_HEAD, rowOpts: { detailLink: true } }],
   },
-  { template: "js/list-rows_en.js", pages: [{ page: "list_en.html", head: LIST_HEAD_EN }] },
+  { template: "js/list-rows_en.js", pages: [{ page: "list_en.html", head: LIST_HEAD_EN, rowOpts: { detailLink: true } }] },
 ];
 
 const data = JSON.parse(read("js/hyakunin.json"));
@@ -47,8 +48,8 @@ for (const { template, pages } of TARGETS) {
   const context = vm.createContext({});
   vm.runInContext(read(template), context);
 
-  for (const { page, head = "", limit } of pages) {
-    const all = Object.keys(data).map((key) => "            " + context.buildPoemRowHTML(data[key]));
+  for (const { page, head = "", limit, rowOpts } of pages) {
+    const all = Object.keys(data).map((key) => "            " + context.buildPoemRowHTML(data[key], rowOpts));
     if (all.length !== 100) throw new Error(`100首ではありません: ${all.length}`);
     const rows = limit ? all.slice(0, limit) : all;
 

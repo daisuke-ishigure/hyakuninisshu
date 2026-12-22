@@ -25,7 +25,10 @@ function escapeHTMLText(s) {
 }
 
 // hyakunin.json の1首分から、表の <tr>…</tr> のHTML文字列を作る
-function buildPoemRowHTML(poem) {
+// opts.detailLink：現代語訳の下に「N番「初句」の意味・解説を詳しく見る」のリンクを入れる（list.html だけ。
+// 番号のバッジだけではリンクの文字が数字だけになり、どの歌の解説か伝わらないため）
+function buildPoemRowHTML(poem, opts) {
+  const detailLink = !!(opts && opts.detailLink);
   const num = poem.number;
   const flat = (s) => s.replace(/<br\s*\/?>/g, " ");
   const hiragana = poem.hiragana || (poem.yomihuda || "").replace(/<br\s*\/?>/g, "");
@@ -42,17 +45,23 @@ function buildPoemRowHTML(poem) {
   // 上の句と下の句の間の改行は、画面幅960px未満だけCSS（list.css の .waka-br）で出す
   // 和歌は3通り：.waka-kanji（漢字かな交じり・ルビ付き。ふだんの表示）、.waka-yomi（読むときの音の全文ひらがな。yomi）、
   // .waka-fuda（かるたの札と同じ書き方＝昔のかなづかいの全文ひらがな。yomihuda）。
-  // よみ・ふだは hidden で隠しておき、list.html の「漢字｜よみ｜ふだ」の切り替えで入れ替える（#table に .show-yomi／.show-fuda が付く）
+  // よみは hidden で隠しておき、list.html の「漢字｜よみ｜ふだ」の切り替えで入れ替える（#table に .show-yomi／.show-fuda が付く）。
+  // ふだは「よみ」とほとんど同じ文なので、同じ歌がHTMLに3回並ばないよう、句を「|」で区切って属性 data-fuda に入れておき、
+  // 「ふだ」を選んだときに renderFudaSpans() が .waka-fuda を作る
   // 句ごとに <span class="ku"> で包み、スマホで句の途中から折り返さないようにする（list.html の CSS）
-  const fudaLines = (poem.yomihuda || "").split(/<br\s*\/?>/).map((s) => '<span class="ku">' + escapeHTMLText(s.replace(/<[^>]*>/g, "").trim()) + "</span>");
+  const fudaKu = (poem.yomihuda || "").split(/<br\s*\/?>/).map((s) => s.replace(/<[^>]*>/g, "").trim());
   // yomi は「上の句（句の間は半角空白）＋全角空白＋下の句」
   const yomiHalves = (poem.yomi || "").split("\u3000").map((h) => h.split(" ").map((k) => '<span class="ku">' + escapeHTMLText(k) + "</span>").join(" "));
   const wakaHTML =
     '<span class="waka-kanji">' + flat(poem.first) + ' <br class="waka-br">' + flat(poem.second) + "</span>" +
-    (yomiHalves.length === 2 ? '<span class="waka-yomi" hidden>' + yomiHalves[0] + ' <br class="waka-br">' + yomiHalves[1] + "</span>" : "") +
-    (fudaLines.length === 5
-      ? '<span class="waka-fuda" hidden>' + fudaLines.slice(0, 3).join(" ") + ' <br class="waka-br">' + fudaLines.slice(3).join(" ") + "</span>"
-      : "");
+    (yomiHalves.length === 2 ? '<span class="waka-yomi" hidden>' + yomiHalves[0] + ' <br class="waka-br">' + yomiHalves[1] + "</span>" : "");
+  const fudaAttr = fudaKu.length === 5 ? ` data-fuda="${escapeHTMLText(fudaKu.join("|"))}"` : "";
+
+  // 解説ページへのリンク（opts.detailLink のとき）。初句は漢字かな交じりの歌（forConsole）の最初の句
+  const firstKu = (poem.forConsole || "").split(/[ \n]/)[0];
+  const detailHTML = detailLink
+    ? `<a class="modern-detail-link" href="/${num}.html">${num}番「${escapeHTMLText(firstKu)}」の意味・解説を詳しく見る</a>`
+    : "";
 
   // 決まり字と歌人名・生没年（以前はここに解説ページ・各ゲームへのボタンも並べていたが、削除した）
   const gameLinksHTML =
@@ -64,15 +73,32 @@ function buildPoemRowHTML(poem) {
     "</div>";
 
   return (
-    `<tr data-number="${num}" data-color="${escapeHTMLText(poem.color || "")}" data-theme="${escapeHTMLText(poem.theme || "")}" data-hiragana="${escapeHTMLText(hiragana)}" data-search="${escapeHTMLText(searchText)}">` +
+    `<tr data-number="${num}" data-color="${escapeHTMLText(poem.color || "")}" data-theme="${escapeHTMLText(poem.theme || "")}" data-hiragana="${escapeHTMLText(hiragana)}" data-search="${escapeHTMLText(searchText)}"${fudaAttr}>` +
     `<td${bg ? ` style="background-color: ${bg};"` : ""}>` +
     `<a class="num-badge" href="/${num}.html" data-number="${num}" data-tooltip="解説ページへ">${num}</a></td>` +
     `<td style="background-color: #F7F1E0; cursor: pointer; position: relative;"${modernText ? ' data-has-modern="1"' : ""}>` +
     wakaHTML +
     (modernText ? '<span class="modern-toggle">▼ 現代語訳</span>' : "") +
-    (modernText ? '<span class="modern-text" style="display:none;">' + modernText + "</span>" : "") +
+    (modernText ? '<span class="modern-text" style="display:none;">' + modernText + detailHTML + "</span>" : "") +
     gameLinksHTML +
     "</td>" +
     "</tr>"
   );
+}
+
+// 「ふだ」表示用の .waka-fuda を、行の data-fuda（句を「|」で区切った札の書き方）から作る。作ってある行はそのまま。
+// 「ふだ」を選んだときに呼ぶ（list.html）。root は表（#table など）
+function renderFudaSpans(root) {
+  root.querySelectorAll("tr[data-fuda]").forEach((row) => {
+    if (row.querySelector(".waka-fuda")) return;
+    const ku = row.dataset.fuda.split("|");
+    if (ku.length !== 5) return;
+    const k = (s) => '<span class="ku">' + escapeHTMLText(s) + "</span>";
+    const span = document.createElement("span");
+    span.className = "waka-fuda";
+    span.hidden = true;
+    span.innerHTML = ku.slice(0, 3).map(k).join(" ") + ' <br class="waka-br">' + ku.slice(3).map(k).join(" ");
+    const after = row.querySelector(".waka-yomi") || row.querySelector(".waka-kanji");
+    if (after) after.after(span);
+  });
 }

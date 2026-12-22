@@ -17,7 +17,8 @@ function initTable(table) {
   // Click a poem to open/close its translation (except the badge links)
   table.addEventListener("click", (event) => {
     const td = event.target.closest("td[data-has-modern]");
-    if (!td || event.target.closest(".waka-game-links")) return;
+    // Links inside the cell (e.g. .modern-detail-link) navigate instead of toggling the translation
+    if (!td || event.target.closest(".waka-game-links") || event.target.closest("a[href]")) return;
     const el = td.querySelector(".modern-text");
     const toggle = td.querySelector(".modern-toggle");
     const isOpen = el.style.display !== "none";
@@ -33,7 +34,7 @@ function initTable(table) {
   const initialQuery = new URLSearchParams(location.search).get("q");
   if (initialQuery && searchInput) {
     searchInput.value = initialQuery;
-    searchInput.dispatchEvent(new Event("keyup"));
+    searchInput.dispatchEvent(new Event("input"));
   }
 }
 
@@ -48,7 +49,7 @@ if (prebuiltTable) {
     .then((response) => response.json())
     .then((data) => {
       const table = document.createElement("table");
-      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key])).join("") + "</tbody>";
+      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true })).join("") + "</tbody>";
       document.getElementById("table").appendChild(table);
       initTable(table);
     })
@@ -76,20 +77,52 @@ function getRowKimarijiLength(row) {
   return kana ? kana[0].length : 0;
 }
 
+// Normalize text for searching: drop all spaces (half- and full-width), strip accents (Ō → O),
+// turn katakana into hiragana and lowercase. The romaji in data-search has no word breaks
+// ("akinotano"), so "aki no ta" only matches once the spaces are gone.
+function normalizeSearchText(s) {
+  return String(s)
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\s\u3000]+/g, "")
+    .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .toLowerCase();
+}
+
 // Show only rows that match the color filter, the theme filter and the search text
 function applyFilters(table) {
   const rows = Array.from(table.querySelectorAll("tbody tr"));
-  const searchValue = searchInput ? searchInput.value.toLowerCase() : "";
+  const searchValue = searchInput ? normalizeSearchText(searchInput.value) : "";
+  let shown = 0;
   rows.forEach((row) => {
     const colorOk = !activeColorFilter || row.dataset.color === activeColorFilter;
     const themeOk = !activeThemeFilter || row.dataset.theme === activeThemeFilter;
     const kimarijiOk = !activeKimarijiFilter || String(getRowKimarijiLength(row)) === activeKimarijiFilter;
     // Visible text plus data-search (kana, romaji, source) and data-hiragana (modern-kana reading)
-    const haystack = (row.textContent + " " + (row.dataset.search || "") + " " + (row.dataset.hiragana || "")).toLowerCase();
+    const haystack = normalizeSearchText(row.textContent + " " + (row.dataset.search || "") + " " + (row.dataset.hiragana || ""));
     const textOk = !searchValue || haystack.includes(searchValue);
-    row.style.display = colorOk && themeOk && kimarijiOk && textOk ? "" : "none";
+    const ok = colorOk && themeOk && kimarijiOk && textOk;
+    row.style.display = ok ? "" : "none";
+    if (ok) shown++;
   });
   updateBadgeWave(table);
+  updateResultCount(rows.length, shown, !!(searchValue || activeColorFilter || activeThemeFilter || activeKimarijiFilter));
+}
+
+// How many poems the search/filters left (#result-count on list_en.html; does nothing on pages without it).
+// Hidden while nothing is filtered
+function updateResultCount(total, shown, filtering) {
+  const el = document.getElementById("result-count");
+  if (!el) return;
+  if (!filtering) {
+    el.textContent = "";
+    el.hidden = true;
+  } else if (shown === 0) {
+    el.textContent = "No poems found. Try part of a poem in romaji (e.g. akinota), a word from the translation, or a poet's name.";
+    el.hidden = false;
+  } else {
+    el.textContent = `Showing ${shown} of ${total} poems.`;
+    el.hidden = false;
+  }
 }
 
 // Chain the pulsing of the left-column numbers from top to bottom: number the visible rows 0,1,2…
@@ -221,7 +254,8 @@ function initSortButtons(table) {
 let searchInput = document.getElementById("searchInput");
 
 if (searchInput) {
-  searchInput.addEventListener("keyup", () => {
+  // Filter on every input (not keyup) so pasting or cutting from the phone's long-press menu, which presses no key, also works
+  searchInput.addEventListener("input", () => {
     // While a color filter is active, only show rows that also match it
     applyFilters(document.getElementById("table"));
   });
