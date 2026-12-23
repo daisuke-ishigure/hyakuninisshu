@@ -222,7 +222,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 @keyframes fg-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 /* 技の結果・演技の前の案内・回転数 */
-#fg-call { position: absolute; left: 50%; top: var(--fc, 27%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(94%, 820px); text-align: center; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+#fg-call { position: absolute; left: var(--fx, 50%); top: var(--fc, 27%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(94%, 820px); text-align: center; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
 #fg-call.on { animation: fg-call 2.2s ease-out forwards; }
 #fg-call .big { padding: 6px 22px; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(255, 244, 214, .96)); color: #222; font-size: clamp(20px, 5.4vw, 38px); font-weight: 900; line-height: 1.3; box-shadow: 0 6px 26px rgba(0, 0, 0, .45); }
 #fg-call.ok .big { border: 3px solid var(--fg-gold); color: #b8102e; }
@@ -309,3 +309,9 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #fg-study .fg-study-card p.fg-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
 html[lang="en"] #fg-call .big { font-size: clamp(18px, 4.8vw, 34px); }
 html[lang="en"] #fg-qtext.shimo .lb { max-width: 12em; }
+/* 横向きの低い画面：技の結果は小さめにして、スケーターと上の句にかからないようにする */
+@media (orientation: landscape) and (max-height: 520px) {
+  #fg-call { gap: 3px; }
+  #fg-call .big, html[lang="en"] #fg-call .big { padding: 2px 14px; font-size: 19px; }
+  #fg-call .sub { padding: 1px 10px; font-size: 11px; line-height: 1.4; }
+}

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム | 時雨の百人一首</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など6曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
   <script>
@@ -51,7 +51,7 @@
   "operatingSystem": "Web Browser",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Educational Game",
-  "description": "百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など6曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -70,7 +70,7 @@
   <meta property="og:locale" content="ja">
   <meta property="og:type" content="website">
   <meta property="og:title" content="百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム">
-  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など6曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。">
   <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_figure.webp?20261218-03">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta-figure.html">
   <meta property="og:site_name" content="時雨の百人一首">
@@ -87,7 +87,7 @@
   <!-- 選択肢の取り札：かるたラグビーと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-02">
-  <link rel="stylesheet" href="css/karuta-figure.css?20261220-02">
+  <link rel="stylesheet" href="css/karuta-figure.css?20261224-01">
   <!-- three.js（3D のアイスリンク・スケーター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -138,6 +138,9 @@
               <button type="button" class="mode-btn" data-v="tango">タンゴ</button>
               <button type="button" class="mode-btn" data-v="swan">白鳥の湖</button>
               <button type="button" class="mode-btn" data-v="winter">冬（四季）</button>
+              <button type="button" class="mode-btn" data-v="mozart">アイネ・クライネ</button>
+              <button type="button" class="mode-btn" data-v="tell">ウィリアム・テル</button>
+              <button type="button" class="mode-btn" data-v="canon">カノン</button>
             </div>
           </div>
           <div class="diff-section">
@@ -315,7 +318,7 @@
   <script src="js/fuda-face.js?20261223-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。演技の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261223-05"></script>
-  <script type="module" src="js/karuta-figure.js?20261220-01"></script>
+  <script type="module" src="js/karuta-figure.js?20261224-04"></script>
 </body>
 
 </html>

@@ -1,5 +1,5 @@
 /* 百人一首 かるたフィギュアスケート（karuta-figure.html）の画面・音・3D。ルール・プログラム・採点・ライオンの AI は js/karuta-figure-core.js。
-   - 曲（ビゼー「カルメン」・ショパン「ノクターン」・チャイコフスキー「花のワルツ」・アルゼンチンタンゴ・チャイコフスキー「白鳥の湖」から選んだ曲。core の SONGS）を Web Audio で流し、その再生時刻をゲームの時計にする（タブを離れると曲も時計も止まる）。
+   - 曲（ビゼー「カルメン」・ショパン「ノクターン」・チャイコフスキー「花のワルツ」・アルゼンチンタンゴ・チャイコフスキー「白鳥の湖」・ヴィヴァルディ「冬」・モーツァルト「アイネ・クライネ・ナハトムジーク」・ロッシーニ「ウィリアム・テル」序曲・パッヘルベル「カノン」から選んだ曲。core の SONGS）を Web Audio で流し、その再生時刻をゲームの時計にする（タブを離れると曲も時計も止まる）。
    - 技の前に出題パネル（上：技・連続正解・残り時間・上の句、下：下の句の札3枚）。時間は曲の時刻で決まっていて、技は曲のアクセントで行う。
    - 3D（three.js）：屋内のアイスリンク・スポットライト・観客。パンダ（桜をイメージしたピンクの衣装・ミニスカート）かライオン（闘牛士の衣装）を選んですべる。対戦ではもう一方も同時にすべる。
      動きはすべて「曲の時刻 t」と技の結果から決める（choreo）。同じ t なら同じ姿になるので、フレームが落ちても曲とずれない。
@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import * as C from './karuta-figure-core.js?20261219-09';
+import * as C from './karuta-figure-core.js?20261224-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -79,6 +79,21 @@ const T = EN ? {
       senior: 'About 2–3.5 seconds per question. A triple jump, a step sequence and a triple axel, ending with an upright spin.',
       champion: 'About 2.2–3.5 seconds per question. A quad jump, a combination spin and a quad axel, ending with a camel spin.',
     },
+    mozart: {
+      junior: 'About 3–4 seconds per question. 7 elements, including a spiral and an Ina Bauer. A double jump as the full orchestra comes in.',
+      senior: 'About 2.5–3 seconds per question. A triple jump and a step sequence, then a triple axel as the full orchestra comes in.',
+      champion: 'About 2.3–3 seconds per question. A quad jump, then a quad axel as the full orchestra comes in, ending with a combination spin.',
+    },
+    tell: {
+      junior: 'About 2.5–4 seconds per question. 8 elements set to the galloping rhythm, ending with a spread eagle.',
+      senior: 'About 2.5–3 seconds per question. A triple jump and a galloping step sequence, ending with a triple axel.',
+      champion: 'About 2.4–3 seconds per question. Land a quad jump just as the gallop begins, then take on a quad axel.',
+    },
+    canon: {
+      junior: 'About 2.7–4 seconds per question. 8 elements that grow with the music, ending with a camel spin.',
+      senior: 'About 2.7–3.2 seconds per question. A triple jump and a step sequence, with a triple axel at the climax.',
+      champion: 'About 2.4–3 seconds per question. A quad jump, a quad axel at the climax, and a quiet spiral to finish.',
+    },
   },
   progFull: p => `${T.prog[p]}: ${T.progName[p]}`,
   mode: { free: 'Free Skating', vs: 'Versus' },
@@ -102,7 +117,7 @@ const T = EN ? {
   start: 'Start skating', musicLoad: 'Loading the music…', loading: 'Loading poems…', loadErr: 'Failed to load. Please reload the page.',
   noWebgl: 'This device can’t display the 3D view.', quitAsk: 'Stop skating?',
   soundOn: '♪ Sound on', soundOff: '♪ Sound off',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: Chopin, “Nocturne”', waltz: 'Music: Tchaikovsky, “Waltz of the Flowers”', tango: 'Music: Argentine Tango', swan: 'Music: Tchaikovsky, “Swan Lake”', winter: 'Music: Vivaldi, “Winter” from The Four Seasons' },
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: Chopin, “Nocturne”', waltz: 'Music: Tchaikovsky, “Waltz of the Flowers”', tango: 'Music: Argentine Tango', swan: 'Music: Tchaikovsky, “Swan Lake”', winter: 'Music: Vivaldi, “Winter” from The Four Seasons', mozart: 'Music: Mozart, “Eine kleine Nachtmusik”', tell: 'Music: Rossini, “William Tell” Overture', canon: 'Music: Pachelbel, “Canon in D”' },
   end: 'Finished!', kc: 'Kiss and Cry',
   rank: 'Rank', rec: (b) => `Best ${b.toFixed(2)} pts`, noRec: 'no record yet.', vsRec: r => `Versus ${r.w} W ${r.l} L ${r.d} D`,
   recLine: (p, R) => `${T.prog[p]} record: ${R.best ? `<b>${R.best.toFixed(2)}</b> pts` : ''}${R.w || R.l || R.d ? `  ${T.vsRec(R)}` : ''}`, recNone: p => `${T.prog[p]}: ${T.noRec}`,
@@ -163,6 +178,21 @@ const T = EN ? {
       senior: '1問あたり約2〜3.5秒。トリプルジャンプ・ステップシークエンス・トリプルアクセル、最後はアップライトスピン。',
       champion: '1問あたり約2.2〜3.5秒。4回転ジャンプ・コンビネーションスピン・4回転半、最後はキャメルスピン。',
     },
+    mozart: {
+      junior: '1問あたり約3〜4秒。スパイラル・イナバウアーなど7つの技。曲が一気に大きくなる所でダブルジャンプ。',
+      senior: '1問あたり約2.5〜3秒。トリプルジャンプとステップシークエンス、曲が一気に大きくなる所でトリプルアクセル。',
+      champion: '1問あたり約2.3〜3秒。4回転ジャンプ、曲が一気に大きくなる所で4回転半、最後はコンビネーションスピン。',
+    },
+    tell: {
+      junior: '1問あたり約2.5〜4秒。馬がかけるようなリズムに乗って8つの技。最後はスプレッドイーグル。',
+      senior: '1問あたり約2.5〜3秒。トリプルジャンプ、リズムに乗ったステップシークエンス、最後はトリプルアクセル。',
+      champion: '1問あたり約2.4〜3秒。リズムが始まる瞬間に4回転ジャンプで着氷。4回転半にも挑みます。',
+    },
+    canon: {
+      junior: '1問あたり約2.7〜4秒。曲といっしょに少しずつ大きくなる8つの技。最後はキャメルスピン。',
+      senior: '1問あたり約2.7〜3.2秒。トリプルジャンプとステップシークエンス、いちばん盛り上がる所でトリプルアクセル。',
+      champion: '1問あたり約2.4〜3秒。4回転ジャンプ、いちばん盛り上がる所で4回転半、最後は静かにスパイラル。',
+    },
   },
   progFull: p => `${T.prog[p]}「${T.progName[p]}」`,
   mode: { free: 'フリースケーティング', vs: '対戦' },
@@ -186,7 +216,7 @@ const T = EN ? {
   start: '演技スタート', musicLoad: '曲を読み込み中…', loading: '歌を読み込み中…', loadErr: '読み込みに失敗しました。ページを読み込み直してください。',
   noWebgl: 'この端末では3Dの画面を表示できません。', quitAsk: '演技をやめますか？',
   soundOn: '♪ 音あり', soundOff: '♪ 音なし',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：ショパン「ノクターン」', waltz: '曲：チャイコフスキー「花のワルツ」', tango: '曲：アルゼンチンタンゴ', swan: '曲：チャイコフスキー「白鳥の湖」', winter: '曲：ヴィヴァルディ「四季」より「冬」' },
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：ショパン「ノクターン」', waltz: '曲：チャイコフスキー「花のワルツ」', tango: '曲：アルゼンチンタンゴ', swan: '曲：チャイコフスキー「白鳥の湖」', winter: '曲：ヴィヴァルディ「四季」より「冬」', mozart: '曲：モーツァルト「アイネ・クライネ・ナハトムジーク」', tell: '曲：ロッシーニ「ウィリアム・テル」序曲', canon: '曲：パッヘルベル「カノン」' },
   end: '演技終了！', kc: 'キス・アンド・クライ',
   rank: 'ランク', rec: (b) => `ベスト ${b.toFixed(2)}点`, noRec: 'まだ記録はありません。', vsRec: r => `対戦 ${r.w}勝 ${r.l}敗 ${r.d}分`,
   recLine: (p, R) => `${T.prog[p]}の記録：${R.best ? `<b>${R.best.toFixed(2)}</b>点` : ''}${R.w || R.l || R.d ? `　${T.vsRec(R)}` : ''}`, recNone: p => `${T.prog[p]}は、${T.noRec}`,
@@ -322,6 +352,21 @@ function noise(dur, { vol = .2, at = 0, freq = 1200, q = .8, to = null, type = '
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
   s.connect(f); f.connect(g); g.connect(sfx); s.start(t, Math.random()); s.stop(t + dur + .05);
 }
+/* 刃が氷を削る音：ざらざらしたシャーッという音。細かい強弱を乱数でつけて、氷の表面のざらつきを出す。
+   vol … 大きさ（ユーザー要望 2026-12-24：大きめに。まとめて変えるときは CARVE）、low … 低いガリッという成分の割合、hi → lo … 音の明るさの変化 */
+const CARVE = 1;
+function carve(dur, vol, { at = 0, hi = 5200, lo = 2800, low = .35, attack = .012 } = {}) {
+  if (!audible()) return;
+  const t = ac.currentTime + at, n = Math.max(8, Math.round(dur * 140)), cv = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const q = i / (n - 1) * dur; cv[i] = vol * CARVE * Math.min(1, q / attack) * Math.pow(1 - i / (n - 1), 1.3) * (.5 + .5 * Math.random()); }
+  cv[0] = cv[n - 1] = 0;
+  const s = ac.createBufferSource(), g = ac.createGain(), h = ac.createBiquadFilter(), k = ac.createBiquadFilter(), b = ac.createBiquadFilter(), bg = ac.createGain();
+  s.buffer = noiseBuf; s.loop = true; g.gain.setValueCurveAtTime(cv, t, dur);
+  h.type = 'highpass'; h.frequency.value = 2000; k.type = 'peaking'; k.Q.value = .9; k.gain.value = 9; k.frequency.setValueAtTime(hi, t); k.frequency.exponentialRampToValueAtTime(lo, t + dur);
+  b.type = 'bandpass'; b.frequency.value = 850; b.Q.value = 1.1; bg.gain.value = low * 2.2;
+  s.connect(h); h.connect(k); k.connect(g); s.connect(b); b.connect(bg); bg.connect(g); g.connect(sfx);
+  s.start(t, Math.random()); s.stop(t + dur + .03);
+}
 const SND = {
   select: () => tone(880, .06, { type: 'triangle', vol: .08 }),
   ok: () => { tone(1318, .12, { vol: .16 }); tone(1975, .2, { vol: .12, at: .07 }); },
@@ -343,7 +388,11 @@ const SND = {
     noise(.16, { vol: .32 * vol, freq: 700 + 120 * k, to: 2600 + 200 * k, q: 1.4, attack: .04 });
     noise(.1, { vol: .12 * vol, freq: 5000, q: .8, type: 'highpass', attack: .02, at: .03 });
   },
-  scrape: () => noise(.18, { vol: .14, freq: 4200, q: .9, type: 'highpass' }),
+  scrape: () => carve(.24, .42, { low: .15 }),   // ステップのターン
+  toe: () => carve(.13, .95, { hi: 3400, lo: 2200, low: 1, attack: .003 }),   // トウピックを氷に突く「ガッ」
+  edge: () => carve(.24, .75, { attack: .08, low: .5 }),                      // アクセルの踏み切り：エッジで削りながら
+  push: () => carve(.2, .5, { low: .5 }),                                     // けって浮く
+  skid: (dur, vol) => carve(dur, vol, { low: .45 }),                          // 着氷のあと流れる「シャーッ」・転倒のすべり
   success: () => { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .45, { vol: .1, at: i * .07 })); },
   // 技の拍手：うまくいった程度で。2 … 大技・超大技の成功、出来栄え +4 以上の成功 → 大きな拍手 ／ 1 … ほかの成功、イナバウアーの「深く美しい」など出来栄え +1 以上 → ふつうの拍手 ／ 0 … なし
   clap: lv => { if (lv >= 2) { if (!playFile('clapB', 1, 1, 3.2)) playFile('applause', .8); } else if (lv === 1) { if (!playFile('clapM', 1, 1, 2.6)) playFile('applause', .5); } },
@@ -354,6 +403,7 @@ const SND = {
 function startMusic() {
   if (!ac || !musicBuf) return false;
   stopMusic();
+  musicGain.gain.value = .9 * (C.SONGS[C.SONG].gain || 1);   // 小さく録音された曲は gain で上げる
   musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.connect(musicGain);
   clock.t0 = ac.currentTime + .05; musicSrc.start(clock.t0); smooth.ok = false;
   return true;
@@ -457,7 +507,7 @@ function glowTex(c0, c1) {
 /* ── キャラクター（かるたラグビーの figure を写して、スケートぐつと衣装に変えた）。
    パンダ＝桜（花びら模様のピンクの胴・花びら形のすその二重のミニスカート・頭に桜の花かざり・白いスケートぐつ）、ライオン＝闘牛士（青に金の刺しゅうの上着・白いシャツに赤いネクタイ・
    金のズボン・ピンクのくつ下・黒い帽子・黒いスケートぐつ）。前は +z。腕と脚は付け根で回す。顔は材質ごとに1つの形にまとめる（bake） */
-const HIP = .34, THIGH = .17, SHIN = HIP - THIGH, ARM = .36, HEAD_R = .37, BLADE = .05;
+const HIP = .34, THIGH = .17, SHIN = HIP - THIGH, ANKLE = .09, ARM = .36, HEAD_R = .37, BLADE = .05;
 const GEO = {};
 function geos() {
   if (GEO.thigh) return GEO;
@@ -583,14 +633,15 @@ function figure(sp) {
     const thigh = new THREE.Group(); thigh.position.set(x, 0, 0); hip.add(thigh); add(thigh, G.thigh, thighM);
     const knee = new THREE.Group(); knee.position.y = -THIGH; thigh.add(knee);
     add(knee, G.shin, shinM);   // ひざの球はなし（太ももとすねの端の半球がひざをつつむ）
-    const fy = -SHIN;
-    add(knee, G.bootShaft, bootM, 0, fy + .09, 0);
-    add(knee, G.round, bootM, 0, fy + .035, .035).scale.set(.075, .045, .13);       // くつの先
-    add(knee, G.blade, mats.blade, 0, fy - .02, .02);                               // ブレード（刃）
-    add(knee, G.round, mats.blade, 0, fy - .005, .165).scale.set(.008, .025, .025);  // トウピック
-    return [thigh, knee];
+    const foot = new THREE.Group(); foot.position.y = -SHIN + ANKLE; knee.add(foot);   // 足首：ひざを曲げても刃を氷に平らに置いたり、つま先をのばしたりする（ふだんは 0）
+    const fy = -ANKLE;
+    add(foot, G.bootShaft, bootM, 0, fy + .09, 0);
+    add(foot, G.round, bootM, 0, fy + .035, .035).scale.set(.075, .045, .13);       // くつの先
+    add(foot, G.blade, mats.blade, 0, fy - .02, .02);                               // ブレード（刃）
+    add(foot, G.round, mats.blade, 0, fy - .005, .165).scale.set(.008, .025, .025);  // トウピック
+    return [thigh, knee, foot];
   };
-  const [legL, kneeL] = leg(-.1), [legR, kneeR] = leg(.1);
+  const [legL, kneeL, footL] = leg(-.1), [legR, kneeR, footR] = leg(.1);
   const torso = new THREE.Group(); hip.add(torso);
   add(hip, G.pelvis, P ? mats.pandaB : mats.goldPants, 0, -.01).scale.set(1, .56, .86);
   let skirt = null;
@@ -670,14 +721,14 @@ function figure(sp) {
   };
   const armL = limb(-.225), armR = limb(.225);
   scene.add(root);
-  return { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, skirt, sp, expr, exprNow: 'normal', lids: lidList };
+  return { root, hip, torso, head, legL, legR, kneeL, kneeR, footL, footR, armL, armR, skirt, sp, expr, exprNow: 'normal', lids: lidList };
 }
 
 /* ── ポーズ：毎フレーム「なりたい姿」P を作り、今の姿から少しずつ近づける（applyPose）。前は +z。
    脚の rotation.x が負＝前へ、ひざ（knee）の正＝すねが後ろへ。腕の rotation.z は外へ開く向きが左 −・右 ＋。
    すべる脚は右（legR）、上げる脚は左（legL）。腰の高さは、すべる脚の角度から計算して、刃がいつも氷にふれるようにする */
-const POSE0 = () => ({ lift: 0, hipY: null, sup: 'R', tx: .2, ty: 0, tz: 0, hdx: 0, hdy: 0, hdz: 0, lL: [0, 0, -.04], lR: [0, 0, .04], kL: .15, kR: .15, aL: [-.2, 0, -.6], aR: [-.2, 0, .6], flare: 0, roll: 0, k: 10 });
-const legH = (lg, kn) => (THIGH * Math.cos(lg.rotation.x) + SHIN * Math.cos(lg.rotation.x + kn.rotation.x)) * Math.cos(lg.rotation.z);
+const POSE0 = () => ({ lift: 0, hipY: null, sup: 'R', tx: .2, ty: 0, tz: 0, hdx: 0, hdy: 0, hdz: 0, lL: [0, 0, -.04], lR: [0, 0, .04], kL: .15, kR: .15, fL: 0, fR: 0, lean: 0, aL: [-.2, 0, -.6], aR: [-.2, 0, .6], flare: 0, roll: 0, k: 10 });
+const legH = (lg, kn, ft) => { const a = lg.rotation.x + kn.rotation.x; return (THIGH * Math.cos(lg.rotation.x) + (SHIN - ANKLE) * Math.cos(a) + ANKLE * Math.cos(a + ft.rotation.x)) * Math.cos(lg.rotation.z); };
 const _wv = new THREE.Vector3(), _wq = new THREE.Quaternion();
 /* ライオンは大きなたてがみがあるので、手を頭の近くまで上げると、手がたてがみの中にかくれて見えなくなる。
    腕は短く、横へひらくだけでは手がたてがみと重なるので、上げた腕は少し前へ出して、手がたてがみの前に来るようにする
@@ -700,7 +751,7 @@ function applyPose(f, P, dt) {
   const L3 = (r, v) => { L(r, 'x', v[0]); L(r, 'y', v[1]); L(r, 'z', v[2]); };
   L(f.torso.rotation, 'x', P.tx); L(f.torso.rotation, 'y', P.ty); L(f.torso.rotation, 'z', P.tz);
   L(f.head.rotation, 'x', P.hdx); L(f.head.rotation, 'y', P.hdy); L(f.head.rotation, 'z', P.hdz);
-  L3(f.legL.rotation, P.lL); L3(f.legR.rotation, P.lR); L(f.kneeL.rotation, 'x', P.kL); L(f.kneeR.rotation, 'x', P.kR);
+  L3(f.legL.rotation, P.lL); L3(f.legR.rotation, P.lR); L(f.kneeL.rotation, 'x', P.kL); L(f.kneeR.rotation, 'x', P.kR); L(f.footL.rotation, 'x', P.fL); L(f.footR.rotation, 'x', P.fR);
   if (f.sp === 'lion') { L3(f.armL.rotation, maneArm(P.aL, -1)); L3(f.armR.rotation, maneArm(P.aR, 1)); }
   else { L3(f.armL.rotation, P.aL); L3(f.armR.rotation, P.aR); }
   [f.armL, f.armR].forEach(a => {   // パンダの手のひらを体の前へ向ける：胴の前（+z）を腕の向きで見て、腕に垂直な成分の向きへ手首を回す
@@ -708,11 +759,11 @@ function applyPose(f, P, dt) {
     _wv.set(0, 0, 1).applyQuaternion(_wq.copy(a.quaternion).invert());
     if (_wv.x * _wv.x + _wv.z * _wv.z > .02) w.rotation.y = Math.atan2(_wv.x, _wv.z);
   });
-  const hL = legH(f.legL, f.kneeL), hR = legH(f.legR, f.kneeR);
+  const hL = legH(f.legL, f.kneeL, f.footL), hR = legH(f.legR, f.kneeR, f.footR);
   const hy = P.hipY != null ? P.hipY : P.sup === 'L' ? hL : P.sup === 'both' ? Math.min(hL, hR) : hR;
   f.hip.position.y += (hy - f.hip.position.y) * Math.min(1, k * 2.2);
   f.root.position.y = BLADE + P.lift;
-  L(f.root.rotation, 'z', P.roll);
+  L(f.root.rotation, 'z', P.roll + P.lean);
   if (f.skirt) { const fl = f.flareNow = (f.flareNow || 0) + (P.flare - (f.flareNow || 0)) * k; f.skirt.scale.set(1 + .32 * fl, 1 - .22 * fl, 1 + .32 * fl); f.skirt.rotation.x = -f.torso.rotation.x * .55; }
 }
 
@@ -826,27 +877,48 @@ function itemSpan(it, r) {
   if (it.kind === 'spin') return [T0, (r && r.spinEnd ? r.spinEnd : it.end) + .75];
   return [T0, it.end + .3];
 }
+const TOE = .15;   // トウピックを氷に突いてから、体が浮くまでの秒数
+// 片ひざを a だけ曲げて沈む（体の真下に足を置き、刃は氷に平ら）
+function sink(P, a) { P.lR = [-a, 0, .04]; P.kR = a * 1.95; P.fR = -a * .92; }
 function jumpPose(P, it, r, t) {
-  const to = r.takeoff, k = it.key;
-  if (t < to - .5) {   // 助走：後ろ向きにすべる（腕は前と横で「チェック」）
+  const to = r.takeoff, k = it.key, axel = C.ELEMENTS[it.el].axel;
+  if (t < to - .55) {   // 助走：後ろ向きにすべる（腕は前と横で「チェック」）
     P.tx = .3; P.kR = .45; P.lL = [.35, 0, -.15]; P.kL = .4; P.aL = [-.8, 0, -.7]; P.aR = [.3, 0, 1.0]; P.hdy = .6;
-    if (C.ELEMENTS[it.el].axel) { P.hdy = 0; P.aL = [-.6, 0, -.9]; P.aR = [.4, 0, .9]; }
-  } else if (t < to) {   // ふみきり：深くしずんで、腕を後ろへ
-    const p = (t - (to - .5)) / .5;
-    P.tx = .45; P.kR = .5 + .6 * p; P.lR = [-.3 * p, 0, .04]; P.lL = [.6, 0, -.1]; P.kL = .3; P.aL = [.6, 0, -.5]; P.aR = [.6, 0, .5]; P.k = 14;
+    if (axel) { P.hdy = 0; P.aL = [-.6, 0, -.9]; P.aR = [.4, 0, .9]; }
+  } else if (t < to - TOE) {   // ため：すべる脚のひざを深く曲げて沈み、もう一方の脚を後ろへ大きく引く。腕も後ろへ引く
+    const p = ease(Math.min(1, (t - (to - .55)) / (.5 - TOE)));
+    sink(P, .25 + .68 * p); P.tx = .3 + .2 * p; P.hdx = -.2 * p;
+    P.lL = [.45 + .55 * p, 0, -.12]; P.kL = axel ? .5 : .12; P.fL = axel ? 0 : .35;
+    P.aL = [.3 + .5 * p, 0, -.95]; P.aR = [.3 + .5 * p, 0, .95]; P.k = 13;
+  } else if (t < to) {   // 踏み切り：トウを氷に突いて（アクセルは、上げる脚を前へふり上げて）、ひざ・足首を一気にのばす。腕を前へふり上げる
+    const p = ease((t - (to - TOE)) / TOE);
+    sink(P, .93 * (1 - p)); P.fR = -.85 * (1 - p) + .5 * p; P.tx = .5 - .45 * p; P.hdx = -.2; P.k = 30;
+    if (axel) { P.lL = [.9 - 2.1 * p, 0, -.1]; P.kL = .4 + .7 * p; } else { P.lL = [.85 - .5 * p, 0, -.05]; P.kL = .02; P.fL = .55; }
+    P.aL = [.6 - 2.0 * p, 0, -.6]; P.aR = [.6 - 2.0 * p, 0, .6];
   } else if (t < k) {    // 空中：腕を胸の前で組み、脚をそろえて、まっすぐの軸で回る
-    const p = (t - to) / (k - to);
+    const p = (t - to) / (k - to), up = Math.max(0, 1 - (t - to) / .13), dn = ease(Math.min(1, Math.max(0, 1 - (k - t) / .17)));   // up … 浮いた直後　dn … 降りる準備
     P.lift = 4 * (.42 + .05 * r.R) * p * (1 - p);
-    P.hipY = HIP; P.tx = .02; P.lL = [-.05, 0, .07]; P.lR = [.03, 0, -.07]; P.kL = .1; P.kR = .05;
+    P.hipY = HIP; P.tx = .02; P.lL = [-.05, 0, .07]; P.lR = [.03, 0, -.07]; P.kL = .1; P.kR = .05; P.fL = P.fR = .5;   // つま先までのびる
     P.aL = [-1.45, 0, .75]; P.aR = [-1.45, 0, -.75]; P.hdx = -.1; P.k = 22;
+    if (up > 0) { P.lL = axel ? [-1.0 * up, 0, 0] : [.35 * up, 0, 0]; P.kL = axel ? 1.0 * up : .1; P.aL = [-1.45, 0, .75 - 1.0 * up]; P.aR = [-1.45, 0, -.75 + 1.0 * up]; }
+    if (dn > 0) {   // 降りる足（右）をまっすぐ下へのばし、左ひざを前へ抜き、腕をほどきはじめる
+      P.lL = [-.75 * dn, 0, .07 - .2 * dn]; P.kL = .1 + 1.0 * dn; P.lR = [-.06 * dn, 0, -.07 + .1 * dn]; P.fR = .5 - .2 * dn; P.tx = .02 + .13 * dn;
+      P.aL = [-1.45 + .5 * dn, 0, .75 - 1.35 * dn]; P.aR = [-1.45 + .5 * dn, 0, -.75 + 1.35 * dn];
+    }
+    if (r.fail) P.lean = .3 * p * p; else if (!r.ok) P.lean = .1 * p * p;   // うまくいかないジャンプは、空中で軸がかたむく
   } else if (r.fail) {   // 転倒：しりもちをついてすべり、立ち上がる
     const q = t - k;
     if (q < .2) { P.lL = [-.5, 0, -.3]; P.lR = [-.4, 0, .3]; P.kR = .3; P.tx = -.3; P.aL = [-.4, 0, -1.6]; P.aR = [-.4, 0, 1.6]; P.k = 16; }
     else if (q < 1.2) { P.hipY = .1; P.lL = [-1.25, 0, -.2]; P.lR = [-1.1, 0, .25]; P.kL = .4; P.kR = .5; P.tx = -.35; P.aL = [.9, 0, -.5]; P.aR = [.9, 0, .5]; P.hdx = .2; P.k = 9; }
     else { P.tx = .5; P.kR = .8; P.kL = .9; P.lL = [-.6, 0, -.2]; P.sup = 'both'; P.aL = [-.6, 0, -.6]; P.aR = [-.6, 0, .6]; P.k = 6; }
   } else {               // 着氷：右足で後ろ向きに降りて、左足を後ろへのばし、腕を広げる。成功ならそのあと華やかなポーズ
-    const q = t - k;
-    P.tx = .35; P.kR = .55 - Math.min(.3, q * .6); P.lL = [1.0, 0, -.25]; P.kL = .05; P.aL = ARMS_OUT[0]; P.aR = ARMS_OUT[1]; P.k = 14; P.hdy = 0;
+    // つま先からふれて、ひざが深く沈んで衝撃を受けとめ、のび上がりながら後ろ向きに流れていく。左足は前から後ろへ大きく回す
+    const q = t - k, dip = q < .12 ? ease(q / .12) : Math.exp(-(q - .12) * 4.4), w = ease(Math.min(1, q / .36));
+    sink(P, .14 + (.62 + .09 * r.R) * dip); if (q < .05) P.fR = .15;
+    P.tx = .18 + .36 * dip; P.hdx = -.24 * dip; P.hdy = 0;
+    P.lL = [-.75 + 1.8 * w, 0, -.13 - .55 * Math.sin(Math.PI * w) - .1 * w]; P.kL = 1.1 * (1 - w) + .04; P.fL = .45;
+    P.aL = [-.15 - .3 * dip, 0, -1.4 + .3 * dip]; P.aR = [-.15 - .3 * dip, 0, 1.4 - .3 * dip];
+    P.lean = .13 * Math.exp(-q * 2.6); P.flare = .9 * Math.exp(-q * 5); P.k = q < .16 ? 24 : 13;
     if (r.ok && q > .45) { P.tx = -.05; P.aL = [-.4, 0, -2.5]; P.aR = [-.4, 0, 2.5]; P.hdx = -.35; P.lL = [.8, 0, -.2]; P.k = 7; }
     else if (r.n <= r.need - 2 && q > .15 && q < .7) { P.tz = .25 * Math.sin(q * 22); P.lL = [.2, 0, -.2]; P.sup = 'both'; P.aL = [-.9, 0, -1.7]; P.aR = [.2, 0, 1.1]; }
   }
@@ -973,6 +1045,19 @@ function moodArms(P, t, back) {
       P.aL = [-.7 - .5 * w + .07 * tr, 0, -.85 - .45 * w]; P.aR = [-.7 - .5 * (1 - w) - .07 * tr, 0, .85 + .45 * (1 - w)];
       P.hdy = .2 * (w - .5); P.hdx = .06; P.tz = .015 * tr; P.k = 9;
     }
+  } else if (mood === 'mozart') {   // アイネ・クライネ：宮廷のおどりのように、2拍ごとに片手を前へさし出し、もう片方は横でまるく。1拍ごとに軽くはずむ。big は手を高く
+    const big = C.sectionAt(t).big, side = Math.floor(b / 2) % 2 ? 1 : -1, hop = Math.abs(Math.sin(Math.PI * b)), A = big ? 1 : .6;
+    const fr = [-1.0 - .75 * A, 0, .5], sd = [-.3, 0, 1.15 + .5 * A];
+    if (side > 0) { P.aR = fr; P.aL = [sd[0], 0, -sd[2]]; } else { P.aL = [fr[0], 0, -fr[2]]; P.aR = sd; }
+    P.hdy = -.22 * side; P.tz = .05 * side; P.hdx = -.12 * A - .06 * hop; P.tx += .06 * hop; P.k = 9;
+  } else if (mood === 'gallop') {   // ウィリアム・テル：手綱を持つように両手を前にそろえ、馬がかけるリズムで上下にはずむ。big は4拍ごとに片手を高くかかげる
+    const g = Math.abs(Math.sin(Math.PI * b)), side = Math.floor(b / 4) % 2;
+    P.aL = [-1.05 - .3 * g, 0, .1]; P.aR = [-1.05 - .3 * g, 0, -.1]; P.tx += .12 + .08 * g; P.hdx = -.2 - .08 * g; P.k = 15;
+    if (C.sectionAt(t).big) { if (side) P.aR = [-2.7, 0, .55 + .15 * g]; else P.aL = [-2.7, 0, -.55 - .15 * g]; P.hdy = side ? -.2 : .2; }
+  } else if (mood === 'canon') {   // カノン：左手のうごきを、2拍おくれて右手が追いかける（追いかけっこの曲のように）。8拍で前から上、横へとまるく回す。big は大きく
+    const A = C.sectionAt(t).big ? 1 : .6, arc = x => { const u = (1 - Math.cos(Math.PI * x / 4)) / 2; return [-.4 - .5 * u, 0, .75 + 1.75 * A * u]; };
+    const l = arc(b), q = arc(b - 2); P.aL = [l[0], 0, -l[2]]; P.aR = q;
+    P.hdy = .16 * (l[2] - q[2]); P.tz = .035 * (q[2] - l[2]); P.hdx = -.08 * A; P.k = 5;
   } else if (mood === 'climax') { const a = Math.abs(Math.sin(Math.PI * b)); P.aL = [-.3, 0, -1.5 - .9 * a]; P.aR = [-.3, 0, 1.5 + .9 * a]; P.hdx = -.25 * a; P.k = 14; }
   else { P.aL = [-.5, 0, -1.4]; P.aR = [-.5, 0, 1.4]; }
 }
@@ -984,6 +1069,25 @@ function glidePose(P, sk, t) {
   moodArms(P, t, back);
 }
 function openingPose(P, t) {
+  const op = C.SONGS[C.SONG].opening;
+  if (op === 'mozart') {   // はじめのポーズ（アイネ・クライネ）：片手を胸に当てて軽くおじぎをし、最初の音（1.03）で顔を上げて、両手をはなやかにひらく
+    const u = ease(Math.min(1, Math.max(0, (t - .82) / .25)));
+    P.sup = 'R'; P.lL = [-.3 + .1 * u, 0, .06]; P.kL = .1; P.kR = .3 - .2 * u; P.tx = .5 - .5 * u; P.hdx = .3 - .5 * u; P.hdy = 0;
+    P.aL = [-1.2 + .8 * u, 0, .45 - 2.3 * u]; P.aR = [.2 - .6 * u, 0, .8 + 1.05 * u]; P.k = 11;
+    return;
+  }
+  if (op === 'tell') {   // はじめのポーズ（ウィリアム・テル）：弓を引くように、左手をまっすぐ横へのばし、右手を胸へ引く。顔は的のほう。1 秒で手をはなす
+    const u = ease(Math.min(1, Math.max(0, (t - .95) / .2)));
+    P.sup = 'both'; P.lL = [0, 0, -.22]; P.lR = [0, 0, .22]; P.kL = P.kR = .12; P.tx = 0; P.hdx = -.08; P.hdy = -.75 + .4 * u; P.tz = .05;
+    P.aL = [-.2, 0, -1.62]; P.aR = [-1.35 + 1.0 * u, 0, -.55 + 2.4 * u]; P.k = 12;
+    return;
+  }
+  if (op === 'canon') {   // はじめのポーズ（カノン）：両手を胸の前で合わせて目をふせるようにうつむき、最初の音（1.20）から左手、少しおくれて右手をひらく
+    const u = ease(Math.min(1, Math.max(0, (t - .55) / .7))), w = ease(Math.min(1, Math.max(0, (t - .85) / .65)));
+    P.sup = 'R'; P.lL = [-.18, 0, .08]; P.kL = .15; P.kR = .08; P.tx = .12 - .1 * u; P.hdx = .32 - .42 * u; P.hdy = .2 * (u - w);
+    P.aL = [-1.25 + .7 * u, 0, .5 - 1.8 * u]; P.aR = [-1.25 + .7 * w, 0, -.5 + 1.8 * w]; P.k = 5;
+    return;
+  }
   if (C.SONGS[C.SONG].opening === 'winter') {   // はじめのポーズ（冬）：両手で肩をだくように腕を胸の前で組み、寒さにふるえる。0.9 秒から腕を前へひらき顔を上げる
     const u = ease(Math.min(1, Math.max(0, (t - .9) / .6))), tr = Math.sin(t * 2 * Math.PI / .306) * (1 - u);
     P.sup = 'both'; P.lL = [0, 0, -.06]; P.kL = P.kR = .25; P.tx = .25 - .15 * u; P.hdx = .3 - .3 * u; P.hdy = 0; P.tz = .02 * tr;
@@ -1021,7 +1125,17 @@ function openingPose(P, t) {
   if (t > .3 && t < 1.5) { const a = Math.max(0, Math.sin(Math.PI * ((t - .3) / .377))); P.aL = [-2.65 - .15 * a, 0, -.45 - .2 * a]; P.hdy = .45 - .25 * a; }
 }
 function finalPose(P, t) {
-  if (C.SONGS[C.SONG].ending === 'winter') {   // 最後のポーズ（冬）：最後の和音で、片手をななめ上へつき上げ、もう片方は後ろの下へ。後ろの足をのばして顔は上げた手の方へ
+  const en = C.SONGS[C.SONG].ending;
+  if (en === 'mozart') {   // 最後のポーズ（アイネ・クライネ）：片足を後ろへ引いて、片手をななめ上へ、もう片方は胸の前へ。宮廷のあいさつのように
+    P.sup = 'R'; P.kR = .4; P.lL = [.6, 0, .12]; P.kL = .1; P.tx = .08; P.hdx = -.28; P.hdy = -.3;
+    P.aL = [-1.25, 0, .4]; P.aR = [-.5, 0, 2.4]; P.k = 11;
+  } else if (en === 'tell') {   // 最後のポーズ（ウィリアム・テル）：大きくふみこんで、弓を引いた形で止まる
+    P.sup = 'both'; P.lL = [0, .5, -.42]; P.lR = [0, -.5, .3]; P.kL = 0; P.kR = .35; P.tx = -.08; P.hdx = -.15; P.hdy = -.75; P.tz = .1;
+    P.aL = [-.25, 0, -1.95]; P.aR = [-1.35, 0, -.5]; P.k = 16;
+  } else if (en === 'canon') {   // 最後のポーズ（カノン）：後ろの足をのばして、両手を頭の上でまるく合わせ、空を見上げる
+    P.sup = 'R'; P.kR = .1; P.lL = [.6, 0, -.05]; P.kL = 0; P.tx = -.06; P.hdx = -.38; P.hdy = 0;
+    P.aL = [-2.75, 0, -.42]; P.aR = [-2.75, 0, .42]; P.k = 4;
+  } else if (C.SONGS[C.SONG].ending === 'winter') {   // 最後のポーズ（冬）：最後の和音で、片手をななめ上へつき上げ、もう片方は後ろの下へ。後ろの足をのばして顔は上げた手の方へ
     P.sup = 'R'; P.kR = .3; P.lL = [.8, 0, -.1]; P.kL = 0; P.tx = .15; P.hdx = -.35; P.hdy = .4;
     P.aL = [-2.75, 0, -.55]; P.aR = [.6, 0, .75]; P.k = 16;
   } else if (C.SONGS[C.SONG].ending === 'swan') {   // 最後のポーズ（白鳥の湖）：後ろの足をのばして体を前へたおし、両腕をつばさのように後ろへ。顔は少しふせる
@@ -1095,14 +1209,16 @@ function stepSkaters(t, dt) {
     const spinV = dt > 0 ? Math.abs(wrapPi(yaw - prevYaw)) / dt : 0; sk.yaw = yaw;
     P.flare = Math.max(P.flare, Math.min(1, spinV / 14));
     applyPose(sk.f, P, Math.min(.05, dt));
-    // 氷のあと（刃が氷にふれている間）
+    sk.dir = [Math.sin(_p.yaw), Math.cos(_p.yaw)]; stepScrape(sk, dt);
+    // 氷のあと（刃が氷にふれている間）。着氷のすぐあとは、深くえぐれて白く太い
     if (trackCtx && P.lift < .02 && t > 0) {
       const x = (_p.x + RX) / (2 * RX) * trackCtx.canvas.width, y = (_p.z + RZ) / (2 * RZ) * trackCtx.canvas.height;
-      if (sk.tr) { trackCtx.beginPath(); trackCtx.moveTo(sk.tr[0], sk.tr[1]); trackCtx.lineTo(x, y); trackCtx.stroke(); trackDirty = true; }
+      if (sk.tr) { const deep = sk.deep > t; trackCtx.strokeStyle = deep ? 'rgba(255,255,255,.95)' : TRACK_COL; trackCtx.lineWidth = deep ? 1 + 2.4 * Math.min(1, sk.deep - t) : 1; trackCtx.beginPath(); trackCtx.moveTo(sk.tr[0], sk.tr[1]); trackCtx.lineTo(x, y); trackCtx.stroke(); trackDirty = true; }
       sk.tr = [x, y];
     } else sk.tr = null;
   });
 }
+const TRACK_COL = 'rgba(140,160,185,.5)';
 let trackDirty = false, trackFrame = 0;
 
 /* ── 光：スケーターを追いかけるスポットライト（光の筋つき）、クライマックスで動く色の光、観客のフラッシュ ── */
@@ -1118,7 +1234,7 @@ function stepLights(t, real) {
     sp.cone.position.copy(from); sp.cone.scale.set(len * Math.tan(sp.light.angle) * .95, len, len * Math.tan(sp.light.angle) * .95);
     sp.cone.quaternion.setFromUnitVectors(DOWN, d.normalize());
   });
-  const mood = t >= 0 ? C.moodAt(t) : 'light', hot = mood === 'climax' ? 1 : mood === 'build' ? .45 : mood === 'power' || mood === 'soar' ? .35 : mood === 'waltz' || mood === 'tango' || mood === 'swan' || mood === 'winter' ? (C.sectionAt(t).big ? .45 : .2) : mood === 'flow' ? .12 : 0;
+  const mood = t >= 0 ? C.moodAt(t) : 'light', hot = mood === 'climax' ? 1 : mood === 'build' ? .45 : mood === 'power' || mood === 'soar' ? .35 : ['waltz', 'tango', 'swan', 'winter', 'mozart', 'gallop', 'canon'].includes(mood) ? (C.sectionAt(t).big ? .45 : .2) : mood === 'flow' ? .12 : 0;
   sweep.forEach((s, i) => {
     s.level += ((game.state === 'play' ? hot : 0) - s.level) * (1 - Math.exp(-real * 2));
     s.light.intensity = 4 * s.level;   // visible は切りかえない（光の数が変わると全部のシェーダーを作り直して一瞬止まる）
@@ -1158,59 +1274,142 @@ function stepFlowers() {
 }
 function clearFlowers() { flowers.forEach(f => scene.remove(f.m)); flowers.length = 0; }
 
-/* ── 氷のしぶき（着氷・スピンの入り・転倒） ── */
-const sprays = [];
-function spray(sk, n = 14, power = 1) {
-  if (REDUCED || !sk || !sk.on) return;
-  const p = sk.f.root.position;
-  for (let i = 0; i < n; i++) {
-    const s = new THREE.Sprite(mats.spray); s.scale.setScalar(.12 + Math.random() * .1);
-    const a = Math.random() * Math.PI * 2, v = (.6 + Math.random() * 1.4) * power;
-    s.position.set(p.x, .05, p.z); scene.add(s);
-    sprays.push({ s, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 1 + Math.random() * 1.5 * power, life: 1 });
+/* ── 氷のしぶき：削れた氷のかけら（chip：小さく、重く、光る）と、こまかい雪けむり（mist：ふわっと広がって消える）。
+   全部を1つの Points で描く。氷の反射には映さない（far のレイヤー） ── */
+const ICE_N = MOBILE ? 560 : 1000, ice = { i: 0, p: [], pts: null };
+function initIce() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ICE_N * 3), 3)); g.setAttribute('look', new THREE.BufferAttribute(new Float32Array(ICE_N * 3), 3));   // look … 大きさ・濃さ・かけらか（1）けむりか（0）
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uH: { value: 400 } },
+    vertexShader: 'attribute vec3 look; uniform float uH; varying vec2 vL; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vL = look.yz; gl_Position = projectionMatrix * mv; gl_PointSize = look.y > .003 ? max(1.5, look.x * uH * projectionMatrix[1][1] / -mv.z) : 0.; }',
+    fragmentShader: 'varying vec2 vL; void main(){ vec2 c = gl_PointCoord * 2. - 1.; float d = vL.y > .5 ? length(c * vec2(1.25, .95)) : length(c); float a = vL.y > .5 ? 1. - smoothstep(.55, .95, d) : pow(max(0., 1. - d), 1.6); if (a * vL.x < .004) discard; gl_FragColor = vec4(mix(vec3(.95, .975, 1.), vec3(1.), vL.y), a * vL.x); }' });
+  ice.pts = new THREE.Points(g, m); ice.pts.frustumCulled = false; ice.pts.renderOrder = 3; far(ice.pts); scene.add(ice.pts);
+  for (let i = 0; i < ICE_N; i++) ice.p.push({ life: 0 });
+}
+function fling(chip, x, y, z, vx, vy, vz, size, life) {
+  const q = ice.p[ice.i]; ice.i = (ice.i + 1) % ICE_N;
+  Object.assign(q, { chip, x, y, z, vx, vy, vz, size, life, max: life, tw: Math.random() * 9 });
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+// 刃の先（ひざ・足首の動きをふくめた、氷にふれる点）の場所
+const _foot = new THREE.Vector3();
+function footAt(sk, left, z = 0) { const f = left ? sk.f.footL : sk.f.footR; f.updateWorldMatrix(true, false); return f.localToWorld(_foot.set(0, -ANKLE - .04, z)); }
+/* 氷を削る。kind … toe（トウを突く）・push（けって浮く）・land（着氷）・ring（スピンの入りなど、まわりへ）・fall（転倒）。w … 強さ
+   すべっていく向き（sk.dir）と、カーブの外側へ、氷がまとまって飛ぶ */
+function iceBurst(sk, kind, w = 1) {
+  if (REDUCED || !sk || !sk.on || !ice.pts) return;
+  const p = kind === 'ring' || kind === 'fall' ? sk.f.root.position : footAt(sk, kind === 'toe', kind === 'toe' || kind === 'push' ? .15 : .05), x = p.x, z = p.z, [dx, dz] = sk.dir || [0, 1], few = MOBILE ? .6 : 1;
+  const out = x * dz - z * dx > 0 ? 1 : -1, ox = dz * out, oz = -dx * out;   // カーブの外側
+  const set = { toe: [44, 9, .8, 2.8, 1.1, 2.9, .8], push: [58, 16, .4, 2.8, 1.2, 3.4, 1.0], land: [130, 36, 1.2, 4.6, .7, 2.9, 1.6], ring: [18, 8, 0, 0, .5, 1.6, 1.3], fall: [140, 46, 1.2, 4.6, .6, 2.8, 2.0] }[kind];
+  const [nc, nm, v0, v1, u0, u1, sd] = set;
+  for (let i = 0; i < nc * w * few; i++) {
+    const v = rnd(v0, v1) * w, e = (Math.random() < .72 ? 1 : -.7) * rnd(.1, sd), a = Math.random() * 6.283, c = kind === 'ring' ? rnd(.6, 1.8) : 0;
+    fling(1, x + rnd(-.04, .04), .02, z + rnd(-.04, .04), dx * v + ox * e + Math.cos(a) * c, rnd(u0, u1) * (.7 + .3 * w), dz * v + oz * e + Math.sin(a) * c, (.009 + .026 * Math.random() ** 2.2), rnd(.5, 1.05));
+  }
+  for (let i = 0; i < nm * w * few; i++) {
+    const v = rnd(v0, v1) * rnd(.4, 1) * w, e = rnd(-.4, 1) * sd * .8;
+    fling(0, x + rnd(-.12, .12), .05, z + rnd(-.12, .12), dx * v + ox * e, rnd(.2, .9), dz * v + oz * e, rnd(.13, .27), rnd(.5, 1.0));
   }
 }
-function stepSprays(dt) {
-  for (let i = sprays.length - 1; i >= 0; i--) {
-    const q = sprays[i]; q.life -= dt * 1.6; q.vy -= 6 * dt;
-    q.s.position.x += q.vx * dt; q.s.position.z += q.vz * dt; q.s.position.y = Math.max(.02, q.s.position.y + q.vy * dt);
-    q.s.material.opacity = Math.max(0, q.life);
-    if (q.life <= 0) { scene.remove(q.s); sprays.splice(i, 1); }
+// 刃や体が氷をこすっている間、出しつづける（着氷のあとの流れ・アクセルの踏み切り・転倒のすべり）
+function scrape(sk, dur, rate, body = false) { if (!REDUCED && sk && sk.on) sk.scr = { left: dur, dur, rate: rate * (MOBILE ? .6 : 1), body, acc: 0 }; }
+function stepScrape(sk, dt) {
+  const c = sk.scr; if (!c || !ice.pts) return;
+  c.left -= dt; if (c.left <= 0) { sk.scr = null; return; }
+  c.acc += c.rate * dt * c.left / c.dur;
+  const [dx, dz] = sk.dir, p = c.body ? sk.f.root.position : footAt(sk, false, -.08), x = p.x, z = p.z, out = x * dz - z * dx > 0 ? 1 : -1, wd = c.body ? .2 : .02;
+  for (; c.acc > 1; c.acc--) {
+    const e = (Math.random() < .75 ? out : -out) * rnd(.2, 1.3), v = rnd(.8, 3.4), ax = rnd(-wd, wd), chip = Math.random() < .65;
+    fling(chip ? 1 : 0, x + ax, .02, z + rnd(-wd, wd), dx * v + dz * e, chip ? rnd(.4, 1.5) : rnd(.1, .5), dz * v - dx * e, chip ? rnd(.008, .022) : rnd(.1, .2), rnd(.3, .75));
   }
 }
+function stepIce(dt) {
+  if (!ice.pts) return;
+  const P = ice.pts.geometry.attributes.position, L = ice.pts.geometry.attributes.look; let live = false;
+  ice.p.forEach((q, i) => {
+    if (q.life <= 0) { if (L.array[i * 3 + 1]) { L.array[i * 3 + 1] = 0; live = true; } return; }
+    live = true; q.life -= dt; const k = Math.max(0, q.life / q.max), drag = Math.exp(-dt * (q.chip ? .7 : 1.5));
+    q.vx *= drag; q.vz *= drag; q.vy = q.chip ? q.vy - 7.5 * dt : q.vy * drag - .25 * dt;
+    q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+    if (q.y < .012) { q.y = .012; if (q.chip) { q.vy = q.vy < -1 ? -q.vy * .22 : 0; q.vx *= .8; q.vz *= .8; } }   // 氷の上に落ちて、少しはねてすべる
+    P.setXYZ(i, q.x, q.y, q.z);
+    L.setXYZ(i, q.chip ? q.size : q.size * (1 + 1.8 * (1 - k)), q.chip ? Math.min(1, k * 2.5) * (.72 + .28 * Math.sin(q.tw + q.life * 40)) : .42 * k, q.chip);
+  });
+  if (live) { P.needsUpdate = L.needsUpdate = true; ice.pts.material.uniforms.uH.value = renderer.domElement.height / 2; }
+}
+/* 氷に残る傷：トウの穴（pick）と、着氷でえぐれた弧（gouge）。だんだんうすくなる */
+const scars = [];
+function scarTex(kind) {
+  return canvasTex(256, 128, (g, w, h) => {
+    if (kind === 'pick') {
+      const c = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, 56); c.addColorStop(0, 'rgba(255,255,255,1)'); c.addColorStop(.3, 'rgba(250,253,255,.75)'); c.addColorStop(1, 'rgba(240,248,255,0)'); g.fillStyle = c; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 13; i++) { const a = i * .483 + Math.random() * .3, l = 22 + Math.random() * 38; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 + Math.cos(a) * l, h / 2 + Math.sin(a) * l * .9); g.stroke(); }
+      g.fillStyle = 'rgba(70,95,125,.85)'; g.beginPath(); g.ellipse(w / 2, h / 2, 13, 6, 0, 0, 7); g.fill();
+    } else {
+      for (let i = 0; i < 260; i++) { const t = Math.random(), x = 10 + t * 236, y = h / 2 + 26 * (t - .5) ** 2 * 4 - 14 + (Math.random() ** 2) * 26 * (1 - t * .5); g.fillStyle = `rgba(255,255,255,${.25 + Math.random() * .55})`; g.beginPath(); g.arc(x, y, .8 + Math.random() * 3.2 * (1 - t * .6), 0, 7); g.fill(); }
+      g.strokeStyle = 'rgba(80,105,135,.75)'; g.lineCap = 'round'; g.lineWidth = 3.5; g.beginPath(); for (let i = 0; i <= 20; i++) { const t = i / 20; g.lineTo(8 + t * 240, h / 2 + 26 * (t - .5) ** 2 * 4 - 16); } g.stroke();
+    }
+  });
+}
+function scar(sk, kind) {
+  if (!sk || !sk.on || !scene) return;
+  mats.scar ??= { pick: scarTex('pick'), gouge: scarTex('gouge') };
+  const p = footAt(sk, kind === 'pick', kind === 'pick' ? .15 : 0), [dx, dz] = sk.dir || [0, 1];
+  const m = new THREE.Mesh(GEO.scar ??= new THREE.PlaneGeometry(1, .5), new THREE.MeshBasicMaterial({ map: mats.scar[kind], transparent: true, depthWrite: false, opacity: .9 }));
+  m.scale.setScalar(kind === 'pick' ? .62 : 1.15); m.rotation.set(-Math.PI / 2, 0, Math.atan2(-dz, dx)); m.position.set(p.x + (kind === 'pick' ? 0 : dx * .5), .006, p.z + (kind === 'pick' ? 0 : dz * .5)); m.renderOrder = 2;
+  scene.add(m); scars.push({ m, life: 1 }); if (scars.length > 16) dropScar(0);
+}
+function dropScar(i) { const c = scars.splice(i, 1)[0]; scene.remove(c.m); c.m.material.dispose(); }
+function stepScars(dt) { for (let i = scars.length - 1; i >= 0; i--) { const c = scars[i]; c.life -= dt / 14; c.m.material.opacity = .9 * Math.min(1, c.life * 1.6); if (c.life <= 0) dropScar(i); } }
+function clearIce() { while (scars.length) dropScar(0); ice.p.forEach(q => { q.life = 0; }); skaters.forEach(sk => { sk.scr = null; sk.deep = 0; }); cam.kick = null; }
 
-/* ── カメラ：テレビ中継のように、スケーターを横から追う。ジャンプは近く低く、スピンはまわりを回る、最初と最後は正面から ── */
-const cam = { pos: new THREE.Vector3(0, 5, 18), look: new THREE.Vector3(0, .6, 0), orbit: 0 };
+/* ── カメラ：テレビ中継のように、スケーターを横から追う。ジャンプは近く低く、スピンはまわりを回る、最初と最後は正面から。
+   主役はいつもプレイヤー（ユーザー要望 2026-12-24）：対戦でもプレイヤーを画面の真ん中に置き、相手は近くにいるときに横に映る ── */
+const cam = { pos: new THREE.Vector3(0, 5, 18), look: new THREE.Vector3(0, .6, 0), orbit: 0, px: null, pz: 0, side: 1 };
 const _ct = new THREE.Vector3(), _cp = new THREE.Vector3(), _v = new THREE.Vector3();
 function stepCamera(t, real) {
   const a = skaters[0], b = skaters[1];
   if (!a) return;
   const pa = a.f.root.position;
   _ct.set(pa.x, .62 + Math.max(0, pa.y - BLADE) * .5, pa.z);
-  let dist = 7.2, h = 2.4, dir = null, kpos = 2.2;
+  let dist = 6.2, h = 2.1, dir = null, kpos = 2.2;
   const vs = b && b.on;
-  if (vs) { const pb = b.f.root.position; _ct.x = (pa.x + pb.x) / 2; _ct.z = (pa.z + pb.z) / 2; dist += .55 * Math.hypot(pa.x - pb.x, pa.z - pb.z); }
+  let gx = 0, gz = 0, gap = 0;   // プレイヤーから相手への向きと距離
+  if (vs) { const pb = b.f.root.position; gx = pb.x - pa.x; gz = pb.z - pa.z; gap = Math.hypot(gx, gz) || 1; gx /= gap; gz /= gap; const k = Math.min(.35, gap * .15); _ct.x += gx * k; _ct.z += gz * k; dist += .4; }   // 相手のいる側をほんの少しだけ広くあける
   const yaw = a.yaw || 0, fx = Math.sin(yaw), fz = Math.cos(yaw);
   const it = game.tl ? game.tl.find(i => { const r = a.res[i.i]; if (!r) return false; const [s0, s1] = itemSpan(i, r); return t >= s0 && t < s1; }) : null;
   const inX = -_ct.x, inZ = -_ct.z, inL = Math.hypot(inX, inZ) || 1, inD = [inX / inL, inZ / inL];   // スケーターからリンクの真ん中への向き
   void fx; void fz;
-  if (game.state === 'intro' || t < 1.6) { cam.orbit += real * .3; const o = Math.sin(cam.orbit * .5) * .5; dir = [inD[0] * Math.cos(o) - inD[1] * Math.sin(o), inD[0] * Math.sin(o) + inD[1] * Math.cos(o)]; dist = vs ? 6.5 : 3.8; h = 1.05; kpos = 3; }
-  else if (t >= C.CONFIG.finalPose - .5) { dir = inD; dist = vs ? 6.5 : 3.7; h = 1.05; kpos = 2.5; if (t > C.CONFIG.musicEnd + 1) { dist = vs ? 7.5 : 5.2; h = 1.6; } }
-  else if (it && it.kind === 'jump') { const pp = pathAt(sAt(t), 0, {}); dir = [Math.cos(pp.yaw), -Math.sin(pp.yaw)]; if (dir[0] * pa.x + dir[1] * pa.z > 0) dir = [-dir[0], -dir[1]]; dist = vs ? dist - 1 : 5.4; h = 1.25; kpos = 2.6; }
-  else if (it && it.kind === 'inaba' && t > it.key - .5) { const pp = pathAt(sAt(t), 0, {}), ay = a.f.root.rotation.y, v = _v.set(Math.sin(pp.yaw) + .75 * Math.sin(ay), 0, Math.cos(pp.yaw) + .75 * Math.cos(ay)).normalize(); dir = [v.x, v.z]; dist = vs ? dist - .8 : 4.3; h = 1.15; kpos = 2.4; }   // イナバウアー：横向きにすべるので、進む先から少し前に回って（斜め前から）撮ると、そらした姿と顔が見える
-  else if (it && it.kind === 'spin' && t > it.key - .2) { cam.orbit += real * .45; const o = Math.sin(cam.orbit) * .9; dir = [inD[0] * Math.cos(o) - inD[1] * Math.sin(o), inD[0] * Math.sin(o) + inD[1] * Math.cos(o)]; dist = vs ? dist - .8 : 4.4; h = 1.45; }
+  if (game.state === 'intro' || t < 1.6) { cam.orbit += real * .3; const o = Math.sin(cam.orbit * .5) * .5; dir = [inD[0] * Math.cos(o) - inD[1] * Math.sin(o), inD[0] * Math.sin(o) + inD[1] * Math.cos(o)]; dist = vs ? 4.6 : 3.8; h = 1.05; kpos = 3; }
+  else if (t >= C.CONFIG.finalPose - .5) { dir = inD; dist = vs ? 4.9 : 3.7; h = 1.05; kpos = 2.5; if (t > C.CONFIG.musicEnd + 1) { dist = vs ? 5.8 : 5.2; h = 1.6; } }
+  else if (it && it.kind === 'jump') { const pp = pathAt(sAt(t), 0, {}); dir = [Math.cos(pp.yaw), -Math.sin(pp.yaw)]; if (dir[0] * pa.x + dir[1] * pa.z > 0) dir = [-dir[0], -dir[1]]; dist = vs ? 5.7 : 5.4; h = 1.25; kpos = 2.6; }
+  else if (it && it.kind === 'inaba' && t > it.key - .5) { const pp = pathAt(sAt(t), 0, {}), ay = a.f.root.rotation.y, v = _v.set(Math.sin(pp.yaw) + .75 * Math.sin(ay), 0, Math.cos(pp.yaw) + .75 * Math.cos(ay)).normalize(); dir = [v.x, v.z]; dist = vs ? 4.7 : 4.3; h = 1.15; kpos = 2.4; }   // イナバウアー：横向きにすべるので、進む先から少し前に回って（斜め前から）撮ると、そらした姿と顔が見える
+  else if (it && it.kind === 'spin' && t > it.key - .2) { cam.orbit += real * .45; const o = Math.sin(cam.orbit) * .9; dir = [inD[0] * Math.cos(o) - inD[1] * Math.sin(o), inD[0] * Math.sin(o) + inD[1] * Math.cos(o)]; dist = vs ? 4.8 : 4.4; h = 1.45; }
   if (!dir) {   // ふだん：リンクの真ん中寄り（手前 +z を少し混ぜる）から
     const v = _v.set(inD[0], 0, inD[1] + .35).normalize(); dir = [v.x, v.z];
-    if (it && it.kind === 'step') { dist = vs ? dist - .5 : 6; h = 1.9; }
+    if (it && it.kind === 'step') { dist = vs ? 5.9 : 5.6; h = 1.9; }
   }
-  if (camera.aspect < 1) { dist *= Math.min(1.9, 1 / Math.pow(camera.aspect, vs ? .75 : .45)); h += .3; }   // 縦長の画面は横が狭いので、少し引く
+  if (vs && gap < dist) {   // 相手がカメラとプレイヤーの間に入らないよう、相手のいる向きから lim ラジアン以上はなれた所へ回りこむ。スピンと最初のポーズは大きくはなれて、相手がプレイヤーより手前で大きく映らないように
+    const still = game.state === 'intro' || t < 1.6 || (it && it.kind === 'spin'), lim = t >= C.CONFIG.finalPose - .5 ? 1.2 : still ? 1.6 : 1.2;   // 最後のポーズは顔が見えるように、あまり回りこまない
+    const an = Math.atan2(gx * dir[1] - gz * dir[0], gx * dir[0] + gz * dir[1]);
+    if (Math.abs(an) > .15) cam.side = Math.sign(an);
+    if (Math.abs(an) < lim) { const q = Math.atan2(gz, gx) + cam.side * lim; dir = [Math.cos(q), Math.sin(q)]; }
+  }
+  if (camera.aspect < 1) { dist *= Math.min(1.9, 1 / Math.pow(camera.aspect, .45)); h += .3; }   // 縦長の画面は横が狭いので、少し引く
   _cp.set(_ct.x + dir[0] * dist, h, _ct.z + dir[1] * dist);
   // カメラは観客席に入らない（フェンスのすぐ上まで）
   const cx = Math.max(-RX - .2, Math.min(RX + .2, _cp.x)), cz = Math.max(-RZ - .2, Math.min(RZ + .2, _cp.z));
   if (cx !== _cp.x || cz !== _cp.z) { _cp.y += .25 * Math.hypot(cx - _cp.x, cz - _cp.z); _cp.x = cx; _cp.z = cz; }
+  // プレイヤーが動いた分だけカメラも一緒に動かす（おくれて画面の端に寄らないように）。そのうえで、ねらいの位置へなめらかに寄る
+  if (cam.px != null) { const mx = pa.x - cam.px, mz = pa.z - cam.pz; if (Math.hypot(mx, mz) < 1.5) { cam.pos.x += mx; cam.pos.z += mz; cam.look.x += mx; cam.look.z += mz; } }
+  cam.px = pa.x; cam.pz = pa.z;
   cam.pos.lerp(_cp, 1 - Math.exp(-real * kpos));
+  cam.pos.x = Math.max(-RX - .2, Math.min(RX + .2, cam.pos.x)); cam.pos.z = Math.max(-RZ - .2, Math.min(RZ + .2, cam.pos.z));
   cam.look.lerp(_ct, 1 - Math.exp(-real * 6));
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  if (cam.kick) {   // 着氷の衝撃：画面がほんの少し上下にゆれて、すぐおさまる
+    const k = cam.kick; k.t += real; if (k.t > .45) cam.kick = null; else camera.position.y -= k.a * Math.exp(-9 * k.t) * Math.sin(34 * k.t);
+  }
   if (DEBUG && window.KF && KF.closeup != null) {   // テスト：スケーター KF.closeup を正面の近くから撮る
     const f = skaters[KF.closeup].f.root, y = f.rotation.y, d = KF.closeDist || 1.7;
     const h = KF.closeY || .55; camera.position.set(f.position.x + Math.sin(y) * d, h + (KF.closeDy ?? .2), f.position.z + Math.cos(y) * d); camera.lookAt(f.position.x, h, f.position.z);
@@ -1283,7 +1482,7 @@ function initGL() {
   mats.stocking = fur(0xf5a3b7, 0xffd0dc, .6);
   mats.hat = fur(0x18181d, 0x505060, .5);
   mats.flowers = [0xd8102a, 0xffd23a, 0xff7eb0, 0xffffff].map(c => fur(c, 0xffffff, .6));
-  mats.spray = new THREE.SpriteMaterial({ map: glowTex('rgba(255,255,255,1)', 'rgba(230,245,255,.7)'), transparent: true, depthWrite: false });
+  initIce();
   GEO.flower = new THREE.ConeGeometry(.08, .26, 10); GEO.bloom = new THREE.SphereGeometry(.05, 10, 8); mats.paper = new THREE.MeshStandardMaterial({ color: 0xf6eef8, roughness: .6 }); geos();
 
   // 光：会場は暗く、リンクはやわらかく照らし、スケーターにはスポットライト
@@ -1309,7 +1508,7 @@ function initGL() {
   const iceTop = new THREE.Mesh(ice, new THREE.MeshStandardMaterial({ map: iceTex, transparent: true, roughness: .22, metalness: 0, envMapIntensity: .6 }));
   iceTop.rotation.x = -Math.PI / 2; iceTop.receiveShadow = true; scene.add(iceTop);
   const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 512; trackCtx = tc.getContext('2d');   // 大きいと GPU へ送り直すのが重い
-  trackCtx.strokeStyle = 'rgba(140,160,185,.5)'; trackCtx.lineWidth = 1; trackCtx.lineCap = 'round';
+  trackCtx.strokeStyle = TRACK_COL; trackCtx.lineWidth = 1; trackCtx.lineCap = 'round';
   trackTex = new THREE.CanvasTexture(tc); trackTex.anisotropy = 4;
   const tracks = new THREE.Mesh(ice.clone(), new THREE.MeshBasicMaterial({ map: trackTex, transparent: true, depthWrite: false, opacity: .55 }));
   tracks.rotation.x = -Math.PI / 2; tracks.position.y = .003; scene.add(tracks);
@@ -1403,7 +1602,7 @@ function layout() {
   }
 }
 // パネルの位置を読むとレイアウトの計算が起きるので、毎フレームではなく、パネルの大きさや表示が変わったときだけ読む
-let viewDirty = true, viewFc = '', viewD = null;
+let viewDirty = true, viewFc = '', viewD = null, chH = 0;
 function watchView() {
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => { viewDirty = true; }); ['fg-top', 'fg-qtop', 'fg-choices'].forEach(id => ro.observe($(id))); }
   new MutationObserver(() => { viewDirty = true; }).observe($('fg-quiz'), { attributes: true, attributeFilter: ['class'] });
@@ -1419,7 +1618,11 @@ function applyView() {
     b = h - bot.offsetTop + 6;
   } else if (open) { a = top.offsetTop + top.offsetHeight; b = bot.offsetHeight + 10; }
   const d = Math.round((a - b) / 2);
-  const fc = open ? `${Math.round((a + h - b) / 2)}px` : '27%';   // 技の結果の文字の高さ（出題中はパネルの間）
+  // 技の結果の文字の位置：真ん中にいるスケーターの顔にかからないように、出題中は選択肢のすぐ上（選択肢が出る前から、その高さをあけておく）。横向きの低い画面では下（出題中は出題パネルの下）
+  const side = SIDE.matches, half = Math.max(side ? 34 : 46, $('fg-call').offsetHeight / 2);
+  if (open && !side && bot.offsetHeight > 40) chH = bot.offsetHeight + 10;
+  const fc = side ? `${Math.round(h - half - 4)}px` : open ? `${Math.round(Math.max((a + h - Math.max(b, chH)) / 2, h - Math.max(b, chH) - half))}px` : '27%';
+  $('game-section').style.setProperty('--fx', side && open ? `${Math.round(top.offsetLeft + top.offsetWidth / 2)}px` : '50%');
   if (fc !== viewFc) { $('game-section').style.setProperty('--fc', fc); viewFc = fc; }
   const key = `${dx},${d}`;
   if (key === viewD && camera.aspect === w / h) return;
@@ -1548,7 +1751,7 @@ function speedGot(sb) {   // 答えたとき：正解なら、もらえた点を
 }
 /* ── オンライン対戦の相手の演技：相手の画面から届いた答え（game.peer.ev[技の番号]）で技の出来を決める。
    2人は同じ曲を同時にすべり、送り合うのは答えだけ。採点はどちらの画面でも同じ計算になる ── */
-const NET_V = 1;   // 2人の画面で採点や時間割が変わる直し（core の数字・PROGRAMS など）をしたら1つ上げる（古いページと対戦させない）
+const NET_V = 2;   // 2人の画面で採点や時間割が変わる直し（core の数字・PROGRAMS など）をしたら1つ上げる（古いページと対戦させない）
 const peerEl = i => (game.peer.ev[i] ??= { peer: true, events: [], closed: false, res: null, sb: 0, called: false });
 const runOf = ev => ev.reduce((n, e) => (e.ok ? n + 1 : 0), 0);
 const peerDone = () => !game.peer || game.tl.every(it => peerEl(it.i).res);
@@ -1625,22 +1828,35 @@ function closeQuiz() {
 function scheduleElement(it) {
   const r = skaters[0].res[it.i], rival = () => (game.vs ? skaters[1].res[it.i] : null);   // オンラインの相手の結果は、少しおくれて届くことがある
   const both = fn => { fn(skaters[0], r); if (rival()) fn(skaters[1], rival()); };
+  // 2人の時刻がちがうこと（回転数で踏み切りの時刻が変わる）は、それぞれの時刻に予定する
+  const each = (when, fn) => [0, 1].forEach(i => { if (i && !game.vs) return; at(when((i && rival()) || r), () => { const x = i ? rival() : r; if (x) fn(skaters[i], x); }); });
   let callT;
   if (it.kind === 'jump') {
     at(r.takeoff, () => SND.jump());
+    // 踏み切り：トウを突いて氷がはね（アクセルは、エッジで氷を削りながら）、けった瞬間にもう一度飛び散る
+    const axel = C.ELEMENTS[it.el].axel;
+    each(x => x.takeoff - TOE + .03, sk => { if (axel) scrape(sk, .2, 150); else { iceBurst(sk, 'toe'); scar(sk, 'pick'); } });
+    at(r.takeoff - TOE + .03, () => (axel ? SND.edge() : SND.toe())); at(r.takeoff, () => SND.push());
+    at(it.key + .02, () => (r.fail ? SND.skid(1.2, .6) : SND.skid(r.ok ? .85 : 1.15, .62 + .05 * r.R)));
+    each(x => x.takeoff, (sk, x) => iceBurst(sk, 'push', .75 + .1 * x.R));
+    each(() => it.key + .012, (sk, x) => {
+      if (x.fail) { iceBurst(sk, 'fall'); scrape(sk, 1.15, 110, true); }
+      else { iceBurst(sk, 'land', .7 + .13 * x.R); scrape(sk, x.ok ? .7 : 1.0, x.ok ? 95 : 130); scar(sk, 'gouge'); sk.deep = it.key + 1; }
+      if (sk === skaters[0] && !REDUCED) cam.kick = { t: 0, a: x.fail ? .075 : .022 + .008 * x.R };
+    });
     rotCounter(it, r);
     if (r.fail) at(it.key - FALL_LEAD, () => { r.fallFile = playFile('fall'); });   // 転倒の音（ぶつかる音が着氷の時刻に来るように）
-    at(it.key, () => { if (r.fail) { if (!r.fallFile) SND.fall(); SND.aww(); } else SND.landing(); both((sk, x) => spray(sk, x.fail ? 22 : 12, x.fail ? 1.3 : 1)); });
+    at(it.key, () => { if (r.fail) { if (!r.fallFile) SND.fall(); SND.aww(); } else SND.landing(); });
     callT = it.key + .25;
   } else if (it.kind === 'spin') {
-    at(it.key, () => { SND.spin(Math.max(.8, r.spinEnd - it.key)); both(sk => spray(sk, 8, .7)); });
+    at(it.key, () => { SND.spin(Math.max(.8, r.spinEnd - it.key)); SND.skid(.5, .45); both(sk => iceBurst(sk, 'ring', .7)); });
     if (!r.level) at(r.spinEnd, () => SND.aww());   // スピンがくずれた
     spinSwish(it, r);
     callT = it.key + .9;
   } else if (it.kind === 'inaba') {
     const D = it.end - it.key;
     if (r.n >= 3) at(it.key + .9, () => { flashBoost = 2.2; SND.ooh(); });           // スペシャル：観客のカメラのフラッシュがいっせいに
-    if (r.fail) at(it.key + D * .3, () => { SND.aww(); both((sk, x) => { if (x.fail) spray(sk, 10, .8); }); });
+    if (r.fail) at(it.key + D * .3, () => { SND.aww(); both((sk, x) => { if (x.fail) iceBurst(sk, 'ring', .8); }); });
     callT = it.key + 1.2;
   } else {
     if (it.kind === 'step') (r.twz || []).forEach(t0 => at(t0, () => SND.scrape()));
@@ -1763,7 +1979,7 @@ function playGame() {
   skaters.forEach((sk, i) => { sk.res = []; sk.turns = []; sk.on = i === 0 || game.vs; sk.tr = null; sk.yaw = null; sk.ps = null; sk.mood = null; setExpr(sk.f, 'normal'); sk.f.root.position.y = BLADE; });
   skaters.forEach(sk => { if (sk.on) faceCenter(sk); });
   if (trackCtx) { trackCtx.clearRect(0, 0, trackCtx.canvas.width, trackCtx.canvas.height); trackTex.needsUpdate = true; }
-  clearFlowers();
+  clearFlowers(); clearIce();
   $('fg-result').classList.add('hidden'); $('fg-quiz').classList.add('away'); $('fg-call').className = ''; $('fg-rot').className = '';
   renderHud(); layout();
   // 演技の前：プログラムを見せて、少し待ってから曲が始まる
@@ -1875,10 +2091,11 @@ function adapt(now) {
   const pr = renderer.getPixelRatio();
   if (ms > 24 && pr > perf.minPr + .01) { renderer.setPixelRatio(Math.max(perf.minPr, pr - .25)); layout(); }
 }
-// はじめて出てくるもの（しぶき・花・色の光）のシェーダーを先に作っておく（演技の途中で一瞬止まらないように）
+// はじめて出てくるもの（氷の傷・花・色の光）のシェーダーを先に作っておく（演技の途中で一瞬止まらないように）
 function warmUp() {
   const tmp = new THREE.Group(); tmp.position.set(0, 1, 0);
-  tmp.add(new THREE.Sprite(mats.spray), new THREE.Mesh(GEO.flower, mats.paper), ...mats.flowers.map(m => new THREE.Mesh(GEO.bloom, m)));
+  mats.scar ??= { pick: scarTex('pick'), gouge: scarTex('gouge') };
+  tmp.add(new THREE.Mesh(GEO.flower, mats.paper), ...mats.flowers.map(m => new THREE.Mesh(GEO.bloom, m)));
   scene.add(tmp);
   skaters.forEach(sk => { sk._v = sk.f.root.visible; sk.f.root.visible = true; });
   try { renderer.compile(scene, camera); } catch (e) { /* なくても動く */ }
@@ -1899,7 +2116,7 @@ function frame(now) {
   const dt = lastT == null ? 0 : Math.max(0, Math.min(.1, t - lastT)); lastT = t;
   stepGame(t);
   stepSkaters(t, game.state === 'intro' || game.state === 'idle' ? real : (dt || real * (game.state === 'end' ? 1 : 0)));
-  stepLights(t, real); stepSprays(real); stepFlowers();
+  stepLights(t, real); stepIce(real); stepScars(real); stepFlowers();
   stepCamera(t, real);
   if (trackDirty && ++trackFrame % 5 === 0) { trackTex.needsUpdate = true; trackDirty = false; }
   applyView();
@@ -1978,7 +2195,8 @@ function syncClock() {
   if (clock.mode === 'perf' && !ok && Math.abs(wall - mt()) < .5) return;
   stopMusic(); skaters.forEach(sk => { sk.tr = null; sk.ps = null; });
   if (ok) {
-    musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.connect(musicGain);
+    musicGain.gain.value = .9 * (C.SONGS[C.SONG].gain || 1);   // 小さく録音された曲は gain で上げる
+  musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.connect(musicGain);
     clock.mode = 'audio'; clock.t0 = ac.currentTime - wall; smooth.ok = false; musicSrc.start(0, Math.max(0, wall));
   } else { clock.mode = 'perf'; clock.p0 = performance.now() - wall * 1000; clock.paused = 0; clock.pausedAt = null; }
 }
@@ -2082,6 +2300,6 @@ if (DEBUG) {
   window.KF = {
     C, game, opt, skaters, get t() { return mt(); }, get q() { return game.q; },
     answer(right) { const q = game.q; if (!q || !q.cur || q.cur.picked != null || q.done) return false; pick(right ? q.cur.n : q.cur.nums.find(x => x !== q.cur.n)); return true; },
-    start: startGame, quit, cam, pause() { if (ac) ac.suspend(); }, resume() { if (ac) ac.resume(); }, seek(sec) { if (clock.mode === 'audio') { stopMusic(); musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.connect(musicGain); clock.t0 = ac.currentTime - sec; musicSrc.start(0, sec); } else if (clock.mode === 'perf') clock.p0 = performance.now() - sec * 1000 - clock.paused; },
+    start: startGame, quit, cam, get camera() { return camera; }, pause() { if (ac) ac.suspend(); }, resume() { if (ac) ac.resume(); }, seek(sec) { if (clock.mode === 'audio') { stopMusic(); musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.connect(musicGain); clock.t0 = ac.currentTime - sec; musicSrc.start(0, sec); } else if (clock.mode === 'perf') clock.p0 = performance.now() - sec * 1000 - clock.paused; },
   };
 }
