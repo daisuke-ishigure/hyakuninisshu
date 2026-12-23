@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 かるたドラゴンボートレース — 上の句・下の句を覚える無料の3Dレースゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dレースゲーム。歌に正解してエネルギーをため、3段階のギアとドラゴンの炎でライバルと競います。パンダかライオンのチームを選べて、スマホの傾きでも操作できます。出題される20首は先に見て覚えられます。登録不要。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://hyakuninisshu.com/" },
+    { "@type": "ListItem", "position": 2, "name": "百人一首のアプリ", "item": "https://hyakuninisshu.com/introduction-app.html" },
+    { "@type": "ListItem", "position": 3, "name": "百人一首 かるたドラゴンボートレース", "item": "https://hyakuninisshu.com/karuta-dragonboat.html" }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 かるたドラゴンボートレース",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3Dレースゲーム。歌に正解してエネルギーをため、3段階のギアとドラゴンの炎でライバルと競います。パンダかライオンのチームを選べて、スマホの傾きでも操作できます。出題される20首は先に見て覚えられます。登録不要。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
+  "url": "https://hyakuninisshu.com/karuta-dragonboat.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_dragonboat.webp?20261223-01"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 かるたドラゴンボートレース — 上の句・下の句を覚える無料の3Dレースゲーム">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dレースゲーム。歌に正解してエネルギーをため、3段階のギアとドラゴンの炎でライバルと競います。パンダかライオンのチームを選べて、スマホの傾きでも操作できます。出題される20首は先に見て覚えられます。登録不要。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_dragonboat.webp?20261223-01">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-dragonboat.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 かるたドラゴンボートレース — 上の句・下の句を覚える無料の3Dレースゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-dragonboat.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-dragonboat.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-dragonboat_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-dragonboat.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-dragonboat.css?20261223-11">
+  <!-- three.js（3D の海・ボート・キャラクター）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="karuta-dragonboat_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>かるたドラゴンボートレース</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首 かるた<br class="br-sp">ドラゴンボートレース</h1>
+          <p class="db-lead" id="db-lead">上の句を見て、下の句の札を選びます。<br>正解してエネルギーをため、ギアと炎で勝負します。</p>
+
+          <div class="diff-section">
+            <p class="diff-label">出題</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">上の句 → 下の句</button>
+              <button type="button" class="mode-btn" data-v="shimo">下の句 → 上の句</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">上の句の決まり字を赤くする</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">オン</button>
+              <button type="button" class="mode-btn" data-v="off">オフ</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">チーム</p>
+            <div class="diff-row" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">パンダ</button>
+              <button type="button" class="mode-btn" data-v="lion">ライオン</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">難易度</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">初級</button>
+              <button type="button" class="mode-btn" data-v="normal">中級</button>
+              <button type="button" class="mode-btn" data-v="hard">上級</button>
+            </div>
+            <p class="db-hint" id="db-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">レースの距離</p>
+            <div class="diff-row" data-opt="dist">
+              <button type="button" class="mode-btn" data-v="short">400m</button>
+              <button type="button" class="mode-btn" data-v="middle">650m</button>
+              <button type="button" class="mode-btn" data-v="long">1000m</button>
+            </div>
+            <p class="db-hint" id="db-dist-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">操作方法</p>
+            <div class="diff-row" data-opt="ctrl">
+              <button type="button" class="mode-btn" data-v="tilt">スマホの傾き</button>
+              <button type="button" class="mode-btn" data-v="touch">左右のボタン</button>
+              <button type="button" class="mode-btn" data-v="key">キーボード</button>
+            </div>
+            <p class="db-hint" id="db-ctrl-hint"></p>
+            <div id="db-tilt-test" hidden>
+              <div id="db-tilt-bar" aria-hidden="true"><i></i></div>
+              <p id="db-tilt-msg" role="status"></p>
+              <button type="button" class="db-btn" id="db-tilt-try">傾きを試す</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">操作の感度</p>
+            <div class="diff-row" data-opt="sens">
+              <button type="button" class="mode-btn" data-v="low">ひかえめ</button>
+              <button type="button" class="mode-btn" data-v="mid">ふつう</button>
+              <button type="button" class="mode-btn" data-v="high">敏感</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音量</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+              <button type="button" class="mode-btn" data-v="low">小</button>
+              <button type="button" class="mode-btn" data-v="mid">中</button>
+              <button type="button" class="mode-btn" data-v="high">大</button>
+            </div>
+          </div>
+
+          <p class="db-device-note">スマホでは動きがかくつくことがあります。</p>
+          <p class="db-record" id="db-record"></p>
+          <button id="db-study-btn" class="db-btn" type="button" disabled>先に20首を見て覚える</button>
+          <p class="db-study-sub">↑︎ここから、出題する札の入れ替えもできます</p>
+          <button id="db-start" class="action-btn" type="button" disabled>レーススタート</button>
+          <p class="db-hint" id="db-load" role="status"></p>
+
+          <h2 class="db-h2">遊び方</h2>
+          <p class="db-you">パンダチームかライオンチームを選び、かじ取りになって海のコースを競います。ドラゴンボートをこぐのは5人の選手です。先にゴールしたほうが勝ちです。</p>
+          <p class="db-you">レース中に出る上の句を見て、下の句の札を3枚から選んでください。正解するとエネルギーがたまります。速く答えたり、続けて正解したりすると、たくさんたまります。まちがえるとエネルギーがへり、少しの間スピードも落ちます。</p>
+          <p class="db-you">エネルギーの使い道は2つあります。1つはギアです。2速、3速と上げるほど速く進みますが、エネルギーもたくさん使います。1速では使いません。いつ上げるかは、あなたが決めます。</p>
+          <p class="db-you">もう1つは、ドラゴンの炎です。エネルギーが満タンになると吹けます。首を45度ずつ回して相手の船へ向け、「炎」のボタンを押してください。当てると相手は沈みそうになり、約3秒おくれます。一度吹くと、エネルギーはゼロになります。</p>
+          <p class="db-you">問題に答えながら、スマホを左右に傾けてボートを曲げます。コースの途中にある鳥居は、必ず中を通ります。真ん中を通ると、もう一段加速します。左右のブイに当たるとスピードが落ちるので、カーブでは早めに曲がり始めるのがこつです。海に浮かぶ金の玉を取ると、エネルギーが少したまります。</p>
+
+          <h2 class="db-h2">ルールの詳細</h2>
+          <ul class="rules-list">
+            <li>スマホの傾きで操作するときは、スタート前のカウントダウンの間の持ち方が「まっすぐ」になります。途中でずれてきたら、画面の「まっすぐに合わせる」を押すと合わせ直せます。</li>
+            <li>iPhoneやiPadでは、傾きを使ってよいかを聞く画面が出たら「許可」を選んでください。傾きが使えないときは、左右のボタンに切り替わります。画面が回ってしまうときは、画面の向きをロックしておくと遊びやすくなります。</li>
+            <li>パソコンでは、<kbd>←</kbd><kbd>→</kbd>か<kbd>A</kbd><kbd>D</kbd>でボートを曲げ、<kbd>1</kbd>〜<kbd>3</kbd>で札を選びます。ギアは<kbd>↑</kbd><kbd>↓</kbd>、ドラゴンの首は<kbd>Q</kbd><kbd>E</kbd>、炎はスペースキーです。札はマウスでも選べます。</li>
+            <li>鳥居の外側には縄が張ってあり、通れません。柱や縄にぶつかると、はね返されてスピードが落ちます。そのままこぎ続けると、縄にそって鳥居の中へすべっていきます。</li>
+            <li>エネルギーがなくなると、ギアは自動で1速にもどります。満タンになった直後の1.5秒間は、ギアを上げていてもへりません。</li>
+            <li>ドラゴンの首は1周回せるので、前、横、ななめ、真後ろのどこにいる相手もねらえます。炎のボタンは、上から見た図になっています。黄色い扇がドラゴンの向き、相手の顔がある方に相手がいます。扇を相手の顔に重ね、「今だ」と出たら吹きましょう。届くのは28mまでです。外れてもエネルギーはゼロになります。</li>
+            <li>中級と上級では、相手チームも炎を吹きます。「炎が来る！」と出たら、すぐに正解してください。水しぶきで炎を消せます。ドラゴンの向きから外れたり、28mより遠くへ離れたりしても当たりません。一度炎をあびたボートは、立て直したあと6秒間は炎に当たりません。</li>
+            <li>相手チームのすぐ後ろにつくと、引き波に乗って少し速くなります。相手チームも同じです。</li>
+            <li>先頭のボートが残り100mになると、2そうともラストスパートで速くなります。</li>
+            <li>カーブは、内側を通るほど近道になります。コースの外に出ると遅くなり、遠くまで出るとボートが自動でコースにもどります。</li>
+            <li>時間内に答えないと、エネルギーが少しへり、次の問題に進みます。まちがえた歌は、少しあとでもう一度出ます。</li>
+            <li>難易度で変わるのは、答えられる時間、カーブの強さ、鳥居の位置、相手チームの速さです。</li>
+            <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
+            <li>最後まで遊ぶと、あなたがまちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札はレースの終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/karuta-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・<a href="/karuta-figure.html">百人一首 かるたフィギュアスケート</a>・百人一首 かるたドラゴンボートレースの12のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li>成績は、お使いの機器のブラウザだけに記録されます。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="game-section" class="hidden">
+      <!-- 3D の海（js/karuta-dragonboat-scene.js が #db-canvas に描く）・スピードの線（#db-fx） -->
+      <canvas id="db-canvas"></canvas>
+      <!-- 上：順位・進みぐあい -->
+      <div id="db-top">
+        <div id="db-rank" aria-label="順位"></div>
+        <div class="db-prog">
+          <p><span id="db-left-m"></span><span id="db-clock"></span></p>
+          <div id="db-track" aria-hidden="true"></div>
+        </div>
+        <div class="db-tools">
+          <button type="button" id="db-sound"></button>
+          <button type="button" id="db-quit">やめる</button>
+        </div>
+      </div>
+      <!-- 海の見えている所に重ねる物 -->
+      <div id="db-view">
+        <div id="db-info">
+          <div id="db-focus"><span><b>エネルギー</b><small></small></span><i></i></div>
+          <div id="db-gear" role="group" aria-label="ギア"><button type="button" data-g="3">3速</button><button type="button" data-g="2">2速</button><button type="button" data-g="1">1速</button></div>
+          <div id="db-combo"></div>
+        </div>
+        <div id="db-meter"><span id="db-speed"></span><span id="db-gap"></span></div>
+        <div id="db-steer" aria-hidden="true"><i></i></div>
+        <button type="button" id="db-calib">まっすぐに<br>合わせる</button>
+        <button type="button" class="db-arrow" id="db-left" aria-label="左へ曲がる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4v16L5 12z"/></svg></button>
+        <button type="button" class="db-arrow" id="db-right" aria-label="右へ曲がる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l11-8z"/></svg></button>
+        <div id="db-dragon">
+          <button type="button" id="db-fire" aria-label="炎を吹く">
+            <svg viewBox="-50 -50 100 100" aria-hidden="true"><g class="ring"><circle r="37"/><path d="M0-46V-38M0 46V38M-46 0H-38M46 0H38M-32.5-32.5L-27-27M32.5-32.5L27-27M-32.5 32.5L-27 27M32.5 32.5L27 27"/></g><path class="beam" d="M0 0L-18.5-43.5A47.3 47.3 0 0 1 18.5-43.5Z"/><g id="db-foe"><circle r="9"/><text text-anchor="middle" y="5">🦁</text></g></svg>
+            <span><b>炎</b><small id="db-fire-s"></small></span>
+          </button>
+          <div class="db-necks">
+            <button type="button" id="db-neck-l" aria-label="竜の首を左へ45度回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 18A8 8 0 1 0 6 9"/><path d="M5 3.5V10H11.5"/></svg></button>
+            <button type="button" id="db-neck-r" aria-label="竜の首を右へ45度回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18A8 8 0 1 1 18 9"/><path d="M19 3.5V10H12.5"/></svg></button>
+          </div>
+        </div>
+        <div id="db-guide"></div>
+        <div id="db-pop"></div>
+        <div id="db-call" aria-live="assertive"></div>
+      </div>
+      <!-- 出題パネル -->
+      <div id="db-quiz" class="away">
+        <div class="db-qhead">
+          <span id="db-role"></span>
+          <span id="db-timer"></span>
+        </div>
+        <div id="db-bar" aria-hidden="true"></div>
+        <div class="db-qbody">
+          <div id="db-question" class="empty"><p id="db-kami" lang="ja"></p></div>
+          <div id="db-choices" role="group" aria-label="答えの札を選ぶ"></div>
+        </div>
+        <div id="db-msg" aria-live="polite"></div>
+      </div>
+      <canvas id="db-fx"></canvas>
+      <!-- 結果 -->
+      <div id="db-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="db-result-title">
+        <div class="db-result-in">
+          <h2 id="db-result-title">レースの結果</h2>
+          <div id="db-result-body"></div>
+          <div class="db-result-btns">
+            <button type="button" class="db-btn main" id="db-again">もう一度レース</button>
+            <button type="button" class="db-btn" id="db-back">設定にもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-dragonboat.js が入れる。かるたベースボールと同じ） -->
+    <dialog id="db-study" aria-labelledby="db-study-title">
+      <h2 id="db-study-title">出題される20首を見て覚えよう</h2>
+      <div id="db-study-body" tabindex="0">
+        <p class="db-study-note" id="db-study-note"></p>
+        <button id="db-swap" class="db-btn" type="button">別の20首に入れ替える</button>
+        <p id="db-swap-msg" class="db-hint" role="status"></p>
+        <div class="db-study-grid" id="db-study-list"></div>
+      </div>
+      <div class="db-result-btns">
+        <button type="button" class="db-btn main" id="db-study-start">覚えたので始める</button>
+        <button type="button" class="db-btn" id="db-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261223-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20261223-05"></script>
+  <script type="module" src="js/karuta-dragonboat.js?20261223-11"></script>
+</body>
+
+</html>

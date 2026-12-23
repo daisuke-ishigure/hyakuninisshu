@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Karuta Dragon Boat Race – Free 3D Racing Game | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A free 3D dragon boat racing game for learning the Hyakunin Isshu. Match upper and lower verses to build up energy, then shift gears or breathe dragon fire to win.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://hyakuninisshu.com/index_en.html" },
+    { "@type": "ListItem", "position": 2, "name": "Hyakunin Isshu Games", "item": "https://hyakuninisshu.com/introduction-app_en.html" },
+    { "@type": "ListItem", "position": 3, "name": "Hyakunin Isshu Karuta Dragon Boat Race", "item": "https://hyakuninisshu.com/karuta-dragonboat_en.html" }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Karuta Dragon Boat Race",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "A free 3D dragon boat racing game for learning the Hyakunin Isshu. Match upper and lower verses to build up energy, then shift gears or breathe dragon fire to win.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
+  "url": "https://hyakuninisshu.com/karuta-dragonboat_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_dragonboat_en.webp?20261223-01"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Karuta Dragon Boat Race – Free 3D Racing Game">
+  <meta property="og:description" content="A free 3D dragon boat racing game for learning the Hyakunin Isshu. Match upper and lower verses to build up energy, then shift gears or breathe dragon fire to win.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_dragonboat_en.webp?20261223-01">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-dragonboat_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Karuta Dragon Boat Race – Free 3D Racing Game">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-dragonboat_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-dragonboat.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-dragonboat_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-dragonboat.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-dragonboat.css?20261223-11">
+  <!-- three.js（3D の海・ボート・キャラクター）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-02" alt="Games" class="icon" width="70" height="22"></a>
+      <a href="karuta-dragonboat.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Games</a></li>
+              <li>Karuta Dragon Boat Race</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Karuta Dragon Boat Race</h1>
+          <p class="db-lead" id="db-lead">Look at the upper verse and choose its lower-verse card.<br>Answer right to build up energy, then use it for speed or dragon fire.</p>
+
+          <div class="diff-section">
+            <p class="diff-label">Questions</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">Upper → lower verse</button>
+              <button type="button" class="mode-btn" data-v="shimo">Lower → upper verse</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Show the kimariji of the upper verse in red</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Team</p>
+            <div class="diff-row" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">Panda</button>
+              <button type="button" class="mode-btn" data-v="lion">Lion</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Difficulty</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">Beginner</button>
+              <button type="button" class="mode-btn" data-v="normal">Intermediate</button>
+              <button type="button" class="mode-btn" data-v="hard">Advanced</button>
+            </div>
+            <p class="db-hint" id="db-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Distance</p>
+            <div class="diff-row" data-opt="dist">
+              <button type="button" class="mode-btn" data-v="short">400m</button>
+              <button type="button" class="mode-btn" data-v="middle">650m</button>
+              <button type="button" class="mode-btn" data-v="long">1000m</button>
+            </div>
+            <p class="db-hint" id="db-dist-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Controls</p>
+            <div class="diff-row" data-opt="ctrl">
+              <button type="button" class="mode-btn" data-v="tilt">Tilt the phone</button>
+              <button type="button" class="mode-btn" data-v="touch">Left/right buttons</button>
+              <button type="button" class="mode-btn" data-v="key">Keyboard</button>
+            </div>
+            <p class="db-hint" id="db-ctrl-hint"></p>
+            <div id="db-tilt-test" hidden>
+              <div id="db-tilt-bar" aria-hidden="true"><i></i></div>
+              <p id="db-tilt-msg" role="status"></p>
+              <button type="button" class="db-btn" id="db-tilt-try">Try tilting</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Steering sensitivity</p>
+            <div class="diff-row" data-opt="sens">
+              <button type="button" class="mode-btn" data-v="low">Low</button>
+              <button type="button" class="mode-btn" data-v="mid">Normal</button>
+              <button type="button" class="mode-btn" data-v="high">High</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Volume</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+              <button type="button" class="mode-btn" data-v="low">Low</button>
+              <button type="button" class="mode-btn" data-v="mid">Medium</button>
+              <button type="button" class="mode-btn" data-v="high">High</button>
+            </div>
+          </div>
+
+          <p class="db-device-note">On smartphones, the animation may be choppy.</p>
+          <p class="db-record" id="db-record"></p>
+          <button id="db-study-btn" class="db-btn" type="button" disabled>Study the 20 poems first</button>
+          <p class="db-study-sub">↑︎ You can also switch the poems here.</p>
+          <button id="db-start" class="action-btn" type="button" disabled>Start the race</button>
+          <p class="db-hint" id="db-load" role="status"></p>
+
+          <h2 class="db-h2">How to Play</h2>
+          <p class="db-you">Choose the Pandas or the Lions and steer your dragon boat along a course on the sea. Five paddlers row for you. The first boat to cross the finish line wins.</p>
+          <p class="db-you">During the race, look at the upper verse and pick its lower-verse card from 3. Each right answer gives you energy, and you get more for answering fast or getting several right in a row. A wrong answer costs energy and slows you down for a moment.</p>
+          <p class="db-you">You can use energy in two ways. The first is your gears. Gears 2 and 3 are faster, but the higher the gear, the more energy it uses. Gear 1 uses none. You decide when to shift.</p>
+          <p class="db-you">The second is dragon fire, which you can breathe only when your energy is full. Turn the dragon’s head 45 degrees at a time until it faces the other boat, then press the Fire button. A hit nearly sinks the other boat and costs it about 3 seconds. Breathing fire uses up all your energy.</p>
+          <p class="db-you">While you answer, tilt your phone left or right to steer. You must go through every torii gate on the course, and passing through the center gives you a boost. Hitting the buoys on either side slows you down, so start turning early on curves. Gold orbs floating on the sea give you a little energy.</p>
+
+          <h2 class="db-h2">Detailed Rules</h2>
+          <ul class="rules-list">
+            <li>With tilt controls, the way you hold your phone during the countdown becomes “straight ahead.” If it drifts, press “Set as straight” on the screen.</li>
+            <li>On an iPhone or iPad, choose “Allow” when asked about motion access. If tilt is not available, the game switches to the left and right buttons. If the screen keeps rotating, lock the screen orientation.</li>
+            <li>On a computer, steer with <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> and pick cards with <kbd>1</kbd>–<kbd>3</kbd> or the mouse. Change gears with <kbd>↑</kbd><kbd>↓</kbd>, turn the dragon’s head with <kbd>Q</kbd><kbd>E</kbd>, and breathe fire with the space bar.</li>
+            <li>Ropes block the way outside the torii gates. If you hit a post or a rope, you bounce back and slow down. Keep rowing and you will slide along the rope into the gate.</li>
+            <li>When your energy runs out, you drop back to gear 1. For 1.5 seconds after it fills up, your energy does not go down, even in a higher gear.</li>
+            <li>The dragon’s head turns all the way around, so you can aim ahead, to the side, diagonally or straight behind. The Fire button shows the view from above: the yellow fan is where your dragon is facing, and the face is where the other boat is. Line them up and fire when it says “Now!” Fire reaches 28 m. Even if you miss, your energy drops to zero.</li>
+            <li>At Intermediate and Advanced, the other team breathes fire too. When you see “Fire incoming!”, answer a question right to put it out with a splash. It also misses if you leave the direction the dragon is facing or get more than 28 m away. After recovering from a hit, a boat cannot be hit again for 6 seconds.</li>
+            <li>Stay close behind the other boat and its wake makes you a little faster. The same goes for the other team.</li>
+            <li>When the leader has 100 m to go, both boats speed up for the final sprint.</li>
+            <li>The inside of a curve is a shortcut. You slow down outside the course, and if you go too far out, your boat returns by itself.</li>
+            <li>If you do not answer in time, you lose a little energy and the next question comes. Poems you miss come up again a little later.</li>
+            <li>The difficulty changes the time to answer, the curves, the position of the gates and the speed of the other team.</li>
+            <li>Questions and wrong choices come from a fixed set of 20 poems, which you can look at first with “Study the 20 poems first.” “Switch to 20 different poems” changes the set, with your weak cards first and then poems you have not met yet.</li>
+            <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the race. The record is kept only in the browser on your device, and is shared with these games: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/karuta-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>, <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a>, <a href="/karuta-figure_en.html">Hyakunin Isshu Karuta Figure Skating</a>.</li>
+            <li>Your results are kept only in the browser on your device.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="game-section" class="hidden">
+      <!-- 3D の海（js/karuta-dragonboat-scene.js が #db-canvas に描く）・スピードの線（#db-fx） -->
+      <canvas id="db-canvas"></canvas>
+      <!-- 上：順位・進みぐあい -->
+      <div id="db-top">
+        <div id="db-rank" aria-label="Position"></div>
+        <div class="db-prog">
+          <p><span id="db-left-m"></span><span id="db-clock"></span></p>
+          <div id="db-track" aria-hidden="true"></div>
+        </div>
+        <div class="db-tools">
+          <button type="button" id="db-sound"></button>
+          <button type="button" id="db-quit">Quit</button>
+        </div>
+      </div>
+      <!-- 海の見えている所に重ねる物 -->
+      <div id="db-view">
+        <div id="db-info">
+          <div id="db-focus"><span><b>Energy</b><small></small></span><i></i></div>
+          <div id="db-gear" role="group" aria-label="Gear"><button type="button" data-g="3">Gear 3</button><button type="button" data-g="2">Gear 2</button><button type="button" data-g="1">Gear 1</button></div>
+          <div id="db-combo"></div>
+        </div>
+        <div id="db-meter"><span id="db-speed"></span><span id="db-gap"></span></div>
+        <div id="db-steer" aria-hidden="true"><i></i></div>
+        <button type="button" id="db-calib">Set as<br>straight</button>
+        <button type="button" class="db-arrow" id="db-left" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4v16L5 12z"/></svg></button>
+        <button type="button" class="db-arrow" id="db-right" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l11-8z"/></svg></button>
+        <div id="db-dragon">
+          <button type="button" id="db-fire" aria-label="Breathe fire">
+            <svg viewBox="-50 -50 100 100" aria-hidden="true"><g class="ring"><circle r="37"/><path d="M0-46V-38M0 46V38M-46 0H-38M46 0H38M-32.5-32.5L-27-27M32.5-32.5L27-27M-32.5 32.5L-27 27M32.5 32.5L27 27"/></g><path class="beam" d="M0 0L-18.5-43.5A47.3 47.3 0 0 1 18.5-43.5Z"/><g id="db-foe"><circle r="9"/><text text-anchor="middle" y="5">🦁</text></g></svg>
+            <span><b>Fire</b><small id="db-fire-s"></small></span>
+          </button>
+          <div class="db-necks">
+            <button type="button" id="db-neck-l" aria-label="Turn the dragon’s head 45 degrees to the left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 18A8 8 0 1 0 6 9"/><path d="M5 3.5V10H11.5"/></svg></button>
+            <button type="button" id="db-neck-r" aria-label="Turn the dragon’s head 45 degrees to the right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18A8 8 0 1 1 18 9"/><path d="M19 3.5V10H12.5"/></svg></button>
+          </div>
+        </div>
+        <div id="db-guide"></div>
+        <div id="db-pop"></div>
+        <div id="db-call" aria-live="assertive"></div>
+      </div>
+      <!-- 出題パネル -->
+      <div id="db-quiz" class="away">
+        <div class="db-qhead">
+          <span id="db-role"></span>
+          <span id="db-timer"></span>
+        </div>
+        <div id="db-bar" aria-hidden="true"></div>
+        <div class="db-qbody">
+          <div id="db-question" class="empty"><p id="db-kami" lang="ja"></p></div>
+          <div id="db-choices" role="group" aria-label="Choose the answer card"></div>
+        </div>
+        <div id="db-msg" aria-live="polite"></div>
+      </div>
+      <canvas id="db-fx"></canvas>
+      <!-- 結果 -->
+      <div id="db-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="db-result-title">
+        <div class="db-result-in">
+          <h2 id="db-result-title">Race results</h2>
+          <div id="db-result-body"></div>
+          <div class="db-result-btns">
+            <button type="button" class="db-btn main" id="db-again">Race again</button>
+            <button type="button" class="db-btn" id="db-back">Back to settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-dragonboat.js が入れる。かるたベースボールと同じ） -->
+    <dialog id="db-study" aria-labelledby="db-study-title">
+      <h2 id="db-study-title">Study the 20 poems that will come up</h2>
+      <div id="db-study-body" tabindex="0">
+        <p class="db-study-note" id="db-study-note"></p>
+        <button id="db-swap" class="db-btn" type="button">Switch to 20 different poems</button>
+        <p id="db-swap-msg" class="db-hint" role="status"></p>
+        <div class="db-study-grid" id="db-study-list"></div>
+      </div>
+      <div class="db-result-btns">
+        <button type="button" class="db-btn main" id="db-study-start">I’m ready, start!</button>
+        <button type="button" class="db-btn" id="db-study-close">Close</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261223-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20261223-05"></script>
+  <script type="module" src="js/karuta-dragonboat.js?20261223-11"></script>
+</body>
+
+</html>
