@@ -178,8 +178,10 @@ function initScene() {
 // 画面の1pxを3D空間の1に対応させる。x は右、y は上（画面の y と逆向き）、z は手前（カメラ側）。
 function fit() {
   if (!renderer) return;
-  // スクロールバーを除いた表示領域の大きさ（3Dの画面はこの領域いっぱいに重ねてある）
-  W = document.documentElement.clientWidth || window.innerWidth; H = document.documentElement.clientHeight || window.innerHeight;
+  // 3Dの画面（canvas）が実際に表示されている大きさ。違う大きさで描くと引き伸ばされ、札が縦長になって中央の帯などに重なる
+  // （スマホではブラウザのバーの出し入れで、画面の高さの測り方によって値が食いちがうことがある）
+  W = canvas.clientWidth || document.documentElement.clientWidth || window.innerWidth;
+  H = canvas.clientHeight || document.documentElement.clientHeight || window.innerHeight;
   renderer.setPixelRatio(dpr());
   renderer.setSize(W, H, false);
   D = (H / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
@@ -371,6 +373,8 @@ function frame(ms) {
   const now = ms / 1000;
   const dt = Math.min(0.05, Math.max(0, now - lastT)); lastT = now;
   if (window.scrollX !== lastScrollX || window.scrollY !== lastScrollY) { lastScrollX = window.scrollX; lastScrollY = window.scrollY; snap = true; }
+  // resize の知らせがないまま表示の大きさが変わったとき（スマホのブラウザのバーなど）も、描く大きさを合わせる
+  if (canvas.clientWidth && (canvas.clientWidth !== W || canvas.clientHeight !== H)) fit();
   const dragClone = document.querySelector('.arr-drag-clone');
   for (const c of cards) {
     if (c.state === 'rest') updateRest(c, dt, now, dragClone);

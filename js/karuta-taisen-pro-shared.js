@@ -475,6 +475,7 @@
       // 残り枚数のインジケーターは暗記タイムの最初から出しておく
       // （試合開始の瞬間に出すと、その高さの分だけ札と中央の帯が下へずれるため）
       updateCardIndicator();
+      _relayoutMobile(); // スマホ：上の表示がそろったので、実際の高さで札の大きさを決め直す
       requestAnimationFrame(fitCardsToScreen);
 
       const container = document.getElementById('karuta_container');
@@ -1082,8 +1083,14 @@
       const viewW = Math.min(document.documentElement.clientWidth, maxW) - padX;
       const ptH = _mobileViewHeight();
       const nav = document.querySelector('.sp-appbar');
-      // 上の表示 61px ＋ 中央の帯 40px ＋ 陣の余白と枠 14px×2 ＋ 下のすき間 8px ＋ 画面下のナビ（ゲーム中は隠すので 0）
-      const usedH = 61 + 40 + 28 + 8 + (nav ? nav.offsetHeight : 0);
+      // 盤面の上端（上の表示の高さ）と中央の帯の高さは、画面の幅や向きで変わるので実際に測る。
+      // 盤面がまだ出ていないとき（札を作る前）だけ、だいたいの値を使う（出たあと startCpuGame が _relayoutMobile で合わせ直す）
+      const enemyField = document.getElementById('pc_enemy_field');
+      const centerLine = document.getElementById('pc_center_line');
+      const topH = enemyField && enemyField.offsetHeight ? enemyField.getBoundingClientRect().top + window.scrollY : 82;
+      const bandH = Math.max(40, centerLine ? centerLine.offsetHeight : 0);
+      // 上の表示 ＋ 中央の帯 ＋ 陣の余白と枠 14px×2 ＋ 下のすき間 8px ＋ 画面下のナビ（ゲーム中は隠すので 0）
+      const usedH = topH + bandH + 28 + 8 + (nav ? nav.offsetHeight : 0);
       const byWidth = Math.floor((viewW - 14 - (cols - 1) * cardGap) / cols);
       const byHeight = Math.floor(0.7 * (ptH - usedH - (rows - 1) * cardGap * 2) / (rows * 2));
       return Math.max(30, Math.min(byWidth, byHeight, MOBILE_CARD_MAX));
@@ -1154,9 +1161,11 @@
     function _repackField(field, excludeCard) {
       if (cardMode === 3) return;
       if (isMobileTouch) {
-        // モバイル：残り札数でレイアウトを決め、先頭から順に詰め直す
+        // モバイル：残り札数でレイアウトを決め、いまの並び（上の段の左から）の順に詰め直す。
+        // DOM の順で詰めると、暗記タイムに並び替えた配置が元に戻ってしまう
         const allCards = Array.from(field.querySelectorAll('.karuta_card'))
-          .filter(c => c !== excludeCard && !c.dataset.hidden);
+          .filter(c => c !== excludeCard && !c.dataset.hidden)
+          .sort((a, b) => (parseInt(a.style.gridRow) - parseInt(b.style.gridRow)) || (parseInt(a.style.gridColumn) - parseInt(b.style.gridColumn)));
         const { cols, rows } = _mobileLayout(allCards.length);
         _applyMobileFieldLayout(field, cols, rows);
         const positions = _buildMobilePositions(cols, rows);
