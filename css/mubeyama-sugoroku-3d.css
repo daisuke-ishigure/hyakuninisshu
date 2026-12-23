@@ -1,0 +1,113 @@
+/* 百人一首 むべ山すごろく：ゲーム中の画面（mubeyama-sugoroku.html だけで使う）
+   html.sgr-playing … ゲーム中（説明文・ヘッダーなどを隠す）
+   html.sgr-3d-on   … 3Dの盤で遊んでいるとき（画面いっぱいに広げる。3Dが使えない機器では付かない） */
+
+/* ── ゲーム中は、説明文・見出し・ヘッダー・フッターを出さない ── */
+html.sgr-playing .header,
+html.sgr-playing .sugoroku-section > nav,
+html.sgr-playing .sugoroku-section > h1,
+html.sgr-playing .sugoroku-section > p,
+html.sgr-playing footer,
+html.sgr-playing .back-to-top,
+html.sgr-playing .sp-appbar { display: none !important; }
+
+.sgr-stage, .sgr-only-3d { display: none; }
+/* パンダ・ライオンの選択（名前つきなので、横長のボタンにする） */
+.sgr-avatar-btn { width: auto; padding: 0 .7em; font-size: 1rem; font-weight: 700; }
+.sgr-hud-btns { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: .6em; }
+.sgr-hud-btns button { padding: 7px 12px; border: 1px solid rgba(255, 236, 190, .55); border-radius: 8px; background: rgba(42, 20, 16, .84); color: #fff; font: 700 13px/1.3 "Noto Sans JP", sans-serif; cursor: pointer; white-space: nowrap; }
+.sgr-hud-btns button:hover { background: #7a1c30; }
+
+/* ── 3Dの盤：画面いっぱい ── */
+html.sgr-3d-on, html.sgr-3d-on body { overflow: hidden; overscroll-behavior: none; }
+html.sgr-3d-on #sgr-app { position: fixed; inset: 0; z-index: 9000; min-height: 0 !important; padding: 0; border: 0; border-radius: 0; background: #6d6338; box-shadow: none; overflow: hidden; }
+html.sgr-3d-on #sgr-game-screen { position: absolute; inset: 0; }
+html.sgr-3d-on .sgr-stage { display: block; position: absolute; inset: 0; }
+html.sgr-3d-on .sgr-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 62%, rgba(30, 14, 4, .34)); }
+html.sgr-3d-on .sgr-canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html.sgr-3d-on .sgr-only-3d { display: block; }
+html.sgr-3d-on .sgr-layout, html.sgr-3d-on .sgr-board-panel { position: static; display: block; }
+html.sgr-3d-on .sgr-board-scroll, html.sgr-3d-on .sgr-board-zoom, html.sgr-3d-on .sgr-dice-scene { display: none; }
+
+/* 盤の上に重ねるもの。すき間は、盤にさわれるように通す */
+html.sgr-3d-on .sgr-side-panel { position: absolute; inset: 0; display: block; pointer-events: none; }
+html.sgr-3d-on .sgr-side-panel > * { pointer-events: auto; }
+html.sgr-3d-on .sgr-hud-btns { position: absolute; z-index: 5; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); margin: 0; }
+html.sgr-3d-on .sgr-players-panel { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); max-width: calc(100% - 290px); flex-flow: row wrap; gap: 5px; pointer-events: none; }
+html.sgr-3d-on .sgr-player-card { padding: 3px 10px 3px 4px; border: 2px solid transparent; border-radius: 99px; background: rgba(42, 20, 16, .84); color: #fff; }
+html.sgr-3d-on .sgr-player-card.is-current-turn { border-color: #ffcf4a; box-shadow: 0 0 10px rgba(255, 200, 60, .65); }
+html.sgr-3d-on .sgr-player-head { gap: 6px; margin: 0; font-size: 13px; }
+html.sgr-3d-on .sgr-player-avatar { font-size: 16px; }
+html.sgr-3d-on .sgr-player-pos { color: #fff; font-size: 13px; }
+html.sgr-3d-on .sgr-player-pos b { color: #ffd95e; font-size: 16px; }
+
+/* 「サイコロを振ろう！」「◯コマ進む」 */
+html.sgr-3d-on .sgr-dice-area { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 24px); padding: 0; border: 0; background: none; transform: translateX(-50%); }
+html.sgr-3d-on .sgr-dice-area .sgr-turn-indicator { width: auto; margin: 0; padding: .65em 1.5em; border: 2px solid #ffe3a0; border-radius: 99px; background: #b82343; color: #fff; font-size: 17px; line-height: 1.45; text-align: center; text-align-last: center; box-shadow: 0 4px 0 #7a1429, 0 8px 20px rgba(30, 10, 0, .45); }
+html.sgr-3d-on .sgr-turn-indicator:hover { background: #cd3556; }
+html.sgr-3d-on .sgr-turn-indicator.is-disabled { background: rgba(42, 20, 16, .86); border-color: rgba(255, 227, 160, .5); box-shadow: 0 6px 16px rgba(30, 10, 0, .35); opacity: 1; }
+
+/* さいころが転がっている間は、じゃまにならないように消す */
+html.sgr-3d-on .sgr-dice-area { transition: opacity .15s; }
+html.sgr-3d-on .sgr-dice-area.is-rolling { opacity: 0; }
+/* 広い画面で盤全体を見ているときは、マスをかくさないように、まん中の「上り」の絵の上に出す */
+@media (min-aspect-ratio: 6/5) and (min-height: 501px) { html.sgr-3d-on.sgr-fit .sgr-dice-area { bottom: auto; top: 51%; } }
+
+/* クイズは中央に出るので、その間は「◯コマ進む」を出さない（クイズの中のボタンで進む） */
+html.sgr-3d-on .sgr-dice-area:has(~ .sgr-quiz-panel:not(.sgr-hidden)) { visibility: hidden; }
+
+/* ○×クイズ・結果：盤の上に浮かぶ和紙 */
+html.sgr-3d-on .sgr-quiz-panel, html.sgr-3d-on .sgr-gameover-panel { position: absolute; z-index: 3; overflow-y: auto; border: 3px solid #b82343; border-radius: 14px; background: rgba(255, 253, 246, .97); box-shadow: 0 10px 34px rgba(30, 10, 0, .5); }
+html.sgr-3d-on .sgr-quiz-panel { left: 50%; top: 50%; width: min(460px, calc(100% - 24px)); max-height: calc(100% - 150px); padding: 16px 18px; transform: translate(-50%, -50%); animation: sgr-in .35s ease-out both; }
+@keyframes sgr-in { from { opacity: 0; } to { opacity: 1; } }
+html.sgr-3d-on .sgr-quiz-timer-wrap { height: 9px; border-radius: 5px; }
+html.sgr-3d-on .sgr-quiz-source { color: #9a6a08; font-size: 14px; font-weight: 700; }
+html.sgr-3d-on .sgr-quiz-question { font-size: 18px; line-height: 1.7; }
+html.sgr-3d-on .sgr-quiz-choices { gap: 10px; margin: 0; }
+html.sgr-3d-on .sgr-quiz-btn { padding: 13px 6px; font-size: 18px; }
+html.sgr-3d-on .sgr-quiz-result-text { font-size: 20px; }
+html.sgr-3d-on .sgr-quiz-explain { font-size: 15px; line-height: 1.7; }
+html.sgr-3d-on .sgr-quiz-explain:last-child { margin-bottom: 0; }
+html.sgr-3d-on .sgr-gameover-panel { left: 50%; top: 50%; width: min(520px, calc(100% - 24px)); max-height: calc(100% - 100px); padding: 20px 18px; transform: translate(-50%, -50%); animation: sgr-in .5s ease-out both; }
+
+html.sgr-3d-on .sgr-board-foot { position: absolute; z-index: 1; left: calc(6px + env(safe-area-inset-left)); bottom: calc(3px + env(safe-area-inset-bottom)); margin: 0; pointer-events: none; }
+html.sgr-3d-on .sgr-board-foot .sgr-board-credit { color: #fff; font-size: 10px !important; text-align: left; text-align-last: left; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+html.sgr-3d-on .sgr-overlay { border-radius: 0; }
+html.sgr-3d-on .sgr-toast { top: calc(60px + env(safe-area-inset-top)); max-width: calc(100% - 24px); font-size: 14px; }
+html.sgr-3d-on .sgr-dev-panel { position: absolute; z-index: 4; left: 8px; top: 60px; max-width: 220px; opacity: .85; }
+
+/* 縦長の画面 */
+@media (max-width: 700px) and (orientation: portrait) {
+  html.sgr-3d-on .sgr-quiz-panel { max-height: 62%; padding: 12px 14px; }
+  html.sgr-3d-on .sgr-players-panel { top: calc(48px + env(safe-area-inset-top)); max-width: calc(100% - 16px); }
+  html.sgr-3d-on .sgr-toast { top: calc(92px + env(safe-area-inset-top)); white-space: normal; width: max-content; }
+  html.sgr-3d-on .sgr-quiz-question { font-size: 17px; line-height: 1.6; }
+}
+@media (max-width: 700px) { html.sgr-3d-on .sgr-player-name { display: none; } }
+@media (max-width: 360px) {
+  html.sgr-3d-on .sgr-player-card { padding: 2px 5px 2px 2px; }
+  html.sgr-3d-on .sgr-players-panel { gap: 3px; }
+  html.sgr-3d-on .sgr-board-foot .sgr-board-credit { font-size: 9px !important; white-space: nowrap; }
+  html.sgr-3d-on .sgr-player-head { gap: 3px; }
+  html.sgr-3d-on .sgr-player-avatar { font-size: 12px; }
+  html.sgr-3d-on .sgr-player-pos { font-size: 11px; } html.sgr-3d-on .sgr-player-pos b { font-size: 14px; }
+  html.sgr-3d-on .sgr-dice-area .sgr-turn-indicator { padding: .6em 1.1em; font-size: 15px; }
+}
+
+/* 横にしたスマホ：高さが低い */
+@media (max-height: 500px) {
+  html.sgr-3d-on .sgr-quiz-panel { top: calc(50% + 18px); max-height: calc(100% - 52px); padding: 9px 13px; }
+  html.sgr-3d-on .sgr-quiz-question { margin-bottom: .5em; font-size: 15px; line-height: 1.5; }
+  html.sgr-3d-on .sgr-quiz-btn { padding: 8px 6px; font-size: 16px; }
+  html.sgr-3d-on .sgr-quiz-result-text { font-size: 17px; } html.sgr-3d-on .sgr-quiz-explain { font-size: 13.5px; line-height: 1.6; }
+  html.sgr-3d-on .sgr-dice-area { bottom: calc(10px + env(safe-area-inset-bottom)); } html.sgr-3d-on .sgr-dice-area .sgr-turn-indicator { padding: .45em 1.3em; font-size: 15px; }
+}
+
+/* 解説が長くて枠の中をスクロールするときも、「次へ」「◯コマ進む」はいつも見える */
+html.sgr-3d-on #sgr-quiz-ok { position: sticky; bottom: 0; }
+@media (max-width: 360px) and (orientation: portrait) {
+  html.sgr-3d-on .sgr-quiz-panel { max-height: 72%; }
+  html.sgr-3d-on .sgr-quiz-question { margin-bottom: .5em; font-size: 16px; }
+  html.sgr-3d-on .sgr-quiz-result-text { font-size: 17px; }
+  html.sgr-3d-on .sgr-quiz-explain { margin-bottom: .6em; font-size: 14px; line-height: 1.6; }
+}

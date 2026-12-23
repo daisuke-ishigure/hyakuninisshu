@@ -625,6 +625,7 @@
   };
 
   const STEP_ANIM_MS = 220;
+  const STEP_ANIM_MS_3D = 330; // 3Dの駒がはねて進む、1マス分の時間
   const QUIZ_TIME_MS = 10000;
   // 開発用モード：URLに ?dev=1 を付けたときだけ、任意のコマへクイズなしで即移動できる
   // パネルを表示する（22コマ目の演出テストなど、通常プレイでは辿り着きにくい状況を
@@ -758,10 +759,11 @@
     6: { x: 0, y: -180 }
   };
 
-  // 最大5人までのローカル対戦（同じ端末で順番にプレイ）用の設定
-  const MAX_PLAYERS = 5;
-  const AVATAR_EMOJIS = ['🐻', '🐼', '🐰', '🐨', '🐱', '🦁', '🐶', '🦊', '🐵'];
-  const PLAYER_COLORS = ['#2f7bd6', '#d64f2f', '#3fae5a', '#c9a227', '#8a4fd6'];
+  // 2人までのローカル対戦（同じ端末で順番にプレイ）用の設定
+  const MAX_PLAYERS = 2;
+  const AVATAR_EMOJIS = ['🐼', '🦁'];
+  const AVATAR_NAMES = { '🐼': 'パンダ', '🦁': 'ライオン' };
+  const PLAYER_COLORS = { '🐼': '#d42a3c', '🦁': '#2a5cc8' }; // ユニフォームの色
 
   /* ---------------------------------------------------------
      状態
@@ -788,6 +790,18 @@
   // クリックしても同じ動作（コマを進める）ができるようにするための、待機中の確定処理。
   // nullでないときだけ、サイコロ側のクリックが有効になる。
   let confirmMoveFn = null;
+  let autoMoveTimer = null; // 正解したあと、自動で進むまでの待ち時間
+
+  // 3D表示（js/mubeyama-sugoroku-3d.js）。使えない機器・読み込めないときは null のままで、平面の画面で遊ぶ
+  const FILE_3D = '/js/mubeyama-sugoroku-3d.js?20261224-05';
+  let S3 = null;
+  let starting = false;
+  // 途中でやめたとき、前のゲームの待ち時間が次のゲームに入りこまないようにする番号
+  let gameId = 0;
+  function later(fn, ms) {
+    const id = gameId;
+    return setTimeout(() => { if (id === gameId) fn(); }, ms);
+  }
 
   // スタート画面での人数・キャラクター選択（ゲーム開始前の設定値）
   let setupCount = 1;
@@ -798,7 +812,7 @@
       id: idx,
       name: (idx + 1) + 'P',
       emoji: emoji,
-      color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+      color: PLAYER_COLORS[emoji],
       pos: state.rangeStart,
       pendingTarget: null, // クイズに不正解で足止め中のとき、再挑戦すべきマス番号
       pendingInstant: false, // 再挑戦時の移動演出（ワープ扱いかどうか）
@@ -883,10 +897,9 @@
     for (let i = 0; i < setupCount; i++) {
       const chosen = setupAvatars[i];
       const buttons = AVATAR_EMOJIS.map((emoji) => {
-        const takenByOther = setupAvatars.slice(0, setupCount).some((a, j) => j !== i && a === emoji);
         const selected = emoji === chosen;
         return '<button type="button" class="sgr-avatar-btn' + (selected ? ' is-selected' : '') + '" data-idx="' + i +
-          '" data-emoji="' + emoji + '"' + (takenByOther ? ' disabled' : '') + '>' + emoji + '</button>';
+          '" data-emoji="' + emoji + '" aria-pressed="' + selected + '">' + emoji + ' ' + AVATAR_NAMES[emoji] + '</button>';
       }).join('');
       html += '<div class="sgr-setup-row">' +
         '<div class="sgr-setup-row-head"><span class="sgr-setup-row-avatar">' + chosen + '</span><span>' + (i + 1) + 'P</span></div>' +
@@ -989,6 +1002,7 @@
     clearTimeout(resizeHandle);
     resizeHandle = setTimeout(() => {
       if (el.gameScreen.classList.contains('sgr-hidden')) return;
+      if (S3) { S3.resize(); return; }
       layoutBoard();
       syncSidePanelPosition();
     }, 150);
@@ -1054,6 +1068,7 @@
   function placeToken(player, pos) {
     const sqEl = document.getElementById('sgr-sq-' + pos);
     if (!sqEl) return;
+    if (S3) S3.place(player.id, pos);
     const container = sqEl.querySelector('.sgr-sq-tokens');
     container.appendChild(player.tokenEl);
     player.tokenEl.classList.remove('sgr-token-hop');
@@ -1075,6 +1090,7 @@
   // ボタンを押すたびに画面が動く一因になっていた。scrollLeftを直接操作すればページの縦スクロール
   // には一切触れず、盤面の横スクロールだけを最小限（コマが余白付きで見えるまで）動かせる。
   function scrollToSquare(pos) {
+    if (S3) return; // 3Dではカメラが駒を追う
     const sqEl = document.getElementById('sgr-sq-' + pos);
     const scrollEl = el.boardScroll;
     if (!sqEl || !scrollEl) return;
@@ -1101,12 +1117,13 @@
     (function step() {
       if (player.pos === targetPos) { cb(); return; }
       player.pos += (targetPos > player.pos) ? 1 : -1;
-      placeToken(player, player.pos);
+      if (S3) S3.hop(player.id, player.pos, STEP_ANIM_MS_3D);
+      else placeToken(player, player.pos);
       highlightSquare(player.pos);
       scrollToSquare(player.pos);
       updatePositionDisplay(player);
       syncSidePanelPosition();
-      setTimeout(step, STEP_ANIM_MS);
+      later(step, S3 ? STEP_ANIM_MS_3D : STEP_ANIM_MS);
     })();
   }
 
@@ -1115,12 +1132,18 @@
   //   「ワープ」の演出として不自然に長い待ち時間になるため）。
   function warpPlayerTo(player, targetPos, cb) {
     player.pos = targetPos;
+    if (S3) {
+      const id = gameId;
+      updatePositionDisplay(player);
+      S3.warp(player.id, targetPos).then(() => { if (id === gameId) cb(); });
+      return;
+    }
     placeToken(player, player.pos);
     highlightSquare(player.pos);
     scrollToSquare(player.pos);
     updatePositionDisplay(player);
     syncSidePanelPosition();
-    setTimeout(cb, STEP_ANIM_MS);
+    later(cb, STEP_ANIM_MS);
   }
 
   /* ---------------------------------------------------------
@@ -1134,13 +1157,19 @@
     return current + diff + 360 * spins;
   }
 
-  function animateDice(value, cb) {
+  // dir：3Dのさいころを指ではじいた向き（なければ null）
+  function animateDice(value, cb, dir) {
+    if (S3) {
+      const id = gameId;
+      S3.roll(value, dir).then(() => { if (id === gameId) cb(); });
+      return;
+    }
     const spins = 2 + Math.floor(Math.random() * 2);
     const t = DICE_ROTATIONS[value];
     state.diceRot.x = nextAngle(state.diceRot.x, t.x, spins);
     state.diceRot.y = nextAngle(state.diceRot.y, t.y, spins);
     el.dice.style.transform = 'rotateX(' + state.diceRot.x + 'deg) rotateY(' + state.diceRot.y + 'deg)';
-    setTimeout(cb, 820);
+    later(cb, 820);
   }
 
   // 1つのマス（歌人）に複数のクイズ問題を用意できるようにしたため、出題のたびに
@@ -1165,6 +1194,7 @@
       mover(player, targetIndex, () => afterLanding(player, targetIndex));
     };
 
+    if (S3) S3.path(player.pos, targetIndex, instant);
     if (sq.type === 'treasure') {
       // 同じマスへの再挑戦（不正解で足止め中だったマスと一致）なら、前回と同じ問題を
       // 使い回す。それ以外（初回・別マス）は新しくランダムに1問選ぶ。
@@ -1209,13 +1239,16 @@
     const player = state.players[state.currentPlayerIndex];
     const clamped = Math.max(0, Math.min(COURSE_LENGTH - 1, targetIndex));
     clearTimeout(quizTimeoutHandle);
+    clearTimeout(autoMoveTimer);
     confirmMoveFn = null;
+    el.turnIndicator.classList.remove('sgr-btn-blink');
     player.pendingTarget = null;
     player.pendingInstant = false;
     player.pendingQuiz = null;
     el.quizModal.classList.add('sgr-hidden');
     el.diceArea.classList.remove('sgr-hidden');
     setRollLocked(true);
+    if (S3) { S3.dieHide(); S3.quizEnd(); }
     return { player, clamped };
   }
 
@@ -1247,6 +1280,7 @@
     el.turnIndicator.innerHTML = prefix + '🌀 22コマ目の特別マス！<br>もう一度サイコロを振ろう';
     toast('🌀', '22コマ目の特別マス！ もう一度サイコロを振ろう');
     spawnMapleLeaves();
+    if (S3) { S3.clearPath(); S3.dieWait(); }
     setRollLocked(false);
   }
 
@@ -1272,6 +1306,8 @@
       setTimeout(() => el.gameScreen.classList.remove('sgr-sparkle-glow'), 2600);
     }
 
+    if (S3) { S3.petals('maple'); return; } // 3Dでは、紅葉が盤の上に積もる
+
     const spawnWave = (count) => {
       for (let i = 0; i < count; i++) {
         const leaf = document.createElement('span');
@@ -1294,8 +1330,8 @@
     // 合わないことがあるため、発火時点でゲームが終了・リセット済みなら出さない
     // （そうしないと、リセット後の新しいゲーム画面に紅葉が紛れ込んでしまう）。
     spawnWave(12);
-    setTimeout(() => { if (!state.gameOver) spawnWave(9); }, 350);
-    setTimeout(() => { if (!state.gameOver) spawnWave(7); }, 700);
+    later(() => { if (!state.gameOver) spawnWave(9); }, 350);
+    later(() => { if (!state.gameOver) spawnWave(7); }, 700);
   }
 
   // 22コマ目のボーナスサイコロの結果を判定する。1〜5は指定のコマへワープ、6だけは
@@ -1323,6 +1359,13 @@
     player.finishOrder = state.finishedCount;
     toast('🏔️', player.name + ' 上り（ゴール）！');
     spawnCherryBlizzard();
+    if (S3) {
+      // 駒が上りの絵の上で喜ぶのを見せてから、次へ
+      S3.clearPath();
+      S3.cheer(player.id);
+      later(afterResolve, 2000);
+      return;
+    }
     afterResolve();
   }
 
@@ -1344,6 +1387,8 @@
       el.gameScreen.classList.add('sgr-sparkle-glow-pink');
       setTimeout(() => el.gameScreen.classList.remove('sgr-sparkle-glow-pink'), 2600);
     }
+
+    if (S3) { S3.petals('cherry'); return; } // 3Dでは、花びらが盤の上に積もる
 
     const PETAL_COUNT = 90;
     // 横位置は完全なランダムだと偏り（隙間・かたまり）が出やすいので、幅を等間隔の
@@ -1382,6 +1427,9 @@
     el.quizFalseBtn.disabled = false;
     el.quizSource.textContent = quiz.poemNum ? ('出題：' + quiz.poemNum + '番 ' + quiz.poet) : '出題：百人一首クイズ';
     el.quizQuestion.innerHTML = quiz.q;
+    if (S3) {
+      S3.quiz(quiz.poemNum);
+    }
     // 以前はここでel.quizModal.scrollIntoView(...)を呼び、クイズが開くたびにページを
     // スクロールさせていたが、ボタンを押すたびに画面が動く原因になっていたため廃止。
     // クイズ出題中はサイコロエリアを隠して縦幅を抑えているので（openQuizModal冒頭参照）、
@@ -1410,15 +1458,18 @@
       const correct = choice !== null && choice === quiz.answer;
       el.quizResultText.textContent = choice === null ? '⏰ 時間切れ…' : (correct ? '⭕ 正解！' : '✕ 不正解…');
       el.quizExplain.innerHTML = '解説：' + quiz.explain;
+      if (S3) S3.answer(correct);
       el.quizChoices.classList.add('sgr-hidden');
       el.quizResult.classList.remove('sgr-hidden');
 
       const advance = () => {
+        clearTimeout(autoMoveTimer);
         confirmMoveFn = null;
         el.diceScene.classList.add('is-disabled');
         el.turnIndicator.classList.add('is-disabled');
         el.turnIndicator.classList.remove('sgr-btn-blink');
         el.quizModal.classList.add('sgr-hidden');
+        if (S3) S3.quizEnd();
         onFinish(correct);
       };
       el.quizOkBtn.onclick = advance;
@@ -1431,7 +1482,10 @@
         el.diceScene.classList.remove('is-disabled');
         el.turnIndicator.classList.remove('is-disabled');
         el.turnIndicator.classList.add('sgr-btn-blink');
-        el.quizOkBtn.classList.add('sgr-hidden');
+        if (S3) el.quizOkBtn.textContent = el.turnIndicator.textContent; // 「◯コマ進む」。押せば待たずに進む
+        else el.quizOkBtn.classList.add('sgr-hidden');
+        // 解説を読む間だけ待って、自動で進む（長い解説ほど長く。押せばすぐ進める）
+        autoMoveTimer = later(advance, Math.max(2000, Math.min(4500, 1200 + el.quizExplain.textContent.length * 35)));
       }
     }
 
@@ -1476,6 +1530,7 @@
     renderPlayersPanel();
     highlightSquare(player.pos);
     syncSidePanelPosition();
+    if (S3) S3.turn(state.currentPlayerIndex, player.pendingTarget);
 
     const prefix = state.players.length > 1 ? (player.emoji + ' ' + player.name + '：') : '';
     el.turnIndicator.textContent = prefix + (player.pendingTarget !== null
@@ -1484,7 +1539,7 @@
     setRollLocked(false);
   }
 
-  function onRollClick() {
+  function onRollClick(dir) {
     // クイズに正解した直後は、サイコロ／手番インジケーターのクリックが「次へ」の代わりになる
     // （state.rollLockedは既にtrueのままなので、下の通常ガードより先にここで処理する）
     if (confirmMoveFn) {
@@ -1510,15 +1565,17 @@
     }
 
     setRollLocked(true);
+    el.diceArea.classList.add('is-rolling');
     const value = 1 + Math.floor(Math.random() * 6);
     animateDice(value, () => {
+      el.diceArea.classList.remove('is-rolling');
       if (state.pendingSpecialRoll) {
         state.pendingSpecialRoll = false;
         resolveSpecialSquareRoll(value);
       } else {
         advanceByRoll(value);
       }
-    });
+    }, dir);
   }
 
   // むべ山双六には「戻る」の選択肢が無く、出た目の数だけ必ず前に進む
@@ -1528,9 +1585,10 @@
     const target = Math.min(player.pos + value, state.rangeEnd);
     const prefix = state.players.length > 1 ? (player.emoji + ' ' + player.name + '：') : '';
     el.turnIndicator.textContent = prefix + value + 'コマ進む';
-    setTimeout(() => {
+    if (S3) S3.path(player.pos, target);
+    later(() => {
       attemptMoveTo(player, target, { instant: false });
-    }, 500);
+    }, S3 ? 900 : 500);
   }
 
   /* ---------------------------------------------------------
@@ -1610,6 +1668,8 @@
     }
 
     el.gameoverPanel.classList.remove('sgr-hidden');
+    el.diceArea.classList.toggle('sgr-hidden', !!S3);
+    if (S3) S3.dieHide();
   }
 
   function finishGame() {
@@ -1653,6 +1713,7 @@
   }
 
   function initGame() {
+    gameId++;
     readAndClampRange();
     state.squares = buildCourse(COURSE_LENGTH);
     state.maxTurns = MAX_TURNS;
@@ -1661,7 +1722,7 @@
     state.pendingSpecialRoll = false;
     state.finishedCount = 0;
     confirmMoveFn = null;
-    el.diceArea.classList.remove('sgr-hidden');
+    el.diceArea.classList.remove('sgr-hidden', 'is-rolling');
     state.diceRot = { x: 0, y: 0 };
     el.dice.style.transition = 'none';
     el.dice.style.transform = 'rotateX(0deg) rotateY(0deg)';
@@ -1680,6 +1741,7 @@
     applyRangeDimming();
     layoutBoard();
     renderPlayersPanel();
+    if (S3) S3.start(state.players, state.rangeStart);
     state.players.forEach((p) => placeToken(p, p.pos));
     highlightSquare(state.rangeStart);
 
@@ -1687,8 +1749,12 @@
   }
 
   function resetToStart() {
+    gameId++;
+    if (S3) S3.stop();
+    document.documentElement.classList.remove('sgr-playing', 'sgr-3d-on', 'sgr-fit');
     state.gameOver = true; // 進行中のタイマー等を止める
     clearTimeout(quizTimeoutHandle);
+    clearTimeout(autoMoveTimer);
     clearTimeout(toastTimer);
     confirmMoveFn = null;
     el.turnIndicator.classList.remove('sgr-btn-blink');
@@ -1709,18 +1775,86 @@
     el.startScreen.classList.remove('sgr-hidden');
     if (el.sidePanel) el.sidePanel.style.transform = '';
     updateBestDisplay();
+    el.startScreen.scrollIntoView({ block: 'start' });
+  }
+
+  // 3Dの部品を読み込んで用意する。9秒待ってもだめなら、平面の画面で始める
+  function prepare3D() {
+    if (S3) return Promise.resolve(S3);
+    const make = import(FILE_3D).then((m) => m.createBoard({
+      host: document.getElementById('sgr-stage'),
+      coords: SQUARE_COORD_MAP,
+      image: 'img/mubeyama_banmen.webp',
+      onSquare: openPoemModal,
+      onDie: (dir) => onRollClick(dir),
+      onView: updateViewBtn
+    }));
+    const limit = new Promise((_, ng) => setTimeout(() => ng(new Error('timeout')), 9000));
+    return Promise.race([make, limit]).catch((e) => { console.info('3Dを使わずに始めます：', e && e.message); return null; });
+  }
+
+  // カメラに「文字や問題に隠れない範囲」を教える（単位はpx）
+  function freeArea() {
+    const W = innerWidth, H = innerHeight;
+    const r = { l: 0, t: 0, r: W, b: H };
+    const box = (e) => (e && !e.classList.contains('sgr-hidden') ? e.getBoundingClientRect() : null);
+    const head = box(el.playersPanel), quiz = box(el.quizModal), dice = box(el.diceArea);
+    if (head) r.t = head.bottom + 4;
+    if (!quiz && dice && dice.height && dice.top > H * .7) r.b = Math.min(r.b, dice.top - 4);
+    if (quiz) {
+      // クイズは画面の中央に出る。出題中のマスを、その上・下・左・右のどこかに見せる
+      r.open = [{ l: 0, r: W, t: r.t, b: quiz.top - 4 }, { l: 0, r: W, t: quiz.bottom + 4, b: H }];
+      if (quiz.left > 150) r.open.push({ l: 0, r: quiz.left - 4, t: r.t, b: H }, { l: quiz.right + 4, r: W, t: r.t, b: H });
+    }
+    return r;
+  }
+
+  function updateViewBtn(close) {
+    el.viewBtn.textContent = close ? '全体を見る' : '近くで見る';
+    document.documentElement.classList.toggle('sgr-fit', !close);
+  }
+
+  function wireHud() {
+    el.viewBtn = document.getElementById('sgr-view-btn');
+    el.soundBtn = document.getElementById('sgr-sound-btn');
+    el.viewBtn.addEventListener('click', () => { if (S3) updateViewBtn(S3.toggleView()); });
+    el.soundBtn.addEventListener('click', () => { if (S3) el.soundBtn.textContent = S3.sound.toggle() ? '音あり' : '音なし'; });
+    document.getElementById('sgr-quit-btn').addEventListener('click', () => {
+      if (state.gameOver || window.confirm('ゲームをやめて、最初の画面にもどりますか？')) resetToStart();
+    });
   }
 
   function wireEvents() {
+    wireHud();
     el.startBtn.addEventListener('click', () => {
-      el.startScreen.classList.add('sgr-hidden');
-      el.gameScreen.classList.remove('sgr-hidden');
-      initGame();
+      if (starting) return;
+      starting = true;
+      const label = el.startBtn.textContent;
+      el.startBtn.textContent = '盤を広げています…';
+      el.startBtn.disabled = true;
+      prepare3D().then((s) => {
+        S3 = s;
+        if (S3) {
+          S3.insets = freeArea;
+          el.soundBtn.textContent = S3.sound.on ? '音あり' : '音なし';
+        }
+        document.documentElement.classList.add('sgr-playing');
+        document.documentElement.classList.toggle('sgr-3d-on', !!S3);
+        el.startScreen.classList.add('sgr-hidden');
+        el.gameScreen.classList.remove('sgr-hidden');
+        if (!S3) window.scrollTo(0, 0);
+        initGame();
+      }).finally(() => {
+        starting = false;
+        el.startBtn.textContent = label;
+        el.startBtn.disabled = false;
+      });
     });
     el.playAgainBtn.addEventListener('click', resetToStart);
 
     // 【開発用】?dev=1のときだけパネルを表示し、任意のコマへの即移動ボタンを有効化する
     if (DEV_MODE) {
+      window.SGR = { state, get S3() { return S3; } }; // 確認用
       el.devPanel.classList.remove('sgr-hidden');
       el.devJumpBtn.addEventListener('click', () => {
         const val = parseInt(el.devTargetInput.value, 10);
@@ -1732,14 +1866,14 @@
       });
     }
 
-    el.diceScene.addEventListener('click', onRollClick);
+    el.diceScene.addEventListener('click', () => onRollClick());
     el.diceScene.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
         e.preventDefault();
         onRollClick();
       }
     });
-    el.turnIndicator.addEventListener('click', onRollClick);
+    el.turnIndicator.addEventListener('click', () => onRollClick());
     el.turnIndicator.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
         e.preventDefault();
@@ -1762,7 +1896,9 @@
       const btn = e.target.closest('.sgr-avatar-btn');
       if (!btn || btn.disabled) return;
       const idx = Number(btn.dataset.idx);
+      // 2人のときは、片方が選ぶと、もう片方が残りの動物になる
       setupAvatars[idx] = btn.dataset.emoji;
+      setupAvatars[1 - idx] = AVATAR_EMOJIS.find((e) => e !== btn.dataset.emoji);
       renderPlayerSetup();
     });
 
