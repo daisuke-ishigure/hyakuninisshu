@@ -6,6 +6,7 @@
 //     順番に再生／ランダム再生（どちらも、いま表に出ている歌＝検索・絞り込み・並べ替えの結果を対象に、1首ずつ最後まで）・前へ・次へ・停止
 // ・音声の種類は sound-list.html と同じキー（soundListVoice）でこの端末に覚えるので、2つのページで共通
 // ・音声は押したときに初めて読み込む（ページを開いたときの表示速度には影響しない）。同時に流れるのは1首だけ
+// ・連続再生中は、画面の下に「前へ・停止・次へ」のバー（.list-playbar。css/list.css）を出す（表が進むとプレーヤーが画面の外に出るため）
 // ・連続再生中に行の「▶ 音声」を押すと、その歌へ飛んで続きを再生する
 // ・文字はページの言語（<html lang>）で切り替える
 (() => {
@@ -17,13 +18,13 @@
         play: "Listen", stop: "Stop", loading: "Loading…",
         order: "Playing in order", random: "Shuffle play", single: "Playing",
         now: (n, poet, i, total) => `No. ${n} ${poet}` + (total ? ` (${i} of ${total})` : ""),
-        done: "Finished playing.",
+        done: "Finished playing.", bar: "Playback controls", prev: "Prev", next: "Next",
       }
     : {
         play: "音声", stop: "停止", loading: "読込中",
         order: "順番に再生中", random: "ランダム再生中", single: "再生中",
         now: (n, poet, i, total) => `${n}番 ${poet}` + (total ? `（${i}／${total}首）` : ""),
-        done: "再生が終わりました。",
+        done: "再生が終わりました。", bar: "再生の操作", prev: "前へ", next: "次へ",
       };
 
   const player = document.getElementById("list-player");
@@ -31,6 +32,20 @@
   const credit = player && player.querySelector(".voice-credit");
   const voiceBtns = player ? Array.from(player.querySelectorAll(".voice-btn")) : [];
   const modeBtns = player ? Array.from(player.querySelectorAll("[data-player='order'], [data-player='random']")) : [];
+
+  // 連続再生中だけ画面の下に出すバー。ボタンはプレーヤーと同じ data-player で動く
+  const bar = document.createElement("div");
+  bar.className = "list-playbar";
+  bar.hidden = true;
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", T.bar);
+  bar.innerHTML =
+    '<p class="list-playbar__now"></p><div class="list-playbar__btns">' +
+    `<button type="button" class="sort-btn" data-player="prev">${T.prev}</button>` +
+    `<button type="button" class="sort-btn list-playbar__stop" data-player="stop">■ ${T.stop}</button>` +
+    `<button type="button" class="sort-btn" data-player="next">${T.next}</button></div>`;
+  document.body.appendChild(bar);
+  const barNow = bar.querySelector(".list-playbar__now");
 
   // ===== 音声の種類 =====
   const VOICE_KEY = "soundListVoice"; // js/player.js（sound-list.html）と同じ
@@ -82,6 +97,8 @@
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     if (player) player.classList.toggle("is-active", !!currentRow);
+    bar.hidden = !mode;
+    document.body.classList.toggle("list-playing", !!mode);   // 「上に戻る」ボタンをバーの上へよける（css/list.css）
   }
 
   function showNow() {
@@ -89,7 +106,10 @@
     if (!currentRow) { nowEl.textContent = ""; return; }
     const label = mode === "order" ? T.order : mode === "random" ? T.random : T.single;
     const total = mode ? queue.length : 0;
-    nowEl.textContent = label + (en ? ": " : "：") + T.now(currentRow.dataset.number, poetOf(currentRow), idx + 1, total);
+    const now = T.now(currentRow.dataset.number, poetOf(currentRow), idx + 1, total);
+    nowEl.textContent = label + (en ? ": " : "：") + now;
+    // バーは狭いので「順番に再生中：」は付けない。英語版の歌人名「蝉丸（Semimaru）」は英語名だけにする
+    barNow.textContent = en ? now.replace(/[^\s（]+（([^）]*)）/, "$1") : now;
   }
 
   function getAudio() {
@@ -117,15 +137,18 @@
     a.src = srcOf(row.dataset.number);
     const p = a.play();
     if (p && p.catch) p.catch((err) => { if (err && err.name !== "AbortError" && currentRow === row) stop(); });
-    if (scroll) {
-      const r = row.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > window.innerHeight) row.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
     showMode();
     showNow();
+    if (scroll) {
+      const r = row.getBoundingClientRect();
+      const bottom = bar.hidden ? window.innerHeight : bar.getBoundingClientRect().top;   // バーに隠れる分は画面の外とみなす
+      if (r.top < 0 || r.bottom > bottom) row.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   }
 
   function stop(message) {
+    // バーのボタンで止めたとき、バーが消えてもキーボードの位置を見失わないよう、いまの歌のボタンへ移す
+    if (bar.contains(document.activeElement) && currentRow) btnOf(currentRow)?.focus({ preventScroll: true });
     if (audio) {
       audio.pause();
       audio.removeAttribute("src");
@@ -205,7 +228,7 @@
       playRow(row, false);
       return;
     }
-    if (!player || !player.contains(event.target)) return;
+    if (!bar.contains(event.target) && !(player && player.contains(event.target))) return;
     // 音声の種類（再生中なら、いまの歌を新しい音声で頭から）
     const vb = event.target.closest(".voice-btn");
     if (vb) {

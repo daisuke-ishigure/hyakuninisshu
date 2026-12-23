@@ -457,4 +457,92 @@ table th {
     display: none;
   }
 }
+
+/* 並べ替え・絞り込みのボタンの見出し（「色：」など） */
+.filter-label {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+/* 色のボタンは選択中も色を残すので、赤い枠を太くして選択中と分かるようにする */
+.color-filter-btn.active {
+  outline: 2px solid #b82343;
+  outline-offset: 0;
+  font-weight: bold;
+}
+@media (max-width: 760px) {
+  /* スマホでは見出しだけで1行にする */
+  .filter-label {
+    flex-basis: 100%;
+    margin-bottom: -4px;
+  }
+}
+@media (max-width: 480px) {
+  /* 日本語版の部立て8つが1行に収まるように */
+  :lang(ja) #sort-buttons .theme-filter-btn {
+    padding: 5px 7px;
+  }
+}
+
+/* 連続再生中に画面の下へ出すバー（js/list-audio.js）。幅1000px以下は下のナビ（.sp-appbar。高さ66px）の上に置く */
+.list-playbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 990;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-top: 2px solid #b82343;
+  background: #fffdf8;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+}
+.list-playbar[hidden] {
+  display: none;
+}
+.list-playbar__now {
+  /* 長い歌人名（英語版）でバーが高くならないよう2行まで。番号は先頭にあるので省かれない */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #b82343;
+  font-size: 0.85rem;
+  font-weight: bold;
+  line-height: 1.4;
+}
+.list-playbar__btns {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.list-playbar .sort-btn {
+  min-height: 38px;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+.list-playbar .list-playbar__stop {
+  border-color: #b82343;
+  background: #b82343;
+  color: #fff;
+}
+body.list-playing .back-to-top {
+  bottom: calc(60px + 0.85rem);
+}
+@media screen and (max-width: 1000px) {
+  .list-playbar {
+    bottom: 66px;
+  }
+  body.list-playing:not(.no-sp-appbar) .back-to-top {
+    bottom: calc(126px + 0.85rem);
+  }
+}
 /*# sourceMappingURL=list.css.map */

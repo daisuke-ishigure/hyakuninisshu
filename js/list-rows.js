@@ -28,6 +28,7 @@ function escapeHTMLText(s) {
 // opts.detailLink：現代語訳の下に「N番「初句」の意味・解説を詳しく見る」のリンクを入れる（list.html だけ。
 // 番号のバッジだけではリンクの文字が数字だけになり、どの歌の解説か伝わらないため）
 // opts.audio：決まり字の右に「▶ 音声」ボタン（その歌の読み上げ。音声の種類・連続再生は js/list-audio.js。list.html だけ）
+// opts.toggleButton：「▼ 現代語訳」を <button> にする（キーボード・読み上げソフトでも開けるように。list.html だけ。ほかのページは <span> のまま）
 function buildPoemRowHTML(poem, opts) {
   const detailLink = !!(opts && opts.detailLink);
   const audio = !!(opts && opts.audio);
@@ -88,7 +89,9 @@ function buildPoemRowHTML(poem, opts) {
     `<a class="num-badge" href="/${num}.html" data-number="${num}" data-tooltip="解説ページへ">${num}</a></td>` +
     `<td style="background-color: #F7F1E0; cursor: pointer; position: relative;"${modernText ? ' data-has-modern="1"' : ""}>` +
     wakaHTML +
-    (modernText ? '<span class="modern-toggle">▼ 現代語訳</span>' : "") +
+    (!modernText ? "" : opts && opts.toggleButton
+      ? `<button type="button" class="modern-toggle" aria-expanded="false" aria-label="${num}番の歌の現代語訳">▼ 現代語訳</button>`
+      : '<span class="modern-toggle">▼ 現代語訳</span>') +
     (modernText ? '<span class="modern-text" style="display:none;">' + modernText + detailHTML + "</span>" : "") +
     gameLinksHTML +
     "</td>" +

@@ -24,6 +24,7 @@ function initTable(table) {
     const isOpen = el.style.display !== "none";
     el.style.display = isOpen ? "none" : "block";
     toggle.textContent = isOpen ? "▼ 現代語訳" : "▲ 閉じる";
+    toggle.setAttribute("aria-expanded", isOpen ? "false" : "true");
     td.classList.toggle("is-open", !isOpen);
     showTorifuda(td, !isOpen);
   });
@@ -49,7 +50,7 @@ if (prebuiltTable) {
     .then((response) => response.json())
     .then((data) => {
       const table = document.createElement("table");
-      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true, audio: true, torifuda: true })).join("") + "</tbody>";
+      table.innerHTML = "<tbody>" + Object.keys(data).map((key) => buildPoemRowHTML(data[key], { detailLink: true, audio: true, torifuda: true, toggleButton: true })).join("") + "</tbody>";
       document.getElementById("table").appendChild(table);
       initTable(table);
     })
@@ -162,6 +163,12 @@ function applyFilters(table) {
     if (ok) shown++;
   });
   updateResultCount(rows.length, shown, !!(searchValue || activeColorFilter || activeThemeFilter || activeKimarijiFilter));
+  syncPressed();
+}
+
+// 並べ替え・絞り込みのボタンが選択中かどうかを、読み上げソフトにも伝える（見た目の .active に合わせて aria-pressed を付ける）
+function syncPressed() {
+  document.querySelectorAll("#sort-buttons .sort-btn").forEach((b) => b.setAttribute("aria-pressed", b.classList.contains("active") ? "true" : "false"));
 }
 
 // 検索・絞り込みの結果の首数（list.html の #result-count。無いページでは何もしない）。絞り込みが無いときは消す
@@ -193,7 +200,9 @@ function initSortButtons(table) {
   function setActiveSort(activeBtn) {
     [btnNumber, btnColor, btnKana].forEach((b) => b.classList.remove("active"));
     activeBtn.classList.add("active");
+    syncPressed();
   }
+  syncPressed();
 
   function sortRows(compareFn) {
     const rows = Array.from(table.querySelectorAll("tbody tr"));

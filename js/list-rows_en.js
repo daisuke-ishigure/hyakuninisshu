@@ -138,6 +138,7 @@ function stripRuby(html) {
 // opts.detailLink: add a "Read the full commentary on No. N by <poet>" link under the translation (list_en.html only;
 // the number badge alone gives the link nothing but a number as its text, which says little about the page it leads to)
 // opts.audio: a "▶ Listen" button right of the kimariji (the poem read aloud in Japanese; voice choice and continuous play are in js/list-audio.js; list_en.html only)
+// opts.toggleButton: make "▼ translation" a <button>, so it also works with a keyboard or screen reader (list_en.html only; other pages keep the <span>)
 function buildPoemRowHTML(poem, opts) {
   const detailLink = !!(opts && opts.detailLink);
   const audio = !!(opts && opts.audio);
@@ -197,7 +198,9 @@ function buildPoemRowHTML(poem, opts) {
     `<td style="background-color: #F7F1E0; cursor: pointer; position: relative;"${modernText ? ' data-has-modern="1"' : ""}>` +
     `<span class="kanji-text">${kanjiFirst} <br class="waka-br">${kanjiSecond}</span> ` +
     `<span class="romaji-text">${romajiFirst} <br class="waka-br">${romajiSecond}</span>` +
-    (modernText ? '<span class="modern-toggle">▼ translation</span>' : "") +
+    (!modernText ? "" : opts && opts.toggleButton
+      ? `<button type="button" class="modern-toggle" aria-expanded="false" aria-label="translation of poem No. ${num}">▼ translation</button>`
+      : '<span class="modern-toggle">▼ translation</span>') +
     (modernText ? `<span class="modern-text" style="display:none;">${modernText}${detailHTML}</span>` : "") +
     gameLinksHTML +
     "</td>" +
