@@ -451,88 +451,6 @@ footer {
   padding: 10px;
 }
 
-.missed-card-wrapper {
-  width: clamp(90px, 30vw, 130px);
-  height: clamp(115px, 38vw, 165px);
-  perspective: 600px;
-  cursor: pointer;
-  flex-shrink: 0;
-  background: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  -webkit-tap-highlight-color: transparent;
-}
-.missed-card-wrapper.flipped .missed-card-inner {
-  transform: rotateY(180deg);
-}
-
-.missed-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.45s ease;
-}
-
-.missed-card-front,
-.missed-card-back {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  box-sizing: border-box;
-  padding: 6px 5px;
-  background: #fdf8e8;
-  border: 2px solid #c8a84b;
-  border-radius: 4px;
-}
-
-.missed-card-front p {
-  margin: 0;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  line-height: 1.6;
-  max-height: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  font-family: "Kaisei HarunoUmi", serif;
-}
-
-.missed-card-back {
-  transform: rotateY(180deg);
-  background: #f0e8cc;
-  border-color: #a07830;
-  color: #333;
-}
-
-.missed-card-back__uta {
-  display: block;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  white-space: pre-line;
-  line-height: 1.6;
-  max-height: 100%;
-  font-family: "Kaisei HarunoUmi", serif;
-}
-
-.missed-card-number {
-  position: absolute;
-  bottom: 4px;
-  left: 5px;
-  font-size: 9px;
-  color: #bbb;
-  writing-mode: horizontal-tb;
-  font-family: "Noto Sans JP", sans-serif;
-  line-height: 1;
-  pointer-events: none;
-}
-
 .missed-card-hint {
   font-size: 11px;
   color: #999;
@@ -560,9 +478,7 @@ footer {
 /* ── 英語版フォント上書き ── */
 body.en .question-card,
 body.en .question-card p,
-body.en .kimariji-card p,
-body.en .missed-card-front p,
-body.en .missed-card-back__uta {
+body.en .kimariji-card p {
   font-family: "Noto Sans JP", sans-serif;
 }
 

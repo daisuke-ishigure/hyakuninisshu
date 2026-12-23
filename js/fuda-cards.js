@@ -36,6 +36,7 @@
       link: 'What\'s it about?', linkLabel: n => 'Open the page for poem ' + n + ' (new tab)',
     },
   };
+  const PITCH = 1.2;   // 取り札の1文字分の長さ（文字＋字間 0.2em。css/fuda-cards.css の .res-fuda-text の letter-spacing と合わせる）
   const pageLang = () => (document.documentElement.lang === 'en' ? 'en' : 'ja');
   const T = lang => TEXT[lang || pageLang()] || TEXT.ja;
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -61,7 +62,7 @@
   function cardHTML(poem, { kimariji = '', note = '', noteClass = '', lang, link = true, number = false } = {}) {
     const lines = String(poem.torihuda || '').split(/<br\s*\/?>/i).map(s => s.replace(/<[^>]+>/g, '').trim());
     const front = lines.map(s => (s.length > 5
-      ? '<span style="letter-spacing:' + (5 / s.length * 1.5 - 1).toFixed(3) + 'em">' + esc(s) + '</span>'
+      ? '<span style="letter-spacing:' + (5 / s.length * PITCH - 1).toFixed(3) + 'em">' + esc(s) + '</span>'
       : esc(s))).join('<br>');
     const t = T(lang), en = (lang || pageLang()) === 'en';
     return '<div class="res-fuda-item">'
@@ -89,7 +90,7 @@
         if (!back.clientWidth || back.dataset.fitW === String(back.clientWidth)) return;
         back.dataset.fitW = String(back.clientWidth);
         const uta = back.querySelector('.res-fuda-uta');
-        let size = 18;
+        let size = Math.max(18, Math.round(back.clientWidth * 0.12));   // 札が大きいほど大きい字から試す
         uta.style.fontSize = size + 'px';
         // 枠の内側（padding を除いた分）に収める。解説ページへのボタンがある札は、下の padding がボタンの分だけ広い
         const cs = getComputedStyle(back);

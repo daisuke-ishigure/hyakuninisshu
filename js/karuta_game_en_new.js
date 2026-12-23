@@ -55,124 +55,8 @@
         font-size: 5vw !important;
         line-height: 1.6 !important;
     }
-    .karuta-missed-wrapper {
-        width:  clamp(108px, 36vw, 156px) !important;
-        height: clamp(138px, 46vw, 198px) !important;
-    }
-}
-    .karuta-missed-wrapper {
-        width:  clamp(108px, 36vw, 156px) !important;
-        height: clamp(138px, 46vw, 198px) !important;
-    }
 }
 
-/* ── Missed card flip ── */
-.karuta-missed-wrapper {
-    width: clamp(90px, 30vw, 130px);
-    height: clamp(115px, 38vw, 165px);
-    perspective: 600px;
-    cursor: pointer;
-    flex-shrink: 0;
-    background: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    -webkit-tap-highlight-color: transparent;
-}
-.karuta-missed-inner {
-    position: relative;
-    width: 100%; height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 0.45s ease;
-}
-.karuta-missed-wrapper.flipped .karuta-missed-inner { transform: rotateY(180deg); }
-
-.karuta-missed-front,
-.karuta-missed-back {
-    position: absolute; inset: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    display: flex; flex-direction: column;
-    justify-content: center; align-items: center;
-    overflow: hidden; box-sizing: border-box;
-    padding: 6px 5px;
-    background: #fdf8e8;
-    border: 2px solid #c8a84b;
-    border-radius: 4px;
-}
-.karuta-missed-front p {
-    margin: 0;
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    line-height: 1.6;
-    max-height: 100%; max-width: 100%;
-    box-sizing: border-box;
-    font-family: 'Kaisei HarunoUmi', serif;
-}
-/* 結果の札（取れた札・間違えた札）の表の文字も karuta-taisen.html の札と同じ Kaisei HarunoUmi（裏の和歌は漢字を含むので今のまま）。
-   英語ページは style.css が p・span の字を Noto Sans に !important で変えるので、それより強い指定で !important にする */
-html[lang] body .karuta-missed-front p,
-html[lang] body .karuta-missed-front p span {
-    font-family: "Kaisei HarunoUmi", serif !important;
-    font-weight: 400 !important;
-    color: #16130f;
-}
-.karuta-missed-back {
-    transform: rotateY(180deg);
-    background: #f0e8cc;
-    border-color: #a07830;
-    color: #333;
-}
-.karuta-missed-back__uta {
-    display: block;
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    white-space: pre-line;
-    line-height: 1.6;
-    max-height: 100%;
-    font-family: 'Kaisei HarunoUmi', serif;
-}
-.karuta-missed-number {
-    position: absolute; bottom: 4px; left: 5px;
-    font-size: 9px; color: #bbb;
-    writing-mode: horizontal-tb;
-    font-family: 'Noto Sans JP', sans-serif;
-    line-height: 1; pointer-events: none;
-}
-.karuta-missed-badge {
-    position: absolute; top: 4px; right: 4px;
-    font-size: 10px; font-weight: bold;
-    color: #fff; background: #B82343;
-    border-radius: 3px; padding: 1px 4px;
-    writing-mode: horizontal-tb;
-    font-family: 'Noto Sans JP', sans-serif;
-    line-height: 1.4; pointer-events: none;
-}
-
-/* ── 結果の札の表：左下に歌番号の正方形、右下に決まり字（karuta-taisen.html の振り返りの札＝css/fuda-cards.css の
-      .res-fuda-number／.res-fuda-kimariji と同じ位置・大きさ） ── */
-.karuta-missed-front.has-number { padding-bottom: 18px; }
-.karuta-missed-numbox {
-    position: absolute; left: 4px; bottom: 3px;
-    box-sizing: border-box;
-    display: flex; align-items: center; justify-content: center;
-    width: 15px; height: 15px;
-    writing-mode: horizontal-tb;
-    border: 1px solid #555;
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 9px; font-weight: 700;
-    line-height: 1; letter-spacing: -0.03em;
-    color: #555; pointer-events: none;
-}
-.karuta-missed-numbox.num3 { font-size: 7.5px; letter-spacing: -0.06em; }
-.karuta-missed-kimariji {
-    position: absolute; right: 4px; bottom: 3px;
-    writing-mode: horizontal-tb;
-    font-family: 'Noto Serif JP', serif;
-    font-size: 12px; font-weight: 700;
-    line-height: 1; letter-spacing: 0;
-    color: #c0392b; pointer-events: none;
-}
     `;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -520,12 +404,11 @@ function finishGame() {
             missedSection.id = 'karuta-missed-section';
             resultText.parentNode.insertBefore(missedSection, resultText.nextSibling);
         }
-        const listStyle = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#f0ebe0;border-radius:8px;padding:10px;';
         const block = (id, color, label, count) => count === 0 ? '' : `
             <p class="missed-cards-heading" style="font-size:14px;font-weight:bold;color:${color};margin:24px 0 10px;text-align:center;">
                 ${label} (${count})
             </p>
-            <div id="${id}" style="${listStyle}"></div>`;
+            <div id="${id}"></div>`;
         missedSection.innerHTML =
             block('karuta-missed-list', '#B82343', '❌ Cards you faulted on', missedSongs.length) +
             block('karuta-taken-list',  '#007e5e', '⭕ Cards you took', takenSongs.length) + `
@@ -607,21 +490,6 @@ window.addEventListener('resize', function () {
     });
 });
 
-function fitTextToFace(textEl, faceEl, startPx, minPx) {
-    let size = startPx;
-    textEl.style.fontSize = size + 'px';
-    requestAnimationFrame(function () {
-        fitMojikan(textEl);
-        while (size > minPx &&
-               (textEl.scrollHeight > faceEl.clientHeight - 10 ||
-                textEl.scrollWidth  > faceEl.clientWidth  - 10)) {
-            size -= 0.5;
-            textEl.style.fontSize = size + 'px';
-        }
-        fitMojikan(textEl);
-    });
-}
-
 // 結果画面の札に使う情報（hyakunin.json の歌から）
 function resultCardData(song) {
     return {
@@ -632,63 +500,15 @@ function resultCardData(song) {
     };
 }
 
-// 結果画面の札（タップで裏返る）を list に並べる。お手つき札・取れた札の両方で使う
+// 結果画面の札を list に並べる。ほかのゲームの結果画面・振り返りと同じ札（js/fuda-cards.js・css/fuda-cards.css。
+// 左下に歌番号、右下に決まり字。押すと裏返して上の句・下の句）
 function showMissedCards(songs, list) {
-    if (!list || !songs || songs.length === 0) return;
-
-    list.innerHTML = '';
-    songs.forEach(function (song) {
-        const utaText = song.uta  ? song.uta.trim().replace(/ /g, '\n') : '';
-        const numText = song.number ? String(song.number) : '';
-
-        const wrapper = document.createElement('div');
-        wrapper.className = 'karuta-missed-wrapper';
-
-        const inner = document.createElement('div');
-        inner.className = 'karuta-missed-inner';
-
-        // ── Front face ──
-        const front    = document.createElement('div');  front.className = 'karuta-missed-front';
-        const frontP   = document.createElement('p');    frontP.innerHTML = song.torihuda || '';
-        // 左下に歌番号の正方形、右下に決まり字（karuta-taisen.html の振り返りの札と同じ。css は上の .karuta-missed-numbox／.karuta-missed-kimariji）
-        front.classList.add('has-number');
-        front.appendChild(frontP);
-        if (numText) {
-            const numBox = document.createElement('span');
-            numBox.className = 'karuta-missed-numbox' + (numText.length > 2 ? ' num3' : '');
-            numBox.textContent = numText;
-            front.appendChild(numBox);
-        }
-        if (song.kimariji) {
-            const kima = document.createElement('span');
-            kima.className = 'karuta-missed-kimariji';
-            kima.textContent = song.kimariji;
-            front.appendChild(kima);
-        }
-
-        // ── Back face ──
-        const back     = document.createElement('div');  back.className = 'karuta-missed-back';
-        const backSpan = document.createElement('span'); backSpan.className = 'karuta-missed-back__uta'; backSpan.textContent = utaText;
-        const backNum  = document.createElement('span'); backNum.className  = 'karuta-missed-number'; backNum.textContent = numText;
-        back.appendChild(backSpan);
-        back.appendChild(backNum);
-
-        inner.appendChild(front);
-        inner.appendChild(back);
-        wrapper.appendChild(inner);
-
-        wrapper.addEventListener('click',      function ()  { wrapper.classList.toggle('flipped'); });
-        wrapper.addEventListener('touchstart', function (e) { e.preventDefault(); wrapper.classList.toggle('flipped'); }, { passive: false });
-
-        list.appendChild(wrapper);
-    });
-
-    requestAnimationFrame(function () {
-        list.querySelectorAll('.karuta-missed-wrapper').forEach(function (w) {
-            fitTextToFace(w.querySelector('.karuta-missed-front p'),   w.querySelector('.karuta-missed-front'), 28, 6);
-            fitTextToFace(w.querySelector('.karuta-missed-back__uta'), w.querySelector('.karuta-missed-back'),  22, 6);
-        });
-    });
+    if (!list || !songs || songs.length === 0 || !window.FudaCards) return;
+    list.style.cssText = 'display:block; padding:0; background:none;';   // 背景・余白は .res-fuda-grid が持つ
+    list.innerHTML = '<div class="res-fuda-grid">' + songs.map(s => hyakuninMap[String(s.number)]).filter(Boolean)
+        .map(poem => window.FudaCards.cardHTML(poem, { lang: 'en', number: true })).join('') + '</div>';
+    // この画面には「一覧｜札」の切り替えが無いので、専用のキーでいつも札にする
+    window.FudaCards.setup(list, { storageKey: 'karuta_result_view' }).refresh();
 }
 
 // ─── Kimariji accuracy donut charts ──────────────────────────────────

@@ -70,6 +70,7 @@
 
   <link rel="stylesheet" href="../css/style.css?20261105-05">
   <link rel="stylesheet" href="../css/karuta.css?20261211-31">
+  <link rel="stylesheet" href="../css/fuda-cards.css?20261223-01" data-fuda-cards="1">
   <link
     href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap"
     rel="stylesheet">
@@ -289,10 +290,12 @@
         width: 100vw;
         max-width: 100vw;
         margin-left: calc((100% - 100vw) / 2);
+        justify-self: start;   /* style.css の main の justify-items: center で、帯が左へ5pxずれるのを防ぐ */
         margin-right: 0;
       }
       #result_container {
         width: 95%;
+        padding: 20px 10px !important;
         box-sizing: border-box;
         margin: 10px auto;
       }
@@ -396,87 +399,6 @@
       min-height: 1.2em;
       text-align: center;
       font-size: 1rem;
-    }
-
-    /* ── Missed cards flip animation ── */
-    #missed_cards_list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      background: #f0ebe0;
-      border-radius: 8px;
-      padding: 10px;
-    }
-
-    .missed-card-wrapper {
-      /* PC: up to 5 per row; mobile: 2–3 per row (30vw ≈ 3col, 45vw ≈ 2col) */
-      width: clamp(90px, 30vw, 130px);
-      height: clamp(115px, 38vw, 165px);
-      perspective: 600px;
-      cursor: pointer;
-      flex-shrink: 0;
-      /* Strip karuta_card styling, faces carry the card look */
-      background: none !important;
-      border: none !important;
-      box-shadow: none !important;
-      padding: 0 !important;
-    }
-
-    .missed-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.45s ease;
-    }
-
-    .missed-card-wrapper.flipped .missed-card-inner {
-      transform: rotateY(180deg);
-    }
-
-    /* Both faces carry full card appearance */
-    .missed-card-front,
-    .missed-card-back {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      display: flex;
-      justify-content: center;
-      overflow: hidden;
-      box-sizing: border-box;
-      padding: 6px 5px;
-      background: #fdf8e8;
-      border: 2px solid #c8a84b;
-      border-radius: 4px;
-    }
-
-    .missed-card-front {
-      align-items: center;
-    }
-
-    .missed-card-front p {
-      margin: 0;
-      line-height: 1.45;
-      max-width: 100%;
-      max-height: 100%;
-      box-sizing: border-box;
-      text-align: left;
-      word-break: break-all;
-    }
-
-    /* Back: top-aligned uta poem */
-    .missed-card-back {
-      align-items: flex-start;
-      transform: rotateY(180deg);
-      background: #f0e8cc;
-      border-color: #a07830;
-      line-height: 1.55;
-      text-align: center;
-      color: #333;
-      white-space: pre-line;
-      word-break: break-all;
     }
 
     @media (max-width: 767px) {
@@ -1001,10 +923,11 @@
     </div>
   </header>
 <script src="../js/back-to-top.js?20261215-02"></script>
-<script src="../js/karuta-analysis.js?20261223-02"></script>
+<script src="../js/karuta-analysis.js?20261223-03"></script>
 <script src="../js/karuta-flame.js?20261129-01"></script>
 <script src="../js/karuta-hear.js?20261125-03"></script>
 <script src="../js/karuta-share.js?20261127-09"></script>
+<script src="../js/fuda-cards.js?20261223-01"></script>
 
   <main class="main_about-main">
     <div class="section">
@@ -1312,6 +1235,7 @@
         <div style="font-size:14px; font-weight:bold; color:#B82343; margin-bottom:8px; text-align:center;">
           Cards taken by opponent
         </div>
+        <p id="missed_cards_hint" style="margin:0 0 10px; font-size:11px; line-height:1.6; color:#888; text-align:center;"></p>
         <div id="missed_cards_list"></div>
       </div>
       <button class="btn-return" id="analysis_button" style="display:none; margin-top:18px; margin-right:8px;">Review</button>
@@ -1848,7 +1772,7 @@
       f.id = 'cpu3d_frame';
       f.title = 'Battle a Robot';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261214-03&embed=1&lang=en&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${rangeParam()}${cardNumberOn() ? '' : '&num=0'}`;
+      f.src = `karuta-taisen-3d.html?v=20261223-02&embed=1&lang=en&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${rangeParam()}${cardNumberOn() ? '' : '&num=0'}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)' });
       document.body.appendChild(f);
       document.documentElement.style.overflow = 'hidden';
@@ -1892,7 +1816,7 @@
       f.id = 'online3d_frame';
       f.title = 'Online battle';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261214-03&embed=1&mode=online&lang=en${cardNumberOn() ? '' : '&num=0'}`;
+      f.src = `karuta-taisen-3d.html?v=20261223-02&embed=1&mode=online&lang=en${cardNumberOn() ? '' : '&num=0'}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)', visibility: 'hidden', pointerEvents: 'none' });
       document.body.appendChild(f);
       online3dFrame = f;
@@ -2265,63 +2189,26 @@
     }
 
     // ===== Responsive card layout =====
+    // 札の幅は割合（%）なので、zoom だけを変えても画面での大きさは変わらない。元の幅を px で固定してから縮める
     function fitCardsToScreen() {
       const container = document.getElementById('karuta_container');
       if (!container.children.length) return;
 
-      // PC: let karuta.css handle everything — do not touch.
-      if (window.innerWidth >= 768) {
-        container.style.zoom = '';
-        return;
-      }
-
-      // Mobile: measure natural dimensions (reset zoom first)
       container.style.zoom = '';
+      container.style.width = '';
+      container.style.boxSizing = '';
+      // パソコンは札の大きさを変えない（スクロールできる）。タッチの端末は、札の上ではスクロールできないので必ず画面に収める
+      if (window.innerWidth >= 768 && !window.matchMedia('(pointer: coarse)').matches) return;
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
 
-      // Force a reflow so measurements are accurate
-      void container.offsetWidth;
-
-      const naturalW = container.scrollWidth;
-      const naturalH = container.scrollHeight;
-      if (!naturalW || !naturalH) return;
-
-      // Available width
-      const availW = document.documentElement.clientWidth - 4;
-
-      // Available height: viewport minus everything above the container
-      // and the footer (which may be fixed/sticky at the bottom)
-      let occupiedH = 0;
-      ['player_info', 'mode_label', 'status_text'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const cs = getComputedStyle(el);
-        if (cs.display === 'none') return;
-        occupiedH += el.offsetHeight
-          + parseFloat(cs.marginTop || 0)
-          + parseFloat(cs.marginBottom || 0);
-      });
-      // Account for footer height (visible at bottom of viewport)
-      const footer = document.querySelector('footer');
-      if (footer) {
-        const fcs = getComputedStyle(footer);
-        const fPos = fcs.position;
-        if (fPos === 'fixed' || fPos === 'sticky') {
-          occupiedH += footer.offsetHeight;
-        } else {
-          occupiedH += 20; // minimal clearance above footer
-        }
-      } else {
-        occupiedH += 20;
-      }
-      const availH = window.innerHeight - occupiedH - 4;
-
-      // Scale to fill — allow upscaling on mobile so cards use all available space
-      const scaleW = availW / naturalW;
-      const scaleH = availH / naturalH;
-      const scale = Math.min(scaleW, scaleH); // no 1.0 cap: upscale is fine on mobile
-
-      if (Math.abs(scale - 1.0) < 0.01) return; // already perfect fit
-
+      // 札を置ける高さ：盤面の上端（上の表示・上の句の帯の下）から、画面下のナビの上まで
+      const nav = document.querySelector('.sp-appbar');
+      const availH = window.innerHeight - (rect.top + window.scrollY) - (nav ? nav.offsetHeight : 0) - 4;
+      const scale = Math.max(0.3, availH / rect.height);
+      if (scale >= 0.99) return;
+      container.style.boxSizing = 'border-box';
+      container.style.width = rect.width + 'px';
       container.style.zoom = scale;
     }
 
@@ -2801,21 +2688,6 @@
       });
     }
 
-    function fitTextToFace(textEl, faceEl, startPx, minPx) {
-      let size = startPx;
-      textEl.style.fontSize = size + 'px';
-      requestAnimationFrame(() => {
-        while (
-          size > minPx &&
-          (textEl.scrollWidth > faceEl.clientWidth - 10 ||
-            textEl.scrollHeight > faceEl.clientHeight - 10)
-        ) {
-          size -= 0.5;
-          textEl.style.fontSize = size + 'px';
-        }
-      });
-    }
-
     function _showWinOverlay(msg = '') {
       const overlay = document.createElement('div');
       overlay.id = 'win-overlay';
@@ -2835,62 +2707,22 @@
       overlay.addEventListener('animationend', () => overlay.remove());
     }
 
-    function showMissedCards(takenCardsMap, winnerId) {
-      const missed = Object.entries(takenCardsMap)
-        .filter(([, taker]) => taker !== winnerId);
+    // 札は「振り返り」・karuta-taisen-pro.html の結果画面と同じ部品（js/fuda-cards.js。押すと裏返して上の句・下の句。
+    // 大きさは css/fuda-cards.css）。読まれた順に並べる
+    async function showMissedCards(takenCardsMap, winnerId) {
       const section = document.getElementById('missed_cards_section');
       const list = document.getElementById('missed_cards_list');
-      if (!missed.length) { section.style.display = 'none'; return; }
-
-      list.innerHTML = '';
-      missed.forEach(([num]) => {
-        const song = Object.values(jsonData).find(s => String(s.number) === String(num));
-        if (!song) return;
-
-        const utaText = song.uta ? song.uta.split(' ').join('\n') : '';
-
-        const wrapper = document.createElement('div');
-        wrapper.className = 'missed-card-wrapper karuta_card';
-
-        const inner = document.createElement('div');
-        inner.className = 'missed-card-inner';
-
-        const front = document.createElement('div');
-        front.className = 'missed-card-front';
-        const frontP = document.createElement('p');
-        frontP.innerHTML = song.torihuda;
-        front.appendChild(frontP);
-
-        const back = document.createElement('div');
-        back.className = 'missed-card-back';
-        const backSpan = document.createElement('span');
-        backSpan.textContent = utaText;
-        back.appendChild(backSpan);
-
-        inner.appendChild(front);
-        inner.appendChild(back);
-        wrapper.appendChild(inner);
-
-        wrapper.addEventListener('click', () => wrapper.classList.toggle('flipped'));
-        wrapper.addEventListener('touchstart', (e) => {
-          e.preventDefault();
-          wrapper.classList.toggle('flipped');
-        }, { passive: false });
-
-        list.appendChild(wrapper);
-      });
-      section.style.display = 'block';
-
-      requestAnimationFrame(() => {
-        list.querySelectorAll('.missed-card-wrapper').forEach(wrapper => {
-          const front = wrapper.querySelector('.missed-card-front');
-          const frontP = front.querySelector('p');
-          const back = wrapper.querySelector('.missed-card-back');
-          const backSpan = back.querySelector('span');
-          fitTextToFace(frontP, front, 28, 6);
-          fitTextToFace(backSpan, back, 13, 6);
-        });
-      });
+      section.style.display = 'none';
+      const nums = playOrder.map(String).filter(n => takenCardsMap[n] && takenCardsMap[n] !== winnerId);
+      if (!nums.length || !window.FudaCards) return;
+      try {
+        const poems = await (await fetch('/js/hyakunin.json?20261212-01')).json();
+        list.innerHTML = '<div class="res-fuda-grid">' + nums.filter(n => poems[n]).map(n => window.FudaCards.cardHTML(poems[n], { lang: 'en', number: true })).join('') + '</div>';
+        document.getElementById('missed_cards_hint').textContent = window.FudaCards.hint('en');
+        section.style.display = 'block';
+        // この画面には「一覧｜札」の切り替えが無いので、ほかの画面で「一覧」を選んでいても札のまま（専用のキー）
+        window.FudaCards.setup(section, { storageKey: 'karuta_taisen_missed_view' }).refresh();
+      } catch (e) { console.error('取られた札を表示できませんでした:', e); }
     }
 
     // 1枚差で負けたときの文言（1枚差でなければ空文字。js/karuta-flame.js）。scoreboard は多い順

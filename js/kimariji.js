@@ -20,49 +20,6 @@
     position: relative; z-index: 10;
 }
 
-/* ── 結果の札（間違えた札・あなたの苦手札）：karuta.html の結果の札と同じ ──
-   表の文字は Kaisei HarunoUmi、左下に歌番号の正方形、右下に決まり字（karuta-taisen.html の振り返りの札と同じ位置・大きさ）。
-   スマホ（600px 以下）は karuta.html と同じく札を大きく。英語ページの style.css に負けないよう詳細度を上げて !important */
-html[lang] body .missed-card-front p,
-html[lang] body .missed-card-front p span {
-    font-family: "Kaisei HarunoUmi", serif !important;
-    font-weight: 400 !important;
-    color: #16130f;
-}
-.missed-card-front.has-number { padding-bottom: 18px; }
-html[lang] body .missed-card-front span.missed-card-numbox {
-    position: absolute; left: 4px; bottom: 3px;
-    box-sizing: border-box;
-    display: flex; align-items: center; justify-content: center;
-    width: 15px; height: 15px;
-    writing-mode: horizontal-tb;
-    border: 1px solid #555;
-    font-family: 'Noto Sans JP', sans-serif !important;
-    font-size: 9px; font-weight: 700;
-    line-height: 1; letter-spacing: -0.03em;
-    color: #555; pointer-events: none;
-}
-html[lang] body .missed-card-front span.missed-card-numbox.num3 { font-size: 7.5px; letter-spacing: -0.06em; }
-@media (max-width: 600px) {
-    .missed-card-wrapper {
-        width:  clamp(108px, 36vw, 156px) !important;
-        height: clamp(138px, 46vw, 198px) !important;
-    }
-}
-
-/* ── 間違えた札・苦手札の決まり字：karuta-taisen.html の振り返り札（css/fuda-cards.css の .res-fuda-kimariji）と同じく右下に赤の明朝 ──
-   英語ページでも style.css の Noto Sans 指定（html[lang=en]:not(…) span）に負けないよう詳細度を上げて !important */
-.missed-card-front .missed-card-kimariji {
-    position: absolute; right: 4px; bottom: 3px;
-    writing-mode: horizontal-tb;
-    font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: 0;
-    color: #c0392b; pointer-events: none;
-}
-html[lang] body .missed-card-front span.missed-card-kimariji {
-    font-family: "Noto Serif JP", serif !important;
-}
-.missed-card-front.has-kimariji { padding-bottom: 18px; }
-
 /* ── 不正解カード：即時グレーアウト ── */
 .kimariji-card.incorrect-image {
     opacity: 0.28 !important;
@@ -967,67 +924,17 @@ window.addEventListener('resize', function () {
     });
 });
 
-function fitTextToFace(textEl, faceEl, startPx, minPx) {
-    let size = startPx;
-    textEl.style.fontSize = size + 'px';
-    requestAnimationFrame(function () {
-        fitMojikan(textEl);
-        while (size > minPx && (textEl.scrollHeight > faceEl.clientHeight - 10 || textEl.scrollWidth > faceEl.clientWidth - 10)) {
-            size -= 0.5;
-            textEl.style.fontSize = size + 'px';
-        }
-        fitMojikan(textEl);
-    });
-}
 
+// 結果画面の札を list に並べる。ほかのゲームの結果画面・振り返りと同じ札（js/fuda-cards.js・css/fuda-cards.css。
+// 左下に歌番号、右下に決まり字。押すと裏返して上の句・下の句）
 function showMissedCards(songs, listEl) {
     // listEl を渡すと、その要素に並べる（あなたの苦手札）。渡さなければ「間違えた札」の欄
-    const section = listEl ? listEl : document.getElementById('missed_cards_section');
     const list = listEl || document.getElementById('missed_cards_list');
-    if (!section || !list || !songs || songs.length === 0) return;
-
-    list.innerHTML = '';
-    songs.forEach(function (song) {
-        const utaText = song.uta ? song.uta.trim().replace(/ /g, '\n') : '';
-        const numText = song.number ? String(song.number) : '';
-
-        const wrapper = document.createElement('div');
-        wrapper.className = 'missed-card-wrapper';
-        const inner = document.createElement('div');
-        inner.className = 'missed-card-inner';
-
-        const front = document.createElement('div'); front.className = 'missed-card-front';
-        const frontP = document.createElement('p'); frontP.innerHTML = song.torihuda || '';
-        // 左下に歌番号の正方形（karuta.html の結果の札と同じ。css は上の .missed-card-numbox）
-        const frontNum = document.createElement('span'); frontNum.className = 'missed-card-numbox' + (numText.length > 2 ? ' num3' : ''); frontNum.textContent = numText;
-        front.classList.add('has-number');
-        // 決まり字（右下に赤の明朝。karuta-taisen.html の振り返り札と同じ）
-        if (song.kimariji) {
-            const badge = document.createElement('span');
-            badge.className = 'missed-card-kimariji';
-            badge.textContent = song.kimariji;
-            front.classList.add('has-kimariji');
-            front.appendChild(badge);
-        }
-        front.appendChild(frontP); front.appendChild(frontNum);
-
-        const back = document.createElement('div'); back.className = 'missed-card-back';
-        const backSpan = document.createElement('span'); backSpan.className = 'missed-card-back__uta'; backSpan.textContent = utaText;
-        const backNum = document.createElement('span'); backNum.className = 'missed-card-number'; backNum.textContent = numText;
-        back.appendChild(backSpan); back.appendChild(backNum);
-
-        inner.appendChild(front); inner.appendChild(back); wrapper.appendChild(inner);
-
-        wrapper.addEventListener('click', function () { wrapper.classList.toggle('flipped'); });
-        wrapper.addEventListener('touchstart', function (e) { e.preventDefault(); wrapper.classList.toggle('flipped'); }, { passive: false });
-        list.appendChild(wrapper);
-    });
-
-    if (!listEl) section.style.display = 'block';
-    requestAnimationFrame(function () {
-        list.querySelectorAll('.missed-card-wrapper').forEach(function (w) {
-            fitTextToFace(w.querySelector('.missed-card-front p'), w.querySelector('.missed-card-front'), 28, 6);
-            fitTextToFace(w.querySelector('.missed-card-back__uta'), w.querySelector('.missed-card-back'), 22, 6);
-        });
-    });
+    if (!list || !songs || songs.length === 0 || !window.FudaCards) return;
+    list.style.cssText = 'display:block; padding:0; background:none;';   // 背景・余白は .res-fuda-grid が持つ
+    list.innerHTML = '<div class="res-fuda-grid">' + songs.map(s => allSongs.find(p => Number(p.number) === Number(s.number))).filter(Boolean)
+        .map(poem => window.FudaCards.cardHTML(poem, { lang: 'ja', number: true })).join('') + '</div>';
+    if (!listEl) document.getElementById('missed_cards_section').style.display = 'block';
+    // この画面には「一覧｜札」の切り替えが無いので、専用のキーでいつも札にする
+    window.FudaCards.setup(list, { storageKey: 'karuta_result_view' }).refresh();
 }

@@ -17,10 +17,11 @@
   </script>
   <!-- Stylesheets -->
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/kimariji.css?20261211-01">
+  <link rel="stylesheet" href="../css/kimariji.css?20261223-01">
   <!-- 取り札の表：karuta.html のゲーム中の札と同じ（js/fuda-face.js の FudaFace.render） -->
   <link rel="stylesheet" href="../css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="../css/karuta-analysis.css?20261223-02" data-karuta-analysis="1">
+  <link rel="stylesheet" href="../css/fuda-cards.css?20261223-01" data-fuda-cards="1">
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,8 +138,7 @@
     .title-table tr:nth-child(even) td { background:#fdf9f2; }
     .title-note { font-size:0.8rem !important; color:#333; padding:8px 16px; margin:0 !important; background:#fafafa; border-top:1px solid #f0ebe0; }
     .kimariji-card p, .question-card, .question-card p, #message-container,
-    body.en .question-card, body.en .question-card p, body.en .kimariji-card p,
-    body.en .missed-card-front p, body.en .missed-card-back__uta {
+    body.en .question-card, body.en .question-card p, body.en .kimariji-card p {
       font-family: "Noto Serif JP", serif;
     }
     /* 取り札（選択肢の札）の文字は karuta-taisen.html のゲーム中の札と同じ Kaisei HarunoUmi（歌のページの札と同じ。読み込む太さは 500 だけなので、400 の指定でも 500 で出る）。
@@ -240,10 +240,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <!-- ▼ かるた共通モジュール -->
 <script src="js/firebase-karuta.js?20261122-01"></script>
-<script src="js/karuta-analysis.js?20261223-02"></script>
+<script src="js/karuta-analysis.js?20261223-03"></script>
+<script src="js/fuda-cards.js?20261223-01"></script>
 <script src="js/fuda-fly.js?20261209-01"></script>
 <script src="js/fuda-face.js?20261223-01"></script>
-<script src="js/kimariji_en.js?20261220-01"></script>
+<script src="js/kimariji_en.js?20261223-01"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.3.2/dist/confetti.browser.min.js"></script>
 </body>
 

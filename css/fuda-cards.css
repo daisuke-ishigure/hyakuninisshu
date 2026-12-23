@@ -35,12 +35,14 @@
 }
 
 
-/* 札の表示：取り札（左下に決まり字）。押すと裏返して上の句・下の句（karuta-taisen-pro.html の結果の札と同じ形） */
+/* 札の表示：取り札（左下に決まり字）。押すと裏返して上の句・下の句。すべてのゲームで同じ大きさ。
+   広い画面では1枚 180〜220px、スマホでは画面の幅いっぱいに2枚ずつ並べる（下の @media）。
+   文字・決まり字・歌番号の大きさは札の幅に合わせる（cqw＝札の幅の1%。使えない古いブラウザはその上の px） */
 .res-fuda-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 128px);
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   justify-content: center;
-  gap: 12px 10px;
+  gap: 12px;
   margin: 0 0 14px;
   padding: 10px;
   background: #f0ebe0;
@@ -52,11 +54,15 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
+  width: 100%;
+  max-width: 220px;
+  justify-self: center;
 }
 
 .res-fuda {
   display: block;
-  width: 128px;
+  width: 100%;
+  container-type: inline-size;
   aspect-ratio: 0.7;
   padding: 0;
   border: none;
@@ -97,17 +103,20 @@
   color: #1a0f05;
 }
 
-/* 表：取り札（歌のページ（N.html）の札と同じ Kaisei HarunoUmi・字間0.5em） */
+/* 表：取り札（歌のページ（N.html）の札と同じ Kaisei HarunoUmi） */
 .res-fuda-front {
-  padding: 0 0 14px;
+  padding: 0 0 18px;
+  padding: 0 0 13cqw;
   background: #fdf8e8;
 }
 
+/* 5文字の行が、札の高さ（決まり字・歌番号の段を除く）にちょうど収まる大きさ。字間を変えたら js/fuda-cards.js の PITCH も合わせる */
 .res-fuda-text {
-  font-size: 20px;
+  font-size: 24px;
+  font-size: 20.5cqw;
   font-weight: 500;
-  line-height: 1.6;
-  letter-spacing: 0.5em;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
   white-space: nowrap;
   text-align: left;
 }
@@ -125,7 +134,8 @@ html[lang] body .res-fuda-front .res-fuda-text span {
   bottom: 3px;
   writing-mode: horizontal-tb;
   font-family: "Noto Serif JP", serif;
-  font-size: 12px;
+  font-size: 14px;
+  font-size: 10cqw;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0;
@@ -142,12 +152,15 @@ html[lang] body .res-fuda-front .res-fuda-text span {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  width: 12cqw;
+  height: 18px;
+  height: 12cqw;
   writing-mode: horizontal-tb;
   border: 1px solid #555;
   font-family: "Noto Sans JP", sans-serif;
-  font-size: 9px;
+  font-size: 11px;
+  font-size: 7cqw;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -156,12 +169,9 @@ html[lang] body .res-fuda-front .res-fuda-text span {
 
 /* 3けた（100）は四角に収まるよう字を小さく、字間をつめる */
 .res-fuda-number.num3 {
-  font-size: 7.5px;
+  font-size: 9px;
+  font-size: 5.8cqw;
   letter-spacing: -0.06em;
-}
-
-.res-fuda-front.has-number {
-  padding-bottom: 18px;
 }
 
 .res-fuda-front.has-number .res-fuda-kimariji {
@@ -247,7 +257,7 @@ html[lang] body .res-fuda-front .res-fuda-text span {
 
 /* 札の下に添える文字（取った方・正解かどうか） */
 .res-fuda-note {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
   color: #666;
@@ -258,22 +268,11 @@ html[lang] body .res-fuda-front .res-fuda-text span {
 .res-fuda-note.fuda-note-ok { color: #2e8b57; }
 .res-fuda-note.fuda-note-ng { color: #c0392b; }
 
-/* スマホ：2枚ずつ並べ、札を大きくする（裏の上の句・下の句も読める大きさに）。
-   幅の狭い画面では札の幅が縮むので、取り札の字も札の幅に合わせて縮める（128px の札で 19px） */
+/* スマホ：画面の幅いっぱいに2枚ずつ */
 @media (max-width: 480px) {
   .res-fuda-grid {
-    grid-template-columns: repeat(2, minmax(0, 128px));
-    gap: 12px 10px;
-    padding: 10px 6px;
-  }
-
-  .res-fuda {
-    width: 100%;
-    container-type: inline-size;
-  }
-
-  .res-fuda-text {
-    font-size: 19px;
-    font-size: min(19px, 14.8cqw);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+    padding: 8px 6px;
   }
 }

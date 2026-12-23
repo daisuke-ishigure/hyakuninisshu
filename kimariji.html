@@ -95,10 +95,11 @@
 </script>
   <!-- スタイルシート -->
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/kimariji.css?20261211-01">
+  <link rel="stylesheet" href="../css/kimariji.css?20261223-01">
   <!-- 取り札の表：karuta.html のゲーム中の札と同じ（js/fuda-face.js の FudaFace.render） -->
   <link rel="stylesheet" href="../css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="../css/karuta-analysis.css?20261223-02" data-karuta-analysis="1">
+  <link rel="stylesheet" href="../css/fuda-cards.css?20261223-01" data-fuda-cards="1">
 
   <!-- googleフォント -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,103 +148,6 @@
       background: #f0ebe0;
       border-radius: 8px;
       padding: 10px;
-    }
-
-    /* ── 1枚のカード（perspective コンテナ） ── */
-    .missed-card-wrapper {
-      width: clamp(90px, 30vw, 130px);
-      height: clamp(115px, 38vw, 165px);
-      perspective: 600px;
-      cursor: pointer;
-      flex-shrink: 0;
-      /* フリップ演出のためラッパー自体は透明 */
-      background: none !important;
-      border: none !important;
-      box-shadow: none !important;
-      padding: 0 !important;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* ── 回転軸（表裏を束ねる） ── */
-    .missed-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.45s ease;
-    }
-
-    .missed-card-wrapper.flipped .missed-card-inner {
-      transform: rotateY(180deg);
-    }
-
-    /* ── 表・裏 共通スタイル ── */
-    .missed-card-front,
-    .missed-card-back {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      box-sizing: border-box;
-      padding: 6px 5px;
-      background: #fdf8e8;
-      border: 2px solid #c8a84b;
-      border-radius: 4px;
-    }
-
-    /* ── 表面：取り札（下の句）縦書き ── */
-    .missed-card-front {
-      justify-content: center;
-      align-items: center;
-    }
-
-    .missed-card-front p {
-      margin: 0;
-      writing-mode: vertical-rl;
-      text-orientation: mixed;
-      line-height: 1.6;
-      max-height: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-      font-family: 'Noto Serif JP', serif;
-    }
-
-    /* ── 裏面：和歌全体 縦書き ── */
-    .missed-card-back {
-      transform: rotateY(180deg);
-      background: #f0e8cc;
-      border-color: #a07830;
-      justify-content: center;
-      align-items: center;
-      color: #333;
-    }
-
-    .missed-card-back__uta {
-      display: block;
-      writing-mode: vertical-rl;
-      text-orientation: mixed;
-      white-space: pre-line;
-      line-height: 1.6;
-      max-height: 100%;
-      font-family: 'Noto Serif JP', serif;
-    }
-
-    /* ── 番号（表裏共通・左下に横書きで表示） ── */
-    .missed-card-number {
-      position: absolute;
-      bottom: 4px;
-      left: 5px;
-      font-size: 9px;
-      color: #bbb;
-      writing-mode: horizontal-tb;
-      font-family: 'Noto Sans JP', sans-serif;
-      line-height: 1;
-      pointer-events: none;
     }
 
     /* ── タップヒント ── */
@@ -446,10 +350,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <!-- ▼ かるた共通モジュール -->
 <script src="js/firebase-karuta.js?20261122-01"></script>
-<script src="js/karuta-analysis.js?20261223-02"></script>
+<script src="js/karuta-analysis.js?20261223-03"></script>
+<script src="js/fuda-cards.js?20261223-01"></script>
 <script src="js/fuda-fly.js?20261209-01"></script>
 <script src="js/fuda-face.js?20261223-01"></script>
-<script src="js/kimariji.js?20261220-01"></script>
+<script src="js/kimariji.js?20261223-01"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.3.2/dist/confetti.browser.min.js"></script>
 </body>
 

@@ -24,8 +24,8 @@
     rowsEn: '/js/list-rows_en.js?20261223-01',
     json: '/js/hyakunin.json?20261212-01',
     // 「一覧｜札」の切り替えの「札」（取り札。押すと裏返して上の句・下の句）。決まり字弓矢・決まり字花火と同じもの
-    fudaJs: '/js/fuda-cards.js?20261209-03',
-    fudaCss: '/css/fuda-cards.css?20261211-31',
+    fudaJs: '/js/fuda-cards.js?20261223-01',
+    fudaCss: '/css/fuda-cards.css?20261223-01',
   };
   const TEXT = {
     ja: {

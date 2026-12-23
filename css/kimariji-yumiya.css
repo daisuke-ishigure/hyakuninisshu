@@ -656,3 +656,11 @@ html[lang="en"] .end-overlay span {
 .card.tori.correct-flash .kf-face { background: #6fb26f; }
 .card.tori.wrong-flash .kf-face { background: #c0392b; }
 .card.tori.cpu-flash .kf-face { background: #3d78c9; }
+
+/* スマホの結果画面：左右の余白を詰めて、札をほかのゲームの結果と同じくらいの大きさにする */
+@media (max-width: 480px) {
+  #start-section.showing-result .intro-body {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}

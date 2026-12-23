@@ -717,6 +717,7 @@ function clearTimers() { game.timers.forEach(clearTimeout); game.timers = []; if
 
 function newGame() {
   clearTimers(); audio.pause(); rainAudio.pause();
+  stopEndFx();
   document.body.classList.remove('penalty');
   $('result').classList.add('hide'); $('actions').classList.add('hide'); $('kami').textContent = '';
   game.score.me = game.score.cpu = 0; game.maxBehind = game.maxAhead = 0; game.takes = {}; game.cpuPenaltyIndex = -1; game.index = -1; game.current = null; game.penaltyUntil = 0;
@@ -1039,6 +1040,12 @@ const rainAudio = new Audio('/sound/rain.mp3?v=20260527');
 const FINISH_AUDIO = '/sound/finish.m4a?v=20260527';
 // 桜吹雪
 let _pixiApp = null;
+// 「もう一度」が演出の途中で押されたとき、残っている文字・花びら・雨をすぐ片付ける（次の試合の札に重なって暗くなるのを防ぐ）
+let _endFxStops = [];
+function stopEndFx() {
+  document.querySelectorAll('#medetashi-overlay, #oshii-overlay').forEach(el => el.remove());
+  _endFxStops.forEach(stop => stop()); _endFxStops = [];
+}
 function _getPixiApp() {
   if (_pixiApp) return _pixiApp;
   try {
@@ -1098,8 +1105,10 @@ function _sakuraEndGame(msg = '') {
         p.y += p.vy; p.vy += p.gravity; p.vx *= 0.98;
         p.alpha -= 0.011; p.rotation += p.rotSpeed;
       });
-      if (f >= 130) { app.ticker.remove(tick); petals.forEach(p => { app.stage.removeChild(p); p.destroy(); }); }
+      if (f >= 130) stop();
     };
+    const stop = () => { if (!petals.length) return; app.ticker.remove(tick); petals.forEach(p => { app.stage.removeChild(p); p.destroy(); }); petals.length = 0; };
+    _endFxStops.push(stop);
     app.ticker.add(tick);
   }
   burst(SW * 0.5, SH * 0.5, 80);
@@ -1208,12 +1217,17 @@ function _defeatInkEffect(near = '', msg = '') {
     }
     rippleG.lineStyle(0);
 
-    if (f >= F_FADEOUT) {
-      app.ticker.remove(tick);
-      app.stage.removeChild(container);
-      container.destroy({ children: true });
-    }
+    if (f >= F_FADEOUT) stop();
   };
+  let ended = false;
+  const stop = () => {
+    if (ended) return;
+    ended = true;
+    app.ticker.remove(tick);
+    app.stage.removeChild(container);
+    container.destroy({ children: true });
+  };
+  _endFxStops.push(stop);
 
   app.ticker.add(tick);
 }
