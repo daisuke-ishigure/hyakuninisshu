@@ -507,27 +507,30 @@ function glowTex(c0, c1) {
 /* ── キャラクター（かるたラグビーの figure を写して、スケートぐつと衣装に変えた）。
    パンダ＝桜（花びら模様のピンクの胴・花びら形のすその二重のミニスカート・頭に桜の花かざり・白いスケートぐつ）、ライオン＝闘牛士（青に金の刺しゅうの上着・白いシャツに赤いネクタイ・
    金のズボン・ピンクのくつ下・黒い帽子・黒いスケートぐつ）。前は +z。腕と脚は付け根で回す。顔は材質ごとに1つの形にまとめる（bake） */
-const HIP = .34, THIGH = .17, SHIN = HIP - THIGH, ANKLE = .09, ARM = .36, HEAD_R = .37, BLADE = .05;
+const HIP = .46, THIGH = .23, SHIN = HIP - THIGH, ANKLE = .09, UPARM = .21, FORE = .18, HAND = .055,   // 脚は太もも＋すね、腕は二の腕＋前腕（ひざと肘が曲がって見える長さ。ユーザー要望 2026-12-24）
+  HEAD_R = .37, BLADE = .05;
 const GEO = {};
 function geos() {
-  if (GEO.thigh) return GEO;
+  if (GEO.leg) return GEO;
   const R = HEAD_R;
   const tail = new THREE.CatmullRomCurve3([[0, 0, 0], [.04, -.06, -.1], [.12, -.04, -.22], [.2, .06, -.27], [.24, .16, -.26]].map(p => new THREE.Vector3(...p)));
   Object.assign(GEO, {
-    // 腕と脚は、太さが少しずつ変わるなめらかな回転体（limbGeo）。ひざは太ももの下の端とすねの上の端を同じ半径の半球にして、曲げても段差が出ない
-    thigh: limbGeo([[0, -.25], [.0566, -.2266], [.08, -.17], [.088, -.08], [.095, 0], [.0672, .0672], [0, .095]]),
-    shin: limbGeo([[0, -.13], [.056, -.122], [.063, -.09], [.064, -.045], [.068, -.022], [.076, -.006], [.08, .006], [.0566, .0566], [0, .08]]),   // くつ（半径 .072）の中では細くして、くつの口で重ならない
+    // 腕と脚は、付け根から先まで1つにつながった回転体。関節（ひざ・肘）のところで骨2本に重みを分けて、つながったまま曲げる（skinLimb）
+    leg: skinGeo([[0, -HIP + .04], [.05, -HIP + .048], [.058, -HIP + .08], [.061, -HIP + .125], [.07, -THIGH - .07], [.073, -THIGH - .03], [.076, -THIGH], [.079, -THIGH + .06], [.088, -.1], [.096, 0], [.0672, .0672], [0, .095]], THIGH),
+    breech: skinGeo([[0, -THIGH - .064], [.06, -THIGH - .062], [.079, -THIGH - .053], [.08, -THIGH - .035], [.079, -THIGH], [.082, -THIGH + .06], [.09, -.1], [.096, 0], [.0672, .0672], [0, .095]], THIGH),   // ひざ下までのズボン（ライオン）
+    shin: limbGeo([[0, -SHIN + .04], [.05, -SHIN + .048], [.058, -SHIN + .08], [.063, -.1], [.066, -.055], [.055, -.02], [0, 0]]),
+    knee: new THREE.SphereGeometry(.074, 20, 14), elbow: new THREE.SphereGeometry(.0645, 20, 14),   // 深く曲げたときに関節がやせて見えないように、中につめる玉
     joint: new THREE.SphereGeometry(.085, 16, 12),
     pelvis: new THREE.SphereGeometry(.2, 28, 16), round: new THREE.SphereGeometry(1, 24, 16),
-    // 腕：肩から手先までなだらかに少し細くなり、手のところはわずかにふくらんで丸く終わる（手と腕が一つの形。手首でくびれない）
-    arm: limbGeo([[0, -ARM - .05], [.046, -ARM - .04], [.067, -ARM - .014], [.073, -ARM + .025], [.071, -ARM + .07], [.07, -.2], [.074, -.12], [.079, -.04], [.08, 0], [.0566, .0566], [0, .08]]), body: new THREE.CapsuleGeometry(.2, .06, 8, 32),
-    sleeve: new THREE.CapsuleGeometry(.09, .1, 8, 16), collar: new THREE.TorusGeometry(.12, .026, 10, 28),
+    arm: skinGeo([[0, -UPARM - FORE - .05], [.046, -UPARM - FORE - .04], [.064, -UPARM - FORE - .012], [.066, -UPARM - FORE + .03], [.07, -UPARM - .06], [.067, -UPARM], [.07, -UPARM + .06], [.076, -.06], [.08, 0], [.0566, .0566], [0, .08]], UPARM),
+    body: new THREE.CapsuleGeometry(.2, .06, 8, 32),
+    sleeve: new THREE.CapsuleGeometry(.088, .07, 8, 16), collar: new THREE.TorusGeometry(.12, .026, 10, 28),
     band: new THREE.CylinderGeometry(.205, .215, .07, 40, 1, true),
     head: new THREE.SphereGeometry(R, 40, 28),
     tail: new THREE.TubeGeometry(tail, 24, .026, 10), tailTip: new THREE.SphereGeometry(.065, 16, 12),
     front: new THREE.CylinderGeometry(.207, .222, .26, 32, 1, true, -.5, 1),
     skirt: petalHem(.205, .33, .15, 10, .028), skirt2: petalHem(.21, .355, .13, 10, .022, Math.PI / 10),   // ミニスカート（すそは花びらの形。下の段は花びら半分ずらす）
-    bootShaft: new THREE.CylinderGeometry(.072, .068, .11, 16), blade: new THREE.BoxGeometry(.014, .045, .3),
+    bootShaft: new THREE.CylinderGeometry(.079, .07, .11, 24), skirtTop: new THREE.CylinderGeometry(.1, .206, .006, 40, 1, true), blade: new THREE.BoxGeometry(.014, .045, .3),
   });
   return GEO;
 }
@@ -547,6 +550,17 @@ function limbGeo(pts, seg = 28) {
   const c = new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y))), p = c.getPoints(56);
   p.forEach(v => { v.x = Math.max(0, v.x); }); p[0].x = 0; p[p.length - 1].x = 0;
   return new THREE.LatheGeometry(p, seg);
+}
+// 関節（上から joint 下がった所）の上下 .055 で、骨0（付け根側）から骨1（先側）へなめらかに重みを移す
+function skinGeo(pts, joint) {
+  const g = limbGeo(pts), n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { const u = Math.min(1, Math.max(0, (-g.attributes.position.getY(i) - joint) / .11 + .5)), w = u * u * (3 - 2 * u); si[i * 4 + 1] = 1; sw[i * 4] = 1 - w; sw[i * 4 + 1] = w; }
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g;
+}
+function skinLimb(up, low, geo, mat, ball) {   // up … 付け根のグループ、low … 関節から先のグループ（まっすぐの姿勢で呼ぶ）
+  up.updateWorldMatrix(true, true);
+  const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = true; m.frustumCulled = false; up.add(m); m.updateMatrixWorld(true);
+  m.bind(new THREE.Skeleton([up, low])); const b = new THREE.Mesh(ball, mat); b.castShadow = true; low.add(b); return m;
 }
 const _inv = new THREE.Matrix4(), _mm = new THREE.Matrix4();
 function bake(group) {
@@ -630,9 +644,9 @@ function figure(sp) {
   const skin = P ? mats.pandaB : mats.lion;
   const thighM = P ? mats.pandaB : mats.goldPants, shinM = P ? mats.pandaB : mats.stocking, bootM = P ? mats.bootW : mats.bootB;
   const leg = x => {
-    const thigh = new THREE.Group(); thigh.position.set(x, 0, 0); hip.add(thigh); add(thigh, G.thigh, thighM);
+    const thigh = new THREE.Group(); thigh.rotation.order = 'YXZ'; thigh.position.set(x, 0, 0); hip.add(thigh);
     const knee = new THREE.Group(); knee.position.y = -THIGH; thigh.add(knee);
-    add(knee, G.shin, shinM);   // ひざの球はなし（太ももとすねの端の半球がひざをつつむ）
+skinLimb(thigh, knee, P ? G.leg : G.breech, thighM, G.knee); if (!P) add(knee, G.shin, shinM);
     const foot = new THREE.Group(); foot.position.y = -SHIN + ANKLE; knee.add(foot);   // 足首：ひざを曲げても刃を氷に平らに置いたり、つま先をのばしたりする（ふだんは 0）
     const fy = -ANKLE;
     add(foot, G.bootShaft, bootM, 0, fy + .09, 0);
@@ -652,6 +666,7 @@ function figure(sp) {
     skirt = new THREE.Group(); skirt.position.y = .05; torso.add(skirt);
     add(skirt, G.skirt2, mats.skirtIn, 0, -.075);   // 下の段（白に近いピンク）
     add(skirt, G.skirt, mats.skirt, 0, -.055);      // 上の段（桜もよう）
+    add(skirt, G.skirtTop, mats.skirt, 0, .018);     // ふくらんだときに、帯との間のすきまをふさぐ
   } else {   // 闘牛士：青に金の刺しゅうの上着、前は白いシャツに赤いネクタイ、赤い帯
     add(torso, G.body, mats.jacket, 0, .22);
     const fr = add(torso, G.front, mats.shirt, 0, .27); fr.castShadow = false;
@@ -705,10 +720,11 @@ function figure(sp) {
   // 腕：パンダは黒い腕（肩にピンクのフリル）、ライオンは上着のそで（肩に金のかざり）と黄色い手
   const limb = x => {
     const p = new THREE.Group(); p.position.set(x, .33, 0); torso.add(p);
-    add(p, G.arm, skin); add(p, G.joint, P ? mats.dress : mats.jacket);
+    const el = new THREE.Group(); el.position.y = -UPARM; p.add(el); p.userData.elbow = el; skinLimb(p, el, G.arm, skin, G.elbow);   // 肘から先
+    add(p, G.joint, P ? mats.dress : mats.jacket);
     {   // 手（パンダもライオンも）：大きめの平たい手のひら。手のひら（+z）にピンクの肉球：真ん中にハートに近い形の大きな1つ、その上に弧を描いて指の4つ
       // 手首（wrist）は毎フレーム、手のひらが体の前を向くように回す（applyPose）
-      const w = new THREE.Group(); w.position.y = -ARM - .055; p.add(w); p.userData.wrist = w;
+      const w = new THREE.Group(); w.position.y = -FORE - HAND; el.add(w); p.userData.wrist = w;
       const A = .132, B = .122, Cz = .048;
       add(w, G.round, skin).scale.set(A, B, Cz);
       const pad = (x, y, sx, sy) => { const z = Cz * Math.sqrt(Math.max(0, 1 - (x / A) ** 2 - (y / B) ** 2)) - .003; const m = add(w, G.round, mats.pawPad, x, y, z); m.scale.set(sx, sy, .012); m.castShadow = false; return m; };
@@ -716,7 +732,7 @@ function figure(sp) {
       [[-.07, .036], [-.026, .07], [.026, .07], [.07, .036]].forEach(([x, y]) => pad(x, y, .025, .029));   // 指の肉球
     }
     if (P) add(p, G.round, mats.lace, 0, .01, 0).scale.set(.11, .06, .11);
-    else { add(p, G.sleeve, mats.jacket, 0, -.09); add(p, G.round, mats.gold, 0, .02, 0).scale.set(.12, .05, .11); }
+    else { add(p, G.sleeve, mats.jacket, 0, -.055); add(p, G.round, mats.gold, 0, .02, 0).scale.set(.12, .05, .11); }
     return p;
   };
   const armL = limb(-.225), armR = limb(.225);
@@ -727,9 +743,62 @@ function figure(sp) {
 /* ── ポーズ：毎フレーム「なりたい姿」P を作り、今の姿から少しずつ近づける（applyPose）。前は +z。
    脚の rotation.x が負＝前へ、ひざ（knee）の正＝すねが後ろへ。腕の rotation.z は外へ開く向きが左 −・右 ＋。
    すべる脚は右（legR）、上げる脚は左（legL）。腰の高さは、すべる脚の角度から計算して、刃がいつも氷にふれるようにする */
-const POSE0 = () => ({ lift: 0, hipY: null, sup: 'R', tx: .2, ty: 0, tz: 0, hdx: 0, hdy: 0, hdz: 0, lL: [0, 0, -.04], lR: [0, 0, .04], kL: .15, kR: .15, fL: 0, fR: 0, lean: 0, aL: [-.2, 0, -.6], aR: [-.2, 0, .6], flare: 0, roll: 0, k: 10 });
-const legH = (lg, kn, ft) => { const a = lg.rotation.x + kn.rotation.x; return (THIGH * Math.cos(lg.rotation.x) + (SHIN - ANKLE) * Math.cos(a) + ANKLE * Math.cos(a + ft.rotation.x)) * Math.cos(lg.rotation.z); };
-const _wv = new THREE.Vector3(), _wq = new THREE.Quaternion();
+const POSE0 = () => ({ lift: 0, hipY: null, sup: 'R', tx: .2, ty: 0, tz: 0, hdx: 0, hdy: 0, hdz: 0, lL: [0, 0, -.04], lR: [0, 0, .04], kL: .15, kR: .15, fL: 0, fR: 0, lean: 0, aL: [-.2, 0, -.6], aR: [-.2, 0, .6], eL: null, eR: null, bL: null, bR: null, flare: 0, roll: 0, k: 10 });
+/* 足のつり合い：支える脚は、ひざを曲げた分だけ太ももを前へ出して刃を氷に平らに置く。上げた脚はつま先をのばし、氷にめりこむときはひざを曲げる。
+   両足のときは、長いほうの脚のひざを曲げて高さをそろえる */
+// 付け根から、刃のいちばん低い所（かかと側かつま先側）までの高さ。ふつうに立ったときが HIP
+const legReach = (l, k, f) => { const a = l[0] + k, q = a + f, sn = Math.sin(q); return (THIGH * Math.cos(l[0]) + (SHIN - ANKLE) * Math.cos(a) + (ANKLE + .0425) * Math.cos(q) + Math.max(-.13 * sn, .17 * sn)) * Math.cos(l[2]) - .0425; };
+function balance(P) {
+  if (P.hipY != null || P.lift > .001) return;
+  const flat = S => { const l = P['l' + S], k = P['k' + S]; if (Math.abs(l[0]) < .01) l[0] = -k * .5; P['f' + S] ||= Math.max(-.95, Math.min(.7, -l[0] - k)); };
+  const fold = (S, h, fixed) => { const l = P['l' + S] = [...P['l' + S]]; for (let i = 0; i < 16 && legReach(l, P['k' + S], P['f' + S]) > h + .004; i++) { P['k' + S] += .1; l[0] -= .05; if (fixed) P['f' + S] = -l[0] - P['k' + S]; } };
+  P.lL = [...P.lL]; P.lR = [...P.lR];
+  if (P.sup === 'both') { flat('L'); flat('R'); const h = Math.min(legReach(P.lL, P.kL, P.fL), legReach(P.lR, P.kR, P.fR)); fold('L', h, true); fold('R', h, true); return; }
+  const A = P.sup, B = A === 'R' ? 'L' : 'R'; flat(A);
+  P['f' + B] ||= .4; fold(B, legReach(P['l' + A], P['k' + A], P['f' + A]));
+}
+/* 腕：aL・aR は「肩から手への向き」。肘の曲げ eL・eR（ラジアン、null はふつうの曲げ）だけ曲げ、手の向きが変わらないように二の腕を反対側へ逃がす。
+   肘から先が曲がる向きは [内, 上, 前]（bL・bR。null は腕の向きから決める：上げた腕は頭のほうへまるく、横の腕は前へやわらかく）。
+   肘と手首は肩より少しおくれて動く（むちのような、しなやかな動き） */
+const _ad = new THREE.Vector3(), _au = new THREE.Vector3(), _a1 = new THREE.Vector3(), _a2 = new THREE.Vector3(), _aq = new THREE.Quaternion(), DN = new THREE.Vector3(0, -1, 0), LOW = FORE + HAND;
+// ゆっくり動きだして、ゆっくり止まる（行きすぎないばね）。o[key] の今の値と速さ o['v' + key] を進める。kk … 速さ、max … いちばん速いとき（ラジアン/秒）
+function glideTo(o, key, to, kk, dt, max = 15) {
+  if (dt <= 0) return;
+  const w = 2 * kk, x = w * dt, ex = 1 / (1 + x + .48 * x * x + .235 * x * x * x), vk = 'v' + key, lim = max * 2 / w;
+  const c = Math.max(-lim, Math.min(lim, o[key] - to)), tg = o[key] - c, tmp = ((o[vk] || 0) + w * c) * dt;
+  o[vk] = ((o[vk] || 0) - w * tmp) * ex; o[key] = tg + (c + tmp) * ex;
+}
+const reachOf = e => Math.sqrt(UPARM * UPARM + LOW * LOW + 2 * UPARM * LOW * Math.cos(e));
+function poseArm(arm, a, e, bend, s, k, dt, kk) {
+  const u = arm.userData, st = u.st ??= { a: [...a], e: .4, b: new THREE.Vector3(-s, 0, 1), lag: new THREE.Vector3(0, -1, 0) };
+  for (let i = 0; i < 3; i++) glideTo(st.a, i, a[i], kk, dt, kk > 20 ? 30 : 11);
+  const [x, , z] = st.a; _ad.set(Math.sin(z), -Math.cos(z) * Math.cos(x), -Math.cos(z) * Math.sin(x));
+  const inn = Math.max(0, -_ad.x * s), up = Math.max(0, _ad.y), fw = _ad.z;
+  e ??= Math.min(1.85, .3 + .5 * up + 2.2 * inn * Math.max(0, 1 - up));
+  if (bend) _au.set(-s * bend[0], bend[1], bend[2]); else _au.set(-s * (.35 + .65 * Math.max(up, fw, 0)), .3 * (1 - Math.abs(_ad.y)), Math.max(.1, 1 - Math.max(0, fw)));
+  st.b.lerp(_au.normalize(), k * .8); glideTo(st, 'e', e, kk * .85, dt, kk > 20 ? 30 : 11);
+  let en = st.e;
+  for (let i = 0; i < 18 && en > .05; i++) {   // 手が胴にめりこむときは、肘をのばして外へ出す
+    const q = reachOf(en), hx = arm.position.x + _ad.x * q, hy = arm.position.y + _ad.y * q, hz = _ad.z * q;
+    if (hy > .42 || hy < -.12 || Math.hypot(hx, hz) > .265) break; en -= .1;
+  }
+  en = Math.max(.03, en); en = st.en = st.en == null ? en : st.en + (en - st.en) * (1 - Math.exp(-dt * 16));   // 急にのびないように
+  _au.copy(st.b).addScaledVector(_ad, -st.b.dot(_ad)); if (_au.lengthSq() < 1e-4) _au.set(-s * .3, 0, 1).addScaledVector(_ad, -_ad.z); _au.normalize();
+  if (st.n) { _au.multiplyScalar(1 - Math.exp(-dt * 16)).addScaledVector(st.n, Math.exp(-dt * 16)); _au.addScaledVector(_ad, -_au.dot(_ad)); if (_au.lengthSq() < 1e-6) _au.set(1, 0, 0).addScaledVector(_ad, -_ad.x); _au.normalize(); st.n.copy(_au); } else st.n = _au.clone();   // 肘の向きが急に裏返らないように
+  const ph = Math.atan2(LOW * Math.sin(en), UPARM + LOW * Math.cos(en));
+  _a1.copy(_ad).multiplyScalar(Math.cos(ph)).addScaledVector(_au, -Math.sin(ph));            // 二の腕の向き
+  _a2.copy(_ad).multiplyScalar(Math.cos(en - ph)).addScaledVector(_au, Math.sin(en - ph));   // 前腕の向き
+  arm.quaternion.setFromUnitVectors(DN, _a1);
+  u.elbow.quaternion.setFromUnitVectors(DN, _au.copy(_a2).applyQuaternion(_aq.copy(arm.quaternion).invert()));
+  // 手のひらを体の前へ向け、動きにおくれてしなる
+  const w = u.wrist; _aq.multiplyQuaternions(arm.quaternion, u.elbow.quaternion).invert();
+  _wv.set(0, 0, 1).applyQuaternion(_aq);
+  if (_wv.x * _wv.x + _wv.z * _wv.z > .02) { const y = Math.atan2(_wv.x, _wv.z); w.rotation.y += Math.atan2(Math.sin(y - w.rotation.y), Math.cos(y - w.rotation.y)) * Math.min(1, dt * 18); }
+  st.lag.lerp(_a2, 1 - Math.exp(-dt * 9)); _wv.copy(st.lag).applyQuaternion(_aq);
+  const c = Math.cos(w.rotation.y), sn = Math.sin(w.rotation.y), lx = _wv.x * c - _wv.z * sn, lz = _wv.x * sn + _wv.z * c;
+  w.rotation.x = Math.max(-.6, Math.min(.6, -lz * .9)); w.rotation.z = Math.max(-.45, Math.min(.45, lx * .7));
+}
+const _wv = new THREE.Vector3();
 /* ライオンは大きなたてがみがあるので、手を頭の近くまで上げると、手がたてがみの中にかくれて見えなくなる。
    腕は短く、横へひらくだけでは手がたてがみと重なるので、上げた腕は少し前へ出して、手がたてがみの前に来るようにする
    （外向き MANE_X 以上・前向き MANE_Z 以上。残りを上向きにして、上げた高さはなるべく残す）。上げ始め（上向き .1〜.35）はなめらかに切りかえる。
@@ -745,23 +814,25 @@ function maneArm(a, s) {
   return [Math.atan2(-nz / cc, -ny / cc), y, s * zz];
 }
 function applyPose(f, P, dt) {
-  blink(f, dt);
+  blink(f, dt); balance(P);
   const k = 1 - Math.exp(-dt * P.k);
   const L = (o, key, v) => { o[key] += (v - o[key]) * k; };
   const L3 = (r, v) => { L(r, 'x', v[0]); L(r, 'y', v[1]); L(r, 'z', v[2]); };
-  L(f.torso.rotation, 'x', P.tx); L(f.torso.rotation, 'y', P.ty); L(f.torso.rotation, 'z', P.tz);
-  L(f.head.rotation, 'x', P.hdx); L(f.head.rotation, 'y', P.hdy); L(f.head.rotation, 'z', P.hdz);
+  const B = f.body ??= { tx: 0, ty: 0, tz: 0, hdx: 0, hdy: 0, hdz: 0 };   // 胴と頭もばねで動かす。頭は胴より少し早く（目線が先に動く）
+  ['tx', 'ty', 'tz', 'hdx', 'hdy', 'hdz'].forEach(n => glideTo(B, n, P[n], P.k * (n[0] === 'h' ? 1.2 : 1), dt));
+  f.torso.rotation.set(B.tx, B.ty, B.tz); f.head.rotation.set(B.hdx, B.hdy, B.hdz);
   L3(f.legL.rotation, P.lL); L3(f.legR.rotation, P.lR); L(f.kneeL.rotation, 'x', P.kL); L(f.kneeR.rotation, 'x', P.kR); L(f.footL.rotation, 'x', P.fL); L(f.footR.rotation, 'x', P.fR);
-  if (f.sp === 'lion') { L3(f.armL.rotation, maneArm(P.aL, -1)); L3(f.armR.rotation, maneArm(P.aR, 1)); }
-  else { L3(f.armL.rotation, P.aL); L3(f.armR.rotation, P.aR); }
-  [f.armL, f.armR].forEach(a => {   // パンダの手のひらを体の前へ向ける：胴の前（+z）を腕の向きで見て、腕に垂直な成分の向きへ手首を回す
-    const w = a.userData.wrist; if (!w) return;
-    _wv.set(0, 0, 1).applyQuaternion(_wq.copy(a.quaternion).invert());
-    if (_wv.x * _wv.x + _wv.z * _wv.z > .02) w.rotation.y = Math.atan2(_wv.x, _wv.z);
-  });
-  const hL = legH(f.legL, f.kneeL, f.footL), hR = legH(f.legR, f.kneeR, f.footR);
-  const hy = P.hipY != null ? P.hipY : P.sup === 'L' ? hL : P.sup === 'both' ? Math.min(hL, hR) : hR;
-  f.hip.position.y += (hy - f.hip.position.y) * Math.min(1, k * 2.2);
+  const lion = f.sp === 'lion';
+  poseArm(f.armL, lion ? maneArm(P.aL, -1) : P.aL, P.eL, P.bL, -1, k, dt, P.k); poseArm(f.armR, lion ? maneArm(P.aR, 1) : P.aR, P.eR, P.bR, 1, k, dt, P.k);
+  if (P.hipY != null) f.hip.position.y += (P.hipY - f.hip.position.y) * Math.min(1, k * 2.2);
+  else {   // 腰の高さは、なめらかに動かしたあとの実際の脚の角度から決める（刃がいつも氷にふれ、めりこまない）
+    const rch = (lg, kn, ft) => legReach([lg.rotation.x, 0, lg.rotation.z], kn.rotation.x, ft.rotation.x), hy = Math.max(rch(f.legL, f.kneeL, f.footL), rch(f.legR, f.kneeR, f.footR));
+    f.hip.position.y += (hy - f.hip.position.y) * (1 - Math.exp(-dt * 60));
+  }
+  // 体の重さを支える刃の真上に：ひざを曲げて足が前後にずれた分だけ、腰を反対へずらす
+  const fz = (lg, kn, ft) => { const a = lg.rotation.x + kn.rotation.x; return -(THIGH * Math.sin(lg.rotation.x) + (SHIN - ANKLE) * Math.sin(a) + ANKLE * Math.sin(a + ft.rotation.x)); };
+  const oz = P.hipY != null || P.lift > .001 || P.sup === 'both' ? 0 : P.sup === 'L' ? -fz(f.legL, f.kneeL, f.footL) : -fz(f.legR, f.kneeR, f.footR);
+  f.hip.position.z += (Math.max(-.26, Math.min(.12, oz)) - f.hip.position.z) * k;
   f.root.position.y = BLADE + P.lift;
   L(f.root.rotation, 'z', P.roll + P.lean);
   if (f.skirt) { const fl = f.flareNow = (f.flareNow || 0) + (P.flare - (f.flareNow || 0)) * k; f.skirt.scale.set(1 + .32 * fl, 1 - .22 * fl, 1 + .32 * fl); f.skirt.rotation.x = -f.torso.rotation.x * .55; }
@@ -871,6 +942,7 @@ function resolveLazy(sk, fin = false) {   // 回ったあとの向きを「後�
 
 /* 技の動き。t は曲の時刻。結果 r が決まっている技だけ */
 const ARMS_OUT = [[-.15, 0, -1.35], [-.15, 0, 1.35]];
+const akimbo = (P, S) => { P['a' + S] = [-.25, 0, (S === 'L' ? -1 : 1) * .12]; P['e' + S] = 1.75; P['b' + S] = [1, 0, .15]; };   // 手を腰に当てて、肘を横へはる
 function itemSpan(it, r) {
   if (it.kind === 'jump') return [it.close, it.key + (r && r.fail ? 2.0 : 1.15)];
   const T0 = it.key - C.KIND_TIME[it.kind].pre;
@@ -898,8 +970,8 @@ function jumpPose(P, it, r, t) {
   } else if (t < k) {    // 空中：腕を胸の前で組み、脚をそろえて、まっすぐの軸で回る
     const p = (t - to) / (k - to), up = Math.max(0, 1 - (t - to) / .13), dn = ease(Math.min(1, Math.max(0, 1 - (k - t) / .17)));   // up … 浮いた直後　dn … 降りる準備
     P.lift = 4 * (.42 + .05 * r.R) * p * (1 - p);
-    P.hipY = HIP; P.tx = .02; P.lL = [-.05, 0, .07]; P.lR = [.03, 0, -.07]; P.kL = .1; P.kR = .05; P.fL = P.fR = .5;   // つま先までのびる
-    P.aL = [-1.45, 0, .75]; P.aR = [-1.45, 0, -.75]; P.hdx = -.1; P.k = 22;
+    P.hipY = HIP; P.tx = .02; P.lL = [-.2, 0, .1]; P.lR = [.03, 0, -.07]; P.kL = .32; P.kR = .05; P.fL = P.fR = .5;   // つま先までのびる
+    P.aL = [-1.4, 0, .75]; P.aR = [-1.4, 0, -.75]; P.eL = P.eR = 1.75; P.bL = P.bR = [.6, .8, 0]; P.hdx = -.1; P.k = 22;   // 肘を曲げて、手を胸に引きつける
     if (up > 0) { P.lL = axel ? [-1.0 * up, 0, 0] : [.35 * up, 0, 0]; P.kL = axel ? 1.0 * up : .1; P.aL = [-1.45, 0, .75 - 1.0 * up]; P.aR = [-1.45, 0, -.75 + 1.0 * up]; }
     if (dn > 0) {   // 降りる足（右）をまっすぐ下へのばし、左ひざを前へ抜き、腕をほどきはじめる
       P.lL = [-.75 * dn, 0, .07 - .2 * dn]; P.kL = .1 + 1.0 * dn; P.lR = [-.06 * dn, 0, -.07 + .1 * dn]; P.fR = .5 - .2 * dn; P.tx = .02 + .13 * dn;
@@ -909,7 +981,7 @@ function jumpPose(P, it, r, t) {
   } else if (r.fail) {   // 転倒：しりもちをついてすべり、立ち上がる
     const q = t - k;
     if (q < .2) { P.lL = [-.5, 0, -.3]; P.lR = [-.4, 0, .3]; P.kR = .3; P.tx = -.3; P.aL = [-.4, 0, -1.6]; P.aR = [-.4, 0, 1.6]; P.k = 16; }
-    else if (q < 1.2) { P.hipY = .1; P.lL = [-1.25, 0, -.2]; P.lR = [-1.1, 0, .25]; P.kL = .4; P.kR = .5; P.tx = -.35; P.aL = [.9, 0, -.5]; P.aR = [.9, 0, .5]; P.hdx = .2; P.k = 9; }
+    else if (q < 1.2) { P.hipY = .15; P.lL = [-1.62, 0, -.2]; P.lR = [-1.95, 0, .25]; P.kL = .15; P.kR = 1.0; P.tx = -.35; P.aL = [.9, 0, -.5]; P.aR = [.9, 0, .5]; P.eL = P.eR = .35; P.hdx = .2; P.k = 9; }
     else { P.tx = .5; P.kR = .8; P.kL = .9; P.lL = [-.6, 0, -.2]; P.sup = 'both'; P.aL = [-.6, 0, -.6]; P.aR = [-.6, 0, .6]; P.k = 6; }
   } else {               // 着氷：右足で後ろ向きに降りて、左足を後ろへのばし、腕を広げる。成功ならそのあと華やかなポーズ
     // つま先からふれて、ひざが深く沈んで衝撃を受けとめ、のび上がりながら後ろ向きに流れていく。左足は前から後ろへ大きく回す
@@ -930,10 +1002,10 @@ function spinPos(P, pos, q, fail) {   // スピンの姿勢。q … スピンの
     P.aL = [-.3 - 2.6 * up, 0, -1.3 + 1.1 * up]; P.aR = [-.3 - 2.6 * up, 0, 1.3 - 1.1 * up];
   } else if (pos === 'sit') {
     P.lR = [-1.5, 0, .05]; P.kR = 1.5; P.lL = [-1.48, 0, -.12]; P.kL = 0; P.tx = .75; P.hdx = -.55;
-    P.aL = [-1.25, 0, -.35]; P.aR = [-1.25, 0, .35];
+    P.aL = [-1.25, 0, -.1]; P.aR = [-1.25, 0, .1]; P.eL = P.eR = .45; P.bL = P.bR = [.8, -.4, 0];
   } else {   // camel
     P.lR = [0, 0, 0]; P.kR = 0; P.tx = 1.12; P.lL = [1.6, 0, 0]; P.kL = 0; P.hdx = -1.15;
-    P.aL = [0, 0, -1.45]; P.aR = [0, 0, 1.45];
+    P.aL = [0, 0, -1.45]; P.aR = [0, 0, 1.45]; P.eL = P.eR = .15;
   }
   if (fail) { P.tz = .3 * Math.sin(q * 30); P.aL = [-1.2, 0, -1.8]; P.aR = [.3, 0, 1.6]; }
 }
@@ -964,7 +1036,7 @@ function spiralPose(P, it, r, t) {
   if (t < it.key) { P.tx = .3; P.kR = .3; P.aL = ARMS_OUT[0]; P.aR = ARMS_OUT[1]; return; }
   const q = (t - it.key) / (it.end - it.key);
   P.kR = 0; P.lR = [0, 0, 0]; P.k = 5;
-  if (r.ok) { P.tx = 1.0; P.lL = [1.85, 0, -.05]; P.kL = 0; P.hdx = -.8; P.aL = [-1.5, 0, -.55]; P.aR = [-.1, 0, 1.45]; }
+  if (r.ok) { P.tx = 1.0; P.lL = [1.85, 0, -.05]; P.kL = 0; P.hdx = -.8; P.aL = [-1.5, 0, -.55]; P.aR = [-.1, 0, 1.45]; P.eL = P.eR = .15; }
   else { const w = q < .45; P.tx = w ? .6 : .3; P.lL = w ? [.7, 0, -.2] : [.1, 0, -.15]; P.tz = w ? .22 * Math.sin(q * 40) : 0; P.aL = [-1.1, 0, -1.8]; P.aR = [.2, 0, 1.4]; if (!w) P.sup = 'both'; }
   if (q > .88) { P.tx = .25; P.lL = [.5, 0, -.2]; }
 }
@@ -984,15 +1056,15 @@ function inabaPose(P, it, r, t) {
   const q = (t - it.key) / (it.end - it.key), d = Math.min(3, r.n);
   P.sup = 'both'; P.k = 3.2 + .4 * d;
   const bentLeg = (kR, zR) => {   // 曲げた足の高さに合わせて、伸ばした足の開きを決める（両方の刃が氷につく）
-    const h = (THIGH + SHIN * Math.cos(kR)) * Math.cos(zR);
-    P.lR = [0, -1.2, zR]; P.kR = kR; P.lL = [0, 1.2, -Math.acos(Math.min(1, h / (THIGH + SHIN)))]; P.kL = 0;
+    const a = kR * .62, h = (THIGH * Math.cos(a) + (SHIN - ANKLE) * Math.cos(kR - a) + ANKLE) * Math.cos(zR);
+    P.lR = [-a, -1.2, zR]; P.kR = kR; P.fR = a - kR; P.lL = [-.0101, 1.2, -Math.acos(Math.min(1, h / (THIGH + SHIN)))]; P.kL = 0;
   };
   if (d === 0) {
     if (q < .3) { bentLeg(.5, .1); P.tx = -.3; P.aL = [-.4, 0, -1.6]; P.aR = [-.4, 0, 1.6]; }
     else { P.lL = [0, .4, -.15]; P.lR = [0, -.4, .15]; P.kL = P.kR = .3; P.tz = q < .65 ? .28 * Math.sin(q * 36) : 0; P.tx = .45; P.aL = [-1.0, 0, -1.9]; P.aR = [.3, 0, 1.6]; P.k = 8; }
   } else {
     const wave = Math.sin(Math.PI * (t - C.MUSIC.beat0) / C.MUSIC.beat / 2);
-    bentLeg(.45 + .3 * d, .08);
+    bentLeg(.6 + .33 * d, .08);
     P.tx = -(.25 + .3 * d); P.hdx = -.25 * d;
     if (d === 1) { P.aL = [-.3, 0, -1.5]; P.aR = [-.3, 0, 1.5]; }
     else if (d === 2) { P.aL = [-1.0 - .1 * wave, 0, -2.2]; P.aR = [-1.0 + .1 * wave, 0, 2.2]; }
@@ -1007,7 +1079,7 @@ function moodArms(P, t, back) {
   if (mood === 'light') { P.aL = [-.45 + .3 * s2, 0, -1.05 + .25 * s4]; P.aR = [-.45 - .3 * s2, 0, 1.05 - .25 * s4]; P.hdy = .15 * s4; }
   else if (mood === 'power') {   // フラメンコ風：4拍ごとに片手を頭の上へ、もう片方は腰に
     const side = Math.floor(b / 4) % 2;
-    if (side) { P.aL = [-.3, 0, -2.75]; P.aR = [.35, 0, .55]; P.hdy = -.35; P.tz = .07; } else { P.aR = [-.3, 0, 2.75]; P.aL = [.35, 0, -.55]; P.hdy = .35; P.tz = -.07; }
+    if (side) { P.aL = [-.3, 0, -2.75]; akimbo(P, 'R'); P.hdy = -.35; P.tz = .07; } else { P.aR = [-.3, 0, 2.75]; akimbo(P, 'L'); P.hdy = .35; P.tz = -.07; }
     P.k = 7;
   } else if (mood === 'calm') { P.aL = [-.35, 0, -1.25 - .35 * s4]; P.aR = [-.35, 0, 1.25 + .35 * s4]; P.hdx = -.1; P.k = 5; }
   else if (mood === 'build') { const sec = C.sectionAt(t), u = Math.min(1, (t - sec.from) / Math.min(12, sec.to - sec.from)); P.aL = [-.6 - 1.2 * u * (.5 + .5 * s2), 0, -1.2]; P.aR = [-.2, 0, 1.3 + .4 * u]; P.hdx = -.2 * u; }
@@ -1052,8 +1124,8 @@ function moodArms(P, t, back) {
     P.hdy = -.22 * side; P.tz = .05 * side; P.hdx = -.12 * A - .06 * hop; P.tx += .06 * hop; P.k = 9;
   } else if (mood === 'gallop') {   // ウィリアム・テル：手綱を持つように両手を前にそろえ、馬がかけるリズムで上下にはずむ。big は4拍ごとに片手を高くかかげる
     const g = Math.abs(Math.sin(Math.PI * b)), side = Math.floor(b / 4) % 2;
-    P.aL = [-1.05 - .3 * g, 0, .1]; P.aR = [-1.05 - .3 * g, 0, -.1]; P.tx += .12 + .08 * g; P.hdx = -.2 - .08 * g; P.k = 15;
-    if (C.sectionAt(t).big) { if (side) P.aR = [-2.7, 0, .55 + .15 * g]; else P.aL = [-2.7, 0, -.55 - .15 * g]; P.hdy = side ? -.2 : .2; }
+    P.aL = [-1.05 - .3 * g, 0, .1]; P.aR = [-1.05 - .3 * g, 0, -.1]; P.eL = P.eR = 1.0 + .45 * g; P.bL = P.bR = [.15, 1, 0]; P.tx += .12 + .08 * g; P.hdx = -.2 - .08 * g; P.k = 15;
+    if (C.sectionAt(t).big) { if (side) { P.aR = [-2.7, 0, .55 + .15 * g]; P.eR = .25; P.bR = null; } else { P.aL = [-2.7, 0, -.55 - .15 * g]; P.eL = .25; P.bL = null; } P.hdy = side ? -.2 : .2; }
   } else if (mood === 'canon') {   // カノン：左手のうごきを、2拍おくれて右手が追いかける（追いかけっこの曲のように）。8拍で前から上、横へとまるく回す。big は大きく
     const A = C.sectionAt(t).big ? 1 : .6, arc = x => { const u = (1 - Math.cos(Math.PI * x / 4)) / 2; return [-.4 - .5 * u, 0, .75 + 1.75 * A * u]; };
     const l = arc(b), q = arc(b - 2); P.aL = [l[0], 0, -l[2]]; P.aR = q;
@@ -1064,9 +1136,12 @@ function moodArms(P, t, back) {
 function glidePose(P, sk, t) {
   const face = faceAt(sk, t), back = Math.cos(face) < 0;
   const b = (t - C.MUSIC.beat0) / C.MUSIC.beat, st = (b / (C.MUSIC.meter || 2)) % 2, s = st % 1, push = Math.sin(Math.PI * s), L = st < 1;   // ひとけりは2拍（3拍子の花のワルツは1小節＝3拍）
-  P.tx = back ? .3 : .26; P.kR = P.kL = .35;
-  if (L) { P.lL = [.5 * push, 0, -.28 * push]; P.kL = .1; P.sup = 'R'; } else { P.lR = [.5 * push, 0, .28 * push]; P.kR = .1; P.sup = 'L'; P.kL = .35; }
+  const fr = [-.36 + .95 * push, 0, .32 * push], kf = .72 - .68 * push, ks = .72 - .4 * push;   // のばす脚は、ひざを曲げた所からまっすぐ後ろ横へ押し、また曲げて引きよせる。支える脚は沈んでからのび上がる
+  P.tx = (back ? .3 : .27) + .08 * (1 - push);
+  if (L) { P.lL = [fr[0], 0, -fr[2]]; P.kL = kf; P.kR = ks; P.sup = 'R'; P.fL = .1 + .4 * push; } else { P.lR = fr; P.kR = kf; P.kL = ks; P.sup = 'L'; P.fR = .1 + .4 * push; }
+  P.ty = (L ? 1 : -1) * .12 * push;
   moodArms(P, t, back);
+  P.tz += (L ? -1 : 1) * .05 * push;   // 支える足のほうへ体重を移す
 }
 function openingPose(P, t) {
   const op = C.SONGS[C.SONG].opening;
@@ -1079,7 +1154,7 @@ function openingPose(P, t) {
   if (op === 'tell') {   // はじめのポーズ（ウィリアム・テル）：弓を引くように、左手をまっすぐ横へのばし、右手を胸へ引く。顔は的のほう。1 秒で手をはなす
     const u = ease(Math.min(1, Math.max(0, (t - .95) / .2)));
     P.sup = 'both'; P.lL = [0, 0, -.22]; P.lR = [0, 0, .22]; P.kL = P.kR = .12; P.tx = 0; P.hdx = -.08; P.hdy = -.75 + .4 * u; P.tz = .05;
-    P.aL = [-.2, 0, -1.62]; P.aR = [-1.35 + 1.0 * u, 0, -.55 + 2.4 * u]; P.k = 12;
+    P.aL = [-.2, 0, -1.62]; P.aR = [-1.35 + 1.0 * u, 0, -.55 + 2.4 * u]; P.eL = .04; P.eR = 1.9 - 1.6 * u; P.bR = [1, .1, 0]; P.k = 12;
     return;
   }
   if (op === 'canon') {   // はじめのポーズ（カノン）：両手を胸の前で合わせて目をふせるようにうつむき、最初の音（1.20）から左手、少しおくれて右手をひらく
@@ -1121,7 +1196,7 @@ function openingPose(P, t) {
   }
   // はじめのポーズ（カルメン）：片手を頭の上に、もう片方は腰に、顔は横へ。最初の和音ごとに少し動く
   P.sup = 'R'; P.lL = [-.3, 0, .16]; P.kL = .25; P.kR = .08; P.tx = .02; P.tz = -.08; P.hdy = .45; P.hdx = -.12;
-  P.aL = [-2.65, 0, -.45]; P.aR = [.25, 0, .6]; P.k = 6;
+  P.aL = [-2.65, 0, -.45]; P.eL = 1.0; akimbo(P, 'R'); P.k = 6;
   if (t > .3 && t < 1.5) { const a = Math.max(0, Math.sin(Math.PI * ((t - .3) / .377))); P.aL = [-2.65 - .15 * a, 0, -.45 - .2 * a]; P.hdy = .45 - .25 * a; }
 }
 function finalPose(P, t) {
@@ -1131,10 +1206,10 @@ function finalPose(P, t) {
     P.aL = [-1.25, 0, .4]; P.aR = [-.5, 0, 2.4]; P.k = 11;
   } else if (en === 'tell') {   // 最後のポーズ（ウィリアム・テル）：大きくふみこんで、弓を引いた形で止まる
     P.sup = 'both'; P.lL = [0, .5, -.42]; P.lR = [0, -.5, .3]; P.kL = 0; P.kR = .35; P.tx = -.08; P.hdx = -.15; P.hdy = -.75; P.tz = .1;
-    P.aL = [-.25, 0, -1.95]; P.aR = [-1.35, 0, -.5]; P.k = 16;
+    P.aL = [-.25, 0, -1.95]; P.aR = [-1.35, 0, -.5]; P.eL = .04; P.eR = 1.9; P.bR = [1, .1, 0]; P.k = 16;
   } else if (en === 'canon') {   // 最後のポーズ（カノン）：後ろの足をのばして、両手を頭の上でまるく合わせ、空を見上げる
     P.sup = 'R'; P.kR = .1; P.lL = [.6, 0, -.05]; P.kL = 0; P.tx = -.06; P.hdx = -.38; P.hdy = 0;
-    P.aL = [-2.75, 0, -.42]; P.aR = [-2.75, 0, .42]; P.k = 4;
+    P.aL = [-2.75, 0, -.42]; P.aR = [-2.75, 0, .42]; P.eL = P.eR = 1.0; P.bL = P.bR = [1, 0, 0]; P.k = 4;
   } else if (C.SONGS[C.SONG].ending === 'winter') {   // 最後のポーズ（冬）：最後の和音で、片手をななめ上へつき上げ、もう片方は後ろの下へ。後ろの足をのばして顔は上げた手の方へ
     P.sup = 'R'; P.kR = .3; P.lL = [.8, 0, -.1]; P.kL = 0; P.tx = .15; P.hdx = -.35; P.hdy = .4;
     P.aL = [-2.75, 0, -.55]; P.aR = [.6, 0, .75]; P.k = 16;
@@ -1157,7 +1232,7 @@ function finalPose(P, t) {
   if (t > C.CONFIG.musicEnd + .4) {   // 終わったら、おじぎをして手をふる
     const q = t - C.CONFIG.musicEnd - .4;
     if (q < 1.4) { P.tx = .85 * Math.sin(Math.PI * Math.min(1, q / 1.4)); P.aL = [.2, 0, -.4]; P.aR = [.2, 0, .4]; P.lL = [0, 0, -.06]; P.hdx = .3; P.sup = 'both'; P.k = 6; }
-    else { P.tx = .05; P.hdx = 0; P.aL = [-.3, 0, -.5]; P.aR = [-.2, 0, 2.4 + .35 * Math.sin(q * 7)]; P.lL = [0, 0, -.06]; P.sup = 'both'; }
+    else { P.tx = .05; P.hdx = 0; P.aL = [-.3, 0, -.5]; P.aR = [-.25, 0, 2.2]; P.eR = .75 + .45 * Math.sin(q * 7); P.bR = [1, .4, 0]; P.lL = [0, 0, -.06]; P.sup = 'both'; }
   }
 }
 function choreo(sk, t) {
@@ -1371,7 +1446,7 @@ function stepCamera(t, real) {
   const a = skaters[0], b = skaters[1];
   if (!a) return;
   const pa = a.f.root.position;
-  _ct.set(pa.x, .62 + Math.max(0, pa.y - BLADE) * .5, pa.z);
+  _ct.set(pa.x, .68 + Math.max(0, pa.y - BLADE) * .5, pa.z);
   let dist = 6.2, h = 2.1, dir = null, kpos = 2.2;
   const vs = b && b.on;
   let gx = 0, gz = 0, gap = 0;   // プレイヤーから相手への向きと距離
@@ -1411,7 +1486,7 @@ function stepCamera(t, real) {
     const k = cam.kick; k.t += real; if (k.t > .45) cam.kick = null; else camera.position.y -= k.a * Math.exp(-9 * k.t) * Math.sin(34 * k.t);
   }
   if (DEBUG && window.KF && KF.closeup != null) {   // テスト：スケーター KF.closeup を正面の近くから撮る
-    const f = skaters[KF.closeup].f.root, y = f.rotation.y, d = KF.closeDist || 1.7;
+    const f = skaters[KF.closeup].f.root, y = f.rotation.y + (KF.closeA || 0), d = KF.closeDist || 1.7;
     const h = KF.closeY || .55; camera.position.set(f.position.x + Math.sin(y) * d, h + (KF.closeDy ?? .2), f.position.z + Math.cos(y) * d); camera.lookAt(f.position.x, h, f.position.z);
   }
 }
@@ -2122,7 +2197,7 @@ function frame(now) {
   applyView();
   renderer.render(scene, camera);
   adapt(now);
-  const r = $('fg-rot'); if (r.classList.contains('on')) { const p = skaters[0].f.root.position.clone(); p.y += 1.6; p.project(camera); r.style.left = `${(p.x + 1) / 2 * view.w}px`; r.style.top = `${(1 - p.y) / 2 * view.h}px`; }
+  const r = $('fg-rot'); if (r.classList.contains('on')) { const p = skaters[0].f.root.position.clone(); p.y += 1.7; p.project(camera); r.style.left = `${(p.x + 1) / 2 * view.w}px`; r.style.top = `${(1 - p.y) / 2 * view.h}px`; }
 }
 
 /* ── スタート画面 ── */
