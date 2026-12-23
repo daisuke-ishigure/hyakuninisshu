@@ -112,18 +112,51 @@ function normalizeSearchText(s) {
     .toLowerCase();
 }
 
+// 行の検索対象：歌（漢字・仮名・読み）・歌人名（漢字・ふりがな）・現代語訳・歌番号。
+// 「▼ 現代語訳」「音声」「詳しく見る」などボタンやリンクの文字は入れない（入れると「声」「見」などで100首すべてが当たる）。
+// 項目をまたいで当たらないよう改行で区切る。中身は変わらないので、1度作ったら覚えておく
+const searchTexts = new WeakMap();
+function getSearchText(row) {
+  if (searchTexts.has(row)) return searchTexts.get(row);
+  const poet = row.querySelector(".waka-game-links .small");
+  const text = [
+    ...(row.dataset.search || "").split(" "),
+    row.dataset.hiragana || "",
+    textWithout(row.querySelector(".waka-kanji"), "rt"),
+    textWithout(poet, "rt"),
+    poet ? Array.from(poet.querySelectorAll("rt"), (rt) => rt.textContent).join("") : "",
+    textWithout(row.querySelector(".modern-text"), "a, rt"),
+  ].map(normalizeSearchText).join("\n");
+  searchTexts.set(row, text);
+  return text;
+}
+
+// el の文字から、remove に当たる要素（ふりがな・リンクなど）を除いたもの
+function textWithout(el, remove) {
+  if (!el) return "";
+  const copy = el.cloneNode(true);
+  copy.querySelectorAll(remove).forEach((x) => x.remove());
+  return copy.textContent;
+}
+
+// 数字だけ（「12」「12番」。全角も可）なら歌番号とみなし、その番号の歌だけを出す
+function matchSearch(row, query) {
+  const num = query.normalize("NFKC").trim().match(/^(?:no\.?\s*)?(\d+)番?$/i);
+  if (num) return Number(num[1]) === Number(row.dataset.number);
+  return getSearchText(row).includes(normalizeSearchText(query));
+}
+
 // 色・テーマ・検索語をすべて満たす行だけを表示する
 function applyFilters(table) {
   const rows = Array.from(table.querySelectorAll("tbody tr"));
-  const searchValue = searchInput ? normalizeSearchText(searchInput.value) : "";
+  const query = searchInput ? searchInput.value : "";
+  const searchValue = normalizeSearchText(query);
   let shown = 0;
   rows.forEach((row) => {
     const colorOk = !activeColorFilter || row.dataset.color === activeColorFilter;
     const themeOk = !activeThemeFilter || row.dataset.theme === activeThemeFilter;
     const kimarijiOk = matchKimarijiFilter(row);
-    // 画面の文字（ルビ込み）に加え、data-search（仮名・漢字の歌と歌人名）・data-hiragana（現代仮名の読み）も対象にする
-    const haystack = normalizeSearchText(row.textContent + " " + (row.dataset.search || "") + " " + (row.dataset.hiragana || ""));
-    const textOk = !searchValue || haystack.includes(searchValue);
+    const textOk = !searchValue || matchSearch(row, query);
     const ok = colorOk && themeOk && kimarijiOk && textOk;
     row.style.display = ok ? "" : "none";
     if (ok) shown++;
@@ -134,16 +167,15 @@ function applyFilters(table) {
 // 検索・絞り込みの結果の首数（list.html の #result-count。無いページでは何もしない）。絞り込みが無いときは消す
 function updateResultCount(total, shown, filtering) {
   const el = document.getElementById("result-count");
-  if (!el) return;
+  const bar = document.getElementById("result-bar");
+  if (!el || !bar) return;
+  bar.hidden = !filtering;
   if (!filtering) {
     el.textContent = "";
-    el.hidden = true;
   } else if (shown === 0) {
     el.textContent = "該当する歌が見つかりませんでした。歌の一部をひらがなで（例：あきのた）、または歌人名で検索してみてください。";
-    el.hidden = false;
   } else {
-    el.textContent = `全${total}首中 ${shown}首を表示しています。`;
-    el.hidden = false;
+    el.textContent = `全${total}首中 ${shown}首を表示`;
   }
 }
 
@@ -176,15 +208,6 @@ function initSortButtons(table) {
   btnNumber.addEventListener("click", () => {
     sortRows((a, b) => parseInt(a.dataset.number) - parseInt(b.dataset.number));
     setActiveSort(btnNumber);
-
-    // カラー・テーマ・決まり字のフィルターを解除
-    activeColorFilter = null;
-    activeThemeFilter = null;
-    activeKimarijiFilter = null;
-    colorFilterBtns.forEach((b) => b.classList.remove("active"));
-    themeFilterBtns.forEach((b) => b.classList.remove("active"));
-    kimarijiFilterBtns.forEach((b) => b.classList.remove("active"));
-    applyFilters(table);
   });
 
   // 色順
@@ -254,7 +277,7 @@ function initSortButtons(table) {
       if (activeKimarijiFilter === len) {
         activeKimarijiFilter = null;
         btn.classList.remove("active");
-        // 決まり字の絞り込みを外したら番号順に戻す（「番号順」ボタンと違い、色・テーマの絞り込みはそのまま）
+        // 決まり字の絞り込みを外したら番号順に戻す（色・テーマの絞り込みはそのまま）
         sortRows((a, b) => parseInt(a.dataset.number) - parseInt(b.dataset.number));
         setActiveSort(btnNumber);
       } else {
@@ -267,6 +290,20 @@ function initSortButtons(table) {
 
       applyFilters(table);
     });
+  });
+
+  // 「条件をクリア」：検索語・色・テーマ・決まり字をまとめて解除する。並べ替えは残す（決まり字で絞り込んでいたときだけ、番号順に戻す）
+  const clearBtn = document.getElementById("clear-filters");
+  if (clearBtn) clearBtn.addEventListener("click", () => {
+    if (activeKimarijiFilter) btnNumber.click();
+    activeColorFilter = null;
+    activeThemeFilter = null;
+    activeKimarijiFilter = null;
+    [colorFilterBtns, themeFilterBtns, kimarijiFilterBtns].forEach((btns) => btns.forEach((b) => b.classList.remove("active")));
+    if (searchInput) searchInput.value = "";
+    // 検索語つきで開いたとき（?q=…）は、再読み込みでまた絞り込まれないよう URL からも消す
+    if (location.search) history.replaceState(null, "", location.pathname + location.hash);
+    applyFilters(table);
   });
 }
 
@@ -285,10 +322,16 @@ if (searchInput) {
   });
 }
 
-function clearSearch() {
-  searchInput.value = "";
-  applyFilters(document.getElementById("table"));
-}
+// スマホの開閉ボタン（.list-toggle）：押した欄だけを開き、ほかの欄は閉じる。もう一度押すと閉じる（PC では欄はいつも出ている。css/list.css）
+const panelToggles = document.querySelectorAll(".list-toggle");
+panelToggles.forEach((btn) => btn.addEventListener("click", () => {
+  const open = btn.getAttribute("aria-expanded") !== "true";
+  panelToggles.forEach((b) => {
+    const on = b === btn && open;
+    b.setAttribute("aria-expanded", on ? "true" : "false");
+    document.getElementById(b.getAttribute("aria-controls")).classList.toggle("is-open", on);
+  });
+}));
 
 ////////////////////////////////////////////////////////////
 // 番号をクリックしたときのリンク処理

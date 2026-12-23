@@ -17,7 +17,7 @@
   <meta name="description" content="百人一首 一覧。小倉百人一首の全100首を、上の句・下の句の読み方（ひらがな）・意味（現代語訳）・作者・決まり字・取り札とあわせて掲載。読み上げ音声（朗読・競技かるた）も聞けます。五色百人一首・部立て・決まり字で絞り込め、ひらがなで検索もできます。">
   <meta name="google-site-verification" content="a3HHNhawWK8QsasKiSFMC_QeIXmO1tdBc60jhNPTA3s">
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/list.css?20261223-02">
+  <link rel="stylesheet" href="../css/list.css?20261223-03">
   <link rel="stylesheet" href="../css/fuda-face.css?20261211-31">
   <style>
     /* 和歌の表示の切り替え（漢字／ふだ） */
@@ -1138,16 +1138,27 @@
       <hr>
       <h1>百人一首 一覧</h1>
       <div id="input-wrapper">
-        <p>小倉百人一首の全100首を一覧で掲載しています。上の句・下の句と作者、決まり字（作者名の左）を確認でき、和歌をクリックすると、意味（現代語訳）と、その歌の取り札（かるたで取る、下の句が書かれた札）が表示されます。歌番号や現代語訳の下のリンクから、それぞれの歌の詳しい解説へ進めます。気になる和歌を探すときにも、競技かるたの練習にもお使いください。</p>
-        <ul class="em-usage-list">
-          <li>上の句・下の句の一部や歌人名で検索できます（ひらがな・カタカナでも検索できます）。</li>
-          <li>歌番号・五色百人一首の色・あいうえお順で並べ替え、色・部立て（春・恋などの歌のテーマ）・決まり字の字数（一字決まり〜六字決まり。絞り込むとあいうえお順に並びます）で絞り込めます。</li>
-          <li>和歌は「漢字」「よみ（読むときの音のひらがな）」「ふだ（かるたの札の書き方）」の3通りに切り替えて表示できます。</li>
-          <li>読み上げの音声（朗読用・競技かるた用）を聞けます。決まり字の右の「▶ 音声」でその歌を、表の上の「順番に再生」「ランダム再生」で、表に出ている歌を続けて再生します（色や部立てで絞り込んでから再生することもできます）。</li>
-        </ul>
+        <p class="list-intro">小倉百人一首の全100首の一覧です。和歌を押すと、意味（現代語訳）と取り札が表示されます。</p>
+        <!-- 使い方：歌がすぐ見えるよう、ふだんは閉じておく（css/list.css の .list-help） -->
+        <details class="list-help">
+          <summary>一覧の使い方</summary>
+          <p>上の句・下の句と作者、決まり字（作者名の左）を確認でき、和歌をクリックすると、意味（現代語訳）と、その歌の取り札（かるたで取る、下の句が書かれた札）が表示されます。歌番号や現代語訳の下のリンクから、それぞれの歌の詳しい解説へ進めます。気になる和歌を探すときにも、競技かるたの練習にもお使いください。</p>
+          <ul class="em-usage-list">
+            <li>上の句・下の句の一部や歌人名、現代語訳の言葉、歌番号で検索できます（ひらがな・カタカナでも検索できます）。</li>
+            <li>歌番号・五色百人一首の色・あいうえお順で並べ替え、色・部立て（春・恋などの歌のテーマ）・決まり字の字数（一字決まり〜六字決まり。絞り込むとあいうえお順に並びます）で絞り込めます。「条件をクリア」で、検索と絞り込みをまとめて解除できます。</li>
+            <li>和歌は「漢字」「よみ（読むときの音のひらがな）」「ふだ（かるたの札の書き方）」の3通りに切り替えて表示できます。</li>
+            <li>読み上げの音声（朗読用・競技かるた用）を聞けます。決まり字の右の「▶ 音声」でその歌を、表の上の「順番に再生」「ランダム再生」で、表に出ている歌を続けて再生します（色や部立てで絞り込んでから再生することもできます）。</li>
+          </ul>
+        </details>
 
-        <input type="text" id="searchInput" aria-label="歌・歌人を検索" placeholder="検索ワード（ひらがなOK）を入力してください">
-        <div id="sort-buttons">
+        <input type="text" id="searchInput" aria-label="歌・歌人を検索" placeholder="歌・歌人名で検索（ひらがなOK）">
+        <!-- スマホ（760px 以下）だけに出す開閉ボタン。下の .list-panel は閉じておき、押したものだけ開く（js/list.js の .list-toggle・css/list.css） -->
+        <div class="list-toggles">
+          <button type="button" class="list-toggle" aria-controls="sort-buttons" aria-expanded="false">並べ替え・絞り込み</button>
+          <button type="button" class="list-toggle" aria-controls="kana-buttons" aria-expanded="false">表示</button>
+          <button type="button" class="list-toggle" aria-controls="list-player" aria-expanded="false">音声</button>
+        </div>
+        <div id="sort-buttons" class="list-panel">
           <button id="sortByNumber" class="sort-btn active">番号順</button>
           <button id="sortByColor" class="sort-btn">色順</button>
           <button id="sortByKana" class="sort-btn">あいうえお順</button>
@@ -1176,16 +1187,21 @@
         </div>
         <!-- 和歌の表示：漢字（ルビ付き）／よみ（読むときの音の全文ひらがな）／ふだ（かるたの札と同じ、昔のかなづかいの全文ひらがな）。
              js/list-rows.js が漢字・よみを行に入れ、ふだは行の data-fuda から「ふだ」を選んだときに renderFudaSpans() で作る -->
-        <div id="kana-buttons" role="group" aria-label="和歌の表示">
+        <div id="kana-buttons" class="list-panel" role="group" aria-label="和歌の表示">
           <span class="kana-label">表示：</span>
           <button type="button" class="sort-btn kana-btn active" data-kana="kanji" aria-pressed="true">漢字</button>
           <button type="button" class="sort-btn kana-btn" data-kana="yomi" aria-pressed="false">よみ</button>
           <button type="button" class="sort-btn kana-btn" data-kana="fuda" aria-pressed="false">ふだ</button>
           <span class="kana-note">※「よみ」は読むときの音、「ふだ」はかるたの札と同じ書き方（昔のかなづかい）です。</span>
         </div>
+        <!-- 検索・絞り込みの結果の首数（js/list.js の updateResultCount。絞り込みが無いときは隠す） -->
+        <div id="result-bar" hidden>
+          <p id="result-count" aria-live="polite"></p>
+          <button type="button" id="clear-filters" class="sort-btn">条件をクリア</button>
+        </div>
         <!-- 音声プレーヤー（js/list-audio.js）。sound-list.html と同じく、朗読用＝NHKクリエイティブ・ライブラリー、競技かるた用＝karuta-taisen.html と同じ読手の音声。
              順番に再生・ランダム再生は、いま表に出ている歌（検索・絞り込み・並べ替えの結果）が対象 -->
-        <div id="list-player" class="list-player" role="group" aria-label="音声の再生">
+        <div id="list-player" class="list-player list-panel" role="group" aria-label="音声の再生">
           <div class="list-player__row" role="group" aria-label="音声の種類">
             <span class="list-player__label">音声：</span>
             <button type="button" class="sort-btn voice-btn active" data-voice="roudoku" aria-pressed="true">朗読用</button>
@@ -1202,8 +1218,6 @@
           <p class="audio-credit"><span class="voice-credit" data-roudoku="※音声：NHKクリエイティブ・ライブラリー" data-kyogi="※読手（音声）：槇藤寛子">※音声：NHKクリエイティブ・ライブラリー</span><br><small>※マナーモード時は音声が再生されないことがあります。</small></p>
         </div>
       </div>
-      <!-- 検索・絞り込みの結果の首数（js/list.js の updateResultCount。絞り込みが無いときは隠す） -->
-      <p id="result-count" aria-live="polite" hidden></p>
       <div id="table" class="active">
         <!-- POEM-TABLE:START -->
         <table>
@@ -1358,7 +1372,7 @@
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="../js/list-rows.js?20261223-01"></script>
   <script src="../js/fuda-face.js?20261223-01"></script>
-  <script src="../js/list.js?20261223-04"></script>
+  <script src="../js/list.js?20261223-06"></script>
   <script src="../js/list-audio.js?20261222-02"></script>
   <script>
     // 和歌の表示の切り替え（漢字／よみ／ふだ）。選んだ表示は、この端末に覚えておく

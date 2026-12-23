@@ -112,18 +112,51 @@ function normalizeSearchText(s) {
     .toLowerCase();
 }
 
+// What a row is searched by: the poem (Japanese, kana, romaji), source, poet, translation and number.
+// Button and link text ("▼ translation", "Listen", "Read the full commentary…") is left out; otherwise "read" or "full" would match all 100 poems.
+// poem: compared without spaces (the romaji has no word breaks). words: poet and translation, compared with their spaces,
+// so a search doesn't match across two words. The text never changes, so it is built once per row
+const searchTexts = new WeakMap();
+const normalizeWords = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").toLowerCase();
+function getSearchText(row) {
+  if (searchTexts.has(row)) return searchTexts.get(row);
+  const poet = textWithout(row.querySelector(".waka-game-links .small"), "rt");
+  const text = {
+    poem: [row.dataset.search || "", row.dataset.hiragana || "", textWithout(row.querySelector(".kanji-text"), "rt"), poet]
+      .map(normalizeSearchText).join("\n"),
+    words: normalizeWords(poet + "\n" + textWithout(row.querySelector(".modern-text"), "a")),
+  };
+  searchTexts.set(row, text);
+  return text;
+}
+
+// The text of el without the elements matching remove (ruby, links…)
+function textWithout(el, remove) {
+  if (!el) return "";
+  const copy = el.cloneNode(true);
+  copy.querySelectorAll(remove).forEach((x) => x.remove());
+  return copy.textContent;
+}
+
+// A number on its own ("12", "No. 12") is taken as the poem number and matches only that poem
+function matchSearch(row, query) {
+  const num = query.normalize("NFKC").trim().match(/^(?:no\.?\s*)?(\d+)番?$/i);
+  if (num) return Number(num[1]) === Number(row.dataset.number);
+  const text = getSearchText(row);
+  return text.poem.includes(normalizeSearchText(query)) || text.words.includes(normalizeWords(query).trim());
+}
+
 // Show only rows that match the color filter, the theme filter and the search text
 function applyFilters(table) {
   const rows = Array.from(table.querySelectorAll("tbody tr"));
-  const searchValue = searchInput ? normalizeSearchText(searchInput.value) : "";
+  const query = searchInput ? searchInput.value : "";
+  const searchValue = normalizeSearchText(query);
   let shown = 0;
   rows.forEach((row) => {
     const colorOk = !activeColorFilter || row.dataset.color === activeColorFilter;
     const themeOk = !activeThemeFilter || row.dataset.theme === activeThemeFilter;
     const kimarijiOk = !activeKimarijiFilter || String(getRowKimarijiLength(row)) === activeKimarijiFilter;
-    // Visible text plus data-search (kana, romaji, source) and data-hiragana (modern-kana reading)
-    const haystack = normalizeSearchText(row.textContent + " " + (row.dataset.search || "") + " " + (row.dataset.hiragana || ""));
-    const textOk = !searchValue || haystack.includes(searchValue);
+    const textOk = !searchValue || matchSearch(row, query);
     const ok = colorOk && themeOk && kimarijiOk && textOk;
     row.style.display = ok ? "" : "none";
     if (ok) shown++;
@@ -135,16 +168,15 @@ function applyFilters(table) {
 // Hidden while nothing is filtered
 function updateResultCount(total, shown, filtering) {
   const el = document.getElementById("result-count");
-  if (!el) return;
+  const bar = document.getElementById("result-bar");
+  if (!el || !bar) return;
+  bar.hidden = !filtering;
   if (!filtering) {
     el.textContent = "";
-    el.hidden = true;
   } else if (shown === 0) {
     el.textContent = "No poems found. Try part of a poem in romaji (e.g. akinota), a word from the translation, or a poet's name.";
-    el.hidden = false;
   } else {
     el.textContent = `Showing ${shown} of ${total} poems.`;
-    el.hidden = false;
   }
 }
 
@@ -176,13 +208,6 @@ function initSortButtons(table) {
   btnNumber.addEventListener("click", () => {
     sortRows((a, b) => parseInt(a.dataset.number) - parseInt(b.dataset.number));
     setActiveSort(btnNumber);
-    activeColorFilter = null;
-    activeThemeFilter = null;
-    activeKimarijiFilter = null;
-    colorFilterBtns.forEach((b) => b.classList.remove("active"));
-    themeFilterBtns.forEach((b) => b.classList.remove("active"));
-    kimarijiFilterBtns.forEach((b) => b.classList.remove("active"));
-    applyFilters(table);
   });
 
   btnColor.addEventListener("click", () => {
@@ -242,7 +267,7 @@ function initSortButtons(table) {
       if (activeKimarijiFilter === len) {
         activeKimarijiFilter = null;
         btn.classList.remove("active");
-        // Back to number order when the kimariji filter is cleared (unlike "By number", keeps the color/theme filters)
+        // Back to number order when the kimariji filter is cleared (the color/theme filters stay)
         sortRows((a, b) => parseInt(a.dataset.number) - parseInt(b.dataset.number));
         setActiveSort(btnNumber);
       } else {
@@ -254,6 +279,20 @@ function initSortButtons(table) {
       }
       applyFilters(table);
     });
+  });
+
+  // "Clear all": removes the search text and every filter. The sort order stays (only a kimariji filter, which had switched it to kana order, goes back to number order)
+  const clearBtn = document.getElementById("clear-filters");
+  if (clearBtn) clearBtn.addEventListener("click", () => {
+    if (activeKimarijiFilter) btnNumber.click();
+    activeColorFilter = null;
+    activeThemeFilter = null;
+    activeKimarijiFilter = null;
+    [colorFilterBtns, themeFilterBtns, kimarijiFilterBtns].forEach((btns) => btns.forEach((b) => b.classList.remove("active")));
+    if (searchInput) searchInput.value = "";
+    // If the page was opened with a search term (?q=…), drop it from the URL too, so a reload does not filter again
+    if (location.search) history.replaceState(null, "", location.pathname + location.hash);
+    applyFilters(table);
   });
 }
 
@@ -271,10 +310,16 @@ if (searchInput) {
   });
 }
 
-function clearSearch() {
-  searchInput.value = "";
-  applyFilters(document.getElementById("table"));
-}
+// Phone toggles (.list-toggle): open the pressed panel and close the others; press again to close (on PCs the panels are always shown; css/list.css)
+const panelToggles = document.querySelectorAll(".list-toggle");
+panelToggles.forEach((btn) => btn.addEventListener("click", () => {
+  const open = btn.getAttribute("aria-expanded") !== "true";
+  panelToggles.forEach((b) => {
+    const on = b === btn && open;
+    b.setAttribute("aria-expanded", on ? "true" : "false");
+    document.getElementById(b.getAttribute("aria-controls")).classList.toggle("is-open", on);
+  });
+}));
 
 ////////////////////////////////////////////////////////////
 // Click number to navigate

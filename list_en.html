@@ -17,7 +17,7 @@
   <meta name="description" content="Hyakunin Isshu list of all 100 poems: romaji, English translations, poets, kimariji, torifuda cards and audio readings. Filter by color, theme or kimariji; search in romaji.">
   <meta name="google-site-verification" content="a3HHNhawWK8QsasKiSFMC_QeIXmO1tdBc60jhNPTA3s">
   <link rel="stylesheet" href="../css/style.css?20261105-05">
-  <link rel="stylesheet" href="../css/list.css?20261223-02">
+  <link rel="stylesheet" href="../css/list.css?20261223-03">
   <link rel="stylesheet" href="../css/fuda-face.css?20261211-31">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1102,16 +1102,26 @@
       <hr>
       <h1>Hyakunin Isshu List – <br class="br-sp">All 100 Poems</h1>
       <div id="input-wrapper">
-        <p>This page lists all 100 poems of the <em>Ogura Hyakunin Isshu</em>. Each entry shows the upper and lower verses in Japanese and romaji, the poet, and the kimariji (left of the poet's name). Click a poem to see its English translation and its torifuda (the grabbing card used in karuta, which shows the lower verse); the poem number and the link under each translation lead to its full commentary. Use it to look up a poem you have come across, or to practice for competitive karuta.</p>
-        <ul class="em-usage-list">
-          <li>Search by poet name, any part of a poem in romaji or Japanese (spaces are ignored, so "aki no ta" works), or a word from the English translation.</li>
-          <li>Sort the poems by number, by the colors of the <em>Goshiki Hyakunin Isshu</em> (Five-Color Hyakunin Isshu), or in kana (Japanese syllabary) order.</li>
-          <li>Filter by theme, or by the length of the kimariji (the opening sounds that identify a poem in karuta), from 1 to 6 syllables. Filtering by kimariji sorts the poems in kana order; clearing it returns to number order.</li>
-          <li>Listen to the poems read aloud in Japanese, as a recitation or in the competitive karuta style. "▶ Listen" next to the kimariji plays that poem; "Play in order" and "Shuffle" above the table play every poem currently shown (you can filter by color or theme first).</li>
-        </ul>
-        
+        <p class="list-intro">All 100 poems of the <em>Ogura Hyakunin Isshu</em>, in Japanese and romaji. Tap a poem to see its English translation and its torifuda (karuta grabbing card).</p>
+        <!-- 使い方：歌がすぐ見えるよう、ふだんは閉じておく（css/list.css の .list-help） -->
+        <details class="list-help">
+          <summary>How to use this list</summary>
+          <p>Each entry shows the upper and lower verses in Japanese and romaji, the poet, and the kimariji (left of the poet's name). Click a poem to see its English translation and its torifuda (the grabbing card used in karuta, which shows the lower verse); the poem number and the link under each translation lead to its full commentary. Use it to look up a poem you have come across, or to practice for competitive karuta.</p>
+          <ul class="em-usage-list">
+            <li>Search by poet name, any part of a poem in romaji or Japanese (spaces are ignored, so "aki no ta" works), a word from the English translation, or the poem number.</li>
+            <li>Sort the poems by number, by the colors of the <em>Goshiki Hyakunin Isshu</em> (Five-Color Hyakunin Isshu), or in kana (Japanese syllabary) order.</li>
+            <li>Filter by theme, or by the length of the kimariji (the opening sounds that identify a poem in karuta), from 1 to 6 syllables. Filtering by kimariji sorts the poems in kana order; clearing it returns to number order. "Clear all" removes the search and every filter at once.</li>
+            <li>Listen to the poems read aloud in Japanese, as a recitation or in the competitive karuta style. "▶ Listen" next to the kimariji plays that poem; "Play in order" and "Shuffle" above the table play every poem currently shown (you can filter by color or theme first).</li>
+          </ul>
+        </details>
+
         <input type="text" id="searchInput" aria-label="Search poems and poets" placeholder="Search by poem, poet, or romaji…">
-        <div id="sort-buttons">
+        <!-- スマホ（760px 以下）だけに出す開閉ボタン。下の .list-panel は閉じておき、押したものだけ開く（js/list.js の .list-toggle・css/list.css） -->
+        <div class="list-toggles">
+          <button type="button" class="list-toggle" aria-controls="sort-buttons" aria-expanded="false">Sort &amp; filter</button>
+          <button type="button" class="list-toggle" aria-controls="list-player" aria-expanded="false">Audio</button>
+        </div>
+        <div id="sort-buttons" class="list-panel">
           <button id="sortByNumber" class="sort-btn active">By number</button>
           <button id="sortByColor" class="sort-btn">By color</button>
           <button id="sortByKana" class="sort-btn">Kana order</button>
@@ -1139,9 +1149,14 @@
           <button class="sort-btn kimariji-filter-btn" data-kimariji-len="5">5 syllables</button>
           <button class="sort-btn kimariji-filter-btn" data-kimariji-len="6">6 syllables</button>
         </div>
+        <!-- How many poems the search/filters left (updateResultCount in js/list_en.js; hidden while nothing is filtered) -->
+        <div id="result-bar" hidden>
+          <p id="result-count" aria-live="polite"></p>
+          <button type="button" id="clear-filters" class="sort-btn">Clear all</button>
+        </div>
         <!-- Audio player (js/list-audio.js), as on sound-list.html: recitation = NHK Creative Library, competitive karuta = the reader used in karuta-taisen.html.
              "Play in order" / "Shuffle" play the poems currently shown in the table (after search, filters and sorting) -->
-        <div id="list-player" class="list-player" role="group" aria-label="Audio playback">
+        <div id="list-player" class="list-player list-panel" role="group" aria-label="Audio playback">
           <div class="list-player__row" role="group" aria-label="Voice">
             <span class="list-player__label">Voice:</span>
             <button type="button" class="sort-btn voice-btn active" data-voice="roudoku" aria-pressed="true">Recitation</button>
@@ -1169,8 +1184,6 @@
         </div>
       </details>
 
-      <!-- How many poems the search/filters left (updateResultCount in js/list_en.js; hidden while nothing is filtered) -->
-      <p id="result-count" aria-live="polite" hidden></p>
       <div id="table" class="active">
         <!-- POEM-TABLE:START -->
         <table>
@@ -1316,7 +1329,7 @@
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="../js/list-rows_en.js?20261223-01"></script>
   <script src="../js/fuda-face.js?20261223-01"></script>
-  <script src="../js/list_en.js?20261223-04"></script>
+  <script src="../js/list_en.js?20261223-05"></script>
   <script src="../js/list-audio.js?20261222-02"></script>
   <script src="../js/move_script.js?20260729"></script>
 

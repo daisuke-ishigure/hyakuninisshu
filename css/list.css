@@ -373,4 +373,88 @@ table th {
   outline-offset: 1px;
   color: #333;
   border-color: #b82343;
-}/*# sourceMappingURL=list.css.map */
+}
+
+/* ── 一覧（list.html・list_en.html）の表の上 ── */
+.list-help {
+  margin: 0.2em 0 0.9em;
+}
+.list-help > summary {
+  width: fit-content;
+  color: #b82343;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* 検索・絞り込みの結果の首数と「条件をクリア」。何も絞り込んでいないときは js が hidden にする */
+#result-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0.6em 0 0.4em;
+}
+#result-bar[hidden] {
+  display: none;
+}
+#result-bar #result-count {
+  margin: 0;
+}
+#result-bar #clear-filters {
+  border-color: #b82343;
+  color: #b82343;
+}
+
+/* スマホ：並べ替え・絞り込み、表示、音声は閉じておき、ボタンで開く（1番の歌が最初の画面に入るように） */
+.list-toggles {
+  display: none;
+}
+@media (max-width: 760px) {
+  .list-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 0.6em;
+  }
+  .list-toggle {
+    min-height: 36px;
+    padding: 5px 10px;
+    border: 1px solid #c2b99a;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .list-toggle::after {
+    content: " ▼";
+    content: " ▼" / "";
+    color: #b82343;
+    font-size: 0.75em;
+  }
+  .list-toggle[aria-expanded=true] {
+    border-color: #b82343;
+    background: #fdf0f3;
+  }
+  .list-toggle[aria-expanded=true]::after {
+    content: " ▲";
+    content: " ▲" / "";
+  }
+  .list-panel:not(.is-open):not(.list-player) {
+    display: none !important;
+  }
+  /* 音声のクレジットと再生中の歌は、閉じていても見せる（各行の「音声」ボタンでも流れるため） */
+  .list-panel.list-player:not(.is-open) {
+    margin: 0.5em 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .list-panel.list-player:not(.is-open) .list-player__row,
+  .list-panel.list-player:not(.is-open) .audio-credit br,
+  .list-panel.list-player:not(.is-open) .audio-credit small {
+    display: none;
+  }
+}
+/*# sourceMappingURL=list.css.map */
