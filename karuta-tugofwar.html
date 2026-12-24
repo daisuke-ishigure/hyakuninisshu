@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 かるた海上綱引き — 上の句・下の句を覚える無料の3Dゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3D綱引きゲーム。上の句の読み上げを聞いて下の句を選び、海に浮かぶ台の上でバランスを取りながら、相手を海へ引き落とします。パンダかライオンを選んで、合言葉を決めれば友だちとオンライン対戦もできます。スマホ・パソコン対応、登録不要。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://hyakuninisshu.com/" },
+    { "@type": "ListItem", "position": 2, "name": "百人一首のアプリ", "item": "https://hyakuninisshu.com/introduction-app.html" },
+    { "@type": "ListItem", "position": 3, "name": "百人一首 かるた海上綱引き", "item": "https://hyakuninisshu.com/karuta-tugofwar.html" }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 かるた海上綱引き",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3D綱引きゲーム。上の句の読み上げを聞いて下の句を選び、海に浮かぶ台の上でバランスを取りながら、相手を海へ引き落とします。パンダかライオンを選んで、合言葉を決めれば友だちとオンライン対戦もできます。スマホ・パソコン対応、登録不要。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
+  "url": "https://hyakuninisshu.com/karuta-tugofwar.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_tugofwar.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 かるた海上綱引き — 上の句・下の句を覚える無料の3Dゲーム">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3D綱引きゲーム。上の句の読み上げを聞いて下の句を選び、海に浮かぶ台の上でバランスを取りながら、相手を海へ引き落とします。パンダかライオンを選んで、合言葉を決めれば友だちとオンライン対戦もできます。スマホ・パソコン対応、登録不要。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_tugofwar.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-tugofwar.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 かるた海上綱引き — 上の句・下の句を覚える無料の3Dゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-tugofwar.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-tugofwar.css?20261225-14">
+  <!-- three.js（3D の海・浮き台・キャラクター）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>かるた海上綱引き</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首<br class="br-sp"> かるた海上綱引き</h1>
+          <p class="tg-lead" id="tg-lead">上の句を聞いて、下の句の札を選びます。<br>バランスを取りながら綱を引き、<br class="br-sp">相手を海に落とせば勝ちです。</p>
+
+          <div class="diff-section">
+            <p class="diff-label">キャラクター</p>
+            <div class="diff-row" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">パンダ</button>
+              <button type="button" class="mode-btn" data-v="lion">ライオン</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">難易度</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">初級</button>
+              <button type="button" class="mode-btn" data-v="normal">中級</button>
+              <button type="button" class="mode-btn" data-v="hard">上級</button>
+            </div>
+            <p class="tg-hint" id="tg-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">上の句 → 下の句</button>
+              <button type="button" class="mode-btn" data-v="shimo">下の句 → 上の句</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">上の句の決まり字を赤くする</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">オン</button>
+              <button type="button" class="mode-btn" data-v="off">オフ</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">歌の読み上げ</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">あり</button>
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音量</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+              <button type="button" class="mode-btn" data-v="low">小</button>
+              <button type="button" class="mode-btn" data-v="mid">中</button>
+              <button type="button" class="mode-btn" data-v="high">大</button>
+            </div>
+          </div>
+
+          <p class="tg-device-note">スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子</p>
+          <p class="tg-record" id="tg-record"></p>
+          <button id="tg-study-btn" class="tg-btn" type="button" disabled>先に20首を見て覚える</button>
+          <p class="tg-study-sub">↑︎ここから、出題する札の入れ替えもできます</p>
+          <button id="tg-start" class="action-btn" type="button" disabled>試合スタート</button>
+          <p class="tg-hint" id="tg-load" role="status"></p>
+
+          <!-- 合言葉でオンライン対戦（js/karuta-tugofwar.js の netJoin。通信は js/karuta-tugofwar-net.js） -->
+          <div id="tg-online">
+            <h2 class="tg-h2">合言葉でオンライン対戦</h2>
+            <p>友だちと同じ合言葉を入れると、試合が始まります。先に入った人が、パンダかライオンを選びます。あとの人は、残ったほうになります。難易度・出題・20首も、先に入った人の設定です。</p>
+            <div class="tg-word-row">
+              <input type="text" id="tg-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="合言葉" placeholder="合言葉（例：ちはやふる）">
+              <button id="tg-join" class="tg-btn main" type="button" disabled>合言葉で対戦</button>
+            </div>
+            <p id="tg-word-err" role="status"></p>
+          </div>
+
+          <h2 class="tg-h2">操作</h2>
+          <table class="tg-keys">
+            <thead><tr><th></th><th>スマホ</th><th>パソコン</th></tr></thead>
+            <tbody>
+              <tr><th>札を選ぶ</th><td>札にさわる</td><td><kbd>1</kbd>〜<kbd>3</kbd>かクリック</td></tr>
+              <tr><th>うしろへ体重をかける</th><td>← のボタン</td><td><kbd>←</kbd></td></tr>
+              <tr><th>前へ体重をかける</th><td>→ のボタン</td><td><kbd>→</kbd></td></tr>
+              <tr><th>踏ん張る</th><td>踏ん張るのボタン</td><td>スペース</td></tr>
+              <tr><th>あざらしを呼ぶ</th><td>あざらしのボタン</td><td><kbd>↑</kbd></td></tr>
+            </tbody>
+          </table>
+
+          <h2 class="tg-h2">遊び方</h2>
+          <p class="tg-you">パンダとライオンが、海に浮かぶ台の上で綱を引き合います。歌に正しく答えると綱を引き、まちがえると相手に引かれます。先に海へ落ちたほうの負けです。落ちても、すぐ自分で台に上がってきます。</p>
+          <p class="tg-you">引かれると前へ、引くと反動で少しうしろへ体がかたむきます。バランスのメーターを見て、針が緑に入るように ← と → で体重を移してください。体が安定しているほど、正解したときに強く引けます。押すボタンは、体がかたむいたのと反対のほうです。</p>
+          <p class="tg-you">針が赤に入ったままだと、海に落ちます。危ないときは「踏ん張る」を使ってください。少しの間、姿勢がくずれにくくなります。</p>
+
+          <h2 class="tg-h2">ルールの詳細</h2>
+          <ul class="rules-list">
+            <li>1試合は80秒です。時間切れのときは、綱の赤い目印を自分のほうへ多く引いていたほうが勝ちです。</li>
+            <li>速く答えるほど、続けて正解するほど、引く力が強くなります。体がかたむいていると、引く力は弱くなります。</li>
+            <li>相手も同じ歌に答えています。考えている様子や、正解したかどうかは、頭の上の吹き出しに出ます。答えたほうの印が、選んだ札につきます（相手が正解した札の印は、あなたが答えたあとに出ます）。相手が正解すると引かれ、まちがえると引かれません。相手より先に正解すれば、その問題では引かれません。</li>
+            <li>綱を引かれて劣勢になると、前へ倒れやすくなります。</li>
+            <li>答えないまま時間切れが続くと、相手の引く力がどんどん強くなります。</li>
+            <li>踏ん張るとスタミナを使います。満タンで2回使え、時間がたつと少しずつ回復します。踏ん張っている間は、自分の引く力も弱くなります。</li>
+            <li>3問続けて正解するとパワーが満タンになり、あざらしを呼べます。あざらしは相手の台によじ登ろうとして台をゆらし、相手のバランスをくずします。満タンになる前にまちがえると、パワーは0にもどります。満タンのパワーは、使うまでなくなりません。</li>
+            <li>相手も3問続けて正解するとパワーが満タンになり、あざらしを呼びます。相手のパワーは、相手のバランスのメーターの右上に出ます。満タンになる前なら、相手より先に正解すると0にもどせます。あざらしが来たら、体重をうしろへかけてこらえます。</li>
+            <li>ときどき、左か右から大波が来ます。来る少し前に知らせが出ます。二人とも波の進む向きに流されるので、当たる前に「踏ん張る」を使うか、体重を反対へかけてしのぎます。体がかたむいているときに当たると、落ちやすくなります。</li>
+            <li>残り20秒からは、どちらも引く力が強くなります。</li>
+            <li>難易度によって、答えられる時間と、相手の正解率、速さ、バランスのうまさが変わります。</li>
+            <li>時間内に答えないと、まちがいと同じ扱いになります。まちがえた歌は、少しあとでもう一度出ます。</li>
+            <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
+            <li>最後まで遊ぶと、あなたがまちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は試合の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/karuta-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・<a href="/karuta-figure.html">百人一首 かるたフィギュアスケート</a>・<a href="/karuta-dragonboat.html">百人一首 かるたドラゴンボートレース</a>・<a href="/karuta-snowboard.html">百人一首 スノーボード・ハーフパイプ</a>・百人一首 かるた海上綱引きの14のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li>オンライン対戦では、2人とも同じ歌に答えます。どちらかが答えたら、もう1人は3秒以内に答えます。難易度で変わるのは、1問の時間だけです。相手の通信が切れたまま30秒たつと、コンピューターが代わります。成績には数えません。</li>
+            <li>成績は、お使いの機器のブラウザだけに記録されます。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（js/karuta-tugofwar-scene.js が #tg-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="tg-canvas"></canvas>
+      <div id="tg-top">
+        <div class="tg-clock"><small>残り</small><b id="tg-time">80</b></div>
+        <div class="tg-tugbox"><span id="tg-me-i"></span><div id="tg-tug" aria-hidden="true"><i></i></div><span id="tg-foe-i"></span><p id="tg-tug-t"></p></div>
+        <div class="tg-tools">
+          <button type="button" id="tg-sound"></button>
+          <button type="button" id="tg-quit">やめる</button>
+        </div>
+      </div>
+      <!-- パネルに隠れない所に重ねる物 -->
+      <div id="tg-view">
+        <div class="tg-meters">
+          <div class="tg-bal" id="tg-bal"><p><span>バランス</span><b id="tg-bal-t"></b></p><u aria-hidden="true"><i></i></u><span class="out" aria-hidden="true"></span></div>
+          <div class="tg-bal foe" id="tg-foe"><p><b id="tg-foe-t"></b><span id="tg-foe-p" aria-hidden="true"></span></p><u aria-hidden="true"><i></i></u></div>
+        </div>
+        <div id="tg-combo"></div>
+        <div id="tg-wave" aria-live="polite"></div>
+        <div id="tg-pop"></div>
+        <div id="tg-call" aria-live="assertive"></div>
+      </div>
+      <!-- 相手の回答のようす（頭の上の吹き出し） -->
+      <div id="tg-say" aria-hidden="true"></div>
+      <!-- 出題パネル -->
+      <div id="tg-quiz" class="away">
+        <div class="tg-qhead"><span id="tg-role"></span><span id="tg-count"></span><span id="tg-timer"></span></div>
+        <div id="tg-bar" aria-hidden="true"></div>
+        <div class="tg-qbody">
+          <div id="tg-question" class="empty"><p id="tg-kami" lang="ja"></p></div>
+          <div id="tg-choices" role="group" aria-label="答えの札を選ぶ"></div>
+        </div>
+        <div id="tg-msg" aria-live="polite"></div>
+      </div>
+      <!-- 操作のボタン -->
+      <div id="tg-pads">
+        <button type="button" id="tg-left"><span>←</span>うしろへ</button>
+        <button type="button" id="tg-brace">踏ん張る<i></i><small id="tg-brace-s"></small></button>
+        <button type="button" id="tg-seal">あざらし<span id="tg-seal-p" aria-hidden="true"></span><small id="tg-seal-s"></small></button>
+        <button type="button" id="tg-right"><span>→</span>前へ</button>
+      </div>
+      <div id="tg-net" role="status"></div>
+      <!-- 結果 -->
+      <div id="tg-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tg-result-title">
+        <div class="tg-result-in">
+          <h2 id="tg-result-title">試合の結果</h2>
+          <div id="tg-result-body"></div>
+          <div class="tg-result-btns">
+            <button type="button" class="tg-btn main" id="tg-again">もう一度対戦</button>
+            <button type="button" class="tg-btn" id="tg-back">設定にもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-tugofwar.js が入れる。ほかのゲームと同じ） -->
+    <dialog id="tg-study" aria-labelledby="tg-study-title">
+      <h2 id="tg-study-title">出題される20首を見て覚えよう</h2>
+      <div id="tg-study-body" tabindex="0">
+        <p class="tg-study-note" id="tg-study-note"></p>
+        <button id="tg-swap" class="tg-btn" type="button">別の20首に入れ替える</button>
+        <p id="tg-swap-msg" class="tg-hint" role="status"></p>
+        <div class="tg-study-grid" id="tg-study-list"></div>
+      </div>
+      <div class="tg-result-btns">
+        <button type="button" class="tg-btn main" id="tg-study-start">覚えたので始める</button>
+        <button type="button" class="tg-btn" id="tg-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+    <!-- オンライン対戦：相手を待つ -->
+    <dialog id="tg-wait" aria-labelledby="tg-wait-title">
+      <h2 id="tg-wait-title">オンライン対戦</h2>
+      <p id="tg-wait-msg" role="status"></p>
+      <div class="tg-result-btns">
+        <button type="button" class="tg-btn main" id="tg-invite" hidden>友だちを招待する</button>
+        <button type="button" class="tg-btn" id="tg-wait-cancel">やめる</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261223-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20261225-01"></script>
+  <script type="module" src="js/karuta-tugofwar.js?20261225-14"></script>
+</body>
+
+</html>

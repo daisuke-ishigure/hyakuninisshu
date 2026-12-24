@@ -1,0 +1,247 @@
+@charset "UTF-8";
+/* 百人一首 かるた海上綱引き（karuta-tugofwar.html）。
+   スタート画面・札・結果・覚える画面は、かるたラグビーやスノーボードと同じ見た目（css/karuta-snowboard.css から必要な分だけ写したもの）。
+   ゲーム画面は、3D を画面いっぱいに描き、縦長の画面では「3D・出題・操作のボタン」の順に、横長の画面では右に出題・下に操作のボタンを重ねる。
+   #tg-view は、パネルに隠れない部分（--vx・--vy・--vw・--vh）。札とボタンの大きさ（--qh・--cw・--bh）と合わせて js/karuta-tugofwar.js の layout() が決める。 */
+:root { --vh100: 100dvh; }
+main { display: block; padding: 0; }
+.hidden { display: none !important; }
+#start-section { width: 100%; max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }
+.game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
+.intro-body { padding: 0 22px 24px; }
+@media (max-width: 400px) { .intro-body { padding: 0 12px 20px; } }
+.intro-body .breadcrumb { display: flex; flex-wrap: wrap; margin: 0 0 .6em; padding: 12px 0 0; list-style: none; color: #666; font-size: 16px; }
+.intro-body .breadcrumb li:not(:last-of-type)::after { content: "》"; margin: 0 .4em; color: #aaa; }
+.game-title { margin: 0 0 .8em; padding: 1rem .5rem .75rem; border-top: 3px solid #b82343; border-bottom: 3px solid #b82343; background: #fff; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.3rem; font-weight: bold; }
+.tg-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.8; text-align: center; }
+.diff-section { margin-bottom: 16px; }
+.diff-label { margin-bottom: 7px; color: #555; font-size: 13px; font-weight: bold; text-align: center; }
+.diff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
+.mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
+.mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
+.mode-btn:hover:not(.selected) { transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+.tg-hint { min-height: 1.6em; margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+.tg-record { margin: 4px 0 10px; color: #555; font-size: 14px; text-align: center; }
+.tg-record b { color: #b82343; font-size: 1.2em; }
+.action-btn { display: block; margin: 4px auto 6px; padding: 10px 40px; border: none; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.action-btn:hover { opacity: .85; }
+.action-btn:disabled { opacity: .6; cursor: wait; }
+#start-section h2.tg-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.tg-h2::before, #start-section h2.tg-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: center / contain no-repeat; }
+#start-section h2.tg-h2::before { background-image: url(../img/double_arrow_right.svg); }
+#start-section h2.tg-h2::after { background-image: url(../img/double_arrow_left.svg); }
+@media screen and (max-width: 1000px) { #start-section h2.tg-h2 { font-size: 1.2rem; } }
+.rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
+.rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
+.tg-you { margin: 0 0 .8em; padding: 10px 12px; border-radius: 8px; background: #fff4e0; font-size: 1rem; line-height: 1.7; }
+.tg-device-note { margin: 4px auto 10px; max-width: 30em; padding: 8px 12px; border-radius: 8px; background: #f4f1ea; color: #555; font-size: 13px; line-height: 1.7; text-align: center; }
+kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #f4f4f4; font-size: .9em; }
+.tg-btn[hidden] { display: none; }
+body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
+body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
+body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bottom: 0; }
+#game-section.hidden { display: none !important; }
+#game-section button, #game-section span { letter-spacing: 0; }
+#tg-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#tg-canvas { touch-action: none; }
+@keyframes tg-in { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+#tg-question.empty { visibility: hidden; }
+#tg-question.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
+#tg-question .tg-qfuda { display: none; }
+#tg-question.shimo .tg-qfuda { display: block; position: absolute; inset: 0; border-radius: 4px; box-shadow: none; cursor: default; }
+#tg-question.pop { animation: tg-qpop .3s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tg-qpop { 0% { transform: scale(.7); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+#tg-choices { display: flex; flex: none; justify-content: center; gap: 8px; }
+#tg-choices.wait { visibility: hidden; }
+.tg-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
+.tg-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+.tg-choice.tg-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
+.tg-choice.tg-ckami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+@media (hover: hover) { .tg-choice:hover:not(:disabled) { transform: translateY(-4px); } }
+.tg-choice:disabled { cursor: default; }
+.tg-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
+.tg-choice.ng { animation: tg-shake .35s; opacity: .55; }
+.tg-choice.answer { box-shadow: 0 0 0 4px #2e9d5b, 0 0 16px 4px rgba(46, 157, 91, .6) !important; }
+.tg-choice.dim { opacity: .35; }
+.tg-choice .tg-stamp { position: absolute; left: 50%; top: 50%; z-index: 2; padding: 4px 8px; border: 3px solid currentColor; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #c8102e; font-size: calc(var(--cw, 80px) * .2); font-weight: 900; white-space: nowrap; transform: translate(-50%, -50%) rotate(-12deg); animation: tg-stamp .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+@keyframes tg-stamp { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
+@keyframes tg-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+#tg-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
+.tg-result-in { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; overflow: hidden; border-radius: 14px; background: #fffaf0; color: #333; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+#tg-result-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#tg-result-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.tg-outcome { margin: 4px 0 8px; color: #4a2a16; font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 900; line-height: 1.25; text-align: center; }
+.tg-outcome.win { color: #b82343; }
+.tg-outcome small { display: block; margin-top: 2px; color: #333; font-family: "Noto Sans JP", sans-serif; font-size: 18px; font-weight: 700; }
+.tg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 12px; }
+.tg-stats div { padding: 6px 2px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #eadfca; text-align: center; }
+.tg-stats small { display: block; color: #777; font-size: 11px; }
+.tg-stats b { font-size: 18px; }
+.tg-rec { margin: 0 0 10px; color: #555; font-size: 14px; text-align: center; }
+.tg-sub { margin: 10px 0 4px; padding: 0; border: 0; background: none; color: #b82343; font-size: 14px; }
+.tg-missed { margin: 0; padding: 0; list-style: none; }
+.tg-missed li { margin: 0; padding: 0; border-bottom: 1px solid #eadfca; background: none; }
+.tg-missed a { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: #333; text-decoration: none; }
+.tg-missed a:hover { background: #fff; }
+.tg-missed img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.tg-missed small { display: block; color: #b82343; font-size: 12px; font-weight: 700; }
+.tg-missed .uta { display: block; font-family: "Kaisei HarunoUmi", serif; font-size: 14px; line-height: 1.6; }
+.tg-result-btns { display: flex; justify-content: center; gap: 10px; padding: 10px; border-top: 1px solid #eadfca; }
+.tg-btn { padding: 8px 18px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 15px; font-weight: 700; cursor: pointer; }
+.tg-btn.main { background: #b82343; color: #fff; }
+#tg-study-btn { display: block; margin: 6px auto 4px; min-height: 44px; }
+.tg-study-sub { margin: 0 0 12px; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+#tg-study-btn:disabled { opacity: .6; }
+#tg-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#tg-study[open] { display: flex; flex-direction: column; }
+#tg-study::backdrop { background: rgba(0, 0, 0, .6); }
+#tg-study-title { flex: none; margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#tg-study-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; text-align: center; }
+#tg-study .tg-study-note { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+#tg-study .tg-btn { min-height: 44px; }
+#tg-swap-msg { min-height: 1.4em; margin: 4px 0; }
+.tg-study-grid { --sw: 92px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.tg-study-card { padding: 10px 8px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+.tg-study-pair { display: flex; justify-content: center; gap: 10px; }
+.tg-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+.tg-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
+.tg-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); margin: 0; text-align: start; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#tg-study .tg-study-card p.tg-study-uta, #tg-study .tg-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.tg-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
+.tg-study-uta span { display: inline-block; }
+.tg-study-poet a { color: #b82343; }
+#tg-study .tg-study-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+#tg-study .tg-study-card p.tg-weak-tag { margin: 0 0 6px; color: #b45f00; font-size: 12px; line-height: 1.5; }
+#tg-study .tg-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
+#tg-study p.tg-weak-in { grid-column: 1 / -1; margin: 0; color: #b45f00; font-size: 14px; font-weight: 700; }
+.tg-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
+#tg-study .tg-study-card p.tg-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
+.tg-kmr { color: #c8102e; }
+/* 合言葉でオンライン対戦（かるたラグビーと同じ見た目） */
+#tg-online { margin: 18px 0; padding: 4px 14px 10px; border: 2px solid #b82343; border-radius: 10px; background: #fff; text-align: center; }
+#start-section #tg-online h2.tg-h2 { margin-top: .6em; }
+#tg-online p { margin: 0 0 10px; font-size: 14px; line-height: 1.7; text-align: left; }
+.tg-word-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#tg-word { flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border: 2px solid #bdc3c7; border-radius: 8px; background: #fff; color: #333; font: inherit; font-size: 16px; }
+#tg-join { min-height: 44px; }
+#tg-join:disabled { opacity: .6; }
+#tg-online #tg-word-err { margin: 8px 0 0; color: #b82343; font-weight: 700; text-align: center; }
+#tg-online #tg-word-err:empty { display: none; }
+#tg-wait { width: min(420px, calc(100% - 24px)); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#tg-wait::backdrop { background: rgba(0, 0, 0, .6); }
+#tg-wait-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#tg-wait-msg { margin: 0; padding: 22px 16px; font-size: 16px; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
+#tg-wait .tg-btn { min-height: 44px; }
+#tg-net { position: absolute; left: 50%; top: calc(var(--vy, 60px) + 2px); z-index: 8; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; padding: 5px 14px; border-radius: 99px; background: rgba(28, 80, 150, .95); color: #fff; font-size: 13px; font-weight: 700; line-height: 1.5; transform: translateX(-50%); pointer-events: none; } #tg-net:empty { display: none; } #tg-net[data-k="gone"] { background: rgba(160, 60, 20, .95); }
+/* ── ゲーム画面 ── */
+#game-section {
+  position: relative; overflow: hidden; width: 100%; height: var(--vh100); background: #6fc0de; color: #333; font-family: "Noto Sans JP", sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+}
+#game-section b, #game-section small { letter-spacing: 0; }
+.tg-tools { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.tg-tools button { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; line-height: 1.3; cursor: pointer; }
+#tg-view { position: absolute; left: var(--vx, 0); top: var(--vy, 0); z-index: 4; width: var(--vw, 100%); height: var(--vh, 100%); overflow: hidden; pointer-events: none; }
+#tg-combo { padding: 1px 10px; border-radius: 99px; background: #b82343; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.6; }
+#tg-combo:empty { display: none; }
+#tg-combo.pop { animation: tg-pop .4s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes tg-pop { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+#tg-pop { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; }
+#tg-pop span { display: inline-block; padding: 3px 14px; border-radius: 99px; background: rgba(6, 28, 56, .82); color: #fff; font-size: clamp(15px, 4vw, 20px); font-weight: 900; line-height: 1.4; animation: tg-rise 1.25s ease-out both; }
+#tg-pop .gold { background: #ffd84a; color: #5a3000; } #tg-pop .big { font-size: clamp(26px, 8vw, 46px); } #tg-pop .bad { background: #7a1f2e; }
+@keyframes tg-rise { 0% { transform: translateY(14px) scale(.6); opacity: 0; } 14% { transform: none; opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+#tg-call { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#tg-call .big { color: #fff; font-size: clamp(40px, 12vw, 104px); font-weight: 900; line-height: 1.05; white-space: nowrap; text-shadow: 0 4px 0 #b82343, 0 8px 18px rgba(0, 20, 50, .6); animation: tg-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+#tg-call .sub { max-width: 92%; margin-top: 10px; padding: 4px 14px; border-radius: 99px; background: rgba(6, 28, 56, .8); color: #fff; font-size: clamp(14px, 3.6vw, 20px); font-weight: 700; animation: tg-in .45s .12s cubic-bezier(.3, 1.6, .5, 1) both; }
+/* ── 出題パネル ── */
+#tg-quiz {
+  position: absolute; left: 0; right: 0; bottom: var(--foot, 90px); z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; height: var(--ph, 240px); padding: 8px 10px 8px;
+  border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 20, 50, .35); transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
+}
+#tg-quiz.side { left: auto; top: calc(var(--vy) + 8px); right: 8px; bottom: calc(var(--foot, 90px) + 4px); width: var(--pw, 440px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
+#tg-quiz.away { transform: translateY(110%); opacity: 0; pointer-events: none; }
+#tg-quiz.side.away { transform: translateX(110%); }
+.tg-qhead { display: flex; flex: none; align-items: center; gap: 8px; height: 26px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#tg-role { min-width: 0; padding: 2px 10px; border-radius: 99px; background: #b82343; color: #fff; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+#tg-timer { min-width: 4.2em; margin-left: auto; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 2px #2e9d5b; color: #1f7a43; font-variant-numeric: tabular-nums; text-align: right; }
+#tg-timer:empty { visibility: hidden; }
+#tg-timer.s1 { box-shadow: inset 0 0 0 2px #c0392b; color: #b02a1e; }
+#tg-timer.stop { opacity: .7; }
+/* 答えの速さの帯：針が進む。早い帯で答えるほど、引く力が強い */
+#tg-bar { position: relative; flex: none; display: flex; height: 20px; }
+#tg-bar i { flex: 0 0 var(--w); overflow: hidden; background: var(--zc); color: #fff; font-size: 12px; font-style: normal; font-weight: 700; line-height: 20px; text-align: center; white-space: nowrap; }
+#tg-bar i:first-child { --zc: #f2b705; border-radius: 4px 0 0 4px; color: #3f2a00; } #tg-bar i:nth-child(2) { --zc: #1f8a4c; } #tg-bar i:nth-child(3) { --zc: #5a7489; border-radius: 0 4px 4px 0; }
+#tg-bar i.past { opacity: .35; }
+#tg-bar b { position: absolute; top: -3px; bottom: -3px; left: calc(var(--p, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px; background: #16130f; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .5); }
+#tg-bar.stop b { background: #c8102e; }
+.tg-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
+#tg-quiz.row .tg-qbody { flex-direction: row-reverse; justify-content: center; gap: 12px; }   /* 問題の札は右・答えの札は左（「先に見て覚える」と同じ並び） */
+#tg-question { position: relative; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; height: var(--qh, 150px); aspect-ratio: .7; border: 3px solid #4e3052; border-radius: 4px; background: #fffdf5; box-shadow: 1px 3px 8px rgba(0, 0, 0, .25); }
+#tg-question .tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+#tg-quiz.row #tg-question .tag { top: -16px; line-height: 15px; }   /* 小さい札では、文字にかぶらないように外へ出す */
+/* 幅と高さを決めておく：Safari は、縦書きの文字を入れ替えたときに幅を計算し直さず、札からはみ出す（上の句は、どの歌も3行） */
+#tg-kami { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; top: calc(var(--qh, 150px) * .012); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 150px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 150px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#tg-msg { flex: none; min-height: 1.5em; color: #333; font-size: 14px; line-height: 1.5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tg-msg b.ok { color: #c8102e; font-size: 1.1em; } #tg-msg b.ng { color: #2b4c9b; font-size: 1.1em; }
+.tg-choice { touch-action: manipulation; }
+#tg-quiz.away .tg-choice { pointer-events: none; }
+/* ── 上のバー：綱の目印（優勢・劣勢）と残り時間 ── */
+#tg-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 6px 6px 0; padding: 5px 8px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 8px; background: rgba(8, 44, 78, .86); color: #fff; line-height: 1.2; }
+.tg-clock { flex: none; min-width: 44px; text-align: center; } .tg-clock small { display: block; font-size: 10px; } #tg-time { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; } #tg-time.last { color: #ffb02e; }
+.tg-tugbox { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 8px; flex: 1; min-width: 0; max-width: 640px; margin: 0 auto; } .tg-tugbox > span { font-size: 22px; line-height: 1; }
+#tg-tug { position: relative; height: 14px; border-radius: 99px; background: linear-gradient(90deg, #7fe0a0, #dfe9ee 47%, #fff 47% 53%, #dfe9ee 53%, #ff9a8c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
+#tg-tug::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 2px; background: repeating-linear-gradient(90deg, #a87a3c 0 5px, #e8c98a 5px 10px); }
+#tg-tug i { position: absolute; top: -4px; left: var(--d, 50%); width: 14px; height: 22px; margin-left: -7px; border: 2px solid #fff; border-radius: 5px; background: #e03a1e; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); transition: left .15s linear; }
+#tg-tug-t { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12px; font-weight: 700; text-align: center; }
+/* ── バランスのメーター：左がうしろ・右が前。針が赤に入ったままだと落ちる ── */
+.tg-meters { position: absolute; z-index: 1; top: 4px; left: 8px; right: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.tg-bal { flex: 1.75; min-width: 0; max-width: 380px; padding: 4px 9px 6px; border-radius: 10px; background: rgba(8, 44, 78, .8); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.4; }
+.tg-bal.foe { flex: 1; max-width: 220px; opacity: .92; }
+.tg-bal p { display: flex; justify-content: space-between; gap: 6px; margin: 0 0 3px; white-space: nowrap; } .tg-bal p b { overflow: hidden; text-overflow: ellipsis; }
+.tg-bal u { position: relative; display: block; height: 18px; border: 2px solid #fff; border-radius: 99px; text-decoration: none; background: linear-gradient(90deg, #d8303a 0 19.6%, #ffcf2a 19.6% 31.5%, #22a457 31.5% 68.5%, #ffcf2a 68.5% 80.4%, #d8303a 80.4%); }
+.tg-bal.foe u { height: 11px; margin-top: 4px; }
+.tg-bal u i { position: absolute; top: -5px; bottom: -5px; left: var(--x, 50%); width: 8px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 2px #10203c, 0 2px 6px rgba(0, 0, 0, .5); } .tg-bal.foe u i { width: 5px; top: -3px; bottom: -3px; margin-left: -2.5px; }
+.tg-bal .out { display: block; height: 4px; margin-top: 5px; border-radius: 9px; background: linear-gradient(90deg, #ff5a4a, #ff5a4a) no-repeat 0 / calc(var(--o, 0) * 100%) 100%, rgba(255, 255, 255, .22); }
+#tg-foe-p { display: flex; flex: none; align-items: center; gap: 3px; } #tg-foe-p i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .25); } #tg-foe-p i.on { background: #ffd84a; } #tg-foe-p.full i { background: #ff5a4a; box-shadow: 0 0 6px 2px rgba(255, 90, 74, .8); }
+.tg-bal.warn p b { color: #ffe27a; } .tg-bal.danger p b { color: #ffb3a8; } #tg-bal.danger { background: #8d1622; animation: tg-alarm .3s linear infinite; }
+@keyframes tg-alarm { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+#tg-view::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 34px 6px rgba(226, 30, 40, .8); opacity: 0; transition: opacity .2s; } #game-section.danger #tg-view::after { opacity: 1; }
+#tg-combo { position: absolute; top: 78px; left: 8px; } #tg-pop .green { background: #1c8a49; } #tg-pop .tip { background: #fff; color: #10203c; box-shadow: 0 0 0 3px #ff9d2e; }
+#game-section.intro .tg-meters { visibility: hidden; }
+#game-section.over #tg-call { justify-content: flex-end; padding-bottom: max(44px, 9%); box-sizing: border-box; } #game-section.over #tg-call .big { font-size: clamp(36px, min(11vw, 12vh), 76px); } #game-section.over #tg-call .sub { margin-top: 6px; } #game-section.over #tg-pop { bottom: 6px; }   /* 海に落ちて、這い上がってくるところを文字でかくさない */
+/* ── 相手の回答のようす：頭の上の吹き出し・速さの帯の印・札につける印 ── */
+#tg-say { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; } #tg-say:not([class]), #tg-say[class=""] { display: none; }
+#tg-say span { position: relative; display: block; padding: 3px 11px; border: 2px solid var(--bc, #10203c); border-radius: 14px; background: var(--bg, #fff); color: var(--fc, #10203c); font-size: 14px; font-weight: 900; line-height: 1.4; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 20, 50, .35); transform: translate(-50%, calc(-100% - 7px)); }
+#tg-say span::after { content: ""; position: absolute; left: calc(50% + var(--t, 0px)); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid var(--bc, #10203c); border-bottom: 0; }
+#tg-say.near { --bg: #ffe27a; } #tg-say.ok { --bg: #c8102e; --fc: #fff; --bc: #fff; } #tg-say.ng { --bg: #2b4c9b; --fc: #fff; --bc: #fff; } #tg-say.pull { --bg: #7a1f2e; --fc: #fff; --bc: #fff; }
+#tg-say.pop span { animation: tg-say .25s cubic-bezier(.3, 1.6, .5, 1); } @keyframes tg-say { 0% { scale: .6; opacity: .3; } }
+#tg-say i { display: inline-block; width: 1.5em; font-style: normal; text-align: left; } #tg-say i::after { content: "…"; animation: tg-dots 1.2s steps(1) infinite; } @keyframes tg-dots { 0% { content: "・"; } 33% { content: "・・"; } 66% { content: "・・・"; } }
+#tg-say i { letter-spacing: -.45em; }
+#tg-bar em { position: absolute; z-index: 1; top: -4px; left: clamp(13px, calc(var(--fp, 0) * 100%), calc(100% - 13px)); display: grid; place-items: center; width: 24px; height: 24px; margin-left: -14px; border: 2px solid #c8102e; border-radius: 50%; background: #fff; font-size: 15px; font-style: normal; line-height: 1; } #tg-bar em.ng { border-color: #2b4c9b; filter: grayscale(.8); }
+#tg-choices .tg-choice.karuta_card { overflow: visible; }
+.tg-badges { position: absolute; left: 50%; bottom: -15px; z-index: 3; display: flex; gap: 2px; transform: translateX(-50%); pointer-events: none; }
+.tg-badges > span { display: flex; align-items: center; gap: 1px; padding: 0 5px; border: 2px solid #c8102e; border-radius: 99px; background: #fff; color: #c8102e; font-size: 15px; line-height: 22px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); animation: tg-pop .3s cubic-bezier(.3, 1.6, .5, 1); } .tg-badges > span.ng { border-color: #2b4c9b; color: #2b4c9b; } .tg-badges b { font-size: 14px; font-weight: 900; }
+.tg-choice.foe.dim, .tg-choice.foe.ng { opacity: .75; }
+/* 大波の予告 */
+#tg-wave { position: absolute; left: 50%; bottom: 5px; z-index: 2; display: none; translate: -50% 0; text-align: center; padding: 4px 12px 5px; border: 2px solid #fff; border-radius: 10px; background: #0b5c9e; color: #fff; line-height: 1.35; box-shadow: 0 3px 10px rgba(0, 20, 50, .45); } #tg-wave.on { display: block; animation: tg-in .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+#tg-wave b { display: block; font-size: 17px; font-weight: 900; white-space: nowrap; animation: tg-wavein .45s ease-in-out infinite alternate; } #tg-wave small { display: block; font-size: 12px; font-weight: 700; white-space: nowrap; } @keyframes tg-wavein { to { color: #ffe27a; } }
+#tg-wave.on ~ #tg-pop { z-index: 3; bottom: 64px; } #tg-view.wide #tg-wave b { font-size: 20px; } #tg-view.wide #tg-wave small { font-size: 13px; } #game-section.low #tg-wave { padding: 0 10px; bottom: 2px; } #game-section.low #tg-wave b { font-size: 14px; } #game-section.low #tg-wave small { display: none; } #game-section.low #tg-wave.on ~ #tg-pop { bottom: 27px; } #game-section.low #tg-wave.on ~ #tg-pop span { font-size: 14px; padding: 1px 12px; }
+/* ── 操作のボタン ── */
+#tg-pads { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; align-items: stretch; justify-content: space-between; gap: 8px; box-sizing: border-box; height: var(--foot, 90px); padding: 5px 8px 7px; background: linear-gradient(180deg, rgba(8, 44, 78, .55), rgba(8, 44, 78, .88)); }
+#tg-pads button { box-sizing: border-box; flex: 1.15; max-width: 250px; min-width: 0; height: var(--bh, 78px); padding: 0 6px; border: 2px solid rgba(255, 255, 255, .85); border-radius: 14px; background: linear-gradient(180deg, #2f8fd0, #1b5e9c); color: #fff; font: inherit; font-size: 15px; font-weight: 900; line-height: 1.2; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; box-shadow: 0 4px 0 #0d3a66; }
+#tg-pads button span { display: block; font-size: 28px; line-height: 1; } #tg-pads .on { background: linear-gradient(180deg, #ffd84a, #f2a71a); color: #3f2600; box-shadow: 0 1px 0 #0d3a66; transform: translateY(3px); }
+#tg-pads .need:not(.on) { border-color: #ffd84a; animation: tg-need .5s ease-in-out infinite alternate; } @keyframes tg-need { to { box-shadow: 0 4px 0 #0d3a66, 0 0 0 5px rgba(255, 216, 74, .75), 0 0 22px 6px rgba(255, 216, 74, .8); } }
+#tg-pads #tg-brace { flex: 1.25; background: linear-gradient(180deg, #54718a, #3a5268); font-size: 17px; }
+#tg-brace small { display: block; font-size: 11px; font-weight: 700; } #tg-brace i { position: relative; display: block; height: 9px; margin: 4px 4px 0; border-radius: 5px; background: linear-gradient(90deg, #ffb02e, #ffe27a) no-repeat 0 / calc(var(--f, 0) * 100%) 100%, rgba(0, 0, 0, .35); } #tg-brace i::after { content: ""; position: absolute; left: 40%; top: -2px; bottom: -2px; width: 2px; background: #fff; }   /* 1回に使う量の目じるし */
+#tg-pads #tg-brace.ready { background: linear-gradient(180deg, #d8452f, #a3231a); } #tg-pads #tg-brace.using { background: linear-gradient(180deg, #ffd84a, #f2a71a); color: #3f2600; } #tg-brace.no { animation: tg-shake .35s; }
+#tg-pads #tg-seal { flex: 1.25; padding: 0 2px; background: linear-gradient(180deg, #54718a, #3a5268); font-size: 16px; } #tg-seal small { display: block; font-size: 11px; font-weight: 700; } #tg-pads #tg-seal span { display: flex; justify-content: center; gap: 5px; margin: 5px 0 4px; } #tg-seal span i { width: 13px; height: 9px; border-radius: 5px; background: rgba(0, 0, 0, .35); } #tg-seal span i.on { background: #ffd84a; }
+#tg-pads #tg-seal.ready { background: linear-gradient(180deg, #ffd84a, #f2a71a); color: #3f2600; animation: tg-need .5s ease-in-out infinite alternate; } #tg-pads #tg-seal.ready i.on { background: #b82343; } #tg-pads #tg-seal.using { background: linear-gradient(180deg, #1c8a49, #136535); } #tg-pads #tg-seal.no { animation: tg-shake .35s; }
+@media (max-width: 480px) { #tg-pads { gap: 5px; padding-left: 5px; padding-right: 5px; } #tg-pads button { padding: 0 2px; font-size: 14px; } #tg-pads #tg-brace, #tg-pads #tg-seal { font-size: 15px; } } #game-section.low #tg-pads #tg-seal span { margin: 2px 0 1px; }
+#game-section.touch #tg-pads kbd { display: none; } #tg-pads kbd { border: 0; background: none; color: inherit; font-size: 12px; }
+#game-section.over #tg-pads { opacity: .45; pointer-events: none; }
+#game-section.low #tg-pads button span { font-size: 20px; } #game-section.low #tg-pads button { font-size: 13px; } #game-section.low #tg-brace i { height: 7px; margin-top: 2px; } #game-section.low #tg-top { padding: 3px 8px; } #game-section.low .tg-tools { flex-direction: row; } #game-section.low #tg-quiz { gap: 4px; padding-top: 6px; padding-bottom: 4px; }
+.tg-advice { margin: 0 0 10px; font-size: 14px; line-height: 1.6; text-align: center; }
+.tg-keys { margin: 0 auto 1em; border-collapse: collapse; font-size: 14px; } .tg-keys th, .tg-keys td { padding: 6px 10px; border: 1px solid #e2d5bd; background: #fff; text-align: left; } .tg-keys th { background: #f7efe0; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { #tg-bal.danger, #tg-pads .need:not(.on) { animation: none; } #tg-pads .need:not(.on) { box-shadow: 0 0 0 5px rgba(255, 216, 74, .85); } }
+/* 英語版：style.css の書体の指定より、札の書体を優先する */
+html[lang="en"] body .tg-ckami p, html[lang="en"] body .tg-skami p, html[lang="en"] body #tg-kami, html[lang="en"] body .tg-kmr, html[lang="en"] body .tg-missed span.uta { font-family: "Kaisei HarunoUmi", serif !important; }
