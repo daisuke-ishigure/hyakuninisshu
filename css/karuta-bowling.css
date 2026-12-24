@@ -248,7 +248,7 @@
 .kb-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 /* 上の句の札（ゲームの問題の札 #kb-question と同じ見た目） */
 .kb-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
-.kb-skami p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0;   /* 一番長い行（--n 字）が札の高さの約88%。短い行の歌は、横幅に入る大きさまで */ white-space: nowrap; color: #16130f; }
+.kb-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); margin: 0; text-align: start; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0;   /* 一番長い行（--n 字）が札の高さの約88%。短い行の歌は、横幅に入る大きさまで */ white-space: nowrap; color: #16130f; }
 /* 決まり字の札（ゲームの選択肢 .kb-choice.kima と同じ見た目） */
 .kb-skima { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: calc(var(--sw) * .048) solid #2e6a4c; background: #fbf9f3; }
 .kb-skima span { writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: calc(var(--sw) * .3); line-height: 1; letter-spacing: .02em; color: #16130f; white-space: nowrap; }
