@@ -58,7 +58,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .db-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
 .db-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 .db-choice.db-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
-.db-choice.db-ckami p { position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+.db-choice.db-ckami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
 @media (hover: hover) { .db-choice:hover:not(:disabled) { transform: translateY(-4px); } }
 .db-choice:disabled { cursor: default; }
 .db-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
@@ -107,7 +107,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .db-study-pair { display: flex; justify-content: center; gap: 10px; }
 .db-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 .db-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
-.db-skami p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+.db-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 #db-study .db-study-card p.db-study-uta, #db-study .db-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
 .db-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
 .db-study-uta span { display: inline-block; }
@@ -255,7 +255,8 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #db-question { position: relative; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; height: var(--qh, 150px); aspect-ratio: .7; border: 3px solid #4e3052; border-radius: 4px; background: #fffdf5; box-shadow: 1px 3px 8px rgba(0, 0, 0, .25); }
 #db-question .tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
 #db-quiz.row #db-question .tag { top: -16px; line-height: 15px; }   /* 小さい札では、文字にかぶらないように外へ出す */
-#db-kami { position: relative; top: calc(var(--qh, 150px) * .012); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 150px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 150px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+/* 上の句は縦書き3行。幅と高さを決めておく：Safari は、文字を入れ替えたときに幅を計算し直さず、札からはみ出す */
+#db-kami { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; top: calc(var(--qh, 150px) * .012); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 150px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 150px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 #db-msg { flex: none; min-height: 1.5em; color: #333; font-size: 14px; line-height: 1.5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #db-msg b.ok { color: #c8102e; font-size: 1.1em; } #db-msg b.ng { color: #2b4c9b; font-size: 1.1em; }
 .db-choice { touch-action: manipulation; }

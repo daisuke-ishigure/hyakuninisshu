@@ -86,7 +86,8 @@ kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #
 .fg-study-pair { display: flex; justify-content: center; gap: 10px; }
 .fg-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 .fg-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
-.fg-skami p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+/* 上の句は縦書き3行。幅と高さを決めておく：Safari は、文字を入れ替えたときに幅を計算し直さず、札からはみ出す */
+.fg-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 #fg-study .fg-study-card p.fg-study-uta, #fg-study .fg-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
 .fg-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
 .fg-study-uta span { display: inline-block; }

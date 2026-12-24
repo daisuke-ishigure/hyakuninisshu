@@ -167,7 +167,8 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #kr-question.cpu .tag { background: #2f5fa8; }
 /* 文字は札に入るかぎり大きく：高さは一番長い行の字数（--n。js で入れる）、幅は3行で決まる小さいほう。
    Kaisei HarunoUmi の字形は字の枠より少し上に描かれるので、見た目で天地の真ん中になるよう少し下げる（js/fuda-face.js の center と同じ考え） */
-#kr-kami { position: relative; text-align: start; top: calc(var(--qh, 170px) * .012); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 170px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 170px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+/* 上の句は縦書き3行。幅と高さを決めておく：Safari は、文字を入れ替えたときに幅を計算し直さず、札からはみ出す */
+#kr-kami { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--qh, 170px) * .012); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 170px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 170px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 /* 下の句 → 上の句のモード：問題は下の句の取り札（js/fuda-face.js）。札のふち・背景は取り札の表が描く */
 #kr-question.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
 #kr-question .kr-qfuda { display: none; }
@@ -182,7 +183,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .kr-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 /* 下の句 → 上の句のモードの選択肢：上の句の札（問題の札と同じ見た目。文字の大きさの決め方も同じ） */
 .kr-choice.kr-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
-.kr-choice.kr-ckami p { position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+.kr-choice.kr-ckami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
 @media (hover: hover) { .kr-choice:hover:not(:disabled) { transform: translateY(-4px); } }
 .kr-choice:disabled { cursor: default; }
 .kr-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
@@ -279,7 +280,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .kr-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 /* 上の句の札（ゲームの問題の札と同じ見た目） */
 .kr-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
-.kr-skami p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+.kr-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 #kr-study .kr-study-card p.kr-study-uta, #kr-study .kr-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
 .kr-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
 .kr-study-uta span { display: inline-block; }   /* 上の句・下の句の途中では折り返さない */
@@ -542,7 +543,7 @@ html[lang="en"] #kr-call.try .big { font-size: clamp(46px, 13vw, 120px); }
 .kr-pfuda { position: relative; flex: none; width: var(--cw); border-radius: 4px; }
 .kr-pfuda.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); cursor: default; }
 .kr-pkami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
-.kr-pkami p { position: relative; top: calc(var(--cw) * .017); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+.kr-pkami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; top: calc(var(--cw) * .017); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
 .kr-pkami .kr-kmr { color: #c8102e; }
 #kr-review-list .kr-pset { --cw: 66px; margin: 4px 0; }
 @media (max-width: 600px) { #kr-review-list .kr-pset { --cw: 58px; } }
