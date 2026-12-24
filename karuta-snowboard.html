@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 スノーボード・ハーフパイプ — 上の句・下の句を覚える無料の3Dゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dスノーボードゲーム。歌に速く正確に答えるほど高く跳び、グラブや1080、ダブルコークを決められます。パンダかライオンを選んで、1人でも対戦でも遊べます。スマホを振ってジャンプすることもできます。登録不要。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://hyakuninisshu.com/" },
+    { "@type": "ListItem", "position": 2, "name": "百人一首のアプリ", "item": "https://hyakuninisshu.com/introduction-app.html" },
+    { "@type": "ListItem", "position": 3, "name": "百人一首 スノーボード・ハーフパイプ", "item": "https://hyakuninisshu.com/karuta-snowboard.html" }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 スノーボード・ハーフパイプ",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3Dスノーボードゲーム。歌に速く正確に答えるほど高く跳び、グラブや1080、ダブルコークを決められます。パンダかライオンを選んで、1人でも対戦でも遊べます。スマホを振ってジャンプすることもできます。登録不要。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
+  "url": "https://hyakuninisshu.com/karuta-snowboard.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_snowboard.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 スノーボード・ハーフパイプ — 上の句・下の句を覚える無料の3Dゲーム">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dスノーボードゲーム。歌に速く正確に答えるほど高く跳び、グラブや1080、ダブルコークを決められます。パンダかライオンを選んで、1人でも対戦でも遊べます。スマホを振ってジャンプすることもできます。登録不要。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_snowboard.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-snowboard.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 スノーボード・ハーフパイプ — 上の句・下の句を覚える無料の3Dゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-snowboard.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-snowboard.css?20261224-13">
+  <!-- three.js（3D の雪山・ハーフパイプ・キャラクター）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="index_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>スノーボード・ハーフパイプ</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首<br class="br-sp"> スノーボード・ハーフパイプ</h1>
+          <p class="sb-lead" id="sb-lead">上の句を見て、下の句の札を選びます。<br>正解するほど加速して、高く跳べます。</p>
+
+          <div class="diff-section">
+            <p class="diff-label">キャラクター</p>
+            <div class="diff-row" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">パンダ</button>
+              <button type="button" class="mode-btn" data-v="lion">ライオン</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">遊び方</p>
+            <div class="diff-row" data-opt="mode">
+              <button type="button" class="mode-btn" data-v="solo">1人で競技</button>
+              <button type="button" class="mode-btn" data-v="vs">対戦</button>
+            </div>
+            <p class="sb-hint" id="sb-mode-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">難易度</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">やさしい</button>
+              <button type="button" class="mode-btn" data-v="normal">ふつう</button>
+              <button type="button" class="mode-btn" data-v="hard">むずかしい</button>
+            </div>
+            <p class="sb-hint" id="sb-diff-hint"></p>
+            <ol id="sb-program" aria-label="技のプログラム"></ol>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">上の句 → 下の句</button>
+              <button type="button" class="mode-btn" data-v="shimo">下の句 → 上の句</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">上の句の決まり字を赤くする</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">オン</button>
+              <button type="button" class="mode-btn" data-v="off">オフ</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">操作方法</p>
+            <div class="diff-row" data-opt="ctrl">
+              <button type="button" class="mode-btn" data-v="tilt">スマホを動かす</button>
+              <button type="button" class="mode-btn" data-v="touch">画面のボタン</button>
+              <button type="button" class="mode-btn" data-v="key">キーボード</button>
+            </div>
+            <p class="sb-hint" id="sb-ctrl-hint"></p>
+            <div id="sb-tilt-test" hidden>
+              <p id="sb-tilt-msg" role="status"></p>
+              <button type="button" class="sb-btn" id="sb-tilt-try">動きを試す</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">スマホを動かすときの感度</p>
+            <div class="diff-row" data-opt="sens">
+              <button type="button" class="mode-btn" data-v="low">ひかえめ</button>
+              <button type="button" class="mode-btn" data-v="mid">ふつう</button>
+              <button type="button" class="mode-btn" data-v="high">敏感</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音量</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+              <button type="button" class="mode-btn" data-v="low">小</button>
+              <button type="button" class="mode-btn" data-v="mid">中</button>
+              <button type="button" class="mode-btn" data-v="high">大</button>
+            </div>
+          </div>
+
+          <p class="sb-device-note">スマホでは動きがかくつくことがあります。</p>
+          <p class="sb-record" id="sb-record"></p>
+          <button id="sb-study-btn" class="sb-btn" type="button" disabled>先に20首を見て覚える</button>
+          <p class="sb-study-sub">↑︎ここから、出題する札の入れ替えもできます</p>
+          <button id="sb-start" class="action-btn" type="button" disabled>競技スタート</button>
+          <p class="sb-hint" id="sb-load" role="status"></p>
+
+          <h2 class="sb-h2">操作</h2>
+          <table class="sb-keys">
+            <thead><tr><th></th><th>スマホ</th><th>パソコン</th></tr></thead>
+            <tbody>
+              <tr><th>ジャンプ</th><td>上へ急に動かす</td><td><kbd>↑</kbd></td></tr>
+              <tr><th>札を選ぶ</th><td>札にさわる</td><td><kbd>1</kbd>〜<kbd>3</kbd>かクリック</td></tr>
+              <tr><th>パワー（加速）</th><td>パワーのボタン</td><td>スペース</td></tr>
+            </tbody>
+          </table>
+
+          <h2 class="sb-h2">遊び方</h2>
+          <p class="sb-you">跳ぶ技の順番は、難易度ごとに決まっています。滑っている間に、上の句を見て下の句の札を選んでください。正解するたびに加速し、高く跳べます。まちがえると遅くなります。</p>
+          <p class="sb-you">出題が終わると、ハーフパイプの縁へ向かいます。目盛りの緑の所でジャンプしてください。黄色だと少し低く、赤だとかなり低くなります。空中の回転と着地は自動です。</p>
+          <p class="sb-you">技に必要な高さにとどけば成功、とどかないと転んで雪だるまになり、速さも落ちます。そんなときはパワーを使ってください。一気に加速して、高さを取りもどせます。</p>
+
+          <h2 class="sb-h2">ルールの詳細</h2>
+          <ul class="rules-list">
+            <li>1本の滑走距離は170mです。画面の上に、ゴールまでの残りの距離が出ます。距離は、ジャンプの回数で等分して進みます。</li>
+            <li>技は、小技（1問）、中技（2問）、大技（3問）に分かれます。「やさしい」は小技、「ふつう」は中技、「むずかしい」は大技が中心で、どれも6回跳びます。</li>
+            <li>難易度によって、答えられる時間、緑の幅、相手の強さも変わります。</li>
+            <li>ジャンプの高さは、正答率、答える速さ、滑る速さ、ジャンプのタイミングで決まります。</li>
+            <li>パワーは満タンで2回使えます。正解や技の成功でたまり、転んだときも少したまります。ジャンプの直前まで使えます。</li>
+            <li>得点は100点満点です。難しい技ほど配点が高く、1つの技の中では、技の成功が6割、正解が2割、答える速さが1割、ジャンプのタイミングが1割です。</li>
+            <li>対戦では、1回ずつ交代で滑ります。あなたがゴールまで滑ったあと、相手が滑ります。相手の番は「早送り」で短くできます。</li>
+            <li>iPhoneやiPadでは、動きと方向を使ってよいかを聞く画面が出たら「許可」を選んでください。使えないときは、画面のボタンに切り替わります。画面が回ってしまうときは、画面の向きをロックしておくと遊びやすくなります。</li>
+            <li>スマホはしっかり持ち、周りに人や物がないことを確かめてから動かしてください。</li>
+            <li>時間内に答えないと、まちがいと同じ扱いになります。まちがえた歌は、少しあとでもう一度出ます。</li>
+            <li>出題されるのは決まった20首です。まちがいの札もこの20首から出ます。「先に20首を見て覚える」で、先に歌を見ておけます。「別の20首に入れ替える」を押すまでは同じ20首で遊べます。入れ替えると、苦手札が先に入り、次にまだ出会っていない歌が選ばれます。</li>
+            <li>最後まで遊ぶと、あなたがまちがえた歌や時間切れの歌は「苦手札」として記録されます（3回以上出て、最近5回のうち正解したのが半分に満たない歌）。苦手札は競技の終わりの画面で確認できます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/karuta-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・<a href="/karuta-figure.html">百人一首 かるたフィギュアスケート</a>・<a href="/karuta-dragonboat.html">百人一首 かるたドラゴンボートレース</a>・百人一首 スノーボード・ハーフパイプの13のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li>成績は、お使いの機器のブラウザだけに記録されます。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（js/karuta-snowboard-scene.js が #sb-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="sb-canvas"></canvas>
+      <div id="sb-top">
+        <div class="sb-total" id="sb-me-box"><span id="sb-me-i"></span><b id="sb-me"></b><small>点</small></div>
+        <div class="sb-total foe" id="sb-foe-box" hidden><span id="sb-foe-i"></span><b id="sb-foe"></b><small>点</small></div>
+        <div id="sb-round"></div>
+        <div class="sb-tools">
+          <button type="button" id="sb-sound"></button>
+          <button type="button" id="sb-quit">やめる</button>
+        </div>
+      </div>
+      <!-- パネルに隠れない所に重ねる物 -->
+      <div id="sb-view">
+        <div id="sb-rush" aria-hidden="true"></div>
+        <div id="sb-info">
+          <button type="button" id="sb-power"><span><b>パワー</b><small id="sb-power-s"></small></span><i></i></button>
+          <div id="sb-combo"></div>
+        </div>
+        <div id="sb-dist"><p id="sb-dist-t"></p><div class="sb-course" aria-hidden="true"><u></u><span id="sb-dist-n"></span><b id="sb-dist-i"></b></div></div>
+        <div id="sb-meter"><span id="sb-speed"></span><span id="sb-acc"></span></div>
+        <div id="sb-trick"></div>
+        <div id="sb-lip" hidden><p id="sb-lip-t"></p><div id="sb-lip-h"></div><div class="sb-gauge" aria-hidden="true"><i></i><i></i><b></b></div></div>
+        <div id="sb-air" hidden>
+          <div class="sb-ring" id="sb-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span id="sb-ring-t"></span></div>
+          <div id="sb-cue"></div>
+        </div>
+        <button type="button" id="sb-jump">ジャンプ</button>
+        <button type="button" id="sb-ff">早送り</button>
+        <div id="sb-got"></div>
+        <div id="sb-pop"></div>
+        <div id="sb-call" aria-live="assertive"></div>
+      </div>
+      <!-- 出題パネル -->
+      <div id="sb-quiz" class="away">
+        <div class="sb-qhead"><span id="sb-role"></span><span id="sb-count"></span><span id="sb-timer"></span></div>
+        <div id="sb-bar" aria-hidden="true"></div>
+        <div class="sb-qbody">
+          <div id="sb-question" class="empty"><p id="sb-kami" lang="ja"></p></div>
+          <div id="sb-choices" role="group" aria-label="答えの札を選ぶ"></div>
+        </div>
+        <div id="sb-msg" aria-live="polite"></div>
+      </div>
+      <div id="sb-fade"></div>
+      <!-- 結果 -->
+      <div id="sb-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sb-result-title">
+        <div class="sb-result-in">
+          <h2 id="sb-result-title">競技の結果</h2>
+          <div id="sb-result-body"></div>
+          <div class="sb-result-btns">
+            <button type="button" class="sb-btn main" id="sb-again">もう一度滑る</button>
+            <button type="button" class="sb-btn" id="sb-back">設定にもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-snowboard.js が入れる。かるたドラゴンボートレースと同じ） -->
+    <dialog id="sb-study" aria-labelledby="sb-study-title">
+      <h2 id="sb-study-title">出題される20首を見て覚えよう</h2>
+      <div id="sb-study-body" tabindex="0">
+        <p class="sb-study-note" id="sb-study-note"></p>
+        <button id="sb-swap" class="sb-btn" type="button">別の20首に入れ替える</button>
+        <p id="sb-swap-msg" class="sb-hint" role="status"></p>
+        <div class="sb-study-grid" id="sb-study-list"></div>
+      </div>
+      <div class="sb-result-btns">
+        <button type="button" class="sb-btn main" id="sb-study-start">覚えたので始める</button>
+        <button type="button" class="sb-btn" id="sb-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261223-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20261224-01"></script>
+  <script type="module" src="js/karuta-snowboard.js?20261224-13"></script>
+</body>
+
+</html>

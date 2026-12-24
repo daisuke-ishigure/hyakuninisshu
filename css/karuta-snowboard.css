@@ -1,0 +1,300 @@
+@charset "UTF-8";
+/* 百人一首 スノーボード・ハーフパイプ（karuta-snowboard.html）。
+   スタート画面・札・結果・覚える画面は、かるたドラゴンボートレース（css/karuta-dragonboat.css）と同じ見た目（必要な分だけ写したもの）。
+   ゲーム画面は、3D を画面いっぱいに描き、出題の間だけ、縦長の画面では下に・横長の画面では右にパネルを重ねる。
+   #sb-view は、パネルに隠れない部分（--vx・--vy・--vw・--vh）。札の大きさ（--qh・--cw）と合わせて js/karuta-snowboard.js の layout() が決める。 */
+:root { --vh100: 100dvh; }
+main { display: block; padding: 0; }
+.hidden { display: none !important; }
+#start-section { width: 100%; max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }
+.game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
+.intro-body { padding: 0 22px 24px; }
+@media (max-width: 400px) { .intro-body { padding: 0 12px 20px; } }
+.intro-body .breadcrumb { display: flex; flex-wrap: wrap; margin: 0 0 .6em; padding: 12px 0 0; list-style: none; color: #666; font-size: 16px; }
+.intro-body .breadcrumb li:not(:last-of-type)::after { content: "》"; margin: 0 .4em; color: #aaa; }
+.game-title { margin: 0 0 .8em; padding: 1rem .5rem .75rem; border-top: 3px solid #b82343; border-bottom: 3px solid #b82343; background: #fff; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.3rem; font-weight: bold; }
+.sb-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.8; text-align: center; }
+.diff-section { margin-bottom: 16px; }
+.diff-label { margin-bottom: 7px; color: #555; font-size: 13px; font-weight: bold; text-align: center; }
+.diff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
+.mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
+.mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
+.mode-btn:hover:not(.selected) { transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+.sb-hint { min-height: 1.6em; margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+.sb-record { margin: 4px 0 10px; color: #555; font-size: 14px; text-align: center; }
+.sb-record b { color: #b82343; font-size: 1.2em; }
+.action-btn { display: block; margin: 4px auto 6px; padding: 10px 40px; border: none; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.action-btn:hover { opacity: .85; }
+.action-btn:disabled { opacity: .6; cursor: wait; }
+#start-section h2.sb-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.sb-h2::before, #start-section h2.sb-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: center / contain no-repeat; }
+#start-section h2.sb-h2::before { background-image: url(../img/double_arrow_right.svg); }
+#start-section h2.sb-h2::after { background-image: url(../img/double_arrow_left.svg); }
+@media screen and (max-width: 1000px) { #start-section h2.sb-h2 { font-size: 1.2rem; } }
+.rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
+.rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
+.sb-you { margin: 0 0 .8em; padding: 10px 12px; border-radius: 8px; background: #fff4e0; font-size: 1rem; line-height: 1.7; }
+.sb-device-note { margin: 4px auto 10px; max-width: 30em; padding: 8px 12px; border-radius: 8px; background: #f4f1ea; color: #555; font-size: 13px; line-height: 1.7; text-align: center; }
+kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #f4f4f4; font-size: .9em; }
+.sb-btn[hidden] { display: none; }
+body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
+body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
+body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bottom: 0; }
+#game-section.hidden { display: none !important; }
+#game-section button, #game-section span { letter-spacing: 0; }
+#sb-canvas, #sb-fx { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#sb-canvas { touch-action: none; }
+#sb-fx { z-index: 8; pointer-events: none; }
+@keyframes sb-in { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+#sb-question.empty { visibility: hidden; }
+#sb-question.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
+#sb-question .sb-qfuda { display: none; }
+#sb-question.shimo .sb-qfuda { display: block; position: absolute; inset: 0; border-radius: 4px; box-shadow: none; cursor: default; }
+#sb-question.pop { animation: sb-qpop .3s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes sb-qpop { 0% { transform: scale(.7); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+#sb-choices { display: flex; flex: none; justify-content: center; gap: 8px; }
+#sb-choices.wait { visibility: hidden; }
+.sb-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
+.sb-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+.sb-choice.sb-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
+.sb-choice.sb-ckami p { position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+@media (hover: hover) { .sb-choice:hover:not(:disabled) { transform: translateY(-4px); } }
+.sb-choice:disabled { cursor: default; }
+.sb-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
+.sb-choice.ng { animation: sb-shake .35s; opacity: .55; }
+.sb-choice.answer { box-shadow: 0 0 0 4px #2e9d5b, 0 0 16px 4px rgba(46, 157, 91, .6) !important; }
+.sb-choice.dim { opacity: .35; }
+.sb-choice .sb-stamp { position: absolute; left: 50%; top: 50%; z-index: 2; padding: 4px 8px; border: 3px solid currentColor; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #c8102e; font-size: calc(var(--cw, 80px) * .2); font-weight: 900; white-space: nowrap; transform: translate(-50%, -50%) rotate(-12deg); animation: sb-stamp .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+@keyframes sb-stamp { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
+@keyframes sb-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+#sb-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
+.sb-result-in { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; overflow: hidden; border-radius: 14px; background: #fffaf0; color: #333; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+#sb-result-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#sb-result-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.sb-outcome { margin: 4px 0 8px; color: #4a2a16; font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 900; line-height: 1.25; text-align: center; }
+.sb-outcome.win { color: #b82343; }
+.sb-outcome small { display: block; margin-top: 2px; color: #333; font-family: "Noto Sans JP", sans-serif; font-size: 18px; font-weight: 700; }
+.sb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 12px; }
+.sb-stats div { padding: 6px 2px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #eadfca; text-align: center; }
+.sb-stats small { display: block; color: #777; font-size: 11px; }
+.sb-stats b { font-size: 18px; }
+.sb-rec { margin: 0 0 10px; color: #555; font-size: 14px; text-align: center; }
+.sb-sub { margin: 10px 0 4px; padding: 0; border: 0; background: none; color: #b82343; font-size: 14px; }
+.sb-missed { margin: 0; padding: 0; list-style: none; }
+.sb-missed li { margin: 0; padding: 0; border-bottom: 1px solid #eadfca; background: none; }
+.sb-missed a { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: #333; text-decoration: none; }
+.sb-missed a:hover { background: #fff; }
+.sb-missed img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.sb-missed small { display: block; color: #b82343; font-size: 12px; font-weight: 700; }
+.sb-missed .uta { display: block; font-family: "Kaisei HarunoUmi", serif; font-size: 14px; line-height: 1.6; }
+.sb-result-btns { display: flex; justify-content: center; gap: 10px; padding: 10px; border-top: 1px solid #eadfca; }
+.sb-btn { padding: 8px 18px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 15px; font-weight: 700; cursor: pointer; }
+.sb-btn.main { background: #b82343; color: #fff; }
+#sb-study-btn { display: block; margin: 6px auto 4px; min-height: 44px; }
+.sb-study-sub { margin: 0 0 12px; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+#sb-study-btn:disabled { opacity: .6; }
+#sb-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#sb-study[open] { display: flex; flex-direction: column; }
+#sb-study::backdrop { background: rgba(0, 0, 0, .6); }
+#sb-study-title { flex: none; margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#sb-study-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; text-align: center; }
+#sb-study .sb-study-note { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+#sb-study .sb-btn { min-height: 44px; }
+#sb-swap-msg { min-height: 1.4em; margin: 4px 0; }
+.sb-study-grid { --sw: 92px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.sb-study-card { padding: 10px 8px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+.sb-study-pair { display: flex; justify-content: center; gap: 10px; }
+.sb-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+.sb-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
+.sb-skami p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#sb-study .sb-study-card p.sb-study-uta, #sb-study .sb-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.sb-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
+.sb-study-uta span { display: inline-block; }
+.sb-study-poet a { color: #b82343; }
+#sb-study .sb-study-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+#sb-study .sb-study-card p.sb-weak-tag { margin: 0 0 6px; color: #b45f00; font-size: 12px; line-height: 1.5; }
+#sb-study .sb-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
+#sb-study p.sb-weak-in { grid-column: 1 / -1; margin: 0; color: #b45f00; font-size: 14px; font-weight: 700; }
+.sb-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
+#sb-study .sb-study-card p.sb-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
+.sb-kmr { color: #c8102e; }
+/* ── ゲーム画面 ── */
+#game-section {
+  position: relative; overflow: hidden; width: 100%; height: var(--vh100); background: #bcd9f0; color: #333; font-family: "Noto Sans JP", sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+}
+#game-section b, #game-section small { letter-spacing: 0; }
+.sb-tools { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.sb-tools button { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; line-height: 1.3; cursor: pointer; }
+#sb-view { position: absolute; left: var(--vx, 0); top: var(--vy, 0); z-index: 4; width: var(--vw, 100%); height: var(--vh, 100%); overflow: hidden; pointer-events: none; }
+#sb-combo { padding: 1px 10px; border-radius: 99px; background: #b82343; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.6; }
+#sb-combo:empty { display: none; }
+#sb-combo.pop { animation: sb-pop .4s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes sb-pop { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+#sb-pop { position: absolute; left: 0; right: 0; bottom: 21%; text-align: center; }
+#sb-pop span { display: inline-block; padding: 3px 14px; border-radius: 99px; background: rgba(6, 28, 56, .82); color: #fff; font-size: clamp(15px, 4vw, 20px); font-weight: 900; line-height: 1.4; animation: sb-rise 1.25s ease-out both; }
+#sb-pop .gold { background: #ffd84a; color: #5a3000; } #sb-pop .big { font-size: clamp(26px, 8vw, 46px); } #sb-pop .bad { background: #7a1f2e; }
+@keyframes sb-rise { 0% { transform: translateY(14px) scale(.6); opacity: 0; } 14% { transform: none; opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+#sb-call { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#sb-call .big { color: #fff; font-size: clamp(40px, 12vw, 104px); font-weight: 900; line-height: 1.05; white-space: nowrap; text-shadow: 0 4px 0 #b82343, 0 8px 18px rgba(0, 20, 50, .6); animation: sb-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+#sb-call .sub { max-width: 92%; margin-top: 10px; padding: 4px 14px; border-radius: 99px; background: rgba(6, 28, 56, .8); color: #fff; font-size: clamp(14px, 3.6vw, 20px); font-weight: 700; animation: sb-in .45s .12s cubic-bezier(.3, 1.6, .5, 1) both; }
+/* ── 出題パネル ── */
+#sb-quiz {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; height: var(--ph, 240px); padding: 8px 10px 8px;
+  border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 20, 50, .35); transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
+}
+#sb-quiz.side { left: auto; top: calc(var(--vy) + 8px); right: 8px; bottom: 8px; width: var(--pw, 440px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
+#sb-quiz.away { transform: translateY(105%); opacity: .6; pointer-events: none; }
+#sb-quiz.side.away { transform: translateX(110%); }
+.sb-qhead { display: flex; flex: none; align-items: center; gap: 8px; height: 26px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#sb-role { min-width: 0; padding: 2px 10px; border-radius: 99px; background: #b82343; color: #fff; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+#sb-timer { min-width: 4.2em; margin-left: auto; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 2px #2e9d5b; color: #1f7a43; font-variant-numeric: tabular-nums; text-align: right; }
+#sb-timer:empty { visibility: hidden; }
+#sb-timer.s1 { box-shadow: inset 0 0 0 2px #c0392b; color: #b02a1e; }
+#sb-timer.stop { opacity: .7; }
+/* 答えの速さの帯：針が進む。早い帯で答えるほど、こぐ力が強い */
+#sb-bar { position: relative; flex: none; display: flex; height: 20px; }
+#sb-bar i { flex: 0 0 var(--w); overflow: hidden; background: var(--zc); color: #fff; font-size: 12px; font-style: normal; font-weight: 700; line-height: 20px; text-align: center; white-space: nowrap; }
+#sb-bar i:first-child { --zc: #f2b705; border-radius: 4px 0 0 4px; color: #3f2a00; } #sb-bar i:nth-child(2) { --zc: #1f8a4c; } #sb-bar i:nth-child(3) { --zc: #5a7489; border-radius: 0 4px 4px 0; }
+#sb-bar i.past { opacity: .35; }
+#sb-bar b { position: absolute; top: -3px; bottom: -3px; left: calc(var(--p, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px; background: #16130f; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .5); }
+#sb-bar.stop b { background: #c8102e; }
+.sb-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
+#sb-quiz.row .sb-qbody { flex-direction: row-reverse; justify-content: center; gap: 12px; }   /* 問題の札は右・答えの札は左（「先に見て覚える」と同じ並び） */
+#sb-question { position: relative; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; height: var(--qh, 150px); aspect-ratio: .7; border: 3px solid #4e3052; border-radius: 4px; background: #fffdf5; box-shadow: 1px 3px 8px rgba(0, 0, 0, .25); }
+#sb-question .tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+#sb-quiz.row #sb-question .tag { top: -16px; line-height: 15px; }   /* 小さい札では、文字にかぶらないように外へ出す */
+#sb-kami { position: relative; top: calc(var(--qh, 150px) * .012); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 150px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 150px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#sb-msg { flex: none; min-height: 1.5em; color: #333; font-size: 14px; line-height: 1.5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sb-msg b.ok { color: #c8102e; font-size: 1.1em; } #sb-msg b.ng { color: #2b4c9b; font-size: 1.1em; }
+.sb-choice { touch-action: manipulation; }
+#sb-quiz.away .sb-choice { pointer-events: none; }
+#sb-tilt-test { max-width: 330px; margin: 10px auto 0; padding: 10px 14px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+#sb-tilt-test p { margin: 0; font-size: 13px; line-height: 1.6; }
+#sb-tilt-test .sb-btn { min-height: 40px; margin-top: 4px; padding: 4px 14px; font-size: 14px; }
+/* ── ゲーム中の表示 ── */
+#sb-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; gap: 8px; margin: 6px 6px 0; padding: 5px 8px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 8px; background: rgba(10, 32, 66, .84); color: #fff; line-height: 1.2; }
+.sb-total { display: flex; align-items: center; gap: 6px; flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sb-total span { font-size: 20px; line-height: 1; } .sb-total b { min-width: .9em; text-align: right; font-size: 24px; font-weight: 900; font-style: italic; } .sb-total small { font-size: 11px; }
+.sb-total.foe { opacity: .85; } .sb-total.foe b { font-size: 18px; } .sb-total[hidden] { display: none; }
+.sb-total.turn b { color: #ffd84a; } .sb-total b.pop { display: inline-block; animation: sb-pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+#sb-round { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; text-align: center; }
+#sb-round i { display: inline-block; width: 9px; height: 9px; margin: 3px 2px 0; border-radius: 50%; background: rgba(255, 255, 255, .28); }
+#sb-round i.now { background: #fff; box-shadow: 0 0 0 2px #ff9d2e; } #sb-round i.perfect { background: #ffd84a; } #sb-round i.clean { background: #6fdc8c; } #sb-round i.sketchy { background: #9cc7ff; } #sb-round i.crash { background: #ff7d6b; }
+#sb-info { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#sb-power { display: block; width: 138px; padding: 5px 9px 8px; border: 2px solid rgba(255, 255, 255, .5); border-radius: 10px; background: rgba(10, 32, 66, .8); color: #fff; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.35; text-align: left; pointer-events: auto; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+#sb-power span { display: flex; justify-content: space-between; white-space: nowrap; }
+#sb-power small { color: #ffd84a; font-size: 12px; }
+#sb-power i { position: relative; display: block; height: 9px; margin-top: 3px; border-radius: 5px; background: linear-gradient(90deg, #35b6ff, #b07bff) no-repeat 0 / calc(var(--f, 0) * 100%) 100%, rgba(255, 255, 255, .25); }
+#sb-power i::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: #fff; }   /* 1回に使う量の目じるし */
+#sb-power.ready { border-color: #d9c2ff; background: linear-gradient(180deg, #5b3fc4, #27307e); box-shadow: 0 0 16px 3px rgba(160, 130, 255, .8); }
+#sb-power.using { border-color: #fff; background: #1c7fc0; }
+#sb-power:not(.ready):not(.using) { opacity: .85; }
+#sb-meter { position: absolute; top: 8px; right: 8px; padding: 4px 10px 6px; border-radius: 10px; background: rgba(10, 32, 66, .8); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.45; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#sb-speed { display: block; font-size: 22px; font-weight: 900; font-style: italic; line-height: 1.15; } #sb-speed small { margin-left: 2px; font-size: 11px; font-style: normal; }
+/* 今の技・正解のランプ・予想の高さ */
+#sb-trick { position: absolute; left: 50%; bottom: 8px; width: min(330px, 92%); padding: 5px 12px 7px; border-radius: 10px; background: rgba(10, 32, 66, .82); color: #fff; font-weight: 700; line-height: 1.35; text-align: center; transform: translateX(-50%); }
+#sb-trick:empty { display: none; }
+#sb-trick .nm { display: block; font-size: 15px; font-weight: 900; }
+.sb-lamps { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 3px; font-size: 11px; }
+.sb-lamps i { width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, .75); border-radius: 50%; } .sb-lamps i.ex { border-style: dashed; border-color: #ffd84a; }
+.sb-lamps i.on { background: #6fdc8c; border-color: #fff; } .sb-lamps i.ex.on { background: #ffd84a; border-style: solid; }
+.sb-high { position: relative; height: 8px; margin: 6px 0 0; border-radius: 4px; background: rgba(255, 255, 255, .25); }
+.sb-high u { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--h, 0) * 100%); border-radius: 4px; background: #ff9d2e; transition: width .35s; } .sb-high.enough u { background: #6fdc8c; }
+.sb-high b { position: absolute; top: -3px; bottom: -3px; left: calc(var(--n, .6) * 100%); width: 2px; background: #fff; }
+.sb-hcap { display: flex; justify-content: space-between; margin-top: 2px; font-size: 11px; }
+/* 縁までの目もり */
+#sb-lip { position: absolute; left: 50%; bottom: 23%; width: min(420px, 86%); transform: translateX(-50%); text-align: center; }
+#sb-lip[hidden], #sb-air[hidden] { display: none; }
+#sb-lip p { display: inline-block; margin: 0 0 6px; padding: 2px 14px; border-radius: 99px; background: rgba(10, 32, 66, .84); color: #fff; font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+#sb-lip.now p { background: #1fae54; color: #fff; font-size: 24px; }
+.sb-gauge { position: relative; height: 26px; border: 3px solid #fff; border-radius: 99px; background: #d3303f; overflow: hidden; box-shadow: 0 2px 10px rgba(0, 20, 50, .35); }
+.sb-gauge i { position: absolute; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); background: #ffd22e; } .sb-gauge i + i { background: #1fae54; }
+.sb-gauge b { position: absolute; top: -2px; bottom: -2px; left: calc(var(--p, 0) * 100%); width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px #10203c; }
+#sb-lip.done .sb-gauge b { background: #10203c; box-shadow: 0 0 0 2px #fff; }
+/* 空中：回転の輪・高さ・する操作 */
+#sb-air { position: absolute; left: 0; right: 0; bottom: 6%; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.sb-ring { position: relative; flex: none; width: 104px; height: 104px; border-radius: 50%; background: rgba(10, 32, 66, .8); color: #fff; }
+.sb-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 9; }
+.sb-ring .bg { stroke: rgba(255, 255, 255, .22); } .sb-ring .fg { stroke: #ff9d2e; } .sb-ring.ok .fg { stroke: #6fdc8c; } .sb-ring.over .fg { stroke: #ff5a4a; }
+.sb-ring span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.sb-ring b { font-size: 24px; font-weight: 900; font-style: italic; } .sb-ring small { font-size: 12px; }
+#sb-cue { min-width: 9.5em; padding: 8px 16px; border: 3px solid #fff; border-radius: 14px; background: rgba(10, 32, 66, .84); color: #fff; font-size: 19px; font-weight: 900; line-height: 1.3; text-align: center; }
+#sb-cue small { display: block; font-size: 13px; font-weight: 700; }
+#sb-cue.stop { background: #2e9d5b; } #sb-cue.over { background: #c8362a; }
+#sb-cue .k { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em; margin: 0 2px; border-radius: 6px; background: #fff; color: #17305c; } #sb-cue .k.off { opacity: .35; }
+/* 画面のボタン：左に十字、右にジャンプ */
+@keyframes sb-blink { 100% { opacity: .35; } }
+#sb-jump { position: absolute; right: 12px; bottom: 16px; display: none; width: 124px; height: 124px; border: 4px solid #fff; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #ff9d5c, #d4352b); color: #fff; font: inherit; font-size: 20px; font-weight: 900; pointer-events: auto; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; box-shadow: 0 4px 14px rgba(0, 20, 50, .4); }
+#sb-jump:active { transform: scale(.94); }
+#game-section:is(.approach, .late) #sb-view:is(.touch, .tilt) #sb-jump { display: block; }
+#sb-view.tilt:not(.touch) #sb-jump { width: 84px; height: 84px; font-size: 14px; opacity: .85; }
+#sb-view.touch:not(.wide) #sb-air { bottom: 176px; } #sb-view.touch:not(.wide) #sb-lip { bottom: 190px; }
+#game-section.cpu #sb-jump, #game-section.cpu #sb-lip { display: none !important; }
+#sb-ff { position: absolute; right: 10px; bottom: 12px; display: none; min-height: 44px; padding: 6px 16px; border: 2px solid #fff; border-radius: 10px; background: rgba(10, 32, 66, .8); color: #fff; font: inherit; font-size: 15px; font-weight: 700; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+#game-section.cpu #sb-ff { display: block; } #sb-ff.on { background: #ff9d2e; }
+#game-section.intro #sb-info, #game-section.intro #sb-meter, #game-section.intro #sb-trick, #game-section.intro #sb-top { visibility: hidden; }
+#game-section.air #sb-trick, #game-section.approach #sb-trick, #game-section.cpu #sb-power, #game-section.air #sb-power { visibility: hidden; }
+/* 着地の点 */
+#sb-got { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; pointer-events: none; }
+#sb-got:empty { display: none; }
+#sb-got div { display: inline-block; max-width: 94%; padding: 6px 16px 8px; border-radius: 14px; background: rgba(10, 32, 66, .86); color: #fff; animation: sb-in .35s cubic-bezier(.3, 1.5, .5, 1) both; }
+#sb-got b { font-size: 30px; font-weight: 900; font-style: italic; color: #ffd84a; } #sb-got p { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; margin: 0; font-size: 12px; font-weight: 700; line-height: 1.6; }
+/* 大きな文字 */
+#sb-call { justify-content: flex-start; padding-top: 24%; box-sizing: border-box; } #sb-view.wide #sb-call { padding-top: 9%; }
+#sb-call .big { font-size: clamp(26px, min(calc(var(--vw, 400px) * .1), 13vh), 84px); text-shadow: 0 3px 0 #17407f, 0 6px 16px rgba(0, 20, 50, .6); }
+#sb-call.perfect .big { color: #ffe27a; font-style: italic; text-shadow: 0 3px 0 #7a2e00, 0 6px 0 #d2571b, 0 10px 22px rgba(0, 0, 0, .5); }
+#sb-call.clean .big { color: #fff; font-style: italic; text-shadow: 0 3px 0 #12603a, 0 6px 0 #2e9d5b, 0 10px 20px rgba(0, 0, 0, .5); }
+#sb-call.sketchy .big { text-shadow: 0 3px 0 #355a8f, 0 8px 18px rgba(0, 0, 0, .5); } #sb-call.crash .big { text-shadow: 0 3px 0 #7a1f2e, 0 8px 18px rgba(0, 0, 0, .5); }
+#sb-call.win .big { color: #ffe27a; font-style: italic; text-shadow: 0 3px 0 #7a1e00, 0 6px 0 #b82343, 0 10px 22px rgba(0, 0, 0, .6); }
+#sb-pop { bottom: auto; top: 17%; } #sb-view.wide #sb-pop { top: 5%; }
+#sb-fade { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; transition: opacity .28s; } #sb-fade.on { opacity: 1; }
+/* スローモーションの間：青い光 */
+/* 技を選ぶ */
+#sb-count { margin-left: 0; font-size: 13px; }
+/* 結果：技の一覧と得点の内訳 */
+.sb-rank { display: inline-block; margin-right: .3em; color: #d98a00; font-size: 1.5em; font-style: italic; }
+.sb-table { width: 100%; margin: 0 0 12px; border-collapse: collapse; font-size: 13px; line-height: 1.45; } .sb-table caption { padding: 2px 0; color: #b82343; font-size: 14px; font-weight: 700; text-align: left; }
+.sb-table th, .sb-table td { padding: 5px 4px; border: 0; border-bottom: 1px solid #eadfca; background: none; text-align: left; } .sb-table .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sb-table .g { display: inline-block; padding: 0 7px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; } .g.perfect { background: #d98a00; } .g.clean { background: #2e9d5b; } .g.sketchy { background: #4f7fb8; } .g.crash { background: #b0483c; }
+.sb-sumup { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px 10px; margin: 0 0 12px; font-size: 13px; } .sb-sumup span { display: flex; justify-content: space-between; border-bottom: 1px dotted #cdbb98; }
+/* 遊び方の表 */
+.sb-keys { width: 100%; margin: 0 0 1em; border-collapse: collapse; font-size: 15px; line-height: 1.6; } .sb-keys th, .sb-keys td { padding: 7px 8px; border: 1px solid #e2d5bd; background: #fff; text-align: left; vertical-align: top; } .sb-keys th { background: #fff4e0; font-weight: 700; } .sb-keys thead th { text-align: center; white-space: nowrap; }
+/* 傾きを試す：左右と前後 */
+@media (max-width: 400px) { #sb-top { gap: 5px; padding: 4px 6px; } .sb-total b { font-size: 21px; } }
+@media (max-height: 480px) { .sb-ring { width: 84px; height: 84px; } .sb-ring b { font-size: 19px; } #sb-lip { bottom: 12%; } #sb-jump { width: 104px; height: 104px; } #sb-air { bottom: 3%; } #sb-got { bottom: 3%; } }
+@media (prefers-reduced-motion: reduce) { #sb-call .big, #sb-call .sub, .sb-choice .sb-stamp, #sb-question.pop, #sb-combo.pop { animation: none !important; } }
+@media (max-width: 700px) and (orientation: portrait) { #sb-ff { bottom: 180px; } }
+#sb-pop .green { background: #178a42; }
+/* ゴールまでの距離 */
+#sb-dist { position: absolute; top: 6px; left: 8px; right: 8px; display: flex; align-items: center; gap: 10px; padding: 3px 14px 3px 10px; border-radius: 99px; background: rgba(10, 32, 66, .82); color: #fff; }
+#sb-dist p { flex: none; margin: 0; min-width: 8.2em; font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; } #sb-dist p b { color: #ffd84a; font-size: 18px; } #sb-dist.near p b { color: #7dffa8; }
+.sb-course { position: relative; flex: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .28); }
+.sb-course::after { content: ""; position: absolute; right: -3px; top: -5px; width: 5px; height: 18px; border-radius: 2px; background: repeating-linear-gradient(#fff 0 4px, #1c2436 4px 8px); box-shadow: 0 0 0 1px #fff; }
+.sb-course u { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--d, 0) * 100%); border-radius: 99px; background: #4fb4ff; }
+.sb-course i { position: absolute; top: -2px; left: calc(var(--x) * 100%); width: 12px; height: 12px; margin-left: -6px; border: 2px solid #fff; border-radius: 50%; background: #35507e; box-sizing: border-box; } .sb-course i.on { background: #ffd84a; }
+.sb-course b { position: absolute; top: 50%; left: calc(var(--d, 0) * 100%); font-size: 20px; line-height: 1; transform: translate(-50%, -52%); }
+#sb-info, #sb-meter { top: 44px !important; } #sb-view.wide #sb-pop { top: 46px; }
+#game-section.intro #sb-dist { visibility: hidden; }
+#sb-speed.up { animation: sb-up .8s ease-out; } #sb-speed.down { animation: sb-down .8s ease-out; } #sb-speed { transform-origin: right center; }
+@keyframes sb-up { 0%, 60% { color: #7dffa8; } 25% { transform: scale(1.35); } 100% { color: #fff; } }
+@keyframes sb-down { 0%, 60% { color: #ff9aa4; } 100% { color: #fff; } }
+@media (prefers-reduced-motion: reduce) { #sb-speed.up { animation-name: none; } }
+/* 技のプログラム・技の大きさの札 */
+#sb-program { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; max-width: 640px; margin: 8px auto 0; padding: 0; list-style: none; counter-reset: p; font-size: 13px; line-height: 1.5; }
+#sb-program li { counter-increment: p; margin: 0; padding: 2px 9px 2px 7px; border: 1px solid #d8c9a8; border-radius: 99px; background: #fffaf0; } #sb-program li::before { content: counter(p) "."; margin-right: 4px; color: #8a7550; font-weight: 700; }
+.sb-size { display: inline-block; margin-right: 5px; padding: 0 6px; border-radius: 4px; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1.6; white-space: nowrap; vertical-align: 1px; } .sb-size.s1 { background: #238a4d; } .sb-size.s2 { background: #1f6fb8; } .sb-size.s3 { background: #c8362a; }
+.sb-lamps i.ng { border-color: #ff9aa4; background: #7a1f2e; }
+.sb-table small, #sb-got small { font-size: .7em; font-weight: 700; }
+#sb-tilt-test.jump #sb-tilt-msg { color: #178a42; font-weight: 900; }
+#sb-call.next .big { color: #fff; } #sb-call.next .sub { font-size: 18px; }
+/* 加速：まわりを流れる線と、パワーの青い光 */
+#sb-rush { position: absolute; inset: -30%; opacity: 0; background: repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 2.4deg, rgba(52, 128, 214, .62) 2.9deg 3.3deg, transparent 3.7deg 6.1deg, #fff 6.5deg 7deg, transparent 7.4deg 9.6deg, rgba(52, 128, 214, .4) 10deg 10.2deg, transparent 10.6deg 13deg); -webkit-mask-image: radial-gradient(closest-side, transparent 34%, #000 74%); mask-image: radial-gradient(closest-side, transparent 34%, #000 74%); animation: sb-rush .22s steps(3) infinite; }
+@keyframes sb-rush { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(3.1deg) scale(1.07); } 100% { transform: rotate(-2.3deg) scale(1.14); } }
+#sb-view::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 90px 24px rgba(70, 170, 255, .85); opacity: 0; transition: opacity .3s; pointer-events: none; background: none; }
+#game-section.boost #sb-view::after { opacity: 1; } #game-section.boost #sb-speed { color: #8fe0ff; }
+#sb-power.want { border-color: #fff; background: linear-gradient(180deg, #ff9d2e, #d4352b); animation: sb-want .45s infinite alternate; } #sb-power.want small { color: #fff; }
+@keyframes sb-want { to { transform: scale(1.08); box-shadow: 0 0 22px 8px rgba(255, 190, 80, .95); } }
+#sb-lip-h { margin-top: 6px; } #sb-lip .sb-gauge { margin-top: 4px; } #sb-lip-h span { display: inline-block; padding: 1px 12px; border-radius: 99px; background: rgba(10, 32, 66, .84); color: #9dffbe; font-size: 14px; font-weight: 700; } #sb-lip-h .ng { background: #7a1f2e; color: #fff; }
+#sb-cue.over { background: #c8362a; }
+@media (prefers-reduced-motion: reduce) { #sb-rush, #sb-power.want { animation: none; } }
