@@ -299,3 +299,16 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #sb-lip-h { margin-top: 6px; } #sb-lip .sb-gauge { margin-top: 4px; } #sb-lip-h span { display: inline-block; padding: 1px 12px; border-radius: 99px; background: rgba(10, 32, 66, .84); color: #9dffbe; font-size: 14px; font-weight: 700; } #sb-lip-h .ng { background: #7a1f2e; color: #fff; }
 #sb-cue.over { background: #c8362a; }
 @media (prefers-reduced-motion: reduce) { #sb-rush, #sb-power.want { animation: none; } }
+
+/* 英語版：歌の字も取り札と同じ書体にする（css/style.css の英語ページ用の書体指定（p・span に !important）より詳細度を上げる） */
+html[lang="en"] body .sb-skami p,
+html[lang="en"] body .sb-skami p span,
+html[lang="en"] body .sb-ckami p,
+html[lang="en"] body .sb-ckami p span,
+html[lang="en"] body #sb-kami span,
+html[lang="en"] body .sb-missed .uta,
+html[lang="en"] body .sb-missed .uta span {
+  font-family: "Kaisei HarunoUmi", serif !important;
+}
+/* 英語版：技の名前が長いので、大きく出ている間は、重なる正答率と連続成功の表示を隠す */
+html[lang="en"] #sb-view:not(.wide):has(#sb-call > *) :is(#sb-acc, #sb-combo) { display: none; }

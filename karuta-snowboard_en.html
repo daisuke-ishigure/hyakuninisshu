@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Snowboard Halfpipe – Free 3D Game | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A free 3D snowboard game for learning the Hyakunin Isshu. Match upper and lower verses quickly to fly higher and land grabs, 1080s and double corks, solo or versus.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://hyakuninisshu.com/index_en.html" },
+    { "@type": "ListItem", "position": 2, "name": "Hyakunin Isshu Games", "item": "https://hyakuninisshu.com/introduction-app_en.html" },
+    { "@type": "ListItem", "position": 3, "name": "Hyakunin Isshu Snowboard Halfpipe", "item": "https://hyakuninisshu.com/karuta-snowboard_en.html" }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Snowboard Halfpipe",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "A free 3D snowboard game for learning the Hyakunin Isshu. Match upper and lower verses quickly to fly higher and land grabs, 1080s and double corks, solo or versus.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
+  "url": "https://hyakuninisshu.com/karuta-snowboard_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_snowboard_en.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Snowboard Halfpipe – Free 3D Game">
+  <meta property="og:description" content="A free 3D snowboard game for learning the Hyakunin Isshu. Match upper and lower verses quickly to fly higher and land grabs, 1080s and double corks, solo or versus.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_snowboard_en.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-snowboard_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Snowboard Halfpipe – Free 3D Game">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-snowboard_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-snowboard.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-snowboard_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-snowboard.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-snowboard.css?20261224-22">
+  <!-- three.js（3D の雪山・ハーフパイプ・キャラクター）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-02" alt="Games" class="icon" width="70" height="22"></a>
+      <a href="karuta-snowboard.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Games</a></li>
+              <li>Snowboard Halfpipe</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Snowboard Halfpipe</h1>
+          <p class="sb-lead" id="sb-lead">Look at the upper verse and choose its lower-verse card.<br>The faster and more accurately you answer, the higher you fly.</p>
+
+          <div class="diff-section">
+            <p class="diff-label">Character</p>
+            <div class="diff-row" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">Panda</button>
+              <button type="button" class="mode-btn" data-v="lion">Lion</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Mode</p>
+            <div class="diff-row" data-opt="mode">
+              <button type="button" class="mode-btn" data-v="solo">Solo</button>
+              <button type="button" class="mode-btn" data-v="vs">Versus</button>
+            </div>
+            <p class="sb-hint" id="sb-mode-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Difficulty</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">Easy</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal</button>
+              <button type="button" class="mode-btn" data-v="hard">Hard</button>
+            </div>
+            <p class="sb-hint" id="sb-diff-hint"></p>
+            <ol id="sb-program" aria-label="Trick program"></ol>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Questions</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">Upper → lower verse</button>
+              <button type="button" class="mode-btn" data-v="shimo">Lower → upper verse</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Show the kimariji of the upper verse in red</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Controls</p>
+            <div class="diff-row" data-opt="ctrl">
+              <button type="button" class="mode-btn" data-v="tilt">Move the phone</button>
+              <button type="button" class="mode-btn" data-v="touch">On-screen buttons</button>
+              <button type="button" class="mode-btn" data-v="key">Keyboard</button>
+            </div>
+            <p class="sb-hint" id="sb-ctrl-hint"></p>
+            <div id="sb-tilt-test" hidden>
+              <p id="sb-tilt-msg" role="status"></p>
+              <button type="button" class="sb-btn" id="sb-tilt-try">Try the sensors</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Motion sensitivity</p>
+            <div class="diff-row" data-opt="sens">
+              <button type="button" class="mode-btn" data-v="low">Low</button>
+              <button type="button" class="mode-btn" data-v="mid">Normal</button>
+              <button type="button" class="mode-btn" data-v="high">High</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Volume</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+              <button type="button" class="mode-btn" data-v="low">Low</button>
+              <button type="button" class="mode-btn" data-v="mid">Medium</button>
+              <button type="button" class="mode-btn" data-v="high">High</button>
+            </div>
+          </div>
+
+          <p class="sb-device-note">On smartphones, the animation may be choppy.</p>
+          <p class="sb-record" id="sb-record"></p>
+          <button id="sb-study-btn" class="sb-btn" type="button" disabled>Study the 20 poems first</button>
+          <p class="sb-study-sub">↑︎ You can also switch the poems here.</p>
+          <button id="sb-start" class="action-btn" type="button" disabled>Start</button>
+          <p class="sb-hint" id="sb-load" role="status"></p>
+
+          <h2 class="sb-h2">Controls</h2>
+          <table class="sb-keys">
+            <thead><tr><th></th><th>Phone</th><th>Computer</th></tr></thead>
+            <tbody>
+              <tr><th>Jump</th><td>Flick the phone up</td><td><kbd>↑</kbd></td></tr>
+              <tr><th>Pick a card</th><td>Tap the card</td><td><kbd>1</kbd>–<kbd>3</kbd> or click</td></tr>
+              <tr><th>Power (speed boost)</th><td>Power button</td><td>Space bar</td></tr>
+            </tbody>
+          </table>
+
+          <h2 class="sb-h2">How to Play</h2>
+          <p class="sb-you">Each difficulty has its own set order of tricks. As you ride, look at the upper verse and choose its lower-verse card. Every right answer speeds you up, so you can jump higher. A wrong answer slows you down.</p>
+          <p class="sb-you">After the questions, you head for the edge of the halfpipe. Jump when the marker is in the green zone. In yellow you fly a little lower, and in red much lower. Spins and landings are automatic.</p>
+          <p class="sb-you">If you reach the height the trick needs, you land it. If not, you fall, turn into a snowman and lose speed. That is the time to use your power: a burst of speed helps you get the height back.</p>
+
+          <h2 class="sb-h2">Detailed Rules</h2>
+          <ul class="rules-list">
+            <li>Each run is 170 m long. The distance left to the finish is shown at the top of the screen. The course is divided evenly by the number of jumps.</li>
+            <li>Tricks come in three sizes: small (1 question), medium (2 questions) and big (3 questions). Easy is mostly small tricks, Normal mostly medium and Hard mostly big. Every run has 6 jumps.</li>
+            <li>The difficulty also changes the time to answer, the width of the green zone and the strength of your opponent.</li>
+            <li>The height of your jump depends on your accuracy, answer speed, riding speed and jump timing.</li>
+            <li>A full power gauge can be used twice. It fills up when you answer right or land a trick, and a little when you fall. You can use it until just before you jump.</li>
+            <li>The highest possible score is 100 points. Harder tricks are worth more. Within each trick, 60% is for landing it, 20% for correct answers, 10% for answer speed and 10% for jump timing.</li>
+            <li>In Versus, you take turns riding. After you reach the finish, your opponent makes a run. Press “Fast forward” to shorten it.</li>
+            <li>On an iPhone or iPad, choose “Allow” when asked about motion and orientation access. If the sensors are not available, the game switches to on-screen buttons. If the screen keeps rotating, lock the screen orientation.</li>
+            <li>Hold your phone firmly, and make sure there is nobody and nothing around you before you move it.</li>
+            <li>If you do not answer in time, it counts as a wrong answer. Poems you miss come up again a little later.</li>
+            <li>Questions and wrong choices come from a fixed set of 20 poems, which you can look at first with “Study the 20 poems first.” “Switch to 20 different poems” changes the set, with your weak cards first and then poems you have not met yet.</li>
+            <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after your run. The record is kept only in the browser on your device, and is shared with these games: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/karuta-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>, <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a>, <a href="/karuta-figure_en.html">Hyakunin Isshu Karuta Figure Skating</a>, <a href="/karuta-dragonboat_en.html">Hyakunin Isshu Karuta Dragon Boat Race</a>, and this game. A card you miss in one game also shows up as a weak card in the others.</li>
+            <li>Your results are kept only in the browser on your device.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（js/karuta-snowboard-scene.js が #sb-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="sb-canvas"></canvas>
+      <div id="sb-top">
+        <div class="sb-total" id="sb-me-box"><span id="sb-me-i"></span><b id="sb-me"></b><small>pts</small></div>
+        <div class="sb-total foe" id="sb-foe-box" hidden><span id="sb-foe-i"></span><b id="sb-foe"></b><small>pts</small></div>
+        <div id="sb-round"></div>
+        <div class="sb-tools">
+          <button type="button" id="sb-sound"></button>
+          <button type="button" id="sb-quit">Quit</button>
+        </div>
+      </div>
+      <!-- パネルに隠れない所に重ねる物 -->
+      <div id="sb-view">
+        <div id="sb-rush" aria-hidden="true"></div>
+        <div id="sb-info">
+          <button type="button" id="sb-power"><span><b>Power</b><small id="sb-power-s"></small></span><i></i></button>
+          <div id="sb-combo"></div>
+        </div>
+        <div id="sb-dist"><p id="sb-dist-t"></p><div class="sb-course" aria-hidden="true"><u></u><span id="sb-dist-n"></span><b id="sb-dist-i"></b></div></div>
+        <div id="sb-meter"><span id="sb-speed"></span><span id="sb-acc"></span></div>
+        <div id="sb-trick"></div>
+        <div id="sb-lip" hidden><p id="sb-lip-t"></p><div id="sb-lip-h"></div><div class="sb-gauge" aria-hidden="true"><i></i><i></i><b></b></div></div>
+        <div id="sb-air" hidden>
+          <div class="sb-ring" id="sb-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span id="sb-ring-t"></span></div>
+          <div id="sb-cue"></div>
+        </div>
+        <button type="button" id="sb-jump">Jump</button>
+        <button type="button" id="sb-ff">Fast forward</button>
+        <div id="sb-got"></div>
+        <div id="sb-pop"></div>
+        <div id="sb-call" aria-live="assertive"></div>
+      </div>
+      <!-- 出題パネル -->
+      <div id="sb-quiz" class="away">
+        <div class="sb-qhead"><span id="sb-role"></span><span id="sb-count"></span><span id="sb-timer"></span></div>
+        <div id="sb-bar" aria-hidden="true"></div>
+        <div class="sb-qbody">
+          <div id="sb-question" class="empty"><p id="sb-kami" lang="ja"></p></div>
+          <div id="sb-choices" role="group" aria-label="Choose the answer card"></div>
+        </div>
+        <div id="sb-msg" aria-live="polite"></div>
+      </div>
+      <div id="sb-fade"></div>
+      <!-- 結果 -->
+      <div id="sb-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sb-result-title">
+        <div class="sb-result-in">
+          <h2 id="sb-result-title">Results</h2>
+          <div id="sb-result-body"></div>
+          <div class="sb-result-btns">
+            <button type="button" class="sb-btn main" id="sb-again">Ride again</button>
+            <button type="button" class="sb-btn" id="sb-back">Back to settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-snowboard.js が入れる。かるたドラゴンボートレースと同じ） -->
+    <dialog id="sb-study" aria-labelledby="sb-study-title">
+      <h2 id="sb-study-title">Study the 20 poems that will come up</h2>
+      <div id="sb-study-body" tabindex="0">
+        <p class="sb-study-note" id="sb-study-note"></p>
+        <button id="sb-swap" class="sb-btn" type="button">Switch to 20 different poems</button>
+        <p id="sb-swap-msg" class="sb-hint" role="status"></p>
+        <div class="sb-study-grid" id="sb-study-list"></div>
+      </div>
+      <div class="sb-result-btns">
+        <button type="button" class="sb-btn main" id="sb-study-start">I’m ready, start!</button>
+        <button type="button" class="sb-btn" id="sb-study-close">Close</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261223-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20261224-01"></script>
+  <script type="module" src="js/karuta-snowboard.js?20261224-22"></script>
+</body>
+
+</html>

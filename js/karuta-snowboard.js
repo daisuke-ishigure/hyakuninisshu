@@ -217,7 +217,7 @@ function usePower() {
 function boostNow() { C.power(R, game.quiz); game.boostT = 2.6; SND.boost(); scene.boost(2.2); if (game.phase === 'ready' || R.mode === 'approach') R.plan = game.trick.h * C.heightRate(game.trick, game.quiz, R.gear, D()); hudTrick(); }
 
 /* ── 上と横の表示 ── */
-const lampsHTML = (t, q) => `<div class="sb-lamps">${say('正解', 'Right')} ${Array.from({ length: t.size }, (_, i) => `<i class="${i < q.ok ? 'on' : i < q.asked ? 'ng' : ''}"></i>`).join('')}</div>`, sizeTag = n => `<em class="sb-size s${n}">${T.size[n]}</em>`;
+const lampsHTML = (t, q) => `<div class="sb-lamps">${say('正解', 'Correct')} ${Array.from({ length: t.size }, (_, i) => `<i class="${i < q.ok ? 'on' : i < q.asked ? 'ng' : ''}"></i>`).join('')}</div>`, sizeTag = n => `<em class="sb-size s${n}">${T.size[n]}</em>`;
 function hudTrick() {
   const t = game.trick, q = game.quiz; if (!t || !q || !R) { text('sb-trick', ''); return; } const h = expect(t, q), max = t.h * 1.5;
   text('sb-trick', `<span class="nm">${sizeTag(t.size)}${tn(t)}</span>${lampsHTML(t, q)}<div class="sb-high${C.reach(t, h) ? ' enough' : ''}" style="--h:${Math.min(1, h / max).toFixed(3)};--n:${(1 / 1.5).toFixed(3)}"><u></u><b></b></div><div class="sb-hcap"><span>${say('予想の高さ', 'Expected height')} ${m1(h)}</span><span>${say('必要', 'Needed')} ${m1(t.h)}</span></div>`);
@@ -247,7 +247,7 @@ function hud() {
   const f = game.power, p = $('sb-power'), can = !game.who && f >= C.CONFIG.power.cost - 1e-6; p.style.setProperty('--f', f); p.classList.toggle('ready', can);
   text('sb-power-s', can ? say(game.method === 'key' && !game.pads ? 'スペース' : '押して加速', game.method === 'key' && !game.pads ? 'Space' : 'Tap') : `${Math.floor(f * 100)}%`); text('sb-speed', `${Math.round(C.speedOf(R) * 3.6)}<small>km/h</small>`);
   const rush = R.mode === 'air' ? 0 : game.rushT / .5; $('sb-rush').style.opacity = REDUCED ? 0 : Math.min(1, rush).toFixed(2); $('game-section').classList.toggle('boost', game.boostT > 0);
-  const q = game.quiz; text('sb-acc', q && q.asked ? `${say('正解', 'Right')} ${q.ok}/${q.asked}<br>${say('正答率', 'Accuracy')} ${Math.round(C.accOf(q) * 100)}%` : '');
+  const q = game.quiz; text('sb-acc', q && q.asked ? `${say('正解', 'Correct')} ${q.ok}/${q.asked}<br>${say('正答率', 'Accuracy')} ${Math.round(C.accOf(q) * 100)}%` : '');
   const before = !game.who && (game.phase === 'ready' || R.mode === 'approach' && R.press == null); p.classList.toggle('want', before && can && !C.reach(game.trick, expect(game.trick, q)));
   $('game-section').classList.toggle('late', R.mode === 'air' && !game.who && R.press == null && R.air.t < LATE);
   if (R.mode === 'approach') hudLip(); else if (R.mode === 'air') hudAir();
@@ -256,7 +256,7 @@ const SPAN = [1.15, -.2], onBar = e => C.clamp((SPAN[0] - e) / (SPAN[0] - SPAN[1
 function hudLip() {
   const w = D().win, tm = C.CONFIG.timing, el = $('sb-lip'), g = el.querySelector('.sb-gauge'), z = g.children; if (game.lipFor !== opt.diff) { game.lipFor = opt.diff; [tm.good, tm.perfect].forEach((k, i) => { z[i].style.setProperty('--a', `${onBar(k[1] * w) * 100}%`); z[i].style.setProperty('--b', `${onBar(k[0] * w) * 100}%`); }); }
   const e = R.press != null ? R.press : R.e, now = R.press == null && e <= tm.perfect[1] * w + .03 && e > tm.perfect[0] * w; g.style.setProperty('--p', onBar(e)); el.classList.toggle('now', now); el.classList.toggle('done', R.press != null);
-  text('sb-lip-t', R.press != null ? say('ジャンプ！', 'Jump!') : now ? say('今だ！', 'Now!') : say(`縁まで ${Math.max(0, C.EDGE - R.w * R.side).toFixed(1)}m`, `Lip in ${Math.max(0, C.EDGE - R.w * R.side).toFixed(1)}m`)); const h = R.plan * 1.05, ok = C.reach(game.trick, h); text('sb-lip-h', `<span class="${ok ? 'ok' : 'ng'}">${say('高さ', 'Height')} ${m1(h)}　${say('必要', 'needed')} ${m1(game.trick.h)}</span>`);
+  text('sb-lip-t', R.press != null ? say('ジャンプ！', 'Jump!') : now ? say('今だ！', 'Now!') : say(`縁まで ${Math.max(0, C.EDGE - R.w * R.side).toFixed(1)}m`, `Edge in ${Math.max(0, C.EDGE - R.w * R.side).toFixed(1)}m`)); const h = R.plan * 1.05, ok = C.reach(game.trick, h); text('sb-lip-h', `<span class="${ok ? 'ok' : 'ng'}">${say('高さ', 'Height')} ${m1(h)}　${say('必要', 'needed')} ${m1(game.trick.h)}</span>`);
 }
 // 空中：回った角度と高さ（操作はいらない）
 function hudAir() {
