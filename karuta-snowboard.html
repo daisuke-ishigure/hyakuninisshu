@@ -167,6 +167,13 @@
             </div>
           </div>
           <div class="diff-section">
+            <p class="diff-label">歌の読み上げ</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">あり</button>
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+            </div>
+          </div>
+          <div class="diff-section">
             <p class="diff-label">音量</p>
             <div class="diff-row" data-opt="vol">
               <button type="button" class="mode-btn" data-v="off">なし</button>
@@ -176,7 +183,7 @@
             </div>
           </div>
 
-          <p class="sb-device-note">スマホでは動きがかくつくことがあります。</p>
+          <p class="sb-device-note">スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子</p>
           <p class="sb-record" id="sb-record"></p>
           <button id="sb-study-btn" class="sb-btn" type="button" disabled>先に20首を見て覚える</button>
           <p class="sb-study-sub">↑︎ここから、出題する札の入れ替えもできます</p>
@@ -194,7 +201,7 @@
           </table>
 
           <h2 class="sb-h2">遊び方</h2>
-          <p class="sb-you">跳ぶ技の順番は、難易度ごとに決まっています。滑っている間に、上の句を見て下の句の札を選んでください。正解するたびに加速し、高く跳べます。まちがえると遅くなります。</p>
+          <p class="sb-you">跳ぶ技の順番は、難易度ごとに決まっています。滑っている間に、上の句の読み上げを聞いて、下の句の札を選んでください。正解するたびに加速し、高く跳べます。まちがえると遅くなります。</p>
           <p class="sb-you">出題が終わると、ハーフパイプの縁へ向かいます。目盛りの緑の所でジャンプしてください。黄色だと少し低く、赤だとかなり低くなります。空中の回転と着地は自動です。</p>
           <p class="sb-you">技に必要な高さにとどけば成功、とどかないと転んで雪だるまになり、速さも落ちます。そんなときはパワーを使ってください。一気に加速して、高さを取りもどせます。</p>
 
@@ -310,7 +317,7 @@
   <script src="js/fuda-face.js?20261223-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通） -->
   <script src="js/karuta-analysis.js?20261225-01"></script>
-  <script type="module" src="js/karuta-snowboard.js?20261224-22"></script>
+  <script type="module" src="js/karuta-snowboard.js?20261225-01"></script>
 </body>
 
 </html>

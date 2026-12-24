@@ -17,8 +17,8 @@ const COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').ma
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'karuta-snowboard-opt', REC_KEY = 'karuta-snowboard-record100';
-const OPT_DEFAULT = { team: 'panda', mode: 'solo', diff: 'easy', dir: 'kami', kmr: 'off', ctrl: COARSE ? (typeof window.DeviceMotionEvent !== 'undefined' ? 'tilt' : 'touch') : 'key', sens: 'mid', vol: 'mid' };
-const OPT_VALUES = { team: ['panda', 'lion'], mode: ['solo', 'vs'], diff: Object.keys(C.CONFIG.difficulty), dir: ['kami', 'shimo'], kmr: ['on', 'off'], ctrl: ['tilt', 'touch', 'key'], sens: Object.keys(C.SENS), vol: ['off', 'low', 'mid', 'high'] };
+const OPT_DEFAULT = { team: 'panda', mode: 'solo', diff: 'easy', dir: 'kami', kmr: 'off', ctrl: COARSE ? (typeof window.DeviceMotionEvent !== 'undefined' ? 'tilt' : 'touch') : 'key', sens: 'mid', voice: 'on', vol: 'mid' };
+const OPT_VALUES = { team: ['panda', 'lion'], mode: ['solo', 'vs'], diff: Object.keys(C.CONFIG.difficulty), dir: ['kami', 'shimo'], kmr: ['on', 'off'], ctrl: ['tilt', 'touch', 'key'], sens: Object.keys(C.SENS), voice: ['on', 'off'], vol: ['off', 'low', 'mid', 'high'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -110,8 +110,8 @@ function bedStart() {
   bed = { carve: line(2600, .5), low: line(520, .6), wind: line(700, .8) };
 }
 function bedStep(on) {
-  if (!bed) return; const t = ac.currentTime, r = R, set = (p, v, c = .07) => p.setTargetAtTime(v, t, c), v = r ? C.speedOf(r) : 0, air = r && r.mode === 'air', a = r ? C.wallAngle(r.w) : 0, turn = Math.max(0, 1 - Math.abs(r ? r.vw : 0) / 6) * a;
-  set(bed.carve.g.gain, on && r && !air && !scene.falling ? (.09 + v * .021 + turn * .34 + (r.mode === 'approach' ? .1 + a * .16 : 0)) : 0); set(bed.carve.b.frequency, (1500 + v * 190 + turn * 900)); set(bed.low.g.gain, on && r && !air ? .08 + v * .018 : 0); set(bed.wind.g.gain, on && r ? (air ? .3 + Math.min(.25, Math.abs(r.air.wp) * .03) : v * .008) : 0, .12); set(bed.wind.b.frequency, (air ? 620 + Math.abs(r.air.wp) * 60 : 480));
+  if (!bed) return; const t = ac.currentTime, r = R, set = (p, v, c = .07) => p.setTargetAtTime(v, t, c), v = r ? C.speedOf(r) : 0, air = r && r.mode === 'air', a = r ? C.wallAngle(r.w) : 0, turn = Math.max(0, 1 - Math.abs(r ? r.vw : 0) / 6) * a, q = voice ? .55 : 1;   // 読み上げの間は、雪と風の音を小さく
+  set(bed.carve.g.gain, on && r && !air && !scene.falling ? (.09 + v * .021 + turn * .34 + (r.mode === 'approach' ? .1 + a * .16 : 0)) * q : 0); set(bed.carve.b.frequency, (1500 + v * 190 + turn * 900)); set(bed.low.g.gain, on && r && !air ? (.08 + v * .018) * q : 0); set(bed.wind.g.gain, on && r ? (air ? .3 + Math.min(.25, Math.abs(r.air.wp) * .03) : v * .008) * q : 0, .12); set(bed.wind.b.frequency, (air ? 620 + Math.abs(r.air.wp) * 60 : 480));
 }
 const SND = {
   select: () => tone(1320, .05, { vol: .08 }), tick: () => tone(1760, .03, { vol: .06 }),
@@ -157,6 +157,18 @@ async function call(big, cls, ms, sub = '') {
 let popTimer = 0;
 function pop(text, cls = '') { $('sb-pop').innerHTML = `<span class="${cls}">${text}</span>`; clearTimeout(popTimer); popTimer = setTimeout(() => { $('sb-pop').innerHTML = ''; }, 1250); }
 const again = (el, cls = 'pop') => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+/* 読み上げ（競技かるたの読手の声 sound/d_001〜100.mp3）。上の句の終わりと下の句の始まり（1/100 秒）は、ファイルの無音の部分を測った値。
+   出題が上の句なら上の句だけ、下の句なら下の句だけを流す（答えのほうは流さない） */
+const KAMI_END = [662, 714, 684, 706, 690, 680, 658, 652, 694, 680, 638, 668, 662, 660, 608, 672, 656, 660, 666, 682, 664, 638, 690, 692, 630, 646, 638, 658, 676, 680, 586, 658, 664, 656, 688, 668, 694, 658, 658, 686, 662, 684, 664, 652, 662, 678, 674, 660, 648, 622, 660, 642, 640, 668, 652, 642, 692, 656, 658, 672, 676, 682, 652, 588, 618, 664, 682, 618, 636, 670, 664, 692, 648, 652, 684, 620, 660, 648, 628, 634, 652, 656, 636, 626, 658, 596, 656, 672, 654, 646, 640, 652, 650, 656, 652, 636, 638, 648, 674, 698], SHIMO_AT = [850, 866, 856, 892, 888, 914, 842, 810, 864, 872, 818, 872, 854, 876, 786, 868, 876, 854, 884, 856, 842, 834, 878, 898, 856, 822, 822, 836, 864, 826, 800, 860, 882, 830, 832, 808, 844, 810, 782, 902, 822, 826, 786, 818, 826, 808, 814, 888, 864, 842, 836, 824, 824, 850, 886, 804, 858, 864, 820, 834, 830, 852, 828, 778, 824, 840, 814, 818, 808, 858, 828, 860, 782, 838, 856, 812, 834, 866, 824, 822, 856, 856, 820, 810, 844, 804, 842, 878, 798, 800, 830, 828, 828, 824, 820, 812, 860, 832, 870, 904];
+const vbuf = new Map(); let voice = null, voiceTok = 0;
+function loadVoice(n) {
+  if (!ac || opt.voice === 'off' || opt.vol === 'off') return null; if (!vbuf.has(n)) { if (vbuf.size > 4) vbuf.delete(vbuf.keys().next().value); vbuf.set(n, fetch(`sound/d_${String(n).padStart(3, '0')}.mp3?v=20260527`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => ac.decodeAudioData(a)).catch(() => { vbuf.delete(n); return null; })); } return vbuf.get(n);
+}
+async function readSong(n) {
+  stopVoice(); const tok = ++voiceTok, b = await loadVoice(n); if (!b || tok !== voiceTok || !soundOn()) return; const s = ac.createBufferSource(), g = ac.createGain(), from = REV() ? SHIMO_AT[n - 1] / 100 - .08 : 0, len = REV() ? b.duration - from : KAMI_END[n - 1] / 100 + .15;
+  s.buffer = b; g.gain.value = 1.7; s.connect(g); g.connect(master); s.start(0, from, len); voice = { s, g }; s.onended = () => { if (voice && voice.s === s) voice = null; };
+}
+function stopVoice() { voiceTok++; if (!voice) return; const v = voice; voice = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, .04); v.s.stop(ac.currentTime + .2); } catch (e) { /* もう止まっている */ } }
 const text = (id, s) => { const el = $(id); if (el.dataset.t !== s) { el.dataset.t = s; el.innerHTML = s; } }, show = (id, on) => { const e = $(id); if (e.hidden === on) e.hidden = !on; };
 
 /* ── 1回の競技のようす ── */
@@ -198,10 +210,11 @@ function speedUp(ok, fast) {   // 正解で加速・まちがいで減速
 async function askSongs(t) {
   const N = t.size, q = game.quiz, S = game; $('sb-role').textContent = T.role[opt.dir];
   for (let i = 0; i < N; i++) {
-    const n = S.deck.next(), lim = D().limit; text('sb-count', say(`${i + 1}/${N}問目`, `${i + 1}/${N}`)); showQuestion(n); renderChoices(C.choicesFor(n, opt.set)); $('sb-msg').innerHTML = ''; const tok = run, r = await ask(n, lim); if (tok !== run) throw CANCEL;
-    const ok = r.pick === n, rk = C.answer(q, ok, r.time, lim); S.asked.push(n); S.answers.push({ n, ok }); markChoices(n, r.pick);
+    const n = S.nextN, lim = D().limit; text('sb-count', say(`${i + 1}/${N}問目`, `${i + 1}/${N}`)); showQuestion(n); renderChoices(C.choicesFor(n, opt.set)); $('sb-msg').innerHTML = ''; readSong(n); const tok = run, r = await ask(n, lim); if (tok !== run) throw CANCEL;
+    const ok = r.pick === n, rk = C.answer(q, ok, r.time, lim); S.asked.push(n); S.answers.push({ n, ok }); markChoices(n, r.pick); stopVoice();
     if (ok) { S.times.push(r.time); SND.ok(); buzz(20); $('sb-msg').innerHTML = `<b class="ok">${T.ok[rk]}</b>　${secs(r.time.toFixed(1))}`; pop(say('加速！', 'Faster!'), 'green'); fill(C.CONFIG.power.ok + C.CONFIG.power.fast * rk / 2); }
     else { if (r.pick == null) { SND.late(); $('sb-msg').innerHTML = say('<b class="ng">時間切れ</b>　緑の枠が正解です', '<b class="ng">Time’s up</b>　The green one is right'); } else { SND.ng(); $('sb-msg').innerHTML = say('<b class="ng">ちがいます</b>　緑の枠が正解です', '<b class="ng">Not that one</b>　The green one is right'); } S.deck.again(n); if (!S.missed.includes(n)) S.missed.push(n); }
+    S.nextN = S.deck.next(); loadVoice(S.nextN);   // 次の歌の声を先に読み込んでおく
     speedUp(ok, rk / 2); hudTrick(); await wait(ok ? 650 : 1500);
   }
   timer = null; return q;
@@ -311,10 +324,10 @@ async function cpuRun() {
   game.botE = C.botPress(D()); await rideJump(t, q);
 }
 async function playGame() {
-  ++run; tweens.clear(); waiting.clear(); asking = null; timer = null; const sec = $('game-section');
+  ++run; tweens.clear(); waiting.clear(); asking = null; timer = null; stopVoice(); const sec = $('game-section');
   Object.assign(game, { live: true, who: 0, side: [blank(), blank()], deck: C.makeDeck([...opt.set]), asked: [], answers: [], missed: [], times: [], power: C.CONFIG.power.start, boostT: 0, rushT: 0, slowMo: 0, ff: false, trick: null, quiz: null, jump: 0, lipFor: null, goal0: null });
   $('sb-result').classList.add('hidden'); sec.classList.remove('boost', 'cpu'); $('sb-ff').classList.remove('on'); ['sb-call', 'sb-pop', 'sb-got', 'sb-choices', 'sb-msg'].forEach(i => { $(i).innerHTML = ''; }); $('sb-call').className = ''; $('sb-fade').classList.remove('on'); $('sb-question').classList.add('empty'); panel(false); phase('ride');
-  bedStart(); input.release(); scene.setTeam(opt.team === 'lion' ? 1 : 0); R = game.side[0].ride = C.newRide(1); scene.start(0, R, true); hudTop(); hudTrick(); showPads();
+  game.nextN = game.deck.next(); loadVoice(game.nextN); bedStart(); input.release(); scene.setTeam(opt.team === 'lion' ? 1 : 0); R = game.side[0].ride = C.newRide(1); scene.start(0, R, true); hudTop(); hudTrick(); showPads();
   try {
     sec.classList.add('intro'); playFile('applause', .5); await call(VS() ? say(`${team().me.name} 対 ${team().foe.name}`, `${team().me.name} vs. ${team().foe.name}`) : say(`${team().me.name}の挑戦`, `${team().me.name}’s run`), 'intro', 2600, `${LABEL[opt.diff]}　${say(`${C.CONFIG.course}m　ジャンプ${D().jumps}回`, `${C.CONFIG.course} m, ${D().jumps} jumps`)}`); sec.classList.remove('intro'); scene.setCam('ride');
     for (const [who, one] of VS() ? [[0, myRun], [1, cpuRun]] : [[0, myRun]]) {
@@ -397,14 +410,14 @@ async function startGame() {
   game.side = [blank(), blank()]; view.cur = null; hudTop(); layout(); if (!looping) { looping = true; lastReal = lastG = 0; requestAnimationFrame(frame); } playGame();
 }
 function quit() {
-  run++; asking = null; timer = null; [...waiting.values()].forEach(f => f()); waiting.clear(); stepTweens(); looping = false; R = null; game.live = false; bedStep(false); input.release(); game.boostT = game.rushT = 0; phase(''); pausedAt = null;
+  run++; asking = null; timer = null; stopVoice(); [...waiting.values()].forEach(f => f()); waiting.clear(); stepTweens(); looping = false; R = null; game.live = false; bedStep(false); input.release(); game.boostT = game.rushT = 0; phase(''); pausedAt = null;
   document.body.classList.remove('game-active'); $('game-section').classList.add('hidden'); $('game-section').classList.remove('boost', 'cpu', 'intro'); $('start-section').classList.remove('hidden'); $('sb-result').classList.add('hidden'); $('sb-call').className = ''; $('sb-call').innerHTML = ''; window.scrollTo(0, 0); showStart();
 }
 $('sb-start').addEventListener('click', startGame); $('sb-back').addEventListener('click', quit);
 $('sb-again').addEventListener('click', () => { run++; stepTweens(); playGame(); });
 $('sb-quit').addEventListener('click', () => { if (!$('sb-result').classList.contains('hidden')) { quit(); return; } if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); const ok = confirm(say('競技をやめますか？', 'Quit this run?')); if (pausedAt != null) pausedTotal += performance.now() - pausedAt; pausedAt = null; lastG = 0; input.release(); if (ac && opt.vol !== 'off') ac.resume(); if (ok) quit(); });
 function showSound() { const on = opt.vol !== 'off'; $('sb-sound').textContent = on ? say('音あり', 'Sound on') : say('音なし', 'Sound off'); $('sb-sound').setAttribute('aria-pressed', String(on)); }
-$('sb-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol = opt.vol; opt.vol = 'off'; } else opt.vol = lastVol; save(); initAudio(); showSound(); SND.select(); });
+$('sb-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol = opt.vol; opt.vol = 'off'; stopVoice(); } else opt.vol = lastVol; save(); initAudio(); showSound(); SND.select(); });
 // 押した瞬間に動かす。click は、キーボードでボタンを押したとき（detail が 0）だけ使う
 const press = (el, fn) => { el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); fn(); }); el.addEventListener('click', e => { if (!e.detail) fn(); }); el.addEventListener('contextmenu', e => e.preventDefault()); };
 press($('sb-power'), usePower); press($('sb-jump'), () => onJump('button')); press($('sb-ff'), () => { game.ff = !game.ff; $('sb-ff').classList.toggle('on', game.ff); });
