@@ -283,3 +283,13 @@
 #kb-call .sub.perfect { background: linear-gradient(90deg, #ff5f8f, #ffd85a, #5fd0ff); color: #3a1200; font-size: clamp(16px, 4.4vw, 26px); animation: kb-in .5s .6s cubic-bezier(.3, 1.6, .5, 1) both; }   /* 全問正解 */
 /* 結果の「あなたの苦手札」（js/karuta-analysis.js の weakBox）。札は、間違えた歌と同じ一覧（.kb-missed）で並べる */
 #kb-weak .ka-weak-cards { display: block; padding: 0; background: none; }
+
+/* 英語版：歌の字も取り札と同じ書体にする（css/style.css の英語ページ用の書体指定（p・span に !important）より詳細度を上げる） */
+html[lang="en"] body .kb-skami p,
+html[lang="en"] body .kb-skami p span,
+html[lang="en"] body .kb-skima span,
+html[lang="en"] body #kb-kami span,
+html[lang="en"] body .kb-choice.kima span,
+html[lang="en"] body #kb-msg .ans {
+  font-family: "Kaisei HarunoUmi", serif !important;
+}

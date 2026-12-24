@@ -316,3 +316,14 @@ html[lang="en"] #fg-qtext.shimo .lb { max-width: 12em; }
   #fg-call .big, html[lang="en"] #fg-call .big { padding: 2px 14px; font-size: 19px; }
   #fg-call .sub { padding: 1px 10px; font-size: 11px; line-height: 1.4; }
 }
+
+/* 英語版：歌の字も取り札と同じ書体にする（css/style.css の英語ページ用の書体指定（p・span に !important）より詳細度を上げる） */
+html[lang="en"] body .fg-skami p,
+html[lang="en"] body .fg-skami p span,
+html[lang="en"] body .fg-ckami p,
+html[lang="en"] body .fg-ckami p span,
+html[lang="en"] body #fg-qtext.kami p span,
+html[lang="en"] body .fg-missed .uta,
+html[lang="en"] body .fg-missed .uta span {
+  font-family: "Kaisei HarunoUmi", serif !important;
+}

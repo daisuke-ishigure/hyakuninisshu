@@ -535,4 +535,11 @@ body {
     font-size: 1.2rem !important;
     line-height: 1.3;
   }
-}/*# sourceMappingURL=bingo.css.map */
+}
+
+/* 英語版：歌の字も取り札と同じ書体にする（css/style.css の英語ページ用の書体指定（p・span に !important）より詳細度を上げる） */
+html[lang="en"] body .kimariji-card p,
+html[lang="en"] body .kimariji-card p span {
+  font-family: "Kaisei HarunoUmi", serif !important;
+}
+/*# sourceMappingURL=bingo.css.map */

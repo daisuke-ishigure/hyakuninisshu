@@ -641,3 +641,17 @@ html[lang="en"] #kr-call.try .big { font-size: clamp(46px, 13vw, 120px); }
 @media (max-width: 600px) { #kr-tacinfo { white-space: normal; overflow: visible; text-overflow: clip; border-radius: 14px; line-height: 1.4; } }
 /* 細いスマホ：得点表示の絵文字（🐼🦁）を省いて、チーム名を全部見せる */
 @media (max-width: 380px) { #kr-score td.tm i { display: none; } }
+
+/* 英語版：歌の字も取り札と同じ書体にする（css/style.css の英語ページ用の書体指定（p・span に !important）より詳細度を上げる） */
+html[lang="en"] body .kr-skami p,
+html[lang="en"] body .kr-skami p span,
+html[lang="en"] body .kr-ckami p,
+html[lang="en"] body .kr-ckami p span,
+html[lang="en"] body .kr-pkami p,
+html[lang="en"] body .kr-pkami p span,
+html[lang="en"] body #kr-kami span,
+html[lang="en"] body #kr-msg .ans,
+html[lang="en"] body .kr-missed .uta,
+html[lang="en"] body .kr-missed .uta span {
+  font-family: "Kaisei HarunoUmi", serif !important;
+}

@@ -288,3 +288,14 @@ html[lang="en"] #db-fire b { font-size: 18px; }
 html[lang="en"] #db-calib { font-size: 12px; }
 html[lang="en"] #db-call.warn .big { font-size: clamp(22px, calc(var(--vw, 400px) * .078), 60px); }
 html[lang="en"] #db-call .sub { font-size: clamp(12px, calc(var(--vw, 400px) * .034), 20px); }
+
+/* 英語版：歌の字も取り札と同じ書体にする（css/style.css の英語ページ用の書体指定（p・span に !important）より詳細度を上げる） */
+html[lang="en"] body .db-skami p,
+html[lang="en"] body .db-skami p span,
+html[lang="en"] body .db-ckami p,
+html[lang="en"] body .db-ckami p span,
+html[lang="en"] body #db-kami span,
+html[lang="en"] body .db-missed .uta,
+html[lang="en"] body .db-missed .uta span {
+  font-family: "Kaisei HarunoUmi", serif !important;
+}
