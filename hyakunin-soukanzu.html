@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 人物相関図バトル — 歌人と歴史人物の関係が分かる3Dゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の歌人どうしの人間関係や、藤原道長・定子・平清盛など歴史上の人物との関係を、遊びながら学べる3Dゲーム。親子・夫婦・先生と弟子・ライバルなど、関係のある人をそろえると点が入ります。小学生から遊べて、合言葉で友だちとも対戦できます。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ホーム",
+      "item": "https://hyakuninisshu.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "百人一首のアプリ",
+      "item": "https://hyakuninisshu.com/introduction-app.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "百人一首 人物相関図バトル",
+      "item": "https://hyakuninisshu.com/hyakunin-soukanzu.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 人物相関図バトル",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の歌人どうしの人間関係や、藤原道長・定子・平清盛など歴史上の人物との関係を、遊びながら学べる3Dゲーム。親子・夫婦・先生と弟子・ライバルなど、関係のある人をそろえると点が入ります。小学生から遊べて、合言葉で友だちとも対戦できます。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/hyakunin-soukanzu.html",
+  "image": "https://hyakuninisshu.com/img/ogp_hyakunin_soukanzu.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 人物相関図バトル — 歌人と歴史人物の関係が分かる3Dゲーム">
+  <meta property="og:description" content="百人一首の歌人どうしの人間関係や、藤原道長・定子・平清盛など歴史上の人物との関係を、遊びながら学べる3Dゲーム。親子・夫婦・先生と弟子・ライバルなど、関係のある人をそろえると点が入ります。小学生から遊べて、合言葉で友だちとも対戦できます。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_hyakunin_soukanzu.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/hyakunin-soukanzu.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 人物相関図バトル — 歌人と歴史人物の関係が分かる3Dゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/hyakunin-soukanzu.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <link rel="stylesheet" href="css/dango-jokotoba.css?20261204-13">
+  <link rel="stylesheet" href="css/uta-mahjong.css?20261219-01">
+  <link rel="stylesheet" href="css/hyakunin-soukanzu.css?20261224-20">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+    <!-- スタート画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>百人一首 人物相関図バトル</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首 <ruby>人物相関図<rt>じんぶつそうかんず</rt></ruby>バトル</h1>
+          <p class="um-lead">歌人どうし、歴史の有名人とのつながりが、遊びながら分かる！</p>
+
+          <div class="diff-section">
+            <div class="um-met">
+              <p id="um-met-text"></p>
+              <div class="um-met-track"><div id="um-met-bar"></div></div>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">あなたの動物</p>
+            <div class="diff-row" data-opt="animal">
+              <button type="button" class="mode-btn" data-v="lion">🦁 ライオン</button>
+              <button type="button" class="mode-btn" data-v="panda">🐼 パンダ</button>
+              <button type="button" class="mode-btn" data-v="cat">🐱 ねこ</button>
+              <button type="button" class="mode-btn" data-v="dog">🐶 いぬ</button>
+            </div>
+            <p class="um-hint">残りの3びきが、相手になります。</p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">相手の強さ</p>
+            <div class="diff-row" data-opt="level">
+              <button type="button" class="mode-btn" data-v="easy">弱い</button>
+              <button type="button" class="mode-btn" data-v="normal">普通</button>
+              <button type="button" class="mode-btn" data-v="hard">強い</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">ヒント</p>
+            <div class="diff-row" data-opt="hint">
+              <button type="button" class="mode-btn" data-v="full">あり</button>
+              <button type="button" class="mode-btn" data-v="half">少し</button>
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+            </div>
+            <p class="um-hint">「あり」は、関係のある人が光り、関係の種類も出ます。「少し」は、光るだけです。何の関係か、考えてから出そう。</p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">季節の景色</p>
+            <div class="diff-row" data-opt="season">
+              <button type="button" class="mode-btn" data-v="spring">春</button>
+              <button type="button" class="mode-btn" data-v="summer">夏</button>
+              <button type="button" class="mode-btn" data-v="autumn">秋</button>
+              <button type="button" class="mode-btn" data-v="winter">冬</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">あり</button>
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+            </div>
+          </div>
+
+          <!-- 練習（js/soukanzu-practice.js）。初めての人には大きく出す -->
+          <div id="sk-drill">
+            <p>初めての人は、まず練習！</p>
+            <button id="sk-drill-btn" class="um-btn" type="button">練習する（約2分）</button>
+          </div>
+          <button id="um-study-btn" class="um-btn" type="button">先に24組を見て覚える</button>
+          <p class="um-study-sub">↑ここから、出てくる人の入れ替えもできます</p>
+          <button id="start-btn" class="action-btn" type="button">始める</button>
+          <p class="sk-center"><button id="sk-book-btn" class="um-btn" type="button">関係の<ruby>図鑑<rt>ずかん</rt></ruby></button></p>
+
+          <!-- 合言葉でオンライン対戦（js/soukanzu-net.js） -->
+          <div id="sk-online">
+            <h2 class="um-h2">合言葉でオンライン対戦</h2>
+            <p>同じ合言葉を入れた人どうし、4人まで遊べます。足りない人数は、コンピューターが入ります。</p>
+            <div class="sk-word-row">
+              <input type="text" id="sk-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="合言葉" placeholder="合言葉（例：ちはやふる）">
+              <button id="sk-join" class="um-btn main" type="button" disabled>入る</button>
+            </div>
+            <p id="sk-word-err" role="status"></p>
+          </div>
+
+          <h2 class="um-h2">遊び方</h2>
+          <!-- まず3つだけ。残りは「くわしいルール」にたたんでおく。数は js/soukanzu-data.js と合わせる -->
+          <ol class="sk-steps">
+            <li><b>選ぶ</b>自分の<ruby>手牌<rt>てはい</rt></ruby>を1枚タップし、関係のある人もタップします。</li>
+            <li><b>出す</b>「出す」を押すと、点が入ります。3人・4人まとめて出すと、ボーナスも付きます。</li>
+            <li><b>捨てる</b>最後に、要らない<ruby>牌<rt>はい</rt></ruby>を1枚選び、「捨てる」を押します。</li>
+          </ol>
+          <p class="sk-goal">だれかが「上がる」か、<ruby>山<rt>やま</rt></ruby>の<ruby>牌<rt>はい</rt></ruby>がなくなると終わり。<b>点が一番高い人の勝ち</b>です。</p>
+          <ul class="sk-marks">
+            <li><b class="poet">百</b>百人一首の歌人（白い<ruby>牌<rt>はい</rt></ruby>）</li>
+            <li><b class="other">史</b>ほかの、歴史の人物（青い<ruby>牌<rt>はい</rt></ruby>）</li>
+          </ul>
+          <details class="sk-more">
+            <summary>くわしいルール</summary>
+            <h3 class="um-sub">点をふやすには</h3>
+            <ul class="rules-list">
+              <li>つながる人を続けて選ぶと、3人セット・4人セットになります。一度に出すと、3人は＋3点、4人は＋8点です。</li>
+              <li>出した組にも、関係のある人を後からつなげられます。「つなげる」を押すと、関係の点に＋1点が付きます。</li>
+              <li>他の人の<ruby>捨<rt>す</rt></ruby>て<ruby>牌<rt>はい</rt></ruby>も、1つのセットに1枚まで使えます。<ruby>手牌<rt>てはい</rt></ruby>を選んでから、<ruby>捨<rt>す</rt></ruby>て<ruby>牌<rt>はい</rt></ruby>をタップします。</li>
+              <li>他の人が捨てた直後なら、自分の番でなくても、関係のある<ruby>手牌<rt>てはい</rt></ruby>をタップしてもらえます（早取り）。＋1点です。</li>
+            </ul>
+            <h3 class="um-sub"><ruby>手牌<rt>てはい</rt></ruby>の整理</h3>
+            <ul class="rules-list">
+              <li><ruby>手牌<rt>てはい</rt></ruby>は、いつでも指やマウスで動かして、並べ替えられます。相手の番でもできます。</li>
+              <li>「ためる」は、いっしょに出したい人に印を付けるボタンです。印を付けた組は、1枚タップするだけで、まとめて選べます。</li>
+              <li>自分の番になると、<ruby>手牌<rt>てはい</rt></ruby>が7枚になるまで<ruby>牌<rt>はい</rt></ruby>が来ます。</li>
+            </ul>
+            <h3 class="um-sub">対戦の後に</h3>
+            <ul class="rules-list">
+              <li>対戦に出てきた関係から、3問のふり返りクイズが出ます。出せたのに出さなかった関係も、問題になります。点数や勝ち負けには関係しません。「飛ばす」で終えられます。</li>
+              <li>結果の画面では、見つけた関係のほかに、「出せたのに、出さなかった関係」も見られます。</li>
+              <li>まちがえた関係は、次からの対戦で出やすくなります（コンピューターとの対戦）。</li>
+            </ul>
+            <h3 class="um-sub">終わり方</h3>
+            <ul class="rules-list">
+              <li>7種類の関係のうち、5種類をそろえた人は「上がる」を押せます。上がった人には＋5点が入り、ゲームは終わりです。</li>
+              <li>上がっても、点が低ければ負けです。負けているときは、上がらずに続けて点をふやせます。</li>
+              <li>相手がそろえた関係は、<ruby>卓<rt>たく</rt></ruby>の上と、画面の上の名札に出ます。名札をタップすると、くわしく見られます。</li>
+            </ul>
+          </details>
+
+          <section class="um-box">
+            <h2 class="um-h2">関係の種類と点数</h2>
+            <!-- ゲーム中の「ルール」ボタンにも同じものを出す。点は js/soukanzu-data.js の KINDS と合わせる -->
+            <div id="sk-rule-src">
+              <table class="um-table"><tbody>
+                <tr><th><span style="color:#c2361f">●</span> 親子</th><td>父・母と、子ども</td><td>2点</td></tr>
+                <tr><th><span style="color:#b36200">●</span> 兄弟・親せき</th><td>兄弟、孫、いとこ、おじ・おば</td><td>3点</td></tr>
+                <tr><th><span style="color:#d6336c">●</span> 夫婦・恋人</th><td>夫婦と、恋人どうし</td><td>5点</td></tr>
+                <tr><th><span style="color:#6b3fa0">●</span> <ruby>仕<rt>つか</rt></ruby>える</th><td>天皇や<ruby>后<rt>きさき</rt></ruby>と、そのもとで働いた人</td><td>2点</td></tr>
+                <tr><th><span style="color:#1f6fae">●</span> 先生と<ruby>弟子<rt>でし</rt></ruby></th><td>歌などを教えた人と、教わった人</td><td>5点</td></tr>
+                <tr><th><span style="color:#23803a">●</span> 仲間</th><td>友だちや、いっしょに働いた人</td><td>2点</td></tr>
+                <tr><th><span style="color:#3d4654">●</span> ライバル</th><td>競った相手や、戦った相手</td><td>4点</td></tr>
+                <tr><th>早取り</th><td>捨てられた直後にもらった人（1回ごと）</td><td>1点</td></tr>
+                <tr><th>3人セット</th><td>つながる3人を、まとめて出す</td><td>3点</td></tr>
+                <tr><th>4人セット</th><td>つながる4人を、まとめて出す</td><td>8点</td></tr>
+                <tr><th>つなげる</th><td>出した組に、後から足した人（1人ごと）</td><td>1点</td></tr>
+                <tr><th>上がり</th><td>5種類そろえて、上がった人</td><td>5点</td></tr>
+              </tbody></table>
+              <p class="um-note">同じ種類の2つめからも、点が入ります。同点のときは、上がった人の勝ちです。</p>
+            </div>
+          </section>
+          <p class="um-hint">見つけた関係と成績は、お使いの機器のブラウザだけに記録されます。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（3Dの卓は js/hyakunin-soukanzu.js が #um-canvas に描く。見た目は css/uta-mahjong.css と共通） -->
+    <section id="game-section" class="hidden">
+      <canvas id="um-canvas"></canvas>
+      <div id="um-top">
+        <div class="um-info">
+          <span id="um-wall"></span><span id="sk-clock"></span>
+          <div class="um-tools">
+            <button type="button" id="sk-all-btn">みんなの関係</button>
+            <button type="button" id="um-rule">ルール</button>
+            <button type="button" id="um-sound"></button>
+            <button type="button" id="um-speed"></button>
+            <button type="button" id="um-quit">やめる</button>
+          </div>
+        </div>
+        <div class="um-seats">
+          <button type="button" class="um-plate" id="um-plate-3"></button>
+          <button type="button" class="um-plate" id="um-plate-2"></button>
+          <button type="button" class="um-plate" id="um-plate-1"></button>
+        </div>
+      </div>
+      <div id="um-stamps"></div>
+      <div id="um-river">
+        <button type="button" id="um-field"><ruby>捨<rt>す</rt></ruby>て<ruby>牌<rt>はい</rt></ruby></button>
+        <div id="um-river-list"></div>
+      </div>
+      <div id="um-hand-name"></div>
+      <div id="sk-keeps" aria-hidden="true"></div>
+      <div id="sk-hints" aria-hidden="true"></div>
+      <div id="um-bar">
+        <button type="button" class="um-plate" id="um-plate-0"></button>
+        <div id="um-say" aria-live="polite"></div>
+        <div id="um-btns"></div>
+      </div>
+      <div id="um-lens-cap"></div>
+      <canvas id="um-fx"></canvas>
+      <div id="um-poem"></div>
+      <div id="um-toast" role="status"></div>
+      <div id="um-panel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="um-panel-title">
+        <div class="um-panel-in">
+          <h2 id="um-panel-title"></h2>
+          <div id="um-panel-body"></div>
+          <div id="um-panel-btns"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に24組を見て覚える・関係の図鑑（中身は、開いたときに js/hyakunin-soukanzu.js が入れる） -->
+    <dialog id="um-study" aria-labelledby="um-study-title">
+      <h2 id="um-study-title"></h2>
+      <div id="um-study-body" tabindex="0">
+        <div id="sk-deck-only">
+          <p class="um-note">ゲームに出てくる48人です。ここにある組のほかにも、関係のある2人がいます。</p>
+          <button id="um-swap" class="um-btn" type="button">別の24組に入れ替える</button>
+          <p id="um-swap-msg" class="um-hint" role="status"></p>
+        </div>
+        <div id="um-study-list"></div>
+      </div>
+      <div class="um-study-btns">
+        <button type="button" class="um-btn main" id="um-study-start">覚えたので始める</button>
+        <button type="button" class="um-btn" id="um-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+    <!-- 合言葉の部屋 -->
+    <dialog id="sk-lobby" aria-label="参加者">
+      <h2>参加者</h2>
+      <div id="sk-lobby-body"></div>
+      <div class="um-study-btns">
+        <button type="button" class="um-btn main" id="sk-lobby-start">この人たちで始める</button>
+        <button type="button" class="um-btn" id="sk-lobby-leave">部屋を出る</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+
+  <script type="module" src="js/hyakunin-soukanzu.js?20261224-20"></script>
+</body>
+
+</html>

@@ -1,0 +1,192 @@
+@charset "UTF-8";
+/* 百人一首 人物相関図バトル（hyakunin-soukanzu.html）。
+   スタート画面は css/dango-jokotoba.css、ゲーム画面は css/uta-mahjong.css（かるた麻雀）と共通。ここは、このゲームだけの見た目 */
+
+#game-section ruby, #um-study ruby, #sk-lobby ruby { line-height: 1; }
+#game-section rt, #um-study rt, #um-panel rt { font-size: .55em; font-weight: 400; letter-spacing: 0; color: inherit; }
+.sk-center { margin: 0 0 14px; text-align: center; }
+
+/* ── 上の名札：相手がそろえた関係（小さな顔と、関係の1文字） ── */
+.sk-grs { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 3px 6px; height: 26px; overflow: hidden; }
+.sk-grs small { color: #8a8276; font-size: 11px; line-height: 24px; }
+.sk-gr { display: inline-flex; align-items: center; height: 24px; padding: 0 3px; border-radius: 999px; background: #efe6d3; }
+.sk-gr img { width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.sk-gr b { display: grid; place-items: center; width: 17px; height: 17px; margin: 0 -2px; border-radius: 5px; background: var(--c); color: #fff; font-size: 11px; line-height: 1; z-index: 1; }
+.um-plate { align-content: center; }
+.um-seats .um-reach { position: absolute; right: 4px; bottom: -8px; z-index: 1; }
+
+/* ── ヒント ── */
+#sk-hints { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+.sk-hint { position: absolute; box-sizing: border-box; border: 4px solid var(--c); border-radius: 13%/10%; box-shadow: 0 0 0 2px #fff, 0 0 16px 4px var(--c); animation: sk-glow .7s ease-in-out infinite alternate; }
+.sk-hint b { position: absolute; left: 50%; bottom: -5px; padding: 1px 7px; border-radius: 999px; background: var(--c); color: #fff; font-size: 11px; line-height: 1.5; white-space: nowrap; transform: translateX(-50%); }
+@keyframes sk-glow { to { box-shadow: 0 0 0 2px #fff, 0 0 4px 1px var(--c); } }
+#um-river-list button.mate, .sk-field button.mate { position: relative; border-color: var(--c); box-shadow: 0 0 10px 2px var(--c); }
+#um-river-list button.mate::after, .sk-field button.mate::after { content: attr(data-k); position: absolute; left: 50%; bottom: 3px; padding: 1px 5px; border-radius: 999px; background: var(--c); color: #fff; font-size: 10px; font-weight: 700; line-height: 1.5; white-space: nowrap; transform: translateX(-50%); }
+@media (prefers-reduced-motion: reduce) { .sk-hint { animation: none; } }
+.um-btn.join { background: #23803a; border-color: #23803a; color: #fff; }
+.um-btn.join small { display: block; font-size: 10px; font-weight: 400; line-height: 1.1; }
+#sk-clock { color: #b82343; font-weight: 700; }
+
+/* ── スタンプは7種類 ── */
+#um-stamps:not(.side) { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.um-stamp { font-size: 11px; line-height: 1.1; }
+#um-stamps.side .um-stamp { font-size: 12px; }
+@media (max-width: 480px) { #um-stamps:not(.side) .um-stamp { font-size: 9.5px; } #um-stamps:not(.side) .um-stamp b { font-size: 9.5px; } }
+
+/* ── そろったとき ── */
+.sk-found { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 5px 0; }
+.sk-found > span:not(.sk-mid) { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; min-width: 0; }
+.sk-found img { width: 54px; height: 54px; border: 2px solid #c9a227; border-radius: 50%; background: #fff; }
+.sk-found i { font-style: normal; font-size: 14px; font-weight: 700; line-height: 1.7; }
+.sk-mid { display: flex; flex: none; flex-direction: column; align-items: center; gap: 2px; max-width: 46%; text-align: center; }
+.sk-mid small { font-size: 12px; line-height: 1.6; }
+.sk-kind { padding: 2px 10px; border-radius: 999px; background: var(--c); color: #fff; font-size: 14px; line-height: 1.5; white-space: nowrap; }
+.sk-new { margin-top: 4px; }
+.sk-new b { display: inline-block; margin: 0 3px; padding: 2px 10px; border-radius: 6px; background: var(--c); color: #fff; font-size: 15px; }
+.sk-new small { display: block; font-size: 13px; }
+.um-quick { margin: 0 0 0 8px; }
+#um-poem { min-width: min(400px, 90vw); }
+@media (max-height: 480px) {
+  .sk-found { margin: 1px 0; }
+  .sk-found img { width: 34px; height: 34px; }
+  .sk-found i { font-size: 12px; }
+  .sk-new b { font-size: 12px; }
+  .sk-new small { display: inline; font-size: 12px; }
+}
+
+/* ── 関係の一覧（1行に2人） ── */
+.sk-rels { margin: 0; padding: 0; list-style: none; }
+.sk-rel { display: flex; align-items: center; gap: 6px; margin: 0; padding: 7px 2px; border-bottom: 1px solid #eadfca; }
+.sk-rel > a, .sk-rel > .sk-p { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; min-width: 0; color: #333; font-size: 13px; line-height: 1.7; text-align: center; text-decoration: none; }
+.sk-rel > a span { text-decoration: underline; text-decoration-color: #c9a227; text-underline-offset: 3px; }
+.sk-rel img { width: 40px; height: 40px; border-radius: 50%; background: #fff; }
+.sk-rel.got .sk-mid::after { content: "✓ 見つけた"; color: #23803a; font-size: 11px; font-weight: 700; }
+.sk-rel .sk-mid { flex: 0 0 36%; max-width: none; }
+.sk-rel .sk-kind { font-size: 12px; }
+.sk-all { border-bottom: 2px solid #b82343 !important; }
+.sk-all b { color: #b82343; }
+
+/* ── 先に20組を見て覚える ── */
+.sk-card-rel { margin: 0 0 8px; font-size: 14px; line-height: 2; text-align: center; }
+#um-study .um-study-card p.sk-bio { margin: 8px 0 0; font-size: 13px; line-height: 1.9; text-align: left; }
+.sk-bio a { color: inherit; }
+
+/* ── 合言葉 ── */
+#sk-online { margin: 18px 0; padding: 12px 14px 14px; border: 2px solid #b82343; border-radius: 10px; background: #fff; }
+#start-section #sk-online h2.um-h2 { margin-top: 0; }
+#sk-online p { margin: 6px 0; font-size: 14px; }
+.sk-word-row { display: flex; gap: 8px; }
+#sk-word { flex: 1; min-width: 0; min-height: 44px; padding: 6px 12px; border: 2px solid #bdc3c7; border-radius: 10px; font-size: 16px; }
+#sk-word-err { min-height: 1.6em; color: #b82343; }
+.um-btn:disabled { opacity: .5; cursor: default; }
+#sk-lobby { width: min(440px, 94vw); padding: 0; border: 0; border-radius: 12px; background: #fdf9f2; color: #333; }
+#sk-lobby::backdrop { background: rgba(0, 0, 0, .5); }
+#sk-lobby h2 { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; }
+#sk-lobby-body { padding: 12px 16px; }
+.sk-seats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sk-seats div { padding: 8px; border: 2px dashed #c9c2b6; border-radius: 10px; color: #7d766b; text-align: center; }
+.sk-seats div.in { border: 2px solid #b82343; background: #fff; color: #333; }
+.sk-seats i { display: block; font-size: 30px; font-style: normal; line-height: 1.3; }
+.sk-seats small { display: block; }
+
+@media (max-width: 700px) {
+  #um-toast:not(.big) { top: 34%; }
+  .sk-grs { gap: 2px; height: 42px; align-content: flex-start; }
+  .sk-gr { height: 20px; padding: 0 1px; }
+  .sk-gr img { width: 18px; height: 18px; }
+  .sk-gr b { width: 14px; height: 14px; font-size: 9px; }
+  .sk-found img { width: 46px; height: 46px; }
+  .sk-found { gap: 4px; }
+  .sk-found i { font-size: 13px; }
+  .um-info > span:empty { display: none; }
+}
+/* 横向きのスマホ：顔を出す場所がないので、関係の1文字だけ */
+@media (max-height: 480px) {
+  .sk-grs { flex: 0 1 auto; flex-wrap: nowrap; height: 16px; margin-left: auto; }
+  .sk-grs small, .sk-gr img { display: none; }
+  .sk-gr { height: 16px; padding: 0; background: none; gap: 3px; }
+  .um-seats .um-plate { flex-wrap: nowrap; }
+  #um-stamps.side { --d: 44px; grid-template-columns: repeat(3, 1fr); gap: 5px 2px; width: 142px; }
+  #um-stamps.side .um-stamp { font-size: 10px; }
+}
+/* 広い画面：相手の関係を大きく */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .sk-grs { height: 36px; gap: 4px 8px; }
+  .sk-grs small { line-height: 34px; }
+  .sk-gr { height: 34px; }
+  .sk-gr img { width: 32px; height: 32px; }
+  .sk-gr b { width: 21px; height: 21px; font-size: 13px; }
+}
+/* 練習：入口、次にすることの説明、終わりの画面 */
+#sk-drill { margin: 6px 0 12px; text-align: center; }
+#sk-drill p { display: none; margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+#sk-drill-btn { border-color: #d2570a; color: #b34600; }
+#sk-drill.first { padding: 14px 10px 16px; border: 2px solid #f0b27a; border-radius: 12px; background: #fff6ea; }
+#sk-drill.first p { display: block; }
+#sk-drill.first #sk-drill-btn { padding: 10px 28px; background: #c04e06; border-color: #c04e06; color: #fff; font-size: 17px; }
+.sk-step { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 999px; background: #c04e06; color: #fff; font-size: 12px; line-height: 1.7; white-space: nowrap; }
+.um-btn.sk-go { animation: sk-push .7s ease-in-out infinite alternate; }
+.sk-nb { white-space: nowrap; }
+#um-panel-btns { flex-wrap: wrap; }
+@keyframes sk-push { to { box-shadow: 0 0 0 3px #fff, 0 0 16px 6px #ff9a3c; } }
+@media (prefers-reduced-motion: reduce) { .um-btn.sk-go { animation: none; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ff9a3c; } }
+.sk-learned { margin: 0 0 12px; padding: 0; list-style: none; }
+.sk-learned li { padding: 5px 0 5px 28px; position: relative; font-weight: 700; line-height: 1.5; }
+.sk-learned li::before { content: "✓"; position: absolute; left: 4px; color: #23803a; }
+#um-study-body { overflow-x: hidden; }
+/* 手牌にためている組 */
+#sk-keeps { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.sk-keep { --k: #d08a00; position: absolute; box-sizing: border-box; border: 3px solid var(--k); border-top-width: 7px; border-radius: 12%/9%; }
+.sk-keep.k1 { --k: #14808a; }
+.sk-keep.k2 { --k: #b0448f; }
+.sk-keep b { position: absolute; left: -3px; top: -19px; padding: 1px 7px; border-radius: 999px; background: var(--k); color: #fff; font-size: 11px; line-height: 1.5; white-space: nowrap; }
+.um-btn.sk-x { padding-right: 11px; padding-left: 11px; }
+/* 3人・4人セット：関係が多いときは、1行ずつ小さく */
+#um-poem.many .sk-found { margin: 2px 0; gap: 6px; }
+#um-poem.many .sk-found > span:not(.sk-mid) { flex-direction: row; justify-content: center; gap: 4px; }
+#um-poem.many .sk-found img { width: 26px; height: 26px; border-width: 1px; }
+#um-poem.many .sk-found i { font-size: 11px; }
+#um-poem.many .sk-mid small, #um-poem.many rt { display: none; }
+#um-poem.many .sk-kind { font-size: 12px; padding: 1px 8px; }
+@media (max-width: 480px) { #um-btns { gap: 4px; } .um-btn { padding: 6px 10px; } }
+.sk-trio { background: #23803a; }
+#um-river-list button.picked { position: relative; border-color: #b82343; box-shadow: 0 0 0 3px #b82343; }
+#um-river-list button.picked::after { content: "選択中"; position: absolute; left: 50%; bottom: 3px; padding: 1px 5px; border-radius: 999px; background: #b82343; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.5; white-space: nowrap; transform: translateX(-50%); }
+
+/* 遊び方：まず3つだけ見せる */
+.sk-steps { display: grid; gap: 8px; margin: 10px 0; padding: 0; list-style: none; counter-reset: s; }
+.sk-steps li { position: relative; padding: 10px 12px 10px 50px; border-radius: 10px; background: #fff8e6; color: #333; font-size: 15px; line-height: 1.7; text-align: left; counter-increment: s; }
+.sk-steps li::before { content: counter(s); position: absolute; left: 12px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: #b5203f; color: #fff; font-weight: 700; line-height: 26px; text-align: center; }
+.sk-steps b { display: block; font-size: 17px; }
+.sk-goal { margin: 10px 0; font-size: 15px; line-height: 1.7; text-align: left; }
+.sk-more { margin: 10px 0 18px; padding: 0 14px; border: 1px solid #d9c9a8; border-radius: 10px; text-align: left; }
+.sk-more summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
+.sk-steps rt, .sk-goal rt { font-size: .58em; font-weight: 400; }
+
+/* 逸話（史実とは分けて、ひとこと添える） */
+.sk-rel { flex-wrap: wrap; }
+.sk-tale { flex: 0 0 100%; box-sizing: border-box; margin: 2px 0 4px; padding: 4px 8px; border-radius: 8px; background: #f3ece0; color: #444; font-size: 13px; line-height: 1.8; text-align: center; }
+.sk-tale b { display: inline-block; margin-right: 6px; padding: 0 7px; border: 1px solid #8a7a5c; border-radius: 4px; color: #6b5c3f; font-size: 11px; line-height: 1.6; }
+#um-poem .sk-tale { padding: 3px 4px; font-size: 12px; letter-spacing: 0; }
+#um-poem .sk-tale b { margin-right: 4px; padding: 0 4px; }
+
+/* 牌の印の見分け方 */
+.sk-marks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.7; }
+.sk-marks li { display: flex; align-items: center; }
+.sk-marks b { display: inline-block; width: 28px; height: 28px; margin-right: 8px; border-radius: 5px; background: #c2272d; color: #fff; font-family: "Noto Serif JP", serif; font-size: 20px; line-height: 27px; text-align: center; }
+.sk-marks b.other { background: #27457f; }
+.sk-marks rt { font-size: .58em; font-weight: 400; }
+
+/* 対戦後のふり返り3問 */
+.sk-ask { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 14px; font-size: 17px; line-height: 1.8; }
+.sk-ask img { flex: none; width: 64px; height: 64px; border: 2px solid #c9a227; border-radius: 50%; background: #fff; }
+.sk-ask b { display: block; font-size: 19px; }
+.sk-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sk-choices button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 10px 4px; border: 2px solid #c9b88f; border-radius: 12px; background: #fff; color: #333; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.7; cursor: pointer; }
+.sk-choices button:hover, .sk-choices button:focus-visible { border-color: #b5203f; background: #fff4f4; }
+.sk-choices img { width: 56px; height: 56px; border-radius: 50%; background: #fff; }
+.sk-judge { margin: 0 0 8px; font-size: 18px; font-weight: 700; text-align: center; }
+.sk-judge.ok { color: #1d7a3a; }
+.sk-judge.ng { color: #b5203f; }
+/* 出せたのに、出さなかった関係：どこにいたか */
+.sk-why { flex: 0 0 100%; margin: 0; color: #7a4a00; font-size: 13px; line-height: 1.8; text-align: center; }
