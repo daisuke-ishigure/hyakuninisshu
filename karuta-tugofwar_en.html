@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Karuta Sea Tug-of-War – Free 3D Game | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A free 3D tug-of-war game for learning the Hyakunin Isshu. Hear the upper verse, choose the lower verse, keep your balance on a raft and pull your opponent into the sea. Play solo or online with a friend.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://hyakuninisshu.com/index_en.html" },
+    { "@type": "ListItem", "position": 2, "name": "Hyakunin Isshu Games", "item": "https://hyakuninisshu.com/introduction-app_en.html" },
+    { "@type": "ListItem", "position": 3, "name": "Hyakunin Isshu Karuta Sea Tug-of-War", "item": "https://hyakuninisshu.com/karuta-tugofwar_en.html" }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Karuta Sea Tug-of-War",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "A free 3D tug-of-war game for learning the Hyakunin Isshu. Hear the upper verse, choose the lower verse, keep your balance on a raft and pull your opponent into the sea. Play solo or online with a friend.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
+  "url": "https://hyakuninisshu.com/karuta-tugofwar_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_tugofwar_en.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Karuta Sea Tug-of-War – Free 3D Game">
+  <meta property="og:description" content="A free 3D tug-of-war game for learning the Hyakunin Isshu. Hear the upper verse, choose the lower verse, keep your balance on a raft and pull your opponent into the sea. Play solo or online with a friend.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_tugofwar_en.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-tugofwar_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Karuta Sea Tug-of-War – Free 3D Game">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-tugofwar_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-tugofwar.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-tugofwar_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-tugofwar.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-tugofwar.css?20261225-15">
+  <!-- three.js（3D の海・浮き台・キャラクター）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-02" alt="Games" class="icon" width="70" height="22"></a>
+      <a href="karuta-tugofwar.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Games</a></li>
+              <li>Karuta Sea Tug-of-War</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Karuta Sea Tug-of-War</h1>
+          <p class="tg-lead" id="tg-lead">Listen to the upper verse and choose its lower-verse card.<br>Pull the rope while keeping your balance, and drop your opponent into the sea.</p>
+
+          <div class="diff-section">
+            <p class="diff-label">Character</p>
+            <div class="diff-row" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">Panda</button>
+              <button type="button" class="mode-btn" data-v="lion">Lion</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Difficulty</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">Easy</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal</button>
+              <button type="button" class="mode-btn" data-v="hard">Hard</button>
+            </div>
+            <p class="tg-hint" id="tg-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Question</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">Upper → Lower</button>
+              <button type="button" class="mode-btn" data-v="shimo">Lower → Upper</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Show kimariji in red (upper verse)</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Read poems aloud</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Volume</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+              <button type="button" class="mode-btn" data-v="low">Low</button>
+              <button type="button" class="mode-btn" data-v="mid">Medium</button>
+              <button type="button" class="mode-btn" data-v="high">High</button>
+            </div>
+          </div>
+
+          <p class="tg-device-note">On smartphones, the animation may be choppy.<br>※Reader: Noriko Makifuji</p>
+          <p class="tg-record" id="tg-record"></p>
+          <button id="tg-study-btn" class="tg-btn" type="button" disabled>Study the 20 poems first</button>
+          <p class="tg-study-sub">↑︎ You can also switch the poems here.</p>
+          <button id="tg-start" class="action-btn" type="button" disabled>Start</button>
+          <p class="tg-hint" id="tg-load" role="status"></p>
+
+          <!-- 合言葉でオンライン対戦（js/karuta-tugofwar.js の netJoin。通信は js/karuta-tugofwar-net.js） -->
+          <div id="tg-online">
+            <h2 class="tg-h2">Play online with a passphrase</h2>
+            <p>Enter the same passphrase as a friend and the match begins. The first player in chooses the panda or the lion, and the second player gets the other one. The difficulty, question type and 20 poems are also the first player’s settings.</p>
+            <div class="tg-word-row">
+              <input type="text" id="tg-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="Passphrase" placeholder="Passphrase (e.g. chihayafuru)">
+              <button id="tg-join" class="tg-btn main" type="button" disabled>Play with a passphrase</button>
+            </div>
+            <p id="tg-word-err" role="status"></p>
+          </div>
+
+          <h2 class="tg-h2">Controls</h2>
+          <table class="tg-keys">
+            <thead><tr><th></th><th>Phone</th><th>Computer</th></tr></thead>
+            <tbody>
+              <tr><th>Pick a card</th><td>Tap the card</td><td><kbd>1</kbd>–<kbd>3</kbd> or click</td></tr>
+              <tr><th>Lean back</th><td>← button</td><td><kbd>←</kbd></td></tr>
+              <tr><th>Lean forward</th><td>→ button</td><td><kbd>→</kbd></td></tr>
+              <tr><th>Brace</th><td>Brace button</td><td>Space bar</td></tr>
+              <tr><th>Call the seal</th><td>Seal button</td><td><kbd>↑</kbd></td></tr>
+            </tbody>
+          </table>
+
+          <h2 class="tg-h2">How to Play</h2>
+          <p class="tg-you">The panda and the lion pull a rope on rafts floating in the sea. A right answer pulls the rope, and a wrong answer lets your opponent pull you. Whoever falls into the sea first loses. Don’t worry: they climb right back onto their raft.</p>
+          <p class="tg-you">Being pulled tips you forward, and pulling tips you back a little. Watch the balance meter and shift your weight with ← and → to keep the needle in the green. Press the button opposite to the way you are leaning. The steadier you are, the harder you pull when you answer right.</p>
+          <p class="tg-you">If the needle stays in the red, you fall into the sea. When you are in danger, use “Brace.” It keeps you steadier for a short time.</p>
+
+          <h2 class="tg-h2">Detailed Rules</h2>
+          <ul class="rules-list">
+            <li>A match lasts 80 seconds. If time runs out, the side that has pulled the red mark on the rope closer to itself wins.</li>
+            <li>Fast answers and right answers in a row make your pull stronger. Leaning makes it weaker.</li>
+            <li>Your opponent answers the same poems. The speech bubble over their head shows when they are thinking and whether they were right. A mark on each card shows who chose it (if your opponent picks the right card, the mark appears after you answer). You are pulled when they are right, but not when they are wrong. If you get the right answer first, they cannot pull you on that question.</li>
+            <li>When you are losing the rope, you tip forward more easily.</li>
+            <li>If you keep running out of time without answering, your opponent’s pull gets stronger and stronger.</li>
+            <li>Bracing uses stamina. A full gauge is enough for two braces and refills slowly over time. Your own pull is also weaker while you brace.</li>
+            <li>Three right answers in a row fill your power so you can call a seal. The seal tries to climb onto your opponent’s raft, rocking it and upsetting their balance. A wrong answer before your power is full resets it to zero. Once full, it stays until you use it.</li>
+            <li>Your opponent can also call a seal after three right answers in a row. Their power is shown at the top right of their balance meter. Until it is full, you can reset it to zero by getting a right answer first. When a seal comes to your raft, lean back to hold on.</li>
+            <li>Now and then a big wave comes from the left or the right, with a warning just before it. It pushes both players the way it is moving, so brace before it hits or lean the other way. You are more likely to fall if it hits while you are leaning.</li>
+            <li>In the last 20 seconds, both sides pull harder.</li>
+            <li>The difficulty changes the time to answer and how accurate, fast and well balanced your opponent is.</li>
+            <li>If you do not answer in time, it counts as a wrong answer. Poems you miss come up again a little later.</li>
+            <li>Questions and wrong choices come from a fixed set of 20 poems, which you can look at first with “Study the 20 poems first.” “Switch to 20 different poems” changes the set, with your weak cards first and then poems you have not met yet.</li>
+            <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the match. The record is kept only in the browser on your device, and is shared with these games: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/karuta-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>, <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a>, <a href="/karuta-figure_en.html">Hyakunin Isshu Karuta Figure Skating</a>, <a href="/karuta-dragonboat_en.html">Hyakunin Isshu Karuta Dragon Boat Race</a>, <a href="/karuta-snowboard_en.html">Hyakunin Isshu Karuta Snowboarding</a>, and this game. A card you miss in one game also shows up as a weak card in the others.</li>
+            <li>In online matches, both players answer the same poems. Once one player answers, the other has 3 seconds to answer. The difficulty changes only the time per question. If your opponent stays disconnected for 30 seconds, the computer takes over. Online matches are not counted in your record.</li>
+            <li>Your results are kept only in the browser on your device.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（js/karuta-tugofwar-scene.js が #tg-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="tg-canvas"></canvas>
+      <div id="tg-top">
+        <div class="tg-clock"><small>Time</small><b id="tg-time">80</b></div>
+        <div class="tg-tugbox"><span id="tg-me-i"></span><div id="tg-tug" aria-hidden="true"><i></i></div><span id="tg-foe-i"></span><p id="tg-tug-t"></p></div>
+        <div class="tg-tools">
+          <button type="button" id="tg-sound"></button>
+          <button type="button" id="tg-quit">Quit</button>
+        </div>
+      </div>
+      <!-- パネルに隠れない所に重ねる物 -->
+      <div id="tg-view">
+        <div class="tg-meters">
+          <div class="tg-bal" id="tg-bal"><p><span>Balance</span><b id="tg-bal-t"></b></p><u aria-hidden="true"><i></i></u><span class="out" aria-hidden="true"></span></div>
+          <div class="tg-bal foe" id="tg-foe"><p><b id="tg-foe-t"></b><span id="tg-foe-p" aria-hidden="true"></span></p><u aria-hidden="true"><i></i></u></div>
+        </div>
+        <div id="tg-combo"></div>
+        <div id="tg-wave" aria-live="polite"></div>
+        <div id="tg-pop"></div>
+        <div id="tg-call" aria-live="assertive"></div>
+      </div>
+      <!-- 相手の回答のようす（頭の上の吹き出し） -->
+      <div id="tg-say" aria-hidden="true"></div>
+      <!-- 出題パネル -->
+      <div id="tg-quiz" class="away">
+        <div class="tg-qhead"><span id="tg-role"></span><span id="tg-count"></span><span id="tg-timer"></span></div>
+        <div id="tg-bar" aria-hidden="true"></div>
+        <div class="tg-qbody">
+          <div id="tg-question" class="empty"><p id="tg-kami" lang="ja"></p></div>
+          <div id="tg-choices" role="group" aria-label="Choose the answer card"></div>
+        </div>
+        <div id="tg-msg" aria-live="polite"></div>
+      </div>
+      <!-- 操作のボタン -->
+      <div id="tg-pads">
+        <button type="button" id="tg-left"><span>←</span>Back</button>
+        <button type="button" id="tg-brace">Brace<i></i><small id="tg-brace-s"></small></button>
+        <button type="button" id="tg-seal">Seal<span id="tg-seal-p" aria-hidden="true"></span><small id="tg-seal-s"></small></button>
+        <button type="button" id="tg-right"><span>→</span>Forward</button>
+      </div>
+      <div id="tg-net" role="status"></div>
+      <!-- 結果 -->
+      <div id="tg-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tg-result-title">
+        <div class="tg-result-in">
+          <h2 id="tg-result-title">Results</h2>
+          <div id="tg-result-body"></div>
+          <div class="tg-result-btns">
+            <button type="button" class="tg-btn main" id="tg-again">Play again</button>
+            <button type="button" class="tg-btn" id="tg-back">Back to settings</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に20首を見て覚える（一覧は、開いたときに js/karuta-tugofwar.js が入れる。ほかのゲームと同じ） -->
+    <dialog id="tg-study" aria-labelledby="tg-study-title">
+      <h2 id="tg-study-title">Study the 20 poems that will come up</h2>
+      <div id="tg-study-body" tabindex="0">
+        <p class="tg-study-note" id="tg-study-note"></p>
+        <button id="tg-swap" class="tg-btn" type="button">Switch to 20 different poems</button>
+        <p id="tg-swap-msg" class="tg-hint" role="status"></p>
+        <div class="tg-study-grid" id="tg-study-list"></div>
+      </div>
+      <div class="tg-result-btns">
+        <button type="button" class="tg-btn main" id="tg-study-start">I’m ready, start!</button>
+        <button type="button" class="tg-btn" id="tg-study-close">Close</button>
+      </div>
+    </dialog>
+
+    <!-- オンライン対戦：相手を待つ -->
+    <dialog id="tg-wait" aria-labelledby="tg-wait-title">
+      <h2 id="tg-wait-title">Online match</h2>
+      <p id="tg-wait-msg" role="status"></p>
+      <div class="tg-result-btns">
+        <button type="button" class="tg-btn main" id="tg-invite" hidden>Invite a friend</button>
+        <button type="button" class="tg-btn" id="tg-wait-cancel">Cancel</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261223-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20261225-02"></script>
+  <script type="module" src="js/karuta-tugofwar.js?20261225-16"></script>
+</body>
+
+</html>

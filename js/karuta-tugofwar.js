@@ -215,7 +215,7 @@ function doBrace() {
 }
 /* パワー：続けて正解するとたまり、満タンであざらしを呼べる */
 function doSeal() {
-  if (!X || !game.live) return; if (C.callSeal(X, 0)) { if (online()) game.net.L.send('l'); game.seals++; SND.seal(); buzz([30, 40, 30]); pop(say('あざらしが来た！', 'A seal is coming!'), 'gold'); setTimeout(() => { if (X && X.seal[0] && game.live) foeSay('near', say('わっ、あざらし！', 'Whoa, a seal!')); }, 950 / SPEED); setTimeout(() => { const b = game.plan; if (X && game.live && b && !b.done && !b.near && $('tg-say').className.startsWith('near')) foeSay('think', say('考え中<i></i>', 'Thinking<i></i>')); }, 2600 / SPEED); }
+  if (!X || !game.live) return; if (C.callSeal(X, 0)) { if (online()) game.net.L.send('l'); game.seals++; SND.seal(); buzz([30, 40, 30]); pop(say('あざらしが来た！', 'Go, seal!'), 'gold'); setTimeout(() => { if (X && X.seal[0] && game.live) foeSay('near', say('わっ、あざらし！', 'Whoa, a seal!')); }, 950 / SPEED); setTimeout(() => { const b = game.plan; if (X && game.live && b && !b.done && !b.near && $('tg-say').className.startsWith('near')) foeSay('think', say('考え中<i></i>', 'Thinking<i></i>')); }, 2600 / SPEED); }
   else if (!X.seal[0]) again($('tg-seal'), 'no');
 }
 // 相手がパワーをためる・あざらしを呼ぶ
@@ -244,7 +244,7 @@ async function rounds() {
     game.plan = C.botPlan(X.D); game.plan.done = false; const tok = run, r = await ask(n, lim); if (tok !== run) throw CANCEL;
     const { ok } = resolveMine(r, n, lim), foe = game.plan; if (!ok) game.deck.again(n);
     if (foe.done) { if (foe.ok) badge(n, 1, true); }
-    else foeSay(ok ? 'late' : 'pull', ok ? say('先をこされた！', 'Too slow!') : say('今だ、引け！', 'Now, pull!'));
+    else foeSay(ok ? 'late' : 'pull', ok ? say('先をこされた！', 'You were faster!') : say('今だ、引け！', 'Now, pull!'));
     await wait(ok ? 1250 : 1950);
   }
 }
@@ -256,7 +256,7 @@ const ANSWER_LEFT = 3, HOLD_MS = 3500, GIVE_MS = 30000, until = async (f, ms) =>
 let netMod = null, joining = null;
 const NET_T = {
   hold: say('相手を待っています…', 'Waiting for your opponent…'), away: say('相手の通信が切れました。待っています…', 'Your opponent lost connection. Waiting…'), gone: say('相手がいなくなったので、コンピューターが代わっています', 'Your opponent left. The computer is playing instead'),
-  fail: { full: say('この合言葉は、ほかの2人が使っています。別の合言葉にしてください。', 'Two other players are already using this password. Please try another one.'), version: say('どちらかのページが古いようです。2人ともページを読み込み直してください。', 'One of you has an old version of the page open. Please both reload the page.'), error: say('つながりませんでした。通信を確かめて、もう一度お試しください。', 'Could not connect. Please check your connection and try again.') },
+  fail: { full: say('この合言葉は、ほかの2人が使っています。別の合言葉にしてください。', 'Two other players are already using this passphrase. Please try another one.'), version: say('どちらかのページが古いようです。2人ともページを読み込み直してください。', 'One of you has an old version of the page open. Please both reload the page.'), error: say('つながりませんでした。通信を確かめて、もう一度お試しください。', 'Could not connect. Please check your connection and try again.') },
 };
 const showNet = k => { const el = $('tg-net'); if (el.dataset.k === (k || '')) return; el.dataset.k = k || ''; el.textContent = k ? NET_T[k] : ''; };
 let sentAt = 0, sentIn = 0;
@@ -305,13 +305,13 @@ async function netRounds() {
 // 時間切れ：勝ち負けは、先に入った人の画面で決める（落ちた知らせが遅れて届くことがあるので、少し待つ）
 async function netTime() { const N = game.net; X.live = false; try { if (N.host) { await wait(700); N.L.send('z', X.d); } else await until(() => !N.on, 4000); if (!game.res) finish('time'); } catch (e) { if (e !== CANCEL) throw e; } }
 async function netJoin() {
-  if (!SONGS || joining) return; const box = $('tg-word'), word = box.value.trim().slice(0, 50), err = $('tg-word-err'); err.textContent = ''; if (!word) { err.textContent = say('合言葉を入れてください。', 'Enter a password.'); box.focus(); return; }
+  if (!SONGS || joining) return; const box = $('tg-word'), word = box.value.trim().slice(0, 50), err = $('tg-word-err'); err.textContent = ''; if (!word) { err.textContent = say('合言葉を入れてください。', 'Enter a passphrase.'); box.focus(); return; }
   initAudio(); SND.select(); $('tg-wait-msg').textContent = say('つないでいます…', 'Connecting…'); $('tg-invite').hidden = true; $('tg-wait').showModal(); const me = joining = { cancel() {} };
   const fail = why => { if (joining !== me) return; joining = null; $('tg-wait').close(); err.textContent = NET_T.fail[why] || NET_T.fail.error; };
   try {
     netMod = netMod || await import('./karuta-tugofwar-net.js?20261225-14'); if (joining !== me) return;
     const room = await netMod.enter(word, { team: opt.team, diff: opt.diff, dir: opt.dir, set: opt.set }, {
-      start: s => { if (joining === me) netStart(s); else s.leave(); }, wait: () => { if (joining === me) { $('tg-wait-msg').textContent = say(`合言葉「${word}」で、相手を待っています… あなたは${team().me.name}です。`, `Waiting with the password “${word}”… You are the ${team().me.name}.`); $('tg-invite').hidden = false; } },
+      start: s => { if (joining === me) netStart(s); else s.leave(); }, wait: () => { if (joining === me) { $('tg-wait-msg').textContent = say(`合言葉「${word}」で、相手を待っています… あなたは${team().me.name}です。`, `Waiting with the passphrase “${word}”… You are the ${team().me.name}.`); $('tg-invite').hidden = false; } },
       state: k => { if (game.net) game.net.away = k === 'away'; }, fail,
     });
     if (joining === me) me.cancel = room.cancel; else if (!game.net) room.cancel();
@@ -329,7 +329,7 @@ function hud() {
   const [a, b] = X.f, la = C.levelOf(a.x), lb = C.levelOf(b.x), sec = $('game-section'), way = a.x > 0 ? 1 : -1;
   const g = $('tg-bal'); g.style.setProperty('--x', `${POS(a.x)}%`); g.className = `tg-bal ${STATE[la]}`; g.style.setProperty('--o', C.clamp(a.over / C.CONFIG.fallAfter, 0, 1).toFixed(2));
   text('tg-bal-t', la === 2 ? (way > 0 ? say('前に落ちそう！', 'Falling forward!') : say('うしろに落ちそう！', 'Falling backward!')) : la ? (way > 0 ? say('前へかたむいています', 'Leaning forward') : say('うしろへかたむいています', 'Leaning backward')) : say('安定', 'Steady'));
-  const h = $('tg-foe'); h.style.setProperty('--x', `${POS(-b.x)}%`); h.className = `tg-bal foe ${STATE[lb]}`; text('tg-foe-t', `${team().foe.icon} ${lb === 2 ? say('危ない！', 'In trouble!') : lb ? say('ぐらぐら', 'Wobbling') : say('安定', 'Steady')}`);
+  const h = $('tg-foe'); h.style.setProperty('--x', `${POS(-b.x)}%`); h.className = `tg-bal foe ${STATE[lb]}`; text('tg-foe-t', `${team().foe.icon} ${lb === 2 ? say('危ない！', 'Danger!') : lb ? say('ぐらぐら', 'Shaky') : say('安定', 'Steady')}`);
   // もどすボタンを光らせる（針と反対のほう）
   const nagged = X.seal[1] && a.x > -.2, sv = X.surge, soon = sv && sv.t > -1.5 && sv.t < C.surgeHit(sv.dir, 0) + .2, need = la ? -way : soon ? -C.surgeWay(sv.dir, 0) : nagged ? -1 : 0; $('tg-brace').classList.toggle('need', !!soon && a.brace <= 0 && a.stam >= C.CONFIG.brace.cost); $('tg-left').classList.toggle('need', need < 0); $('tg-right').classList.toggle('need', need > 0); sec.classList.toggle('danger', la === 2 && game.live);
   const br = $('tg-brace'), on = a.brace > 0; br.style.setProperty('--f', a.stam.toFixed(3)); br.classList.toggle('ready', !on && a.stam >= C.CONFIG.brace.cost - 1e-6); br.classList.toggle('using', on); text('tg-brace-s', on ? say('踏ん張り中', 'Bracing') : a.stam >= C.CONFIG.brace.cost - 1e-6 ? (game.pads ? say('スタミナ', 'Stamina') : say('スペース', 'Space')) : say('回復中', 'Resting'));
@@ -442,10 +442,10 @@ document.addEventListener('keydown', e => { if (!active() || e.altKey || e.ctrlK
 $('tg-join').addEventListener('click', netJoin); $('tg-word').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); netJoin(); } });
 $('tg-wait').addEventListener('close', () => { if (joining) { const j = joining; joining = null; j.cancel(); } }); $('tg-wait-cancel').addEventListener('click', () => $('tg-wait').close());   // やめる・Esc
 $('tg-invite').addEventListener('click', async () => {   // 合言葉の入ったリンクを送る（スマホは共有メニュー、パソコンはコピー）
-  const word = $('tg-word').value.trim().slice(0, 50), url = `${location.origin}${location.pathname}?room=${encodeURIComponent(word)}`, msg = say(`百人一首 かるた海上綱引きで対戦しよう！ 合言葉：${word}`, `Let’s play Karuta Sea Tug-of-War! Password: ${word}`), done = say('リンクをコピーしました', 'Link copied');
+  const word = $('tg-word').value.trim().slice(0, 50), url = `${location.origin}${location.pathname}?room=${encodeURIComponent(word)}`, msg = say(`百人一首 かるた海上綱引きで対戦しよう！ 合言葉：${word}`, `Let’s play Karuta Sea Tug-of-War! Passphrase: ${word}`), done = say('リンクをコピーしました', 'Link copied');
   try { if (navigator.share) { await navigator.share({ title: document.title, text: msg, url }); return; } await navigator.clipboard.writeText(`${msg}\n${url}`); const b = $('tg-invite'), l = b.textContent; b.textContent = done; setTimeout(() => { b.textContent = l; }, 2000); } catch (e) { if (e && e.name !== 'AbortError') prompt(done, url); }
 });
-if (params.get('room')) { $('tg-word').value = params.get('room').slice(0, 50); $('tg-word-err').textContent = say('招待された合言葉が入っています。「合言葉で対戦」を押してください。', 'The password is filled in. Press “Play with a password”.'); setTimeout(() => $('tg-online').scrollIntoView({ block: 'center' }), 300); }
+if (params.get('room')) { $('tg-word').value = params.get('room').slice(0, 50); $('tg-word-err').textContent = say('招待された合言葉が入っています。「合言葉で対戦」を押してください。', 'The passphrase is filled in. Press “Play with a passphrase”.'); setTimeout(() => $('tg-online').scrollIntoView({ block: 'center' }), 300); }
 const relayout = () => { syncViewport(); if (document.body.classList.contains('game-active')) layout(); }; window.addEventListener('resize', relayout); if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
 $('game-section').addEventListener('touchmove', e => { if (!e.target.closest('#tg-result-body')) e.preventDefault(); }, { passive: false });
 
