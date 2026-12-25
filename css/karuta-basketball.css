@@ -112,6 +112,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #kb-question.cpu { border-color: #2f5fa8; }
 #kb-question .tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
 #kb-question.cpu .tag { background: #2f5fa8; }
+html[lang="en"] #kb-question .tag { top: -11px; font-size: 10px; line-height: 1.4; }   /* 英語は横に長いので、上の句の1文字目にかからないように小さく */
 /* 文字は札に入るかぎり大きく：高さは一番長い行の字数（--n。js で入れる）、幅は3行で決まる小さいほう。
    Kaisei HarunoUmi の字形は字の枠より少し上に描かれるので、見た目で天地の真ん中になるよう少し下げる（js/fuda-face.js の center と同じ考え） */
 /* 上の句は縦書き3行。幅と高さを決めておく：Safari は、文字を入れ替えたときに幅を計算し直さず、札からはみ出す */
