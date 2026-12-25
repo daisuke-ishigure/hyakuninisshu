@@ -3,7 +3,7 @@
 
   <url>
     <loc>https://hyakuninisshu.com/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -158,6 +158,13 @@
   <url>
     <loc>https://hyakuninisshu.com/karuta-mahjong.html</loc>
     <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://hyakuninisshu.com/karuta-basketball.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -3663,7 +3670,7 @@
 
   <url>
     <loc>https://hyakuninisshu.com/introduction-app.html</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
