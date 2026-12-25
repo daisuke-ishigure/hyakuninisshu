@@ -3,9 +3,9 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Hyakunin Isshu Snowboard Halfpipe – Free 3D Game | Shigure no Hyakunin Isshu</title>
+  <title>Hyakunin Isshu Karuta Snowboarding – Free 3D Game | Shigure no Hyakunin Isshu</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A free 3D snowboard game for learning the Hyakunin Isshu. Match upper and lower verses quickly to fly higher and land grabs, 1080s and double corks, solo or versus.">
+  <meta name="description" content="A free 3D snowboarding game for learning the Hyakunin Isshu. Match upper and lower verses quickly to speed up and land big tricks in 5 events, from halfpipe to snowboard cross. Play solo or versus.">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
   <script>
@@ -23,7 +23,7 @@
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://hyakuninisshu.com/index_en.html" },
     { "@type": "ListItem", "position": 2, "name": "Hyakunin Isshu Games", "item": "https://hyakuninisshu.com/introduction-app_en.html" },
-    { "@type": "ListItem", "position": 3, "name": "Hyakunin Isshu Snowboard Halfpipe", "item": "https://hyakuninisshu.com/karuta-snowboard_en.html" }
+    { "@type": "ListItem", "position": 3, "name": "Hyakunin Isshu Karuta Snowboarding", "item": "https://hyakuninisshu.com/karuta-snowboard_en.html" }
   ]
 }
 </script>
@@ -32,11 +32,11 @@
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Hyakunin Isshu Snowboard Halfpipe",
+  "name": "Hyakunin Isshu Karuta Snowboarding",
   "operatingSystem": "Web Browser",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Educational Game",
-  "description": "A free 3D snowboard game for learning the Hyakunin Isshu. Match upper and lower verses quickly to fly higher and land grabs, 1080s and double corks, solo or versus.",
+  "description": "A free 3D snowboarding game for learning the Hyakunin Isshu. Match upper and lower verses quickly to speed up and land big tricks in 5 events, from halfpipe to snowboard cross. Play solo or versus.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
   "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
   "url": "https://hyakuninisshu.com/karuta-snowboard_en.html",
@@ -46,13 +46,13 @@
   <!-- OGP -->
   <meta property="og:locale" content="en">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Hyakunin Isshu Snowboard Halfpipe – Free 3D Game">
-  <meta property="og:description" content="A free 3D snowboard game for learning the Hyakunin Isshu. Match upper and lower verses quickly to fly higher and land grabs, 1080s and double corks, solo or versus.">
+  <meta property="og:title" content="Hyakunin Isshu Karuta Snowboarding – Free 3D Game">
+  <meta property="og:description" content="A free 3D snowboarding game for learning the Hyakunin Isshu. Match upper and lower verses quickly to speed up and land big tricks in 5 events, from halfpipe to snowboard cross. Play solo or versus.">
   <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_snowboard_en.webp">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta-snowboard_en.html">
   <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Hyakunin Isshu Snowboard Halfpipe – Free 3D Game">
+  <meta name="twitter:title" content="Hyakunin Isshu Karuta Snowboarding – Free 3D Game">
   <link rel="canonical" href="https://hyakuninisshu.com/karuta-snowboard_en.html">
   <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-snowboard.html">
   <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-snowboard_en.html">
@@ -64,7 +64,7 @@
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-snowboard.css?20261224-22">
+  <link rel="stylesheet" href="css/karuta-snowboard.css?20261225-14">
   <!-- three.js（3D の雪山・ハーフパイプ・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -100,20 +100,34 @@
             <ol class="breadcrumb">
               <li><a href="index_en.html">Top</a></li>
               <li><a href="introduction-app_en.html">Games</a></li>
-              <li>Snowboard Halfpipe</li>
+              <li>Karuta Snowboarding</li>
             </ol>
           </nav>
-          <h1 class="game-title">Hyakunin Isshu Snowboard Halfpipe</h1>
+          <h1 class="game-title">Hyakunin Isshu Karuta Snowboarding</h1>
           <p class="sb-lead" id="sb-lead">Look at the upper verse and choose its lower-verse card.<br>The faster and more accurately you answer, the higher you fly.</p>
 
           <div class="diff-section">
-            <p class="diff-label">Character</p>
-            <div class="diff-row" data-opt="team">
-              <button type="button" class="mode-btn" data-v="panda">Panda</button>
-              <button type="button" class="mode-btn" data-v="lion">Lion</button>
+            <p class="diff-label">Event</p>
+            <div class="diff-row sb-events" data-opt="event">
+              <button type="button" class="mode-btn" data-v="hp">Halfpipe</button>
+              <button type="button" class="mode-btn" data-v="ba">Big Air</button>
+              <button type="button" class="mode-btn" data-v="ss">Slopestyle</button>
+              <button type="button" class="mode-btn" data-v="sx">Snowboard Cross</button>
+              <button type="button" class="mode-btn" data-v="gs">Parallel Giant Slalom</button>
             </div>
+            <p class="sb-hint" id="sb-event-hint"></p>
           </div>
           <div class="diff-section">
+            <p class="diff-label">Character</p>
+            <div class="diff-row sb-teams" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">Panda</button>
+              <button type="button" class="mode-btn" data-v="lion">Lion</button>
+              <button type="button" class="mode-btn" data-v="penguin">Penguin</button>
+              <button type="button" class="mode-btn" data-v="sheep">Sheep</button>
+              <button type="button" class="mode-btn" data-v="rabbit">Rabbit</button>
+            </div>
+          </div>
+          <div class="diff-section" id="sb-mode-row">
             <p class="diff-label">Mode</p>
             <div class="diff-row" data-opt="mode">
               <button type="button" class="mode-btn" data-v="solo">Solo</button>
@@ -129,7 +143,7 @@
               <button type="button" class="mode-btn" data-v="hard">Hard</button>
             </div>
             <p class="sb-hint" id="sb-diff-hint"></p>
-            <ol id="sb-program" aria-label="Trick program"></ol>
+            <ol id="sb-program" aria-label="Right answers and tricks"></ol>
           </div>
           <div class="diff-section">
             <p class="diff-label">Questions</p>
@@ -194,6 +208,7 @@
           <table class="sb-keys">
             <thead><tr><th></th><th>Phone</th><th>Computer</th></tr></thead>
             <tbody>
+              <tr><th>Steer</th><td>Tilt left or right, or the ← → buttons</td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
               <tr><th>Jump</th><td>Flick the phone up</td><td><kbd>↑</kbd></td></tr>
               <tr><th>Pick a card</th><td>Tap the card</td><td><kbd>1</kbd>–<kbd>3</kbd> or click</td></tr>
               <tr><th>Power (speed boost)</th><td>Power button</td><td>Space bar</td></tr>
@@ -201,19 +216,30 @@
           </table>
 
           <h2 class="sb-h2">How to Play</h2>
-          <p class="sb-you">Each difficulty has its own set order of tricks. As you ride, listen to the upper verse and choose its lower-verse card. Every right answer speeds you up, so you can jump higher. A wrong answer slows you down.</p>
-          <p class="sb-you">After the questions, you head for the edge of the halfpipe. Jump when the marker is in the green zone. In yellow you fly a little lower, and in red much lower. Spins and landings are automatic.</p>
-          <p class="sb-you">If you reach the height the trick needs, you land it. If not, you fall, turn into a snowman and lose speed. That is the time to use your power: a burst of speed helps you get the height back.</p>
+          <p class="sb-you">There are five events. In Halfpipe, Big Air and Slopestyle you score points for tricks. Snowboard Cross and Parallel Giant Slalom are races. You can play Versus in the two races.</p>
+          <p class="sb-you">In Halfpipe and Slopestyle you get 5 questions before each trick and one more during it. In Big Air the questions continue until just before the jump, and one more comes in the air. As you ride, listen to the upper verse and choose its lower-verse card. Every right answer speeds you up and moves you up to a harder trick. A wrong answer slows you down, and the trick stays the same.</p>
+          <p class="sb-you">In every event you steer left and right yourself, even while you answer. When you stop steering, you ride straight down.</p>
+          <p class="sb-you">Right answers make you faster. The quicker you answer, the bigger the boost.</p>
+          <p class="sb-you">Now and then a mole puts up a “Mole at Work” sign in front of you. Steer around it. The mole hides in its hole when you get close, but if you run into the snow pile it leaves, you lose a lot of speed.</p>
+          <p class="sb-you">In Halfpipe, once the questions are over, ride up the opposite wall first to build up speed. The higher you go, the higher you can jump. Then turn back and ride up the other wall to its edge. Jump when the marker is in the green zone. Yellow makes the jump a little lower and red much lower. Spins and landings are automatic.</p>
+          <p class="sb-you">Get the question in the air right and you land. Get it wrong or run out of time and you fall, turn into a snowman and lose speed. Using your power gives you a burst of speed, a harder trick and more height, so you can make up for a wrong answer.</p>
 
           <h2 class="sb-h2">Detailed Rules</h2>
           <ul class="rules-list">
-            <li>Each run is 170 m long. The distance left to the finish is shown at the top of the screen. The course is divided evenly by the number of jumps.</li>
-            <li>Tricks come in three sizes: small (1 question), medium (2 questions) and big (3 questions). Easy is mostly small tricks, Normal mostly medium and Hard mostly big. Every run has 6 jumps.</li>
-            <li>The difficulty also changes the time to answer, the width of the green zone and the strength of your opponent.</li>
-            <li>The height of your jump depends on your accuracy, answer speed, riding speed and jump timing.</li>
+            <li>A Halfpipe run is 170 m long. The distance left to the finish is shown at the top of the screen. The course is divided evenly by the number of jumps.</li>
+            <li>In Halfpipe there are 4 jumps and 24 questions: 5 before each trick and 1 in the air. The number of right answers before the jump decides your trick, and 5 out of 5 gives you the hardest trick of that difficulty. Harder difficulties go up to harder tricks. Besides spins, there are flips and off-axis tricks: front flips, backflips, rodeos, corks, McTwists and the Haakon Flip.</li>
+            <li>The difficulty also changes the time to answer, the width of the green jump zone, how precisely you must steer to jumps and gates, how often moles appear and how strong your rivals are.</li>
+            <li>In Halfpipe, the height of your jump depends on your answer speed, riding speed, how high you go on the opposite wall and jump timing.</li>
+            <li>Dodging a mole fills your power gauge a little. In Snowboard Cross you can also fly over the snow pile off a bump.</li>
             <li>A full power gauge can be used twice. It fills up when you answer right or land a trick, and a little when you fall. You can use it until just before you jump.</li>
-            <li>The highest possible score is 100 points. Harder tricks are worth more. Within each trick, 60% is for landing it, 20% for correct answers, 10% for answer speed and 10% for jump timing.</li>
-            <li>In Versus, you take turns riding. After you reach the finish, your opponent makes a run. Press “Fast forward” to shorten it.</li>
+            <li>In Halfpipe the highest possible score is 100 points. Each jump is worth 25: 15 for how hard the trick is, 5 for right answers, 2 for answer speed and 3 for the jump. You get all 3 when you jump in the green zone after riding high up the opposite wall. If you fall, you get nothing for the trick or the jump.</li>
+            <li>In Big Air and Slopestyle, jumps and rails appear off to one side. Steer to line up with the middle. If you miss, the trick fails.</li>
+            <li>In Big Air you fly off a huge jump just once. Questions keep coming from the start until just before the jump, and 5 or more right answers give you the hardest trick. One more question comes while you are in the air. Get it right and you land. Get it wrong or run out of time and you turn into a snowman. The highest score is 100 points: 60 for how hard the trick is, 20 for right answers, 8 for answer speed and 12 for jump timing.</li>
+            <li>In Slopestyle you ride a 700 m course: rail, jump, rail, jump. One more question comes during each trick, on the rail or in the air. Get it right and you land. Get it wrong or run out of time and you turn into a snowman. Each one is worth 25 points, for a total of 100.</li>
+            <li>Snowboard Cross is a race down a bumpy, winding 1,000 m course. In Versus, four riders start together and go for the same cards. Your three rivals are picked from the other animals. Follow the curves, or you will slow down in deep snow.</li>
+            <li>In Snowboard Cross Versus, only the first rider to take the right card speeds up. The further back you are, the bigger the boost. You do not slow down when a rival gets there first. If you pick a wrong card, you slow down a little and cannot answer that question again. Rivals are quicker on poems with a short kimariji (the opening sounds that identify a poem). Poems a rival simply took first are not recorded as weak cards.</li>
+            <li>Parallel Giant Slalom is a race through the gates of a 500 m course. You ride the red and blue courses once each, and the total time counts. Go around the outside of each flag, left and right in turn. Going inside slows you down.</li>
+            <li>In the races, questions keep coming as you ride. In solo rides and Parallel Giant Slalom, right answers make you faster and wrong answers slow you down. Power keeps you fast for a while.</li>
             <li>On an iPhone or iPad, choose “Allow” when asked about motion and orientation access. If the sensors are not available, the game switches to on-screen buttons. If the screen keeps rotating, lock the screen orientation.</li>
             <li>Hold your phone firmly, and make sure there is nobody and nothing around you before you move it.</li>
             <li>If you do not answer in time, it counts as a wrong answer. Poems you miss come up again a little later.</li>
@@ -247,11 +273,14 @@
         <div id="sb-dist"><p id="sb-dist-t"></p><div class="sb-course" aria-hidden="true"><u></u><span id="sb-dist-n"></span><b id="sb-dist-i"></b></div></div>
         <div id="sb-meter"><span id="sb-speed"></span><span id="sb-acc"></span></div>
         <div id="sb-trick"></div>
-        <div id="sb-lip" hidden><p id="sb-lip-t"></p><div id="sb-lip-h"></div><div class="sb-gauge" aria-hidden="true"><i></i><i></i><b></b></div></div>
+        <div id="sb-lip" hidden><p id="sb-lip-t"></p><div class="sb-gauge" aria-hidden="true"><i></i><i></i><b></b></div></div>
+        <div id="sb-steer" hidden></div>
         <div id="sb-air" hidden>
           <div class="sb-ring" id="sb-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span id="sb-ring-t"></span></div>
           <div id="sb-cue"></div>
         </div>
+        <button type="button" id="sb-left" aria-label="Steer left">←</button>
+        <button type="button" id="sb-right" aria-label="Steer right">→</button>
         <button type="button" id="sb-jump">Jump</button>
         <button type="button" id="sb-ff">Fast forward</button>
         <div id="sb-got"></div>
@@ -316,8 +345,8 @@
 
   <script src="js/fuda-face.js?20261223-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通） -->
-  <script src="js/karuta-analysis.js?20261225-01"></script>
-  <script type="module" src="js/karuta-snowboard.js?20261225-01"></script>
+  <script src="js/karuta-analysis.js?20261225-02"></script>
+  <script type="module" src="js/karuta-snowboard.js?20261225-28"></script>
 </body>
 
 </html>
