@@ -3,8 +3,9 @@
    川は西から東へ流れ、真ん中は cz(x)、はばの半分は hw(x)。岩 ROCK で二つに分かれ、また一つになる（77番の歌の景色。流れの線は、円柱のまわりの流れの式）。
    橋がかかるまで、北の御殿へは行けない。uGrow … 川が一つになる所の光（0〜1）。 */
 import * as THREE from 'three';
-import { V, lerp, smooth, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT, makeParticles } from './karuta-rpg-kit.js?20261227-01';
-import { merge } from './karuta-rpg-figure.js?20261227-01';
+import { V, lerp, smooth, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-03';
+import { makeFireworks } from './karuta-rpg-fireworks.js?20261227-03';
+import { merge } from './karuta-rpg-figure.js?20261227-03';
 
 const PATHS = [
   [[[0, 30], [0, 12], [0, 5]], 2.0], [[[-3, 1.6], [-6, 1.6], [-10.6, .6], [-14.4, 1.7]], 1.5], [[[3, 2.8], [6.4, 2.7], [10.6, 2.0], [15.4, 2.4]], 1.5], [[[-2.6, 4.8], [-5.2, 6.8], [-9.8, 9.7], [-15, 10.4]], 1.5],
@@ -13,7 +14,7 @@ const PLAZA = { x: 0, z: 2.4, a: 4.1, b: 3.6 }, pathD = pathDist(PATHS, PLAZA), 
 const cz = x => -4.6 + Math.sin(x * .25 + .6) * .45, hw = x => 1.35 + .95 * Math.exp(-(((x - ROCK.x) / 2.4) ** 2));
 const HOUSES = [{ x: 16.8, z: 6.8, w: 3.0, d: 2.2 }, { x: 9.4, z: 10.6, w: 3.2, d: 2.2 }, { x: -17.2, z: 3.2, w: 2.6, d: 1.9 }, { x: -17.2, z: 11.8, w: 3.0, d: 2.0 }], PAL = { x: -1.2, z: -12.1, w: 8.6, d: 2.5 }, VAULT = { x: 15.4, z: -1.0, w: 3.8, d: 2.6 }, ARMORY = { x: -15.6, z: 7.4, w: 3.4, d: 2.2 }, TOWER = { x: -15.6, z: -1.0, w: 2.8, d: 2.6 }, BIG = [...HOUSES, PAL, VAULT, ARMORY, TOWER];
 const SEG = [[[-19.6, 5.6], [-5.2, 5.6]], [[-5.2, 8.4], [-5.2, 13.6]], [[5.6, 5.0], [5.6, 13.6]], [[5.6, -2.7], [5.6, .7]], [[-5.4, -2.0], [-5.4, .4]]], TINT = [['#7d4fa0', '#b5342e'], ['#b5342e', '#efe6d2'], ['#efe6d2', '#d9a12c'], ['#efe6d2', '#d9a12c'], ['#7d4fa0', '#efe6d2']];
-const TREE = { x: 2.9, z: 11.0 };   // 「歌の木」（百首の旅）
+const TREE = { x: 5.4, z: 11.6 };   // 「歌の木」（百首の旅）
 const near = (o, x, z, a, b) => Math.abs(x - o.x) < o.w / 2 + a && Math.abs(z - o.z) < o.d / 2 + b;
 function hill(x, z) { const dx = Math.max(0, Math.abs(x) - 21.5), dn = Math.max(0, -16 - z), ds = Math.max(0, z - 15), n = Math.sin(x * .2 + 1) * Math.cos(z * .24) + Math.sin(x * .13 + z * .17) * .8, v = smooth(4.2, 1.6, Math.abs(z - cz(x))); return (dn * (.3 + n * .08) + dx * (.26 + n * .09) * (ds > 0 ? .5 : 1)) * (1 - v) + ds * .03 * (1 + n * .4); }
 
@@ -22,7 +23,7 @@ export const land5 = {
   ground: [{ base: '#978a78', spots: ['rgba(170,156,134,1)', 'rgba(122,110,94,1)', 'rgba(146,134,116,1)'], edge: '#85796a', road: '#bdb0a0', far: 'rgba(112,102,84,1)' }, { base: '#74a84c', spots: ['rgba(140,192,86,1)', 'rgba(86,146,62,1)', 'rgba(178,200,96,1)'], edge: '#a59a76', road: '#e2d2ae', far: 'rgba(72,128,62,1)' }],
   grass: [[.42, .39, .31], [.26, .54, .15]], flowers: ['#ffb7cf', '#ffd94f', '#c9a2f2', '#ff7a6a', '#ffffff'],
   broad: ['#f7bfd0', '#7cb04a', '#fbd3df', '#94bd55', '#f3a9c0'], cedar: ['#3f7a4a', '#4c8a4c', '#35703f'],
-  noTree: (x, z) => z > 10 && Math.abs(x) < 26 || Math.abs(z - cz(x)) < 3.2, trees: [[-18.4, -9.6], [18.6, -9.4], [-12.4, -10.6], [12.6, -11.0], [8.6, -11.4], [-9.0, -11.6], [18.6, 11.0], [18.8, 3.6], [6.9, 11.8]],
+  noTree: (x, z) => z > 10 && Math.abs(x) < 26 || Math.abs(z - cz(x)) < 3.2, trees: [[-18.4, -9.6], [18.6, -9.4], [-12.4, -10.6], [12.6, -11.0], [8.6, -11.4], [-9.0, -11.6], [18.6, 11.0], [18.8, 3.6]],
   dent(x, z) { return smooth(hw(x) + .4, hw(x) - .5, Math.abs(z - cz(x))) * .5; },
   free: (x, z, m = .15) => pathD(x, z) > m && Math.abs(z - cz(x)) > hw(x) + .35 && Math.hypot(x - TREE.x, z - TREE.z) > .6 && !BIG.some(h => near(h, x, z, .45, .55)),
   paint(g, k, X, Z, lush) {
@@ -96,7 +97,7 @@ export const land5 = {
     { const g = grp(world, -7.0, 0, 6.6); [-1, 1].forEach(s => box(g, M.beam, .08, 1.2, .5, s * .5, .6, 0)); const q = cyl(g, red, .46, .46, .7, 0, .95, 0, Math.PI / 2, 0, 0, 28); q.scale.set(1, 1, 1); [-1, 1].forEach(s => { const c = add(g, new THREE.CircleGeometry(.44, 28), std(0xf6ead0), 0, .95, s * .356, 0, s < 0 ? Math.PI : 0); c.castShadow = false; }); wall(-7.0, 6.6, 1.1, .7); }
 
     /* 三人の王の立て札（せなか合わせの三枚） */
-    { const x = -3.7, z = -.9, tex = (n, c0, c1) => std(0xffffff, { side: THREE.DoubleSide, map: textTex(320, 260, (c, a, b) => { c.fillStyle = c0; c.fillRect(0, 0, a, b); c.fillStyle = c1; c.textAlign = 'center'; c.font = `bold 54px ${FONT}`; c.fillText(n, a / 2, 66); for (let k = 0; k < 3; k++) c.fillRect(34, 92 + k * 24, a - 68 - (k === 2 ? 90 : 0), 8); c.strokeStyle = c1; c.lineWidth = 5; [90, 160, 230].forEach((q, i) => { c.beginPath(); c.arc(q, 188, 13, 0, 7); c.moveTo(q, 201); c.lineTo(q, 228); c.lineTo(q - 11, 248); c.moveTo(q, 228); c.lineTo(q + 11, 248); if (i < 2) { c.moveTo(q, 212); c.lineTo(q + 70, 212); } c.stroke(); }); }) }), g = grp(world, x, 0, z); cyl(g, M.beam, .08, .07, 2.0, 0, 1, 0); [['征服王', '#f7e2d9', '#a8322c', -2.0], ['富の王', '#fbf0cd', '#8a5a14', 1.05], ['虚栄の王', '#f3eafa', '#6d3f8c', -.45]].forEach(([n, a, b, r]) => { const q = grp(g, 0, 0, 0, r); box(q, M.beam, 1.05, .86, .04, 0, 1.35, .32); add(q, new THREE.PlaneGeometry(.95, .77), tex(n, a, b), 0, 1.35, .345); }); block(x, z, .5); }
+    { const x = -3.7, z = -.9, kids = (c, ink) => { c.save(); c.translate(34, 53); c.scale(.79, .79); c.strokeStyle = ink; c.lineWidth = 5; [90, 160, 230].forEach((q, i) => { c.beginPath(); c.arc(q, 188, 13, 0, 7); c.moveTo(q, 201); c.lineTo(q, 228); c.lineTo(q - 11, 248); c.moveTo(q, 228); c.lineTo(q + 11, 248); if (i < 2) { c.moveTo(q, 212); c.lineTo(q + 70, 212); } c.stroke(); }); c.restore(); }, tex = (n, c0, c1, king) => K.note(king, { side: THREE.DoubleSide, map: textTex(320, 260, (c, a, b) => { c.fillStyle = c0; c.fillRect(0, 0, a, b); c.fillStyle = c1; c.textAlign = 'center'; c.font = `bold 54px ${FONT}`; c.fillText(n, a / 2, 66); for (let k = 0; k < 3; k++) c.fillRect(34, 92 + k * 24, a - 68 - (k === 2 ? 90 : 0), 8); kids(c, c1); }) }, kids), g = grp(world, x, 0, z); cyl(g, M.beam, .08, .07, 2.0, 0, 1, 0); [['征服王', '#f7e2d9', '#a8322c', -2.4, 'tiger'], ['富の王', '#fbf0cd', '#8a5a14', 1.79, 'elephant'], ['虚栄の王', '#f3eafa', '#6d3f8c', -.3, 'peacock']].forEach(([n, a, b, r, king]) => { const q = grp(g, 0, 0, 0, r); box(q, M.beam, 1.05, .86, .04, 0, 1.35, .36); add(q, new THREE.PlaneGeometry(.95, .77), tex(n, a, b, king), 0, 1.35, .385); }); block(x, z, .72); }
 
     /* ── 北：古い御殿 → みんなの家 ── */
     const old = grp(scene, PAL.x, 0, PAL.z), neu = grp(scene, PAL.x, 0, PAL.z); { const { w, d } = PAL, X = [-4, -2.4, -.8, .8, 2.4, 4], bk = std(0x6b4a3a, { roughness: 1 }), bko = M.thatchOld;
@@ -105,7 +106,6 @@ export const land5 = {
       body(old, M.char, M.old, M.old, bko, false); { const g = grp(old, -.9, 2.0, 0); g.rotation.z = .02; add(g, frus(w - .6, d + 1.4, w - 2.4, d - .9, .72), bko, 0, 0, 0); add(g, frus(w - 2.3, d - .8, w - 4.4, .3, .7), bko, .2, .7, 0); const h = grp(old, 3.0, 1.35, .1); h.rotation.set(.1, .1, -.36); add(h, frus(3.0, d + 1.1, 1.6, d - .6, .6), bko, 0, 0, 0); [[2.6, .5, 1.5], [3.8, .45, 1.2], [-3.6, .4, 1.7]].forEach(([x, y, z], i) => box(old, M.char, 1.7, .1, .12, x, y, z, 0, i * 1.1, .14)); } merge(neu); merge(old); neu.visible = false; wall(PAL.x, PAL.z, w + .7, d + .6); }
     // 軒の「しのぶ草」：直したあとも、のこす
     { const g = grp(world), f1 = std(0x5f8f3e, { side: THREE.DoubleSide }), f2 = std(0x7daa4c, { side: THREE.DoubleSide }); for (let i = 0; i < 34; i++) { const x = PAL.x - 4.0 + (i / 33) * 6.2 + (R() - .5) * .2, z = PAL.z + PAL.d / 2 + .62, up = false; const p = grp(g, x, 2.1 + (up ? .06 : 0), z - (up ? .2 : 0), (R() - .5) * .8); for (let k = 0; k < 6; k++) { const t = k / 5, q = add(p, new THREE.PlaneGeometry(.19 * (1 - t * .7), .045), k % 2 ? f1 : f2, Math.sin(i * 1.7) * t * .08, -k * .058 * (.7 + (i % 4) * .15), .05 + Math.sin(t * 2) * .1, .4, 0, Math.sin(i * 1.7) * .3); q.castShadow = false; } } merge(g); }
-    { const x = -5.6, z = -9.9, g = grp(world, x, 0, z); const q = box(g, M.old, 1.35, .62, .08, 0, .36, 0, -.42, .12, .05); add(q, new THREE.PlaneGeometry(1.2, .48), std(0xffffff, { map: textTex(360, 144, (c, a, b) => { c.fillStyle = '#5a4632'; c.fillRect(0, 0, a, b); c.fillStyle = '#d9b45c'; c.font = `92px ${FONT}`; c.textAlign = 'center'; c.fillText('宮 百', a / 2, 106); }) }), 0, 0, .045); block(x, z, .5); }
     [[-7.2, -8.6], [4.4, -10.4]].forEach(([x, z]) => stoneLamp(world, x, z)); function stoneLamp(p, x, z) { cyl(p, M.stone2, .3, .26, .16, x, .08, z, 0, 0, 0, 6); cyl(p, M.stone, .11, .1, .7, x, .5, z); cyl(p, M.stone2, .16, .27, .14, x, .9, z, 0, 0, 0, 6); box(p, M.stone, .3, .28, .3, x, 1.1, z); add(p, new THREE.ConeGeometry(.4, .28, 6), M.stone2, x, 1.38, z); ball(p, M.stone, x, 1.55, z, .07); block(x, z, .32); }
 
     // 歌の木の根もと：三つの色の、同じ大きさの石（三人の子のしるし）
@@ -118,10 +118,7 @@ export const land5 = {
     const RN = 420, rp = new Float32Array(RN * 6), rs = Array.from({ length: RN }, () => [rnd(-9, 9), rnd(0, 8), rnd(-9, 7), rnd(9, 13)]), rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); const rm = new THREE.LineBasicMaterial({ color: 0xdfeaf2, transparent: true, opacity: 0, depthWrite: false }), rain = new THREE.LineSegments(rg, rm); rain.frustumCulled = false; rain.visible = false; scene.add(rain); let rainTo = 0;
     live.push((t, dt) => { rm.opacity += (rainTo * .5 - rm.opacity) * (1 - Math.exp(-dt * 2)); rain.visible = rm.opacity > .01; if (!rain.visible) return; const o = cam.l; rs.forEach((r, i) => { r[1] -= r[3] * dt; if (r[1] < 0) { r[1] += 8; if (rainTo && i % 5 === 0) fx.add(V(o.x + r[0], .04, o.z + r[2]), V(rnd(-.4, .4), .6, rnd(-.3, .3)), { life: .25, size: .07, color: '#eaf4fa', a: .6, g: 4 }); } rp.set([o.x + r[0], r[1], o.z + r[2], o.x + r[0] + .03, r[1] + .42, o.z + r[2]], i * 6); }); rg.attributes.position.needsUpdate = true; });
     const bowM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { a: { value: 0 }, k: { value: 0 } }, vertexShader: 'varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float a, k; varying vec2 p; vec3 hue(float h) { return clamp(abs(fract(h + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); } void main() { float r = (length(p) - 25.) / 4., th = 1. - atan(p.y, p.x) / 3.1416; vec3 c = mix(vec3(1.), hue((1. - r) * .78), .72); gl_FragColor = vec4(c, a * smoothstep(0., .18, r) * smoothstep(1., .82, r) * smoothstep(k, k - .12, th) * .62); }' }), bow = new THREE.Mesh(new THREE.RingGeometry(25, 29, 96, 1, 0, Math.PI), bowM); bow.position.set(-9, -9, -44); bow.visible = false; bow.renderOrder = 2; scene.add(bow);
-    const fw = makeParticles(scene, 2600); let show = false, nextF = 0; const FC = [['#ffd76a', '#fff3c4'], ['#ff7a8a', '#ffd0d8'], ['#8fd0ff', '#e6f6ff'], ['#c79bff', '#f1e2ff'], ['#9be88a', '#eaffde'], ['#ffb04a', '#ff6a4a']];
-    // 打ち上げ：光がのぼり、開いて、しだれる。kind 0 … 菊、1 … しだれ、2 … 輪
-    function shell(x = rnd(-15, 15), y = rnd(12.5, 18), kind = Math.floor(rnd(0, 3)), cs = FC[Math.floor(rnd(0, FC.length))]) { const z = rnd(-40, -31); tween(.9, t => { for (let i = 0; i < 2; i++) fw.add(V(x + rnd(-.08, .08), lerp(0, y, t), z), V(0, -.8, 0), { life: .4, size: .34, color: '#ffe9b0', a: .9 }); }).then(() => { const n = kind === 2 ? 70 : 150, v = rnd(9, 12); for (let i = 0; i < n; i++) { let d; if (kind === 2) { const a = i / n * TD; d = V(Math.cos(a), Math.sin(a), Math.sin(a * 2) * .15); } else d = V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(); const inn = i % 3 === 0 && kind !== 2 ? .55 : 1; fw.add(V(x, y, z), d.multiplyScalar(v * inn), { life: kind === 1 ? rnd(2.2, 3) : rnd(1.4, 2), size: kind === 1 ? .46 : .62, color: inn < 1 ? cs[1] : cs[0], a: 1, g: kind === 1 ? 2.6 : 1.5, drag: 1.7 }); } fw.add(V(x, y, z), V(), { life: .35, size: 14, color: cs[1], a: .22 }); boom(); }).catch(() => {}); }
-    let boom = () => {};
+    const fw = makeFireworks(scene, K.view); let show = false, nextF = 0, boom = () => {};   // 花火（かるたベースボールと同じ）
 
     /* 御殿と北の景色をにぎやかに */
     for (let i = 0; i < 6; i++) { const x = -9.6 + i * 3.7 + (i > 2 ? 2.4 : 0), z = -14.4; cyl(world, M.beam, .06, .06, 1.3, x, .65, z); box(world, M.wood, 3.4, .5, .05, x + 1.6, .7, z); }
@@ -140,7 +137,7 @@ export const land5 = {
       joinWater(sec = 2.4) { return tween(sec, t => { U.uGrow.value = Math.sin(t * Math.PI); }); },
       old: old2,
       palace(fast) { neu.visible = true; if (fast) { old.visible = false; return null; } puff(PAL.x - 2.5, PAL.z + 1.6, 26, 2.2); puff(PAL.x + 2.5, PAL.z + 1.6, 26, 2.2); return tween(1.3, t => { old.scale.y = Math.max(.01, 1 - t); neu.scale.y = Math.max(.01, t < .75 ? t / .75 * 1.06 : 1.06 - (t - .75) / .25 * .06); }).then(() => { old.visible = false; neu.scale.y = 1; [-3.4, 0, 3.4].forEach(x => glitter(PAL.x + x, PAL.z + 1.8, 20, 1.2)); }); },
-      festival(on) { env.fest = on; lamps.visible = on; lampL.forEach(l => { l.visible = on; }); }, fireworks(on, snd) { show = on; nextF = 0; if (snd) boom = snd; }, shell,
+      festival(on) { env.fest = on; lamps.visible = on; lampL.forEach(l => { l.visible = on; }); fw.light.visible = on; }, fireworks(on, snd) { show = on; nextF = .6; if (snd) boom = snd; if (!on) fw.clear(); }, finale: () => fw.finale(),
     };
     return {
       act,
@@ -154,7 +151,7 @@ export const land5 = {
       settle(k) { if (k === 'peacock') { act.flower(true); people.get('peacock').f.fan.set(0, 1); } if (k === 'elephant') act.vault(true); if (k === 'tiger') { act.spears(true); act.disarm(true); } if (k === 'crane') { act.uncrown(true); act.walls(true); act.bridge(true); } if (k === 'oldking') act.palace(true); },
       ready() { HOUSES.forEach((h, i) => K.act.fix(i, true)); },
       tick(dt) {
-        const me = K.me; fw.mat.uniforms.uH.value = fx.mat.uniforms.uH.value; fw.step(dt); if (show && (nextF -= dt) < 0) { nextF = rnd(.35, 1.3); shell(); } if (!me) return;
+        const me = K.me; fw.step(dt); if (show && (nextF -= dt) < 0) { nextF = rnd(.6, 1.5); fw.shell(undefined, undefined, undefined, boom); } if (!me) return;
         if (env.happy < .4 && Math.random() < dt * 3) fx.add(V(me.x + rnd(-8, 8), rnd(.1, 1.4), me.z + rnd(-7, 6)), V(rnd(.3, .9), rnd(0, .12), 0), { life: 2.4, size: .5, grow: .5, color: '#b8aea2', a: .12 });
         if (env.happy > .12 && Math.random() < dt * 2.4) fx.add(V(-7.9 + rnd(-1, 1), rnd(1.9, 2.8), -2.0 + rnd(-.4, .8)), V(rnd(.1, .5), -.4, rnd(0, .3)), { life: 5, size: .09, color: '#ffd1df', a: .95, sway: .7 });
       },

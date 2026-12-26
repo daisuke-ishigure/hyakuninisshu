@@ -50,18 +50,28 @@ function eye(p, dir, depth, s, iris) {
   const g = onFace(p, dir, depth); ball(g, mats.eyeWhite, 0, 0, 0, s, s * 1.12, s * .42); ball(g, iris || mats.iris, 0, -s * .04, s * .16, s * .78, s * .9, s * .34); ball(g, mats.pupil, 0, -s * .06, s * .3, s * .42, s * .5, s * .22);
   ball(g, mats.shine, s * .26, s * .3, s * .44, s * .26, s * .28, s * .08); ball(g, mats.shine, -s * .22, -s * .3, s * .42, s * .13, s * .13, s * .05);
 }
+// カエルの目：頭の上のふくらみ（中心と半径）。目・まぶた・にっこり目は、この正面に付ける
+const FROG = { x: .16, y: .25, z: .14, r: .122 }, frogEye = (p, s) => group(p, s * FROG.x, FROG.y, FROG.z);
+// 太さの変わる管。r … 0（はじめ）〜1（終わり）の太さ
+const taper = (p, m, pts, r, seg = 32) => { const c = new THREE.CatmullRomCurve3(pts.map(q => V(...q))), G = new THREE.TubeGeometry(c, seg, 1, 16), a = G.attributes.position, v = V(), o = V(); for (let i = 0; i < a.count; i++) { const u = Math.floor(i / 17) / seg; c.getPointAt(u, o); v.fromBufferAttribute(a, i).sub(o).multiplyScalar(r(u)).add(o); a.setXYZ(i, v.x, v.y, v.z); } put(p, G, m); return c; };
 const arc = (p, dir, depth, w, m, up, len = .8) => { const g = onFace(p, dir, depth), o = put(g, new THREE.TorusGeometry(w, .0085, 6, 16, Math.PI * len), m); o.rotation.z = (up ? 0 : Math.PI) + Math.PI * (1 - len) / 2; o.castShadow = false; return o; };
 
 /* 衿・帯・そで（主人公と村の動物で共通）。体はカプセル（半径 .218、高さ 0〜.46） */
 const BODY = [[.262, -.02], [.262, .1], [.25, .22], [.222, .33], [.155, .42], [.1, .46]];
 const bodyR = y => { for (let i = 1; i < BODY.length; i++) if (y <= BODY[i][1]) { const [a, b] = [BODY[i - 1], BODY[i]], t = clamp((y - a[1]) / (b[1] - a[1]), 0, 1); return a[0] + (b[0] - a[0]) * t; } return .1; };
-function collar(p, mat, k, side, w = .024) {
-  const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14, a = Math.PI * (1 - t) * side - side * .14 * t, y = .4 + .03 * k - Math.max(0, t - .4) ** 1.25 * .52, r = bodyR(y) + .006 + (side > 0 ? .008 : 0); pts.push([Math.sin(a) * r, y, Math.cos(a) * r]); }
+function collar(p, mat, k, side, w = .024) {   // 衿の先は、帯（上のはしは y=.17）の下へ入れる
+  const pts = [], Y = t => .4 + .03 * k - Math.max(0, t - .4) ** 1.25 * .52; let end = 1; while (Y(end) < .135) end -= .005;
+  for (let i = 0; i <= 14; i++) { const t = i / 14 * end, a = Math.PI * (1 - t) * side - side * .14 * t, y = Y(t), r = bodyR(y) - .004 + (side > 0 ? .008 : 0) - clamp((.205 - y) / .05, 0, 1) * .03; pts.push([Math.sin(a) * r, y, Math.cos(a) * r]); }
   tube(p, mat, pts, w, 30);
 }
-function sleeve(arm, mat, inner, wide = .115, len = .23) {
-  const g = group(arm); put(g, geo(`sl${wide}${len}`, () => { const q = new THREE.CylinderGeometry(.088, wide, len, 20, 1, true); q.translate(0, -len / 2, 0); return q; }), mat, 0, .015); ball(g, mat, 0, 0, 0, .092, .085, .092);
-  const rim = put(g, geo(`rm${wide}`, () => new THREE.TorusGeometry(wide - .006, .011, 6, 24)), inner, 0, .015 - len); rim.rotation.x = Math.PI / 2; g.scale.z = 1.12; return g;
+/* 腕（全員共通）：肩 → ひじ → 手。そでは手首まであり、内がわに裏地をつけて、中が空に見えないようにふさぐ。
+   a … 肩の関節、返り値 … ひじの関節（肩と同じように、-y が手の方向） */
+const UP = ARM / 2, FORE = ARM / 2;
+function arm(a, skin, robe, trim) {
+  const u = group(a); ball(u, robe, 0, 0, 0, .094, .09, .098); lathe(u, robe, [[.091, .012], [.09, -.06], [.088, -.13], [.086, -UP]]); merge(u);
+  const e = group(a, 0, -UP), g = group(e); ball(g, robe, 0, 0, 0, .087, .087, .087); lathe(g, robe, [[.086, 0], [.092, -.045], [.101, -.09], [.108, -.128]]);
+  put(g, geo('rim', () => new THREE.TorusGeometry(.103, .0125, 8, 28)), trim, 0, -.13).rotation.x = Math.PI / 2; lathe(g, trim, [[.103, -.13], [.095, -.112], [.08, -.098], [.04, -.09]]);
+  put(g, geo('fore', () => new THREE.CylinderGeometry(.058, .06, .12, 16)), skin, 0, -.13); ball(g, skin, 0, -FORE - .012, 0, .076, .078, .076); merge(g); return e;
 }
 
 // 足と履物。くつは似合わないので、足の指が見える和の履物にする。b … ひざの関節、m … 毛の材質、thong … はなおの材質、kind … zori 草履・geta 下駄・waraji わらじ、bird … 鳥の足
@@ -83,7 +93,7 @@ const HERO = [{ robe: ['#c8344a', '#e8909a', 'asa'], hak: '#3a3346', trim: '#fff
 export function hero(team) {
   const f = base(team, 9), H = HERO[team], robe = kimono(...H.robe), hak = cloth(H.hak), trim = cloth(H.trim), obi = cloth(H.obi), drop = (o, bad) => [...o.children].forEach(c => { if (c.isMesh && bad(c)) o.remove(c); });
   drop(f.torso, () => true); drop(f.hip, c => c.material === mats.pants[team]);
-  [f.armL, f.armR].forEach(a => { drop(a, c => c.material === mats.jersey[team] || c.material === mats.shorts); sleeve(a, robe, trim, .13, .25); });
+  [f.foreL, f.foreR] = [f.armL, f.armR].map(a => { drop(a, () => true); return arm(a, team ? mats.lion : mats.pandaB, robe, trim); });
   [f.legL, f.legR].forEach(l => { drop(l, () => true); lathe(l, hak, [[.115, .03], [.128, -.06], [.142, -.15], [.146, -.215]]); });
   [f.kneeL, f.kneeR].forEach(k => { drop(k, () => true); const skin = team ? mats.lion : mats.pandaB; ball(k, skin, 0, -.05, 0, .082, .115, .082); foot(k, skin, obi, 'waraji', 1.06); merge(k); });
   const t = group(f.torso); lathe(t, robe, [...BODY]); lathe(t, robe, [[.258, .06], [.272, -.02], [.29, -.09], [.3, -.13]]);
@@ -140,28 +150,29 @@ export function animal(kind, { hue = 0, size = 1 } = {}) {
   merge(t);
   // しっぽ
   const tail = group(hip, 0, .0, -.27);
+  const rope = (m, pts, r, seg) => { tube(tail, m, pts, r, seg); ball(tail, m, ...pts[pts.length - 1], r); };   // しっぽ：先を丸くとじる
   if (kind === 'fox') { tube(tail, S, [[0, 0, 0], [.03, .02, -.14], [.05, .14, -.26], [.03, .3, -.3]], .07); ball(tail, S, .045, .15, -.25, .1, .16, .1); ball(tail, MZ, .02, .32, -.29, .075, .12, .075); }
   else if (kind === 'cat') { tube(tail, S, [[0, 0, 0], [.02, -.02, -.12], [.08, .1, -.2], [.06, .26, -.2]], .03); ball(tail, fur(K.patch), .06, .27, -.2, .036); }
-  else if (kind === 'dog') tube(tail, S, [[0, 0, 0], [0, .08, -.08], [.02, .18, -.06], [.03, .2, .02]], .042);
+  else if (kind === 'dog') rope(S, [[0, 0, 0], [0, .08, -.08], [.02, .18, -.06], [.03, .2, .02]], .042);
   else if (kind === 'squirrel') { tube(tail, S, [[0, 0, 0], [0, .06, -.16], [0, .3, -.27], [0, .56, -.2], [0, .62, -.06]], .085); [[.1, -.2, .12], [.27, -.28, .15], [.45, -.26, .16], [.6, -.13, .13]].forEach(([y, z, q]) => ball(tail, S, 0, y, z, q * .85, q, q)); ball(tail, MZ, 0, .62, -.03, .08, .08, .07); }
   else if (kind === 'tanuki') { ball(tail, S, 0, .02, -.1, .1, .1, .14); ball(tail, fur(K.patch), 0, .07, -.2, .115, .11, .07); ball(tail, S, 0, .11, -.27, .11, .11, .08); ball(tail, fur(K.patch), 0, .16, -.34, .08, .085, .07); }
-  else if (kind === 'mouse') tube(tail, IN, [[0, 0, 0], [.05, -.08, -.14], [.16, -.06, -.26], [.24, .1, -.27]], .018);
-  else if (kind === 'boar') tube(tail, S, [[0, 0, 0], [.03, .02, -.08], [.0, .09, -.1], [-.03, .05, -.13]], .02);
+  else if (kind === 'mouse') rope(IN, [[0, 0, 0], [.05, -.08, -.14], [.16, -.06, -.26], [.24, .1, -.27]], .018);
+  else if (kind === 'boar') rope(S, [[0, 0, 0], [.03, .02, -.08], [.0, .09, -.1], [-.03, .05, -.13]], .02);
   else if (kind === 'turtle') { const c = gloss('#5a4a2c'), e = cloth('#8a743f'); ball(tail, S, 0, -.06, -.03, .035, .03, .07); const g = group(tail, 0, .2, .03); g.rotation.x = -.12; ball(g, c, 0, 0, 0, .27, .3, .17); ball(g, e, 0, 0, .05, .295, .325, .09); [[0, .0, 1], [.13, .13, .82], [-.13, .13, .82], [.13, -.13, .82], [-.13, -.13, .82], [0, .22, .66], [0, -.22, .66]].forEach(([x, y, z]) => ball(g, e, x, y, -.16 * z, .055, .055, .022)); }
-  else if (kind === 'pig') { const q = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU * 1.4; q.push([Math.cos(a) * .035, Math.sin(a) * .035 + .02, -.02 - i * .009]); } tube(tail, S, q, .017, 30); }
+  else if (kind === 'pig') { const q = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU * 1.4; q.push([Math.cos(a) * .035, Math.sin(a) * .035 + .02, -.02 - i * .009]); } rope(S, q, .017, 30); }
   else if (kind === 'raccoon') [[-.03, -.1, .085, 0], [.0, -.18, .1, 1], [.06, -.25, .105, 0], [.14, -.3, .1, 1], [.23, -.32, .085, 0], [.3, -.31, .06, 1]].forEach(([y, z, q, d]) => ball(tail, d ? fur(K.patch) : S, 0, y, z, q, q * .85, q * .75));
-  else if (kind === 'otter') tube(tail, S, [[0, 0, 0], [.02, -.09, -.13], [.04, -.13, -.3], [.05, -.1, -.44]], .062);
-  else if (kind === 'rooster') [[-.5, '#2f5d4a'], [-.25, '#3d7a5e'], [0, '#23483a'], [.25, '#3d7a5e'], [.5, '#2f5d4a']].forEach(([a, c], i) => { const h = .34 - Math.abs(a) * .2; tube(tail, fur(c), [[0, .02, 0], [a * .16, h * .7, -.13], [a * .3, h, -.26], [a * .4, h * .78, -.36]], .034, 16); });
+  else if (kind === 'otter') rope(S, [[0, 0, 0], [.02, -.09, -.13], [.04, -.13, -.3], [.05, -.1, -.44]], .062);
+  else if (kind === 'rooster') [[-.5, '#2f5d4a'], [-.25, '#3d7a5e'], [0, '#23483a'], [.25, '#3d7a5e'], [.5, '#2f5d4a']].forEach(([a, c], i) => { const h = .34 - Math.abs(a) * .2; rope(fur(c), [[0, .02, 0], [a * .16, h * .7, -.13], [a * .3, h, -.26], [a * .4, h * .78, -.36]], .034, 16); });
   else if (kind === 'frog') { }
   else if (kind === 'elephant') { tube(tail, S, [[0, 0, 0], [.02, -.08, -.08], [.03, -.22, -.1]], .022); ball(tail, fur(K.brow), .03, -.25, -.1, .035, .05, .035); }
   else if (kind === 'tiger') { const q = [[0, 0, 0], [.03, -.03, -.15], [.09, .08, -.27], [.08, .28, -.28]]; tube(tail, S, q, .045); const c = new THREE.CatmullRomCurve3(q.map(v => V(...v))); [.35, .55, .75, .97].forEach((t, i) => { const v = c.getPoint(t); ball(tail, fur(K.brow), v.x, v.y, v.z, i === 3 ? .055 : .049, i === 3 ? .06 : .02, .049); }); }
   else if (kind === 'crane') { ball(tail, S, 0, -.06, -.03, .11, .14, .06); [-.05, 0, .05].forEach(x => { const q = ball(tail, IN, x, -.17, -.07, .035, .11, .03); q.rotation.x = .5; }); }
   else if (kind === 'peacock') { }   // 羽は、下の fan
-  else if (kind === 'mole') tube(tail, IN, [[0, 0, 0], [.01, -.02, -.07], [.0, .02, -.12]], .02);
+  else if (kind === 'mole') rope(IN, [[0, 0, 0], [.01, -.02, -.07], [.0, .02, -.12]], .02);
   else if (kind === 'beaver') { const q = ball(tail, cloth('#5a4334'), 0, -.12, -.2, .13, .035, .24); q.rotation.x = -.35; for (let i = -2; i < 3; i++) { const e = put(tail, new THREE.TorusGeometry(.1 - Math.abs(i) * .012, .006, 5, 14, Math.PI), cloth('#7d6250'), 0, -.115 - i * .028, -.2 + i * .075); e.rotation.x = .2; } }
   else if (kind === 'kingfisher') { const w = ball(tail, S, 0, -.1, -.03, .08, .14, .04); w.rotation.x = .5; }
   else if (kind === 'wolf') { tube(tail, S, [[0, 0, 0], [.02, -.04, -.14], [.03, -.16, -.24], [.02, -.3, -.26]], .06); ball(tail, S, .025, -.16, -.23, .1, .15, .1); ball(tail, MZ, .02, -.31, -.26, .06, .08, .06); }
-  else if (kind === 'monkey') tube(tail, S, [[0, 0, 0], [.04, -.06, -.12], [.14, 0, -.2], [.16, .16, -.18]], .022);
+  else if (kind === 'monkey') rope(S, [[0, 0, 0], [.05, -.07, -.13], [.15, -.04, -.21], [.21, .09, -.22], [.17, .21, -.21], [.08, .21, -.2], [.08, .13, -.2]], .024, 36);
   else if (!bird) ball(tail, kind === 'sheep' ? fur(K.wool) : kind === 'deer' ? MZ : S, 0, 0, 0, kind === 'rabbit' ? .085 : .06); else { const w = ball(tail, S, 0, -.12, -.02, .13, .16, .05); w.rotation.x = .5; }
   merge(tail);
   // 頭
@@ -169,7 +180,7 @@ export function animal(kind, { hue = 0, size = 1 } = {}) {
   const HX = kind === 'owl' ? 1.1 : 1.04; ball(face, S, 0, 0, 0, R * HX, R * .97, R);
   const ear = (x, y, z, rz, build) => { const e = group(head, x, y, z); e.rotation.z = rz; build(e); merge(e); ears.push(e); };
   const cone = (e, m, r, h, y, z = 0, sz = .55) => { const c = put(e, new THREE.ConeGeometry(r, h, 20), m, 0, y, z); c.scale.z = sz; return c; };
-  const EY = { owl: [.36, .1, .1], fox: [.4, .06, .062], bear: [.36, .06, .056], cat: [.42, .02, .068], rabbit: [.46, .04, .07], goat: [.42, .08, .055], monkey: [.3, .08, .06], deer: [.5, .08, .068], sheep: [.42, .06, .062], dog: [.4, .06, .064], boar: [.44, .1, .054], squirrel: [.42, .04, .07], mouse: [.38, .02, .064], turtle: [.46, .1, .06], tanuki: [.4, .04, .062], pig: [.42, .06, .056], raccoon: [.4, .04, .064], rooster: [.46, .1, .06], frog: [.46, .72, .078], otter: [.4, .08, .058], mole: [.36, .1, .036], beaver: [.42, .1, .056], kingfisher: [.5, .1, .062], wolf: [.4, .08, .054], peacock: [.48, .08, .058], elephant: [.54, .14, .05], tiger: [.4, .08, .058], crane: [.48, .08, .056] }[kind], [ex, ey, es] = EY;
+  const EY = { owl: [.36, .1, .1], fox: [.4, .06, .062], bear: [.36, .06, .056], cat: [.42, .02, .068], rabbit: [.46, .04, .07], goat: [.42, .08, .055], monkey: [.3, .08, .06], deer: [.5, .08, .068], sheep: [.42, .06, .062], dog: [.4, .06, .064], boar: [.44, .1, .054], squirrel: [.42, .04, .07], mouse: [.38, .02, .064], turtle: [.46, .1, .06], tanuki: [.4, .04, .062], pig: [.42, .06, .056], raccoon: [.4, .04, .064], rooster: [.46, .1, .06], frog: [.46, .72, .064], otter: [.4, .08, .058], mole: [.36, .1, .036], beaver: [.42, .1, .056], kingfisher: [.5, .1, .062], wolf: [.4, .08, .054], peacock: [.48, .08, .058], elephant: [.54, .14, .05], tiger: [.4, .08, .058], crane: [.48, .08, .056] }[kind], [ex, ey, es] = EY;
   const iris = kind === 'owl' ? gloss('#f0a818') : kind === 'cat' ? gloss('#6f9a3c') : kind === 'goat' ? gloss('#7d8ca0') : kind === 'frog' ? gloss('#c98a1e') : ['wolf', 'tiger'].includes(kind) ? gloss('#d9a52c') : mats.iris;
   if (kind === 'owl') [-1, 1].forEach(s => { const d = onFace(face, [s * .36, .06, 1], R * .93); ball(d, MZ, 0, 0, 0, .165, .175, .035); });
   if (kind === 'monkey') { const d = onFace(face, [0, -.05, 1], R * .84); ball(d, MZ, -.09, .06, 0, .13, .15, .06); ball(d, MZ, .09, .06, 0, .13, .15, .06); ball(d, MZ, 0, -.08, .02, .17, .12, .08); }
@@ -180,17 +191,23 @@ export function animal(kind, { hue = 0, size = 1 } = {}) {
   if (kind === 'wolf') { [-1, 1].forEach(s => { const d = onFace(face, [s * .66, -.36, .9], R * .87); ball(d, MZ, 0, 0, 0, .15, .12, .06); const c = put(face, new THREE.ConeGeometry(.07, .17, 10), S, s * R * .9, -.13, .07); c.rotation.z = s * -2.1; const e = onFace(face, [s * .4, .32, 1], R * .955); ball(e, MZ, 0, 0, 0, .05, .035, .025); }); const k = onFace(face, [-.62, -.02, 1], R * .985), q = tube(k, fur('#e9d9d2'), [[-.03, .075, 0], [0, 0, .012], [.02, -.08, 0]], .008, 8); q.castShadow = false; }
   if (kind === 'kingfisher') { [-1, 1].forEach(s => { ball(onFace(face, [s * .85, -.16, .75], R * .9), IN, 0, 0, 0, .12, .1, .06); ball(onFace(face, [s * 1.1, -.12, .3], R * .92), MZ, 0, 0, 0, .06, .09, .05); }); ball(onFace(face, [0, -.52, 1], R * .88), MZ, 0, 0, 0, .17, .11, .06); [0, 1, 2].forEach(i => { const c = put(face, new THREE.ConeGeometry(.045, .2 - i * .03, 8), S, 0, R * (.98 - i * .12), -.12 - i * .11); c.rotation.x = -.75 - i * .3; }); for (let i = 0; i < 12; i++) ball(onFace(face, [Math.sin(i * 2.4) * .7, .75 + (i % 3) * .25, .75 - (i % 4) * .35], R * 1.0), fur('#8fd3ee'), 0, 0, 0, .014, .014, .006); }
   if (kind === 'peacock') { [-1, 1].forEach(s => { ball(onFace(face, [s * .5, .08, 1], R * .95), MZ, 0, 0, 0, .1, .1, .03); }); for (let i = -2; i < 3; i++) { const a = i * .24; tube(face, fur('#1d3f78'), [[0, R * .9, -.02], [Math.sin(a) * .13, R * .9 + .12, -.03], [Math.sin(a) * .28, R * .9 + Math.cos(a) * .25, -.02]], .008, 8); ball(face, gloss('#3fb59a'), Math.sin(a) * .28, R * .9 + Math.cos(a) * .25, -.02, .032, .036, .02); } }
-  if (kind === 'elephant') { const g = onFace(face, [0, -.12, 1], R * .93); tube(g, S, [[0, .02, -.02], [0, -.02, .12], [0, -.16, .2], [0, -.3, .19], [.02, -.38, .26]], .056, 26); [.1, .17, .24, .3].forEach((y, i) => { const q = put(g, new THREE.TorusGeometry(.055, .006, 5, 18), NOSE, 0, -y + .02, [.18, .2, .2, .19][i]); q.rotation.x = Math.PI / 2 - [.7, .3, 0, 0][i]; }); ball(g, IN, .024, -.4, .3, .034, .034, .02); [-1, 1].forEach(s => { const t = put(g, new THREE.ConeGeometry(.026, .17, 12), mats.eyeWhite, s * .12, -.16, .08); t.rotation.set(-2.4, 0, s * -.2); }); }
+  if (kind === 'elephant') {   // 鼻：つけ根は顔の中から太く出て、先へ細くなる。先は丸くとじ、鼻のあなを二つ
+    const g = onFace(face, [0, -.12, 1], R * .93), rad = u => .078 - .036 * Math.min(1, u * 1.15), c = taper(g, S, [[0, .03, -.08], [0, .0, .06], [0, -.11, .15], [0, -.25, .165], [.01, -.35, .2], [.02, -.385, .285]], rad);
+    [.36, .47, .58, .69, .8].forEach(u => { const q = put(g, new THREE.TorusGeometry(rad(u) - .001, .0045, 6, 22), NOSE); q.position.copy(c.getPointAt(u)); q.quaternion.setFromUnitVectors(V(0, 0, 1), c.getTangentAt(u)); });
+    const e = group(g); e.position.copy(c.getPointAt(1)); e.quaternion.setFromUnitVectors(V(0, 0, 1), c.getTangentAt(1)); ball(e, S, 0, 0, 0, .046, .046, .034); ball(e, IN, 0, 0, .016, .034, .034, .022); [-1, 1].forEach(k => ball(e, NOSE, k * .013, .003, .035, .0075, .01, .005));
+    [-1, 1].forEach(k => { taper(g, mats.eyeWhite, [[k * .115, -.1, -.03], [k * .135, -.19, .05], [k * .14, -.225, .13]], u => .026 - .019 * u, 14); ball(g, mats.eyeWhite, k * .14, -.225, .13, .007); });
+  }
   if (kind === 'tiger') { const k = fur(K.brow), st = (d, w, h, rz) => { const q = ball(onFace(face, d, R * .985), k, 0, 0, 0, w, h, .014); q.rotation.z = rz; }; st([0, .78, .8], .018, .075, 0); [-1, 1].forEach(s => { st([s * .2, .82, .8], .016, .06, s * -.25); st([s * .98, .12, .62], .075, .016, s * .15); st([s * 1.0, -.12, .6], .085, .017, s * -.05); st([s * .95, -.36, .62], .065, .015, s * -.3); st([s * .62, .82, .3], .017, .07, s * -.4); const e = ball(onFace(face, [s * .44, .38, 1], R * .955), MZ, 0, 0, 0, .06, .04, .025); e.rotation.z = s * -.2; ball(onFace(face, [s * .62, -.42, .9], R * .88), MZ, 0, 0, 0, .13, .1, .06); }); }
   if (kind === 'crane') { const c = ball(face, MZ, 0, R * .74, .06, .2, .1, .2); c.rotation.x = .25; [-1, 1].forEach(s => { ball(onFace(face, [s * 1.0, -.42, .35], R * .9), IN, 0, 0, 0, .1, .12, .06); }); ball(face, IN, 0, -R * .5, -R * .55, .25, .17, .2); }
-  if (kind === 'frog') { [-1, 1].forEach(s => ball(face, S, s * .175, R * .72, R * .62, .125, .13, .11)); ball(onFace(face, [0, -.42, 1], R * .86), MZ, 0, 0, 0, .25, .13, .08); [-1, 1].forEach(s => ball(onFace(face, [s * .09, .1, 1], R * 1.0), NOSE, 0, 0, 0, .012, .009, .008)); }
+  if (kind === 'frog') { [-1, 1].forEach(s => ball(face, S, s * FROG.x, FROG.y, FROG.z, FROG.r)); ball(onFace(face, [0, -.42, 1], R * .86), MZ, 0, 0, 0, .25, .13, .08); [-1, 1].forEach(s => ball(onFace(face, [s * .09, .1, 1], R * 1.0), NOSE, 0, 0, 0, .012, .009, .008)); }
   if (kind === 'squirrel') { [-1, 1].forEach(s => ball(onFace(face, [s * .6, -.38, .9], R * .87), MZ, 0, 0, 0, .13, .11, .06)); [-.07, 0, .07].forEach(x => tube(face, fur('#7a3f1f'), [[x, R * .8, .24], [x * 1.1, R * 1.0, .02], [x, R * .84, -.2]], .017)); }
   if (kind === 'boar') for (let i = 0; i < 7; i++) { const a = .5 - i * .28, c = put(face, new THREE.ConeGeometry(.05, .15, 8), fur(K.brow), 0, Math.cos(a) * R * 1.02, Math.sin(a) * R * 1.02); c.rotation.x = a - .35; }
   if (kind === 'deer') [[.12, .8, .55], [-.14, .85, .4], [.03, 1, .1], [.3, .85, .1], [-.3, .9, 0]].forEach(d => ball(onFace(face, d, R * .97), MZ, 0, 0, 0, .026, .026, .012));
   if (kind === 'sheep') { const w = fur(K.wool); for (let i = 0; i < 13; i++) { const a = i / 13 * TAU; ball(face, w, Math.cos(a) * R * .86, R * .42 + Math.sin(a) * R * .58, -.08 + (Math.sin(a) < 0 ? -.1 : .02), .13); } for (let i = 0; i < 9; i++) ball(face, w, (i % 3 - 1) * .17, R * .72 + (i > 5 ? -.02 : .06), .1 - Math.floor(i / 3) * .16, .14); }
   [-1, 1].forEach(s => {
-    const D = kind === 'owl' ? 1.03 : kind === 'monkey' ? 1.03 : kind === 'frog' ? 1.13 : .97; eye(eyes, [s * ex, ey, 1], R * D, es, iris); arc(lids, [s * ex, ey - .02, 1], R * D + es * .3, es * 1.05, kind === 'cat' || kind === 'bear' ? mats.pupil : mats.mouth, false, .7);
-    const b = onFace(bw, [s * ex, ey + (kind === 'owl' ? .42 : .36), 1], R * (kind === 'frog' ? 1.17 : 1.01)), m = ball(b, fur(K.brow), 0, 0, 0, kind === 'goat' ? .085 : .058, kind === 'goat' ? .032 : .015, .02); m.rotation.z = s * .38; m.userData.sgn = s; brows.push(m);
+    if (kind === 'frog') { const d = [s * .16, .4, 1]; eye(frogEye(eyes, s), d, FROG.r * .8, es, iris); arc(frogEye(lids, s), d, FROG.r * .93, es, mats.mouth, false, .7); ball(onFace(face, [s * .66, -.3, 1], R * .93), mats.cheek, 0, 0, 0, .05, .03, .02); const m = ball(onFace(frogEye(bw, s), [s * .16, 1.25, 1], FROG.r * 1.02), fur(K.brow), 0, 0, 0, .05, .014, .016); m.rotation.z = s * .38; m.userData.sgn = s; brows.push(m); return; }
+    const D = kind === 'owl' ? 1.03 : kind === 'monkey' ? 1.03 : .97; eye(eyes, [s * ex, ey, 1], R * D, es, iris); arc(lids, [s * ex, ey - .02, 1], R * D + es * .3, es * 1.05, kind === 'cat' || kind === 'bear' ? mats.pupil : mats.mouth, false, .7);
+    const b = onFace(bw, [s * ex, ey + (kind === 'owl' ? .42 : .36), 1], R * 1.01), m = ball(b, fur(K.brow), 0, 0, 0, kind === 'goat' ? .085 : .058, kind === 'goat' ? .032 : .015, .02); m.rotation.z = s * .38; m.userData.sgn = s; brows.push(m);
     if (!bird) ball(onFace(face, [s * .66, -.3, 1], R * (kind === 'monkey' ? .97 : .93)), mats.cheek, 0, 0, 0, .05, .03, .02);
   });
   // 口もと・鼻
@@ -207,7 +224,7 @@ export function animal(kind, { hue = 0, size = 1 } = {}) {
   else if (kind === 'fox') { const b = onFace(face, [0, -.3, 1], R * .9); ball(b, MZ, 0, 0, .05, .085, .07, .13); ball(b, NOSE, 0, .045, .165, .034, .026, .024); }
   else if (kind === 'boar') { const b = onFace(face, [0, -.26, 1], R * .93), n = put(b, new THREE.CylinderGeometry(.088, .11, .15, 20), MZ, 0, 0, .06); n.rotation.x = Math.PI / 2; ball(b, NOSE, 0, 0, .135, .088, .078, .025); [-1, 1].forEach(s => { ball(b, mats.pupil, s * .032, 0, .157, .014, .022, .008); const c = put(b, new THREE.ConeGeometry(.02, .09, 10), mats.eyeWhite, s * .12, -.02, .07); c.rotation.z = -s * .35; }); }
   else if (kind === 'turtle') { ball(onFace(face, [0, -.32, 1], R * .9), MZ, 0, 0, 0, .16, .1, .07); [-1, 1].forEach(s => ball(onFace(face, [s * .08, -.14, 1], R * 1.0), NOSE, 0, 0, 0, .011, .009, .008)); }
-  else if (kind === 'monkey') { ball(onFace(face, [0, -.14, 1], R * 1.03), NOSE, 0, 0, 0, .03, .02, .02); }
+  else if (kind === 'monkey') { ball(onFace(face, [0, -.12, 1], R * 1.115), NOSE, 0, 0, 0, .034, .022, .02); }
   else { const k = { bear: 1.35, dog: 1.2, deer: 1.15, goat: 1.15, otter: 1.3, tiger: 1.4 }[kind] || .85; [-1, 1].forEach(s => ball(onFace(face, [s * .16, -.34, 1], R * .95), MZ, 0, 0, 0, .07 * k, .055 * k, .045 * k)); ball(onFace(face, [0, -.42, 1], R * .93), MZ, 0, 0, 0, .06 * k, .045 * k, .045 * k); ball(onFace(face, [0, -.2 - (k > 1 ? .02 : 0), 1], R * (k > 1 ? 1.06 : 1.0)), NOSE, 0, 0, 0, .034 * k, .024 * k, .024); }
   if (['cat', 'otter', 'beaver', 'tiger'].includes(kind)) [-1, 1].forEach(s => [-.05, 0, .05].forEach((y, i) => tube(face, mats.browL, [[s * .15, -.12 + y * .5, .33], [s * .3, -.1 + y * 1.3, .3], [s * .42, -.09 + y * 2, .24]], .0035, 8)));
   if (kind === 'goat') { ball(face, MZ, 0, -R * .98, .22, .1, .2, .09); ball(face, MZ, 0, -R * 1.3, .24, .055, .16, .05); [-1, 1].forEach(s => tube(face, cloth('#b9a684'), [[s * .14, R * .8, .02], [s * .2, R * 1.15, -.06], [s * .26, R * 1.2, -.22], [s * .28, R * .95, -.32]], .04)); }
@@ -254,9 +271,9 @@ export function animal(kind, { hue = 0, size = 1 } = {}) {
   if (kind === 'rabbit' && !hue) { const h = group(face, 0, 0, 0); ball(h, cloth('#c94f5f'), 0, R * .56, -.1, R * .92, R * .5, R * .84); }   // 手ぬぐい
   merge(face); merge(eyes, false); merge(lids, false);
   // 腕（フクロウは羽）
-  const limb = s => { const p = group(torso, s * .235, .34), g = group(p); if (bird) { ball(g, S, s * .02, -.17, 0, .055, .23, .13); ball(g, fur(kind === 'owl' ? '#7a5c40' : kind === 'kingfisher' ? '#1f6f9e' : kind === 'peacock' ? '#2a8f86' : K.in), s * .035, -.27, -.01, .045, .16, .1); ball(g, robe, 0, 0, 0, .1, .1, .1); } else { ball(g, S, 0, -.2, 0, .07, .18, .07); ball(g, S, 0, -ARM, 0, .078); sleeve(g, robe, trim, .12); } merge(g); return p; };
+  const limb = s => { const p = group(torso, s * .235, .34), g = group(p); if (bird) { ball(g, S, s * .02, -.17, 0, .055, .23, .13); ball(g, fur(kind === 'owl' ? '#7a5c40' : kind === 'kingfisher' ? '#1f6f9e' : kind === 'peacock' ? '#2a8f86' : K.in), s * .035, -.27, -.01, .045, .16, .1); ball(g, robe, 0, 0, 0, .1, .1, .1); } else p.fore = arm(p, S, robe, trim); merge(g); return p; };
   const armL = limb(-1), armR = limb(1);
-  const f = { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, brows, eyes, lids, ears, hat, tail, blinkAt: 800 + Math.random() * 4000, blinkEnd: 0, t: Math.random() * 10, kind, size: (K.size || 1) * size };
+  const f = { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, foreL: armL.fore, foreR: armR.fore, brows, eyes, lids, ears, hat, tail, blinkAt: 800 + Math.random() * 4000, blinkEnd: 0, t: Math.random() * 10, kind, size: (K.size || 1) * size };
   // 兵士の胴（武器を置くまで）
   if (kind === 'bear') { const a = f.armor = group(torso); const plate = gloss('#3b3a44'); for (let i = 0; i < 4; i++) lathe(a, i % 2 ? plate : gloss('#4a4956'), [[.292 - i * .004, .02 + i * .075], [.298 - i * .008, .05 + i * .075], [.282 - i * .012, .095 + i * .075]]); [-1, 1].forEach(s => { ball(a, plate, s * .25, .36, 0, .13, .08, .12); }); lathe(a, cloth('#c23a34'), [[.3, .01], [.305, .028]]); merge(a); }
   if (kind === 'tiger') { const a = f.armor = group(torso), p1 = gloss('#7a1f22'), p2 = gloss('#9a2c28'); for (let i = 0; i < 4; i++) lathe(a, i % 2 ? p1 : p2, [[.292 - i * .004, .02 + i * .075], [.298 - i * .008, .05 + i * .075], [.282 - i * .012, .095 + i * .075]]); [-1, 1].forEach(s => { ball(a, p1, s * .25, .36, 0, .13, .08, .12); ball(a, p2, s * .28, .3, 0, .12, .07, .115); }); lathe(a, gloss('#e8b33c'), [[.3, .01], [.305, .028]]); merge(a); }
@@ -265,45 +282,77 @@ export function animal(kind, { hue = 0, size = 1 } = {}) {
     [[13, 1.0, 0], [12, .74, .02], [9, .5, .04]].forEach(([n, L, z]) => { for (let i = 0; i < n; i++) { const w = group(g, 0, 0, z), a = (i / (n - 1) * 2 - 1); put(w, geo(`fs${L}`, () => { const q = new THREE.PlaneGeometry(.03, L); q.translate(0, L / 2, 0); return q; }), m1); [[.1, .15, m1, 0], [.068, .1, m2, .006], [.04, .056, m3, .012]].forEach(([x, y, m, d]) => { const e = put(w, geo('disc', () => new THREE.CircleGeometry(1, 18)), m, 0, L, d, x, y, 1); e.castShadow = false; }); merge(w, true); fs.push([w, a, L]); } });
     f.fan = { now: 0, set(t, c = t) { f.fan.now = t; g.rotation.x = -2.45 + t * 2.3; fs.forEach(([w, a]) => { w.rotation.z = -a * (.12 + t * 1.42); }); [m1, m2, m3].forEach((m, i) => m.color.lerpColors(col[i][0], col[i][1], c)); } }; f.fan.set(0, 0);
   }
-  if (kind === 'goat') { const g = group(armR, 0, -ARM, .02); const st = put(g, new THREE.CylinderGeometry(.02, .026, 1.25, 10), cloth('#8a6238'), 0, .12, .05); ball(g, cloth('#8a6238'), 0, .76, .05, .05); st.castShadow = true; f.staff = g; merge(g); }
+  if (kind === 'goat') { const g = group(armR.fore, 0, -FORE, .02); const st = put(g, new THREE.CylinderGeometry(.02, .026, 1.25, 10), cloth('#8a6238'), 0, .12, .05); ball(g, cloth('#8a6238'), 0, .76, .05, .05); st.castShadow = true; f.staff = g; merge(g); }
   root.scale.setScalar(f.size); finish(f, kind, [ex, ey], es); return f;
 }
 
 /* 口（話すと動く）・にっこり目・動きの準備 */
-const MOUTH = { panda: [-.36, 1.0], lion: [-.36, 1.05], owl: null, fox: [-.55, 1.1], monkey: [-.36, 1.04], bear: [-.5, 1.06], dog: [-.5, 1.05], deer: [-.5, 1.04], goat: [-.5, 1.04], boar: [-.62, .98], turtle: [-.4, 1.06], tanuki: [-.5, 1.03], pig: [-.56, .98], raccoon: [-.5, 1.02], rooster: null, frog: [-.34, 1.08], otter: [-.52, 1.06], mole: [-.62, .98], beaver: [-.62, .96], kingfisher: null, wolf: [-.62, 1.0], peacock: null, crane: null, elephant: null, tiger: [-.54, 1.07] };
+const MOUTH = { panda: [-.36, 1.0], lion: [-.36, 1.05], owl: null, fox: [-.68, 1.1], monkey: null, bear: [-.56, 1.06], dog: [-.54, 1.05], deer: [-.5, 1.04], goat: [-.5, 1.04], boar: [-.62, .98], turtle: [-.4, 1.06], tanuki: [-.5, 1.03], pig: [-.56, .98], raccoon: [-.5, 1.02], rooster: null, frog: [-.34, 1.08], otter: [-.57, 1.06], mole: [-.62, .98], beaver: [-.62, .96], kingfisher: null, wolf: [-.78, 1.0], peacock: null, crane: null, elephant: null, tiger: [-.6, 1.07] };
 function finish(f, kind, [ex, ey], es) {
   const m = kind in MOUTH ? MOUTH[kind] : [-.44, 1.02];
-  if (m) { const g = onFace(f.head, [0, m[0], 1], R * m[1]); if (kind !== 'panda' && kind !== 'lion') { f.smile = put(g, new THREE.TorusGeometry(.034, .0065, 6, 14, Math.PI * .8), mats.mouth); f.smile.rotation.z = Math.PI * 1.1; f.smile.castShadow = false; } f.mouth = ball(g, gloss('#a03a3a'), 0, -.012, .004, .03, .001, .012); f.mouth.castShadow = false; f.mouth.visible = false; }
+  if (m) {
+    const g = onFace(f.head, [0, m[0], 1], R * m[1]), dark = kind !== 'panda' && kind !== 'lion'; let y0 = -.012, z0 = .004;
+    if (dark) {   // にっこりした口：顔の表面に沿わせてかく（表面から浮かせない）
+      f.head.updateWorldMatrix(true, true); const skin = []; f.head.traverse(o => { if (o.isMesh) skin.push(o); });
+      const C = f.head.getWorldPosition(V()), on = (x, y) => { const a = g.localToWorld(V(x, y, 0)), d = C.clone().sub(a).normalize(), h = new THREE.Raycaster(a.clone().addScaledVector(d, -.12), d, 0, .4).intersectObjects(skin, false)[0]; return h ? g.worldToLocal(h.point.addScaledVector(d, -.002)) : V(x, y, 0); };
+      const q = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * (1.1 + .8 * i / 10); q.push(on(Math.cos(a) * .036, Math.sin(a) * .034).toArray()); }
+      f.smile = tube(g, mats.mouth, q, .0062, 26); f.smile.castShadow = false; [q[0], q[10]].forEach(e => ball(f.smile, mats.mouth, ...e, .0062)); const c = on(0, y0); y0 = c.y; z0 = c.z + .002;
+    }
+    f.mouth = ball(g, gloss('#a03a3a'), 0, y0, z0, .03, .001, .012); f.mouth.castShadow = false; f.mouth.visible = false;
+  }
+  if (kind === 'monkey') {   // 猿：口もとのふくらみ（中心 0,-.08,.02、半径 .17,.12,.08）の丸みに沿って、口をかく
+    const g = onFace(f.head, [0, -.05, 1], R * .84), z = (x, y) => .02 + .08 * Math.sqrt(Math.max(0, 1 - (x / .17) ** 2 - ((y + .08) / .12) ** 2)), q = []; for (let i = -6; i <= 6; i++) { const x = i / 6 * .055, y = -.132 + .026 * (i / 6) ** 2; q.push([x, y, z(x, y) + .001]); }
+    f.smile = tube(g, mats.mouth, q, .0062, 28); f.smile.castShadow = false; [q[0], q[12]].forEach(e => ball(f.smile, mats.mouth, ...e, .0062));
+    const o = group(g, 0, -.124, z(0, -.124)); o.rotation.x = .38; f.mouth = ball(o, gloss('#a03a3a'), 0, 0, 0, .036, .001, .01); f.mouth.castShadow = false; f.mouth.visible = false;
+  }
   // にっこり目（^ ^）
-  f.joy = group(f.head); const D = kind === 'owl' || kind === 'monkey' ? 1.03 : kind === 'frog' ? 1.14 : .985; [-1, 1].forEach(s => arc(f.joy, [s * ex, ey - .04, 1], R * D + es * .3, es * .95, kind === 'panda' ? mats.eyeWhite : mats.mouth, true, .75)); f.joy.visible = false;
+  f.joy = group(f.head); const D = kind === 'owl' || kind === 'monkey' ? 1.03 : .985; [-1, 1].forEach(s => kind === 'frog' ? arc(frogEye(f.joy, s), [s * .16, .1, 1], FROG.r * .93, es * .9, mats.mouth, true, .75) : arc(f.joy, [s * ex, ey - .04, 1], R * D + es * .3, es * .95, kind === 'panda' ? mats.eyeWhite : mats.mouth, true, .75)); f.joy.visible = false;
   f.now = {}; KEYS.forEach(k => { f.now[k] = 0; });
 }
 
+/* ── 腕の動き：肩の角度（x 前後・z 左右）、b ひじの曲げ、i 前腕を内がわへ向ける角度。
+   ひじと手が、胴や頭に入ってしまうときは、外へ押し出してから向きを決める（どの動きの途中でも、めりこまない） ── */
+const SHY = .34, HY = .75, AQ = new THREE.Quaternion(), BQ = new THREE.Quaternion(), AE = new THREE.Euler(), DOWN = V(0, -1, 0), YUP = V(0, 1, 0), d0 = V(), el = V(), ha = V(), dU = V(), dF = V(), SH = V();
+const waist = y => (y < -.13 ? .3 : y < .17 ? .283 : y < .42 ? .283 - (y - .17) * .46 : 0);
+function push(v, rad, side, plus) {
+  const m = waist(v.y) + plus; if (m > rad * .2 + plus) { const r = m + rad, d = Math.hypot(v.x, v.z); if (d < r) { if (d < .02) v.set(side * r, v.y, 0); else { v.x *= r / d; v.z *= r / d; } } }
+  const hy = v.y - HY, q = Math.hypot(v.x, hy, v.z), R2 = R + rad * .9; if (q < R2) { const k = R2 / (q || 1); v.x *= k; v.y = HY + hy * k; v.z *= k; }
+}
+function limbPose(a, e, side, x, z, b, i, plus) {
+  AE.set(x, 0, z); AQ.setFromEuler(AE); SH.set(side * .235, SHY, 0); dU.copy(DOWN).applyQuaternion(AQ); d0.copy(dU);
+  dF.set(0, -Math.cos(b), Math.sin(b)).applyQuaternion(AQ).applyAxisAngle(YUP, -side * i); el.copy(dU).multiplyScalar(UP).add(SH);
+  for (let k = 0; k < 4; k++) { push(el, .088, side, plus); dU.copy(el).sub(SH).normalize(); el.copy(dU).multiplyScalar(UP).add(SH); }
+  ha.copy(dF).multiplyScalar(FORE).add(el); for (let k = 0; k < 5; k++) { push(ha, .1, side, plus); dF.copy(ha).sub(el).normalize(); ha.copy(dF).multiplyScalar(FORE).add(el); }
+  if (!e) { dU.copy(ha).sub(SH).normalize(); a.quaternion.setFromUnitVectors(d0, dU).multiply(AQ); return; }   // 羽は、1まいのまま
+  BQ.setFromUnitVectors(d0, dU).multiply(AQ); a.quaternion.copy(BQ); dF.applyQuaternion(BQ.invert()); e.quaternion.setFromUnitVectors(DOWN, dF);
+}
+
 /* ── 動き。act … idle・walk・talk・cheer・bow・sit・work・dance・wave・look・give・float。mood … sad・happy・oops・angry・talk ── */
-const KEYS = ['y', 'hx', 'tx', 'ty', 'tz', 'dx', 'dy', 'dz', 'lL', 'lR', 'kL', 'kR', 'aLx', 'aLz', 'aRx', 'aRz', 'sad', 'up'], P = {};
+const KEYS = ['y', 'hx', 'tx', 'ty', 'tz', 'dx', 'dy', 'dz', 'lL', 'lR', 'kL', 'kR', 'aLx', 'aLz', 'aRx', 'aRz', 'bL', 'bR', 'iL', 'iR', 'sad', 'up'], P = {};
 export function pose(f, act, mood, t, dt, o = {}) {
-  const w = t + f.t; KEYS.forEach(k => { P[k] = 0; }); P.aLz = -.16; P.aRz = .16; P.sad = .55; let sp = 11; const br = Math.sin(w * 1.9);
+  const w = t + f.t; KEYS.forEach(k => { P[k] = 0; }); P.aLz = -.16; P.aRz = .16; P.bL = P.bR = .32; P.sad = .55; let sp = 11; const br = Math.sin(w * 1.9);
   P.tx = br * .012; P.dx = -br * .012; P.aLx = br * .03; P.aRx = -br * .03;
-  if (act === 'walk') { const v = o.speed || 1, q = o.phase || 0, s = Math.sin(q), a = .55 + .3 * v; sp = 24; P.lL = s * a; P.lR = -s * a; P.kL = Math.max(0, -Math.cos(q)) * .95 * a; P.kR = Math.max(0, Math.cos(q)) * .95 * a; P.aLx = -s * a * .95; P.aRx = s * a * .95; P.up = Math.abs(Math.cos(q)) * .045 * v; P.tx = .08 + .07 * v; P.dx = -.08; P.ty = s * .08; P.tz = s * .025; }
-  if (act === 'talk') { P.aRx = -.85 + Math.sin(w * 3.1) * .22; P.aRz = .1; P.dx = Math.sin(w * 3.3) * .05; P.dz = Math.sin(w * 1.7) * .05; }
-  if (act === 'cheer') { const j = Math.abs(Math.sin(w * 5.2)); sp = 26; P.up = j * .26; P.kL = P.kR = (1 - j) * .7; P.lL = P.lR = -(1 - j) * .35; P.y = -(1 - j) * .035; P.aLx = P.aRx = -2.8; P.aLz = -.3 - j * .2; P.aRz = .3 + j * .2; P.dx = -.12; }
-  if (act === 'bow') { P.tx = .75; P.dx = .25; P.aLx = P.aRx = -.55; P.aLz = .08; P.aRz = -.08; }
-  if (act === 'sit') { P.y = -.2; P.lL = P.lR = -1.45; P.kL = P.kR = .35; P.lL -= .05; P.tx = .1 + br * .012; P.aLx = P.aRx = -.75; P.aLz = .06; P.aRz = -.06; }
-  if (act === 'work') { const k = Math.sin(w * 6.5); sp = 20; P.tx = .3; P.aRx = -1.5 + k * .75; P.aLx = -.95; P.dx = -.1; P.lL = -.15; P.lR = .2; }
+  if (act === 'walk') { const v = o.speed || 1, q = o.phase || 0, s = Math.sin(q), a = .55 + .3 * v; sp = 24; P.lL = s * a; P.lR = -s * a; P.kL = Math.max(0, -Math.cos(q)) * .95 * a; P.kR = Math.max(0, Math.cos(q)) * .95 * a; P.aLx = -s * a * .8; P.aRx = s * a * .8; P.bL = .55 + s * -.2; P.bR = .55 + s * .2; P.up = Math.abs(Math.cos(q)) * .045 * v; P.tx = .08 + .07 * v; P.dx = -.08; P.ty = s * .08; P.tz = s * .025; }
+  if (act === 'talk') { P.aRx = -.5 + Math.sin(w * 3.1) * .16; P.aRz = .14; P.bR = 1.15 + Math.sin(w * 3.1 + .6) * .28; P.iR = .25; P.dx = Math.sin(w * 3.3) * .05; P.dz = Math.sin(w * 1.7) * .05; }
+  if (act === 'cheer') { const j = Math.abs(Math.sin(w * 5.2)); sp = 26; P.up = j * .26; P.kL = P.kR = (1 - j) * .7; P.lL = P.lR = -(1 - j) * .35; P.y = -(1 - j) * .035; P.aLx = P.aRx = -2.8; P.aLz = -.3 - j * .2; P.aRz = .3 + j * .2; P.bL = P.bR = .15; P.dx = -.12; }
+  if (act === 'bow') { P.tx = .75; P.dx = .25; P.aLx = P.aRx = -.4; P.bL = P.bR = .8; P.iL = P.iR = .7; }
+  if (act === 'sit') { P.y = -.2; P.lL = P.lR = -1.45; P.kL = P.kR = .35; P.lL -= .05; P.tx = .1 + br * .012; P.aLx = P.aRx = -.5; P.bL = P.bR = .6; P.iL = P.iR = .45; }
+  if (act === 'work') { const k = Math.sin(w * 6.5); sp = 20; P.tx = .3; P.aRx = -1.25 + k * .65; P.bR = .55 - k * .25; P.aLx = -.6; P.bL = .8; P.iL = .4; P.dx = -.1; P.lL = -.15; P.lR = .2; }
   if (act === 'dig') { const k = Math.sin(w * 2.4); P.tx = .62 + k * .07; P.aLx = -1.0 + k * .25; P.aRx = -1.0 - k * .25; P.dx = -.25; P.kL = P.kR = .45; P.lL = P.lR = -.55; P.y = -.02; }
-  if (act === 'dance') { const b = w * 4.4, k = Math.sin(b), j = Math.abs(Math.cos(b)); sp = 20; P.up = j * .06; P.tz = k * .12; P.dz = -k * .16; P.ty = k * .3; P.aLx = -1.7 - k * .9; P.aRx = -1.7 + k * .9; P.aLz = -.35; P.aRz = .35; P.lL = Math.max(0, k) * -.5; P.kL = Math.max(0, k) * .8; P.lR = Math.max(0, -k) * -.5; P.kR = Math.max(0, -k) * .8; }
+  if (act === 'dance') { const b = w * 4.4, k = Math.sin(b), j = Math.abs(Math.cos(b)); sp = 20; P.up = j * .06; P.tz = k * .12; P.dz = -k * .16; P.ty = k * .3; P.aLx = -1.7 - k * .9; P.aRx = -1.7 + k * .9; P.aLz = -.35; P.aRz = .35; P.bL = P.bR = .45; P.lL = Math.max(0, k) * -.5; P.kL = Math.max(0, k) * .8; P.lR = Math.max(0, -k) * -.5; P.kR = Math.max(0, -k) * .8; }
   if (act === 'wave') { sp = 18; P.aRx = -2.7; P.aRz = .3 + Math.sin(w * 9) * .32; P.dz = -.08; P.dx = -.08; }
   if (act === 'look') { P.dx = -.42; P.tx = -.06; P.aLz = -.1; P.aRz = .1; }   // 空を見上げる
-  if (act === 'give') { P.aLx = P.aRx = -1.35; P.aLz = .14; P.aRz = -.14; P.tx = .08; }
+  if (act === 'give') { P.aLx = P.aRx = -.85; P.bL = P.bR = .6; P.iL = P.iR = .35; P.tx = .08; }
   if (act === 'idle' && o.wait) { P.dy = Math.sin(w * .5) * .4; P.dx = -.05; }
   if (mood === 'sad') { P.sad = 1; if (act !== 'walk' && act !== 'look') { P.dx += .2; P.tx += .1; } if (act === 'idle' || act === 'talk') { P.aLx *= .3; P.aRx *= .3; P.aLz = -.06; P.aRz = .06; } }
   if (mood === 'oops') { P.sad = .7; P.dx -= .1; P.up += Math.max(0, 1 - (o.since ?? 9) * 4) * .1; }
-  if (mood === 'angry') { P.sad = -.35; P.dx += .06; if (act === 'idle' || act === 'talk') { P.aLx = P.aRx = -.75; P.aLz = .55; P.aRz = -.55; } }
+  if (mood === 'angry') { P.sad = -.35; P.dx += .06; if (act === 'idle' || act === 'talk') { P.aLx = P.aRx = -.42; P.aLz = -.12; P.aRz = .12; P.bL = P.bR = 1.2; P.iL = P.iR = 1.25; } }
   if (mood === 'happy') { P.sad = .36; if (act !== 'cheer') P.dx -= .04; }
   P.dy += o.look || 0;
   const n = f.now, e = 1 - Math.exp(-dt * sp); KEYS.forEach(k => { n[k] += (P[k] - n[k]) * e; });
   f.hip.position.y = HIP + n.y; f.hip.rotation.x = n.hx; f.torso.rotation.set(n.tx, n.ty, n.tz); f.head.rotation.set(n.dx, n.dy - n.ty * .8, n.dz - n.tz);
-  f.legL.rotation.x = n.lL; f.legR.rotation.x = n.lR; f.kneeL.rotation.x = n.kL; f.kneeR.rotation.x = n.kR; f.armL.rotation.set(n.aLx, 0, n.aLz); f.armR.rotation.set(n.aRx, 0, n.aRz); if (f.staff) f.staff.rotation.x = -n.aRx - n.tx; f.up = n.up * f.size;
+  f.legL.rotation.x = n.lL; f.legR.rotation.x = n.lR; f.kneeL.rotation.x = n.kL; f.kneeR.rotation.x = n.kR; const thick = f.armor && f.armor.visible ? .018 : 0; limbPose(f.armL, f.foreL, -1, n.aLx, n.aLz, n.bL, n.iL, thick); limbPose(f.armR, f.foreR, 1, n.aRx, n.aRz, n.bR, n.iR, thick); if (f.staff) f.staff.quaternion.copy(f.torso.quaternion).multiply(f.armR.quaternion).multiply(f.foreR.quaternion).invert();   // つえは、いつもまっすぐ
+  f.up = n.up * f.size;
   browSad(f, n.sad);
   const joy = (mood === 'happy' && Math.sin(w * .9) > -.55) || act === 'cheer' || act === 'dance'; f.joy.visible = joy; if (joy) f.eyes.visible = f.lids.visible = false; else if (!f.blinkEnd) f.eyes.visible = true; if (!joy) blinkStep(f, t * 1000);
   if (f.mouth) { const on = o.talking, q = on ? .35 + .65 * Math.abs(Math.sin(w * 13) * Math.sin(w * 5.3 + 1)) : 0; f.mouth.visible = on; f.mouth.scale.y = .004 + .026 * q; if (f.smile) f.smile.visible = !on || mood !== 'sad'; }

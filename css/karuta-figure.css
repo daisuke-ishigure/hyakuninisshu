@@ -22,6 +22,18 @@ main { display: block; padding: 0; }
 .mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
 .mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
 .mode-btn:hover:not(.selected) { transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+/* モードとスケーターのボタン：切り抜きの絵の下に名前。選ぶと地はうすい桃色（濃い桃色だと衣装が沈む） */
+.diff-row[data-opt="mode"], .diff-row[data-opt="chara"] { flex-wrap: nowrap; }
+.fg-mode-btn { display: flex; flex-direction: column; align-items: center; flex: 0 1 170px; min-width: 0; padding: 6px 6px 8px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+[data-opt="chara"] > .fg-mode-btn { flex-basis: 112px; }
+.fg-mode-btn.selected { background: #fdeaf3; color: #a82f68; font-weight: 700; box-shadow: 0 0 0 2px #d4699a; }
+.fg-mode-btn span { margin: auto 0; }
+.fg-mode-btn img { display: block; width: 100%; height: auto; margin-bottom: 5px; }
+/* フリースケーティング：パンダ「または」ライオン。高さはペアの絵（300×212）とそろえる */
+.fg-mode-btn .fg-either { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 300 / 212; margin: 0 0 5px; }
+.fg-either img { flex: 1 1 0; min-width: 0; margin: 0; aspect-ratio: 2 / 3; object-fit: cover; }
+.fg-either small { flex: none; font-size: 11px; line-height: 1.1; }
+.fg-either small:lang(ja) { writing-mode: vertical-rl; }
 .fg-hint { min-height: 1.6em; margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
 .fg-record { margin: 4px 0 10px; color: #555; font-size: 14px; text-align: center; }
 .fg-record b { color: var(--fg-red); font-size: 1.2em; }

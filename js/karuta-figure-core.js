@@ -80,6 +80,7 @@ export const ELEMENTS = {
   twist3:   { kind: 'twist', need: 3, rots: [0, 1, 2, 3], bvs: [0, 1.2, 3.2, 6.2] },
   twist4:   { kind: 'twist', need: 4, rots: [0, 1, 2, 3, 4], bvs: [0, 1.2, 3.2, 6.2, 10.0] },
   lift:     { kind: 'plift', need: 2, dur: 4.6, lv: [1.5, 2.2, 3.0, 3.6] },
+  liftP:    { kind: 'plift', need: 2, dur: 4.6, lv: [1.7, 2.5, 3.4, 4.1], press: true },   // ペアリフト：手と手で頭の上へ
   lift1:    { kind: 'plift', need: 3, dur: 4.6, lv: [2.0, 3.0, 4.2, 5.4], one: true },
   death:    { kind: 'death', need: 2, dur: 4.0, lv: [1.5, 2.2, 2.9, 3.5] },
   pspin:    { kind: 'pspin', need: 1, pos: ['camel', 'hug'], dur: 3.4, lv: [1.0, 1.5, 2.0, 2.5] },
@@ -389,53 +390,53 @@ export const SONGS = {
     },
   },
 };
-/* ペアのプログラム（モード「ペア」）：ひとりのプログラムとは技も時刻も別。どの曲・どの級にも、スロージャンプ・ツイストリフト・リフト・デススパイラル・ペアスピンのうち4つ以上を入れた
+/* ペアのプログラム（モード「ペア」）：ひとりのプログラムとは技も時刻も別。どの曲・どの級にも、スロージャンプ・ツイストリフト・リフト（初級・中級はペアリフト liftP、上級は片手リフト lift1）・デススパイラル・ペアスピンのうち4つ以上を入れた
    （スローは、初級がサルコウかループ、中級がサルコウ・ループ・ルッツのどれか、上級はどの曲もトリプルルッツ）。
    時刻は曲のアクセント（MUSIC.accents）から、1問あたりの時間がひとりのときとそろい（初級 約3.3秒・中級 約2.9秒・上級 約2.7秒）、前の技が終わってから次の技に入れるように選んだ。 */
 export const PAIR_PROGRAMS = {
   carmen: {
-    junior: prog('junior', [{ el: 'thS', key: 14.26 }, { el: 'pspin', key: 19.17 }, { el: 'twist2', key: 30.85 }, { el: 'death', key: 39.90 }, { el: 'sbs1', key: 47.06 }, { el: 'lift', key: 55.36 }]),
-    senior: prog('senior', [{ el: 'twist3', key: 12.00 }, { el: 'thLo', key: 24.82 }, { el: 'lift', key: 32.74 }, { el: 'sbs2', key: 42.92 }, { el: 'pspin', key: 47.06 }, { el: 'death', key: 55.36 }]),
+    junior: prog('junior', [{ el: 'thS', key: 14.26 }, { el: 'pspin', key: 19.17 }, { el: 'twist2', key: 30.85 }, { el: 'death', key: 39.90 }, { el: 'sbs1', key: 47.06 }, { el: 'liftP', key: 55.36 }]),
+    senior: prog('senior', [{ el: 'twist3', key: 12.00 }, { el: 'thLo', key: 24.82 }, { el: 'liftP', key: 32.74 }, { el: 'sbs2', key: 42.92 }, { el: 'pspin', key: 47.06 }, { el: 'death', key: 55.36 }]),
     champion: prog('champion', [{ el: 'thLo', key: 12.00 }, { el: 'death', key: 19.17 }, { el: 'twist3', key: 30.85 }, { el: 'thLz', key: 45.93 }, { el: 'lift1', key: 55.36 }]),
   },
   nocturne: {
-    junior: prog('junior', [{ el: 'sbs1', key: 6.96 }, { el: 'twist2', key: 18.21 }, { el: 'sbs2', key: 28.71 }, { el: 'pspin', key: 33.21 }, { el: 'lift', key: 42.21 }, { el: 'thLo', key: 55.71 }, { el: 'lift', key: 64.71 }, { el: 'death', key: 73.71 }]),
-    senior: prog('senior', [{ el: 'death', key: 6.96 }, { el: 'pcombo', key: 18.21 }, { el: 'thS2', key: 28.71 }, { el: 'twist3', key: 42.21 }, { el: 'thS', key: 55.71 }, { el: 'sbs2', key: 64.71 }, { el: 'lift', key: 72.21 }]),
-    champion: prog('champion', [{ el: 'death', key: 6.96 }, { el: 'lift1', key: 18.21 }, { el: 'thLz', key: 33.21 }, { el: 'twist4', key: 46.71 }, { el: 'pspin', key: 51.21 }, { el: 'thS', key: 64.71 }, { el: 'death', key: 72.21 }]),
+    junior: prog('junior', [{ el: 'sbs1', key: 6.96 }, { el: 'twist2', key: 18.21 }, { el: 'sbs2', key: 28.71 }, { el: 'pspin', key: 33.21 }, { el: 'liftP', key: 42.21 }, { el: 'thLo', key: 55.71 }, { el: 'lift', key: 64.71 }, { el: 'death', key: 73.71 }]),
+    senior: prog('senior', [{ el: 'death', key: 6.96 }, { el: 'pcombo', key: 18.21 }, { el: 'thS2', key: 28.71 }, { el: 'twist3', key: 42.21 }, { el: 'thS', key: 55.71 }, { el: 'sbs2', key: 64.71 }, { el: 'liftP', key: 72.21 }]),
+    champion: prog('champion', [{ el: 'death', key: 6.96 }, { el: 'lift1', key: 18.21 }, { el: 'thLz', key: 33.21 }, { el: 'twist4', key: 46.71 }, { el: 'pspin', key: 51.21 }, { el: 'thS', key: 64.71 }, { el: 'liftP', key: 72.21 }]),
   },
   waltz: {
-    junior: prog('junior', [{ el: 'lift', key: 7.73 }, { el: 'twist2', key: 18.25 }, { el: 'death', key: 26.56 }, { el: 'thS', key: 41.35 }, { el: 'pspin', key: 46.18 }]),
-    senior: prog('senior', [{ el: 'pspin', key: 3.99 }, { el: 'lift', key: 12.26 }, { el: 'thLz', key: 28.33 }, { el: 'twist3', key: 41.35 }, { el: 'death', key: 48.18 }]),
+    junior: prog('junior', [{ el: 'liftP', key: 7.73 }, { el: 'twist2', key: 18.25 }, { el: 'death', key: 26.56 }, { el: 'thS', key: 41.35 }, { el: 'pspin', key: 46.18 }]),
+    senior: prog('senior', [{ el: 'pspin', key: 3.99 }, { el: 'liftP', key: 12.26 }, { el: 'thLz', key: 28.33 }, { el: 'twist3', key: 41.35 }, { el: 'death', key: 48.18 }]),
     champion: prog('champion', [{ el: 'pspin', key: 3.99 }, { el: 'thLz', key: 18.25 }, { el: 'lift1', key: 28.33 }, { el: 'twist3', key: 41.35 }, { el: 'death', key: 48.18 }]),
   },
   tango: {
-    junior: prog('junior', [{ el: 'thLo', key: 12.50 }, { el: 'lift', key: 20.77 }, { el: 'pspin', key: 26.40 }, { el: 'twist2', key: 36.84 }, { el: 'death', key: 45.04 }]),
-    senior: prog('senior', [{ el: 'thLo', key: 11.74 }, { el: 'pspin', key: 15.88 }, { el: 'twist3', key: 30.12 }, { el: 'death', key: 36.84 }, { el: 'lift', key: 45.04 }]),
+    junior: prog('junior', [{ el: 'thLo', key: 12.50 }, { el: 'liftP', key: 20.77 }, { el: 'pspin', key: 26.40 }, { el: 'twist2', key: 36.84 }, { el: 'death', key: 45.04 }]),
+    senior: prog('senior', [{ el: 'thLo', key: 11.74 }, { el: 'pspin', key: 15.88 }, { el: 'twist3', key: 30.12 }, { el: 'death', key: 36.84 }, { el: 'liftP', key: 45.04 }]),
     champion: prog('champion', [{ el: 'twist3', key: 11.12 }, { el: 'pspin', key: 15.88 }, { el: 'thLz', key: 31.15 }, { el: 'death', key: 38.38 }, { el: 'lift1', key: 48.68 }]),
   },
   swan: {
-    junior: prog('junior', [{ el: 'death', key: 9.35 }, { el: 'pspin', key: 15.98 }, { el: 'twist2', key: 27.43 }, { el: 'sbs1', key: 34.75 }, { el: 'thLo', key: 49.35 }, { el: 'lift', key: 57.77 }]),
-    senior: prog('senior', [{ el: 'twist3', key: 13.69 }, { el: 'lift', key: 22.64 }, { el: 'pcombo', key: 34.75 }, { el: 'thS', key: 49.35 }, { el: 'death', key: 57.77 }]),
+    junior: prog('junior', [{ el: 'death', key: 9.35 }, { el: 'pspin', key: 15.98 }, { el: 'twist2', key: 27.43 }, { el: 'sbs1', key: 34.75 }, { el: 'thLo', key: 49.35 }, { el: 'liftP', key: 57.77 }]),
+    senior: prog('senior', [{ el: 'twist3', key: 13.69 }, { el: 'liftP', key: 22.64 }, { el: 'pcombo', key: 34.75 }, { el: 'thS', key: 49.35 }, { el: 'death', key: 57.77 }]),
     champion: prog('champion', [{ el: 'lift1', key: 11.06 }, { el: 'thLz', key: 27.43 }, { el: 'twist4', key: 43.80 }, { el: 'pspin', key: 49.35 }, { el: 'death', key: 57.77 }]),
   },
   winter: {
-    junior: prog('junior', [{ el: 'twist2', key: 10.92 }, { el: 'death', key: 19.30 }, { el: 'lift', key: 28.44 }, { el: 'thS', key: 42.21 }, { el: 'sbs1', key: 48.70 }, { el: 'pspin', key: 53.22 }]),
-    senior: prog('senior', [{ el: 'thLz', key: 15.73 }, { el: 'twist3', key: 28.44 }, { el: 'death', key: 36.96 }, { el: 'lift', key: 46.18 }, { el: 'pspin', key: 51.76 }]),
+    junior: prog('junior', [{ el: 'twist2', key: 10.92 }, { el: 'death', key: 19.30 }, { el: 'liftP', key: 28.44 }, { el: 'thS', key: 42.21 }, { el: 'sbs1', key: 48.70 }, { el: 'pspin', key: 53.22 }]),
+    senior: prog('senior', [{ el: 'thLz', key: 15.73 }, { el: 'twist3', key: 28.44 }, { el: 'death', key: 36.96 }, { el: 'liftP', key: 46.18 }, { el: 'pspin', key: 51.76 }]),
     champion: prog('champion', [{ el: 'twist3', key: 10.92 }, { el: 'lift1', key: 21.22 }, { el: 'sbs2', key: 30.87 }, { el: 'thLz', key: 44.46 }, { el: 'pcombo', key: 53.22 }]),
   },
   mozart: {
-    junior: prog('junior', [{ el: 'lift', key: 9.03 }, { el: 'sbs1', key: 16.79 }, { el: 'twist2', key: 27.04 }, { el: 'death', key: 35.04 }, { el: 'thS', key: 49.80 }, { el: 'pspin', key: 53.80 }]),
-    senior: prog('senior', [{ el: 'lift', key: 7.04 }, { el: 'sbs2', key: 16.79 }, { el: 'twist3', key: 29.06 }, { el: 'death', key: 37.05 }, { el: 'thLo', key: 49.80 }, { el: 'pspin', key: 53.80 }]),
+    junior: prog('junior', [{ el: 'liftP', key: 9.03 }, { el: 'sbs1', key: 16.79 }, { el: 'twist2', key: 27.04 }, { el: 'death', key: 35.04 }, { el: 'thS', key: 49.80 }, { el: 'pspin', key: 53.80 }]),
+    senior: prog('senior', [{ el: 'liftP', key: 7.04 }, { el: 'sbs2', key: 16.79 }, { el: 'twist3', key: 29.06 }, { el: 'death', key: 37.05 }, { el: 'thLo', key: 49.80 }, { el: 'pspin', key: 53.80 }]),
     champion: prog('champion', [{ el: 'thLz', key: 14.29 }, { el: 'twist3', key: 27.04 }, { el: 'lift1', key: 37.05 }, { el: 'thLo', key: 49.80 }, { el: 'death', key: 56.80 }]),
   },
   tell: {
-    junior: prog('junior', [{ el: 'sbs1', key: 6.59 }, { el: 'thLo', key: 20.41 }, { el: 'twist2', key: 29.88 }, { el: 'pspin', key: 35.24 }, { el: 'death', key: 44.29 }, { el: 'lift', key: 54.33 }]),
-    senior: prog('senior', [{ el: 'pcombo', key: 10.74 }, { el: 'twist3', key: 23.99 }, { el: 'thS', key: 36.98 }, { el: 'death', key: 44.29 }, { el: 'lift', key: 52.18 }]),
+    junior: prog('junior', [{ el: 'sbs1', key: 6.59 }, { el: 'thLo', key: 20.41 }, { el: 'twist2', key: 29.88 }, { el: 'pspin', key: 35.24 }, { el: 'death', key: 44.29 }, { el: 'liftP', key: 54.33 }]),
+    senior: prog('senior', [{ el: 'pcombo', key: 10.74 }, { el: 'twist3', key: 23.99 }, { el: 'thS', key: 36.98 }, { el: 'death', key: 44.29 }, { el: 'liftP', key: 52.18 }]),
     champion: prog('champion', [{ el: 'death', key: 6.59 }, { el: 'thLz', key: 20.41 }, { el: 'twist4', key: 35.24 }, { el: 'lift1', key: 46.55 }, { el: 'pspin', key: 52.18 }]),
   },
   canon: {
-    junior: prog('junior', [{ el: 'pspin', key: 4.77 }, { el: 'sbs1', key: 11.92 }, { el: 'lift', key: 20.67 }, { el: 'twist2', key: 31.42 }, { el: 'thS', key: 45.89 }, { el: 'death', key: 53.71 }]),
-    senior: prog('senior', [{ el: 'thLz', key: 16.44 }, { el: 'twist3', key: 29.19 }, { el: 'pspin', key: 34.61 }, { el: 'death', key: 42.98 }, { el: 'lift', key: 52.78 }]),
+    junior: prog('junior', [{ el: 'pspin', key: 4.77 }, { el: 'sbs1', key: 11.92 }, { el: 'liftP', key: 20.67 }, { el: 'twist2', key: 31.42 }, { el: 'thS', key: 45.89 }, { el: 'death', key: 53.71 }]),
+    senior: prog('senior', [{ el: 'thLz', key: 16.44 }, { el: 'twist3', key: 29.19 }, { el: 'pspin', key: 34.61 }, { el: 'death', key: 42.98 }, { el: 'liftP', key: 52.78 }]),
     champion: prog('champion', [{ el: 'sbs2', key: 8.31 }, { el: 'twist3', key: 20.67 }, { el: 'thLz', key: 34.61 }, { el: 'pcombo', key: 42.98 }, { el: 'lift1', key: 53.71 }]),
   },
 };

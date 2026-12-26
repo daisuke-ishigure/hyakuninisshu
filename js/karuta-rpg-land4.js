@@ -2,8 +2,8 @@
    はじめは切り株だらけ。緑が広がった所から、切り株の上に木がのびる（forest）。
    uGrow … 川の水（0 かれている → 1 下流まで流れている）。川の真ん中は cx(z)。 */
 import * as THREE from 'three';
-import { V, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-01';
-import { merge } from './karuta-rpg-figure.js?20261227-01';
+import { V, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-03';
+import { merge } from './karuta-rpg-figure.js?20261227-03';
 
 const PATHS = [
   [[[0, 30], [0, 12], [0, 5], [0, 2]], 2.0], [[[0, 11], [4.3, 10.9]], 1.3], [[[2.4, -1.4], [5.2, -3.8], [9.8, -4.1], [11.2, -6], [12, -7.8]], 1.5], [[[10.4, -4.4], [16.4, -3.4]], 1.2], [[[2.4, 1.8], [5.4, 4.3], [9.8, 4.6], [15.6, 5.4]], 1.5],
@@ -92,7 +92,7 @@ export const land4 = {
     // 虚栄の王の塔（遠くに見える、作りかけの塔）
     { const g = grp(world, -1.5, hill(-1.5, -27) - .4, -27); for (let i = 0; i < 6; i++) { const w = 4.2 - i * .5, y = i * 2.1; [-1, 1].forEach(a => [-1, 1].forEach(b => cyl(g, M.beam, .14, .12, 2.1, a * w / 2, y + 1.05, b * w / 2))); box(g, M.wood, w + .5, .16, w + .5, 0, y + 2.1, 0); box(g, M.old, .12, w * 1.25, .12, 0, y + 1.05, w / 2, 0, 0, .95 * (i % 2 ? 1 : -1)); } cyl(g, G, .6, .3, 1.3, .2, 13.3, 0, 0, 0, .12); ball(g, G, .3, 14.4, 0, .42); for (let i = 0; i < 5; i++) add(g, new THREE.ConeGeometry(.09, .34, 8), G, .36 + Math.cos(i * 1.256) * .28, 14.9, Math.sin(i * 1.256) * .28); }
     // 立て札
-    { const g = grp(world, 4.3, 0, .6); [-1, 1].forEach(s => cyl(g, M.beam, .055, .055, 1.6, s * .6, .8, 0)); box(g, M.beam, 1.4, .95, .06, 0, 1.3, .03); add(g, new THREE.PlaneGeometry(1.26, .8), std(0xffffff, { roughness: .25, map: textTex(396, 252, (c, a, b) => { c.fillStyle = '#fbf6ff'; c.fillRect(0, 0, a, b); c.fillStyle = '#6d3f8c'; c.textAlign = 'center'; c.font = `bold 60px ${FONT}`; c.fillText('虚栄の王', a / 2, 74); c.fillStyle = '#3a2a1c'; for (let k = 0; k < 5; k++) c.fillRect(34, 104 + k * 26, a - 68 - (k === 4 ? 150 : 0), 8); c.fillStyle = '#c0302c'; c.fillRect(a - 80, b - 62, 44, 44); }) }), 0, 1.3, .065); add(g, frus(1.6, .34, 1.5, .05, .16), G, 0, 1.8, .03); block(4.3, .6, .55); }
+    { const g = grp(world, 4.3, 0, .6); [-1, 1].forEach(s => cyl(g, M.beam, .055, .055, 1.6, s * .6, .8, 0)); box(g, M.beam, 1.4, .95, .06, 0, 1.3, .03); add(g, new THREE.PlaneGeometry(1.26, .8), K.note('peacock', { roughness: .25, map: textTex(396, 252, (c, a, b) => { c.fillStyle = '#fbf6ff'; c.fillRect(0, 0, a, b); c.fillStyle = '#6d3f8c'; c.textAlign = 'center'; c.font = `bold 60px ${FONT}`; c.fillText('虚栄の王', a / 2, 74); c.fillStyle = '#3a2a1c'; for (let k = 0; k < 5; k++) c.fillRect(34, 104 + k * 26, a - 68 - (k === 4 ? 150 : 0), 8); c.fillStyle = '#c0302c'; c.fillRect(a - 80, b - 62, 44, 44); }) }), 0, 1.3, .065); add(g, frus(1.6, .34, 1.5, .05, .16), G, 0, 1.8, .03); block(4.3, .6, .55); }
 
     /* 宇治川の網代木（朝霧の中からあらわれる）と小舟 */
     const stakes = [], stakeG = grp(scene); for (let i = 0; i < 13; i++) { const z = 6.3 + (i % 7) * .55 + (i > 6 ? .3 : 0), d = i < 7 ? -1.05 + i * .17 : 1.05 - (i - 7) * .19, q = cyl(stakeG, M.beam, .06, .05, 1.0, cx(z) + d, -1.2, z, (R() - .5) * .12, 0, (R() - .5) * .12, 8); stakes.push(q); }

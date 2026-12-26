@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261227-01';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-01';
-import { land1 } from './karuta-rpg-land1.js?20261227-01';
-import { land2 } from './karuta-rpg-land2.js?20261227-01';
-import { land3 } from './karuta-rpg-land3.js?20261227-01';
-import { land4 } from './karuta-rpg-land4.js?20261227-01';
-import { land5 } from './karuta-rpg-land5.js?20261227-01';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261227-03';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-03';
+import { land1 } from './karuta-rpg-land1.js?20261227-03';
+import { land2 } from './karuta-rpg-land2.js?20261227-03';
+import { land3 } from './karuta-rpg-land3.js?20261227-03';
+import { land4 } from './karuta-rpg-land4.js?20261227-03';
+import { land5 } from './karuta-rpg-land5.js?20261227-03';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -35,7 +35,17 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
       void main() { vec3 v = normalize(d); vec3 c = mix(b, a, smoothstep(0., .55, v.y)); vec2 q = v.xz / (v.y + .18) * 1.6; float cl = ns(q) * .5 + ns(q * 2.1) * .3 + ns(q * 4.3) * .2; c = mix(c, mix(vec3(1.), b, .35), smoothstep(.5, .78, cl) * .55 * smoothstep(.02, .2, v.y) * (1. - n * .85));
       vec2 s = v.xy * 90.; float st = step(.985, h(floor(s))) * smoothstep(.45, .1, length(fract(s) - .5)); c += st * n * smoothstep(.05, .3, v.y); gl_FragColor = vec4(c, 1.); #include <colorspace_fragment>
       }` })); sky.material.fragmentShader = sky.material.fragmentShader.replace('gl_FragColor = vec4(c, 1.); #include', 'gl_FragColor = vec4(c, 1.);\n#include'); sky.renderOrder = -10; scene.add(sky);
-  const moon = grp(scene, land.moonX ?? 9, 14, -88); { const m = new THREE.Mesh(new THREE.CircleGeometry(5.2, 48), new THREE.MeshBasicMaterial({ fog: false, transparent: true, toneMapped: false, map: canvasTex(256, 256, (g, w) => { g.fillStyle = '#fff3c4'; g.fillRect(0, 0, w, w); [[90, 90, 34], [160, 120, 44], [110, 170, 28], [180, 190, 20], [60, 150, 16]].forEach(([x, y, r]) => { g.fillStyle = 'rgba(214,190,130,.38)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); }) })), h = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(256, 256, (g, w) => { const q = g.createRadialGradient(128, 128, 30, 128, 128, 128); q.addColorStop(0, 'rgba(255,240,190,.75)'); q.addColorStop(.4, 'rgba(255,232,170,.2)'); q.addColorStop(1, 'rgba(255,232,170,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); }) })); h.position.z = -.2; moon.add(h, m); moon.visible = false; }
+  /* 月の絵：餅をつくうさぎ（左：きねをふり上げる・右：つく）。2つの絵を、つくリズムで切りかえる */
+  const moonTex = canvasTex(1024, 512, g => { g.fillStyle = '#fff3c4'; g.fillRect(0, 0, 1024, 512); [0, 1].forEach(hit => {
+    g.save(); g.beginPath(); g.rect(hit * 512, 0, 512, 512); g.clip(); g.translate(hit * 512, 0); const el = (x, y, a, b, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); }, bar = (x0, y0, x1, y1, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+    g.fillStyle = 'rgba(226,204,146,.4)'; [[110, 120, 40], [400, 110, 46], [90, 300, 30], [430, 270, 28]].forEach(([x, y, r]) => el(x, y, r, r)); el(256, 430, 190, 34);
+    g.fillStyle = g.strokeStyle = '#c9a154'; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(286, 330); g.lineTo(402, 330); g.quadraticCurveTo(396, 366, 366, 378); g.lineTo(366, 396); g.quadraticCurveTo(396, 404, 400, 428); g.lineTo(288, 428); g.quadraticCurveTo(292, 404, 322, 396); g.lineTo(322, 378); g.quadraticCurveTo(292, 366, 286, 330); g.fill();   // うす
+    g.fillStyle = '#fffbea'; el(344, 328, 46, hit ? 9 : 15);   // もち
+    g.fillStyle = '#c9a154'; const d = hit ? 12 : 0; el(172, 356, 52, 66, .12); el(128, 392, 17, 16); el(168, 420, 58, 15); el(198 + d, 262 + d * .6, 41, 36, .1); el(172 + d, 190 + d, 14, 48, -.28 - hit * .16); el(204 + d, 186 + d, 14, 48, .06 - hit * .16); g.fillStyle = '#fff3c4'; el(214 + d, 256 + d * .6, 5, 6);   // うさぎ
+    if (hit) { bar(196, 330, 352, 252, 13); bar(188, 322, 246, 300, 22); bar(352, 226, 352, 314, 34); } else { bar(206, 330, 300, 184, 13); bar(192, 322, 236, 286, 22); bar(262, 160, 338, 208, 34); }   // きね
+    g.restore(); }); }); moonTex.repeat.set(.5, 1); moonTex.anisotropy = 4;
+  const moon = grp(scene, land.moonX ?? 9, 14, -88); { const m = new THREE.Mesh(new THREE.CircleGeometry(5.2, 48), new THREE.MeshBasicMaterial({ fog: false, transparent: true, toneMapped: false, map: moonTex })), h = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(256, 256, (g, w) => { const q = g.createRadialGradient(128, 128, 30, 128, 128, 128); q.addColorStop(0, 'rgba(255,240,190,.75)'); q.addColorStop(.4, 'rgba(255,232,170,.2)'); q.addColorStop(1, 'rgba(255,232,170,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); }) })); h.position.z = -.2; moon.add(h, m); moon.visible = false; }
 
   /* 地面 */
   const TS = mobile ? 1536 : 2048, dry = groundTex(TS, false, land), wet = groundTex(TS, true, land); dry.anisotropy = wet.anisotropy = 8;
@@ -131,17 +141,49 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   const act = {
     fix(i, fast) { const o = HOUSES[i]; if (o.fix) return null; o.fix = 1; o.good.visible = true; if (fast) { o.bad.visible = false; return null; } puff(o.x, o.z + 1.2, 26, 2); return tween(.9, t => { o.bad.scale.set(1, 1 - t, 1); const s = t < .7 ? t / .7 * 1.08 : 1.08 - (t - .7) / .3 * .08; o.good.scale.set(1, Math.max(.01, s), 1); }).then(() => { o.bad.visible = false; glitter(o.x, o.z + 1.6, 24, 1); }); },
     night: v => { env.nightTo = v; }, dusk: v => { env.duskTo = v; }, snow: on => { env.snow = on; }, butterflies: n => bf.forEach((b, i) => { b.g.visible = i < n; }),
-    seat(id, x, z, ry, a) { const p = people.get(id); Object.assign(p, { x, z, ry, face: ry, rest: a || 'idle' }); p.h.position.set(x, 0, z); },
+    seat(id, x, z, ry, a) { const p = people.get(id); Object.assign(p, { x, z, ry, face: ry, rest: a || 'idle' }); p.h.position.set(x, 0, z); if (id === 'me') { cam.yaw = 0; cam.near = 1; } },
   };
 
   /* ── カメラ ── */
-  const cam = { mode: 'follow', p: V(0, 9, 14), l: V(), tp: V(), tl: V(), k: 4, pad: 0, padNow: 0, who: null, shake: 0 }; let W = 1, H = 1, tall = false;
+  const cam = { mode: 'follow', p: V(0, 9, 14), l: V(), tp: V(), tl: V(), k: 4, pad: 0, padNow: 0, who: null, shake: 0, yaw: 0, near: 1 }; let W = 1, H = 1, tall = false;
   function follow() { const d = tall ? 15.6 : 13.4; cam.tl.set(clamp(me.x, -15.5, 16), .7, clamp(me.z, -11.6, 10.6)); cam.tp.set(cam.tl.x, cam.tl.y + d * .63, cam.tl.z + d * .775); cam.k = 5; }
-  function talkCam(p) { const mx = (me.x + p.x) / 2, mz = (me.z + p.z) / 2, y = .78 * Math.max(1, p.f.size * .95), d = tall ? 6.6 : 4.4; cam.tl.set(mx, y, mz); cam.tp.set(mx + .25, y + d * .22, mz + d * .98); cam.k = 4.5; }
-  const camera2 = { follow() { cam.mode = 'follow'; }, talk(id) { cam.mode = 'talk'; cam.who = people.get(id); }, shot(p, l, k = 3) { cam.mode = 'shot'; cam.tp.set(...p); cam.tl.set(...l); cam.k = k; if (tall) { const v = cam.tp.clone().sub(cam.tl); cam.tp.copy(cam.tl).addScaledVector(v, 1.3); } }, cut() { aim(); cam.p.copy(cam.tp); cam.l.copy(cam.tl); }, pad(px) { cam.pad = px; } };
+  const spin = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), z * Math.cos(a) - x * Math.sin(a)];
+  function talkCam(p) { const mx = (me.x + p.x) / 2, mz = (me.z + p.z) / 2, y = .78 * Math.max(1, p.f.size * .95), d = (tall ? 7.3 : 4.4) * cam.near, [ox, oz] = spin(.25, d * .98, cam.yaw); cam.tl.set(mx, y, mz); cam.tp.set(mx + ox, y + d * .22, mz + oz); cam.k = 4.5; }
+  const stand = (p, a) => { const [x, z] = spin(-1.1 - p.r * .5, .42, a); return [p.x + x, p.z + z]; };
+  // 会話の向き：二人の顔が木・家・ほかの人にかくれない角度をえらぶ（まず正面、だめなら左右へ少しずつ回し、最後はカメラを近づける）
+  const stuck = (x, z, m) => colliders.some(q => !q.off && (q.ea ? Math.hypot((x - q.x) / (q.ea + m), (z - q.z) / (q.eb + m)) < 1 : q.r ? Math.hypot(x - q.x, z - q.z) < q.r + m : Math.abs(x - q.x) < q.w + m && Math.abs(z - q.z) < q.d + m));   // 物に当たる場所か
+  const eyeRay = new THREE.Raycaster();
+  const blockers = (...qs) => { scene.updateMatrixWorld(true); const own = new Set(), ms = []; qs.forEach(q => q.h.traverse(o => own.add(o))); scene.traverseVisible(o => { if (o.isMesh && !own.has(o) && !o.material.isShaderMaterial && !(o.material.transparent && o.material.opacity < .4)) ms.push(o); }); return ms; };
+  const headY = p => p.f.head.getWorldPosition(V()).y, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function seen(p, from, ms) { const y = headY(p), a = Math.atan2(from.x - p.x, from.z - p.z); let n = 0; for (const u of [-.22, 0, .22]) { const [dx, dz] = spin(u, .42 * p.f.size, a), d = V(p.x + dx, y, p.z + dz).sub(from), L = d.length(); eyeRay.set(from, d.normalize()); eyeRay.near = .3; eyeRay.far = L; if (!eyeRay.intersectObjects(ms, false).length) n++; } return n; }
+  // セリフごと：話す人の顔が見えるようにする。後ろ向きなら振りむき、画面の外や物のかげなら、その人が見える所へカメラを移す
+  const probe = new THREE.PerspectiveCamera(); let turned = null, again = null;
+  function speak(id, re) {   // re … おじぎなどが終わったころの、確かめ直し
+    const p = people.get(id); again = p && !re ? { id, t: .45 } : null; if (turned && turned.p !== p) { if (turned.p.face === turned.to) turned.p.face = turned.from; turned = null; } if (!p || !p.vis || !me) return;
+    aim(); p.h.visible = true; const ms = blockers(p), y = headY(p); probe.copy(camera, false); probe.position.copy(cam.tp); probe.lookAt(cam.tl); probe.setViewOffset(W, H, 0, cam.pad / 2, W, H); probe.updateMatrixWorld(true);
+    const n = V(p.x, y, p.z).project(probe), inside = Math.abs(n.x) < .86 && n.y < .9 && n.y > -1 + 2 * cam.pad / H + .12 && n.z < 1; let a = Math.atan2(cam.tp.x - p.x, cam.tp.z - p.z);
+    if (!inside || seen(p, cam.tp, ms) < 2) {
+      const d = tall ? 5.6 : 3.9, ty = .8 * Math.max(1, p.f.size * .95); let best = null, top = -1;
+      for (const k of [1, .7]) { for (const da of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI]) { const [x, z] = spin(0, d * k, a + da), at = V(p.x + x, ty + d * k * .2, p.z + z), c = seen(p, at, ms); if (c > top) { top = c; best = [at, a + da]; } if (c === 3) break; } if (top === 3) break; }
+      const far = cam.tp.distanceTo(best[0]) > 5; cam.mode = 'shot'; cam.tp.copy(best[0]); cam.tl.set(p.x, ty, p.z); cam.k = 4; a = best[1]; if (far) { cam.p.copy(cam.tp); cam.l.copy(cam.tl); }
+    }
+    const off = wrap(a - p.face); if (Math.abs(off) > 1) { const from = p.face; p.face = a - Math.sign(off) * .6; turned = { p, from, to: p.face }; }
+  }
+  function talkView(p) {
+    const ms = blockers(p, me);
+    const hp = p.f.head.getWorldPosition(V()).y, hm = me.f.head.getWorldPosition(V()).y, x0 = me.x, z0 = me.z; let best = [0, 1], top = -9;
+    for (const near of [1, .72]) for (const a of [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2, 1.6, -1.6]) {
+      const [x, z] = stand(p, a); const hit = stuck(x, z, .34); if (a && hit) continue;
+      me.x = x; me.z = z; cam.yaw = a; cam.near = near; talkCam(p); let n = 0;
+      for (const [cx, cy, cz] of [[p.x, hp, p.z], [x, hm, z]]) for (const [u, v] of [[-.24, .04], [.24, .04], [0, -.16]]) { const [dx, dz] = spin(u, .36, a), d = V(cx + dx, cy + v, cz + dz).sub(cam.tp), L = d.length(); eyeRay.set(cam.tp, d.normalize()); eyeRay.near = .3; eyeRay.far = L; if (!eyeRay.intersectObjects(ms, false).length) n++; }
+      if (hit) n -= 4; if (n > top) { top = n; best = [a, near]; } if (n === 6) break;
+    }
+    me.x = x0; me.z = z0; [cam.yaw, cam.near] = best;
+  }
+  const camera2 = { follow() { cam.mode = 'follow'; }, talk(id) { const p = people.get(id); if (cam.who !== p) { cam.yaw = 0; cam.near = 1; } cam.mode = 'talk'; cam.who = p; }, shot(p, l, k = 3) { cam.mode = 'shot'; cam.tp.set(...p); cam.tl.set(...l); cam.k = k; if (tall) { const v = cam.tp.clone().sub(cam.tl); cam.tp.copy(cam.tl).addScaledVector(v, 1.3); } }, cut() { aim(); cam.p.copy(cam.tp); cam.l.copy(cam.tl); }, pad(px) { cam.pad = px; } };
   function aim() { if (cam.mode === 'follow' && me) follow(); else if (cam.mode === 'talk') talkCam(cam.who); }
-  // 話すときの立ち位置：主人公は左の手前、相手は右。二人とも、顔がこちらに見える向き
-  async function meet(id) { const p = people.get(id); p.rest0 = p.face; const x = p.x - 1.02 - p.r * .5, z = p.z + .42; me.to = null; camera2.talk(id); await walk('me', x, z, 3.4, true); me.x = x; me.z = z; me.face = 1.15; p.face = -.72; }
+  // 話すときの立ち位置：カメラから見て、主人公は左の手前、相手は右。二人とも、顔がこちらに見える向き
+  async function meet(id) { const p = people.get(id); people.forEach(q => { q.to = null; }); p.speed = 0; p.rest0 = p.face; camera2.talk(id); talkView(p); const [x, z] = stand(p, cam.yaw); await walk('me', x, z, 3.4, true); me.x = x; me.z = z; me.face = cam.yaw + .92; p.face = cam.yaw - .62; }
   function part() { const p = cam.who; if (p) p.face = p.ry; camera2.follow(); }
 
   /* ── 動き ── */
@@ -149,7 +191,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   function collide(p) { for (let k = 0; k < 2; k++) { for (const c of colliders) { if (c.off) continue; if (c.ea) { const dx = p.x - c.x, dz = p.z - c.z, q = Math.hypot(dx / (c.ea + p.r), dz / (c.eb + p.r)); if (q < 1 && q > 0) { p.x = c.x + dx / q; p.z = c.z + dz / q; } } else if (c.r) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + p.r; if (d < m) { const q = d || 1; p.x = c.x + dx / q * m; p.z = c.z + dz / q * m; } } else { const dx = p.x - c.x, dz = p.z - c.z, ox = c.w + p.r - Math.abs(dx), oz = c.d + p.r - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) p.x += Math.sign(dx || 1) * ox; else p.z += Math.sign(dz || 1) * oz; } } } if (p === me) for (const q of solids()) { const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz), m = q.r + p.r; if (d < m && d > 0) { p.x = q.x + dx / d * m; p.z = q.z + dz / d * m; } } } p.x = clamp(p.x, BOUND.x0, BOUND.x1); p.z = clamp(p.z, BOUND.z0, BOUND.z1); }
   let quick = 1;   // 主人公の足の速さ（勇気が上がると速くなる）
   function step(dt, input = null) {
-    clock += dt; U.uT.value = clock; const done = []; jobs = jobs.filter(j => { let e = false; try { e = j.step(dt); } catch (x) { e = true; } if (e) done.push(j); return !e; });
+    clock += dt; U.uT.value = clock; if (moon.visible) moonTex.offset.x = clock % 1.7 < 1.15 ? 0 : .5; const done = []; jobs = jobs.filter(j => { let e = false; try { e = j.step(dt); } catch (x) { e = true; } if (e) done.push(j); return !e; });
     people.forEach(p => {
       if (!p.vis) return; p.h.visible = cam.mode === 'shot' || p === me || Math.hypot(p.x - cam.l.x, (p.z - cam.l.z) * .8) < 17; let vx = 0, vz = 0; p.since += dt;
       if (p.to) { const dx = p.to.x - p.x, dz = p.to.z - p.z, d = Math.hypot(dx, dz), s = p.to.speed; if (d <= s * dt + .02) { p.x = p.to.x; p.z = p.to.z; p.to = null; } else { vx = dx / d * s; vz = dz / d * s; } }
@@ -161,11 +203,12 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
       pose(p.f, ac, p.mood, clock, dt, { speed: clamp(p.speed / 4.3, .35, 1.1), phase: p.phase, talking: p.talking, look, since: p.since, wait: p.id === 'cat' });
     });
     // 村の人：ときどき、少し歩く
-    if (cam.mode === 'follow') story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis || p.to || env.fest && p.rest === 'dance') return; p.idle = (p.idle ?? rnd(2, 7)) - dt; if (p.idle < 0 && me && Math.hypot(me.x - p.x, me.z - p.z) > 2) { p.idle = rnd(4, 9); const x = p.home[0] + rnd(-1.2, 1.2), z = p.home[1] + rnd(-.9, .9); if (!colliders.some(q => !q.off && (q.r ? Math.hypot(x - q.x, z - q.z) < q.r + .5 : q.w ? Math.abs(x - q.x) < q.w + .5 && Math.abs(z - q.z) < q.d + .5 : false))) p.to = { x, z, speed: 1.1 }; } });
+    if (cam.mode === 'follow') story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis || p.to || env.fest && p.rest === 'dance') return; p.idle = (p.idle ?? rnd(2, 7)) - dt; if (p.idle < 0 && me && Math.hypot(me.x - p.x, me.z - p.z) > 2) { p.idle = rnd(4, 9); const x = p.home[0] + rnd(-1.2, 1.2), z = p.home[1] + rnd(-.9, .9); if (![.25, .5, .75, 1].some(t => stuck(lerp(p.x, x, t), lerp(p.z, z, t), .5))) p.to = { x, z, speed: 1.1 }; } });
     done.forEach(j => j.ok());
     env.happy += (env.to - env.happy) * (1 - Math.exp(-dt * .9)); env.night += clamp(env.nightTo - env.night, -dt * .55, dt * .55); env.dusk += clamp(env.duskTo - env.dusk, -dt * .5, dt * .5); setEnv(); live.forEach(f => f(clock, dt));
     here.tick(dt, reduced);
     if (env.snow && me) for (let i = 0; i < 2; i++) if (Math.random() < dt * 26) fx.add(V(me.x + rnd(-10, 10), rnd(4, 7), me.z + rnd(-9, 8)), V(rnd(-.25, .1), rnd(-.95, -.6), 0), { life: 7, size: rnd(.07, .13), color: '#ffffff', a: .95, sway: .35 });
+    if (again && (again.t -= dt) < 0) speak(again.id, true);
     fx.step(dt); aim(); const e = 1 - Math.exp(-dt * cam.k); cam.p.lerp(cam.tp, e); cam.l.lerp(cam.tl, e); camera.position.copy(cam.p); camera.lookAt(cam.l); cam.padNow += (cam.pad - cam.padNow) * (1 - Math.exp(-dt * 8)); camera.setViewOffset(W, H, 0, cam.padNow / 2, W, H); sky.position.copy(cam.p);
     const s = cam.mode === 'shot' ? cam.l : me ? V(me.x, 0, me.z) : V(); sun.target.position.copy(s); sun.position.set(s.x - 9, 17, s.z + 9); if (env.night > .5) sun.position.set(s.x + 5, 17, s.z + 3);
   }
@@ -174,7 +217,9 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(V(0, 1, 0), 0); function ground(px, py) { ray.setFromCamera({ x: px / W * 2 - 1, y: 1 - py / H * 2 }, camera); const p = ray.ray.intersectPlane(plane, V()); return p && { x: p.x, z: p.z }; }
 
   /* 村だけの物（land.build）。K … 村のファイルにわたす道具 */
-  const K = { scene, world, M, live, block, wall, colliders, R, rnd, mobile, inst, merged, broadG, cedarG, trunkG, house, lantern, flame, fx, tween, wait, puff, glitter, people, env, cam, show, act, homes: story.crowd.map(c => [c.x, c.z]), get me() { return me; } };
+  // 王の立て札の紙。心を改めた王（kings）の分だけ、新しい文の紙に取りかえる
+  const notes = [], note = (king, o, kids) => { const mat = std(0xffffff, o); notes.push({ king, mat, old: mat.map, kids }); return mat; }, decrees = kings => notes.forEach(q => { const on = kings.includes(q.king); if (on && !q.now) q.now = decreeTex(q.king, q.old.image.width, q.old.image.height, q.kids); q.mat.map = on ? q.now : q.old; });
+  const K = { note, scene, world, M, live, block, wall, colliders, R, rnd, mobile, inst, merged, broadG, cedarG, trunkG, house, lantern, flame, fx, tween, wait, puff, glitter, people, env, cam, view: () => ({ eye: cam.tp, look: cam.tl, fov: camera.fov, aspect: W / H }), show, act, homes: story.crowd.map(c => [c.x, c.z]), get me() { return me; } };
   const here = land.build(K); Object.assign(act, here.act); merge(world);
   /* お手伝いの物 */
   const deeds = {}; story.deeds.forEach(d => {
@@ -209,7 +254,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     // 橋の形：横長の画面は20列×5段、縦長は10列×10段
     const C = narrow ? 10 : 20, L = Math.ceil(N / C), S = narrow ? .98 : 1.36, q = Array.from({ length: N }, (_, i) => { const c = i % C, r = Math.floor(i / C), k = C > 1 ? c / (C - 1) * 2 - 1 : 0, a = i * 2.4, d = 1.5 + (i % 9) * .55; return { x0: Math.cos(a) * d, z0: 1 + Math.sin(a) * d * .7, xm: k * (narrow ? 5.4 : 15) + Math.sin(i * 7.1), ym: 5 + ((i * 37) % 100) / 100 * (narrow ? 17 : 11), x1: k * (narrow ? 5.0 : 15.4), y1: (L - 1 - r) * S * 1.72 + (narrow ? 6.2 : 7.6) - k * k * (narrow ? 3.4 : 7.4), z1: -21, d: ((i * 61) % 100) / 100 }; }); let up = 0, br = 0;
     const draw = t => { q.forEach((o, i) => { const e = smooth(o.d * .55, o.d * .55 + .45, up), b = smooth(o.d * .3, .7 + o.d * .3, br), s = S * .5 * lerp(.12, 1, e) * (e > 0 ? 1 : 0), x = lerp(lerp(o.x0, o.xm, e), o.x1, b) + Math.sin(t * .7 + i) * .14 * (1 - b), y = lerp(lerp(.8, o.ym, e), o.y1, b) + Math.sin(t * .9 + i * 1.7) * .12, z = lerp(o.z0, o.z1, e), a = Math.sin(t * 1.1 + i * 2.1) * .07, ca = Math.cos(a), sa = Math.sin(a); [[-.5, 1.62], [.5, 1.62], [.5, -1.62], [-.5, -1.62]].forEach(([px, py], j) => { const X1 = px * s, Y1 = py * s; P[(i * 4 + j) * 3] = x + X1 * ca - Y1 * sa; P[(i * 4 + j) * 3 + 1] = y + X1 * sa + Y1 * ca; P[(i * 4 + j) * 3 + 2] = z; }); }); at.needsUpdate = true; };
-    live.push(draw); draw(0); return { rise: sec => tween(sec, t => { up = t; }), arch: sec => tween(sec, t => { br = t; }) };
+    live.push(draw); draw(0); return { rise: sec => tween(sec, t => { up = t; }), arch: sec => tween(sec, t => { br = t; }), fade: sec => tween(sec, t => { mesh.material.opacity = 1 - t; mesh.visible = t < 1; }) };
   }
   // ほかの村から来た人（100首の結び）
   function guest(p, x, z, ry = 0) { const q = person(p.id, animal(p.kind, p.look3d), x, z, ry); dim(q.h); return q; }
@@ -217,7 +262,8 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   /* 進みぐあいに合わせて、村をその姿にする（続きから・はじめから） */
   // 村の人がふえる（歌がそろうと、見えていない人が出てくる）
   const crowd = n => story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis && n >= c.at) { [p.x, p.z] = p.home; p.h.position.set(p.x, 0, p.z); show(p, true); puff(p.x, p.z, 8); } p.mood = n ? 'happy' : 'sad'; });
-  function restore({ solved, deeds: dd, happy, pos, songs = [] }) {
+  function restore({ solved, deeds: dd, happy, pos, songs = [], kings = [] }) {
+    decrees(kings);
     cancel(); const n = solved.length; U.uL.value.forEach((u, i) => { if (i) u.set(0, 0, 0); }); U.uGrow.value = U.uPlum.value = U.uGlow.value = 0;
     people.forEach(p => { if (p !== me) Object.assign(p, { mood: '', act: 'idle', rest: null, to: null, talking: false, look: 0 }); }); Object.keys(story.extra || {}).forEach(k => show(people.get(k), false));
     Object.entries(land.home).forEach(([k, [x, z, r]]) => act.seat(k, x, z, r)); here.reset(n, pos); if (songT) songT.set(n === story.people.length, songs);
@@ -229,5 +275,5 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   setHero('panda'); restore({ solved: [], deeds: [], happy: 0, pos: null });
   function dispose() { cancel(); const geos = new Set(), mt = new Set(); scene.traverse(o => { if (o.geometry) geos.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => mt.add(m)); if (o.isInstancedMesh) o.dispose(); }); geos.forEach(q => q.dispose()); mt.forEach(m => { ['map', 'emissiveMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); [wet, noiseT, scene.environment].forEach(t => t.dispose()); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } renderer.renderLists.dispose(); }
   act.home = k => act.seat(k, ...land.home[k]); act.settle = k => here.settle(k);
-  return { id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
+  return { decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
 }

@@ -2,8 +2,8 @@
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。
    uGrow … 稲の実り、uPlum … つる草のほどけぐあい（0 おおわれている → 1 紅葉したつるが少し残る）。 */
 import * as THREE from 'three';
-import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-01';
-import { merge } from './karuta-rpg-figure.js?20261227-01';
+import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-03';
+import { merge } from './karuta-rpg-figure.js?20261227-03';
 
 const PATHS = [
   [[[0, 30], [0, 12], [.4, 6], [0, 1], [0, -4], [0, -9.6]], 1.8], [[[-.5, 1], [-5, 1.8], [-8, 2.6], [-10.4, 2.5]], 1.3], [[[-1, -1], [-5.6, -4.4], [-11.6, -5.6], [-14.6, -5.7]], 1.2],
@@ -92,7 +92,7 @@ export const land2 = {
     const POT = { x: 1.9, z: .2 }, pot = grp(scene, POT.x, 0, POT.z), steamAt = V(POT.x, 1.05, POT.z); { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; ball(pot, i % 2 ? M.stone : M.stone2, Math.cos(a) * .52, .16, Math.sin(a) * .52, .2, .18, .17); } add(pot, new THREE.SphereGeometry(.54, 24, 12, 0, 6.3, Math.PI * .5, Math.PI * .5), M.iron, 0, .86, 0); add(pot, new THREE.TorusGeometry(.54, .05, 8, 28), M.iron, 0, .86, 0, Math.PI / 2); merge(pot); block(POT.x, POT.z, .78); }
     const stew = grp(scene, POT.x, .83, POT.z); { add(stew, new THREE.CircleGeometry(.5, 28), std(0xc98a45, { roughness: .35 }), 0, 0, 0, -Math.PI / 2); [[.1, .12, 0xf4efe0], [-.2, .05, 0xf08a3a], [.22, -.16, 0x6fa24a], [-.08, -.22, 0xf4efe0], [-.26, -.12, 0x8a5a3a], [.02, .3, 0xf08a3a]].forEach(([x, z, c]) => ball(stew, std(c), x, .02, z, .085, .035, .075)); stew.visible = false; }
     const potFire = flame(POT.x, POT.z, 1.1), light = new THREE.PointLight(0xff9a40, 0, 9, 1.6); potFire.visible = false; light.position.set(POT.x, 1, POT.z + .9); scene.add(light); let fireOn = false;
-    { const g = grp(world, -3.9, 0, -7.9); cyl(g, M.beam, .05, .05, 1.5, 0, .75, 0); box(g, M.beam, 1.2, .82, .06, 0, 1.36, .03); add(g, new THREE.PlaneGeometry(1.1, .72), std(0xffffff, { map: textTex(330, 216, (c, a, b) => { c.fillStyle = '#f7ecc9'; c.fillRect(0, 0, a, b); c.fillStyle = '#a5761a'; c.textAlign = 'center'; c.font = `bold 60px ${FONT}`; c.fillText('富の王', a / 2, 70); c.fillStyle = '#3a2a1c'; for (let k = 0; k < 4; k++) c.fillRect(34, 98 + k * 26, a - 68 - (k === 3 ? 110 : 0), 8); c.fillStyle = '#c0302c'; c.fillRect(a - 74, b - 58, 40, 40); }) }), 0, 1.36, .065); add(g, frus(1.4, .3, 1.3, .05, .15), M.gold, 0, 1.8, .03); block(-3.9, -7.9, .4); }
+    { const g = grp(world, -3.9, 0, -7.9); cyl(g, M.beam, .05, .05, 1.5, 0, .75, 0); box(g, M.beam, 1.2, .82, .06, 0, 1.36, .03); add(g, new THREE.PlaneGeometry(1.1, .72), K.note('elephant', { map: textTex(330, 216, (c, a, b) => { c.fillStyle = '#f7ecc9'; c.fillRect(0, 0, a, b); c.fillStyle = '#a5761a'; c.textAlign = 'center'; c.font = `bold 60px ${FONT}`; c.fillText('富の王', a / 2, 70); c.fillStyle = '#3a2a1c'; for (let k = 0; k < 4; k++) c.fillRect(34, 98 + k * 26, a - 68 - (k === 3 ? 110 : 0), 8); c.fillStyle = '#c0302c'; c.fillRect(a - 74, b - 58, 40, 40); }) }), 0, 1.36, .065); add(g, frus(1.4, .3, 1.3, .05, .15), M.gold, 0, 1.8, .03); block(-3.9, -7.9, .4); }
 
     /* すすき */
     { const pos = [], col = [], nor = [], tri = (a, b, c, k) => { pos.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) { col.push(...k); nor.push(0, 1, 0); } }; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + .5, c = Math.cos(a), s = Math.sin(a), L = .16 + (i % 3) * .1, h = 1.0 + (i % 4) * .13; tri([-s * .012, 0, c * .012], [s * .012, 0, -c * .012], [c * L * .6, h * .8, s * L * .6], [0, 0, 0]); tri([c * .02 - s * .02, 0, s * .02 + c * .02], [c * .02 + s * .02, 0, s * .02 - c * .02], [c * (L + .3), h * .42, s * (L + .3)], [0, 0, 0]);

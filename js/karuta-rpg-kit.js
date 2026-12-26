@@ -1,7 +1,7 @@
 /* 百人一首 3D RPG（karuta-rpg.html）の3Dで使う部品：計算・緑の広がりのシェーダー・テクスチャ・形・粒。
    使う所：js/karuta-rpg-scene.js（共通のしくみ）と js/karuta-rpg-land1.js・-land2.js（村ごとの景色）。 */
 import * as THREE from 'three';
-import { canvasTex } from './karuta-rpg-figure.js?20261227-01';
+import { canvasTex } from './karuta-rpg-figure.js?20261227-03';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const rng = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
@@ -44,6 +44,14 @@ export function groundTex(size, lush, land) {
 export const plankTex = (a, b, n = 6) => { const t = canvasTex(256, 256, (g, w) => { const r = rng(5); for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * w / n, 0, w / n + 1, w); g.fillStyle = 'rgba(40,22,10,.55)'; g.fillRect(i * w / n, 0, 3, w); for (let j = 0; j < 9; j++) { g.fillStyle = `rgba(60,34,16,${.08 + r() * .14})`; g.fillRect(i * w / n + r() * w / n, 0, 1 + r() * 2, w); } } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
 export const thatchTex = (a, b, c) => { const t = canvasTex(256, 256, (g, w) => { const r = rng(9); g.fillStyle = a; g.fillRect(0, 0, w, w); for (let i = 0; i < 2600; i++) { g.strokeStyle = r() < .5 ? b : c; g.globalAlpha = .55; g.lineWidth = 1 + r() * 1.5; const x = r() * w, y = r() * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y + 22 + r() * 22); g.stroke(); } g.globalAlpha = 1; }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
 export const textTex = (w, h, draw) => { const t = canvasTex(w, h, draw); t.anisotropy = 4; return t; };
+/* 心を改めた王の立て札の紙：王の名前・大きな字の言葉・花の印。板の材料（紙の絵）を取りかえて使う */
+const DECREE = { tiger: ['征服王', ['戦は', 'やめた'], '#fdece4', '#a8322c'], elephant: ['富の王', ['みんなで', '分けよう'], '#fdf4d6', '#8a5a14'], peacock: ['虚栄の王', ['いつでも', '話そう'], '#f6effc', '#6d3f8c'] };
+export const decreeTex = (king, w, h, kids) => { const [name, L, bg, ink] = DECREE[king]; return textTex(w, h, c => {
+  c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = ink; c.lineWidth = w * .016; c.strokeRect(w * .03, w * .03, w * .94, h - w * .06); c.textAlign = 'center'; c.fillStyle = ink; c.font = `${h * .15}px ${FONT}`; c.fillText(name, w / 2, h * (kids ? .19 : .235));
+  c.fillStyle = '#3a2a1c'; const s = Math.min(w * .2, h * (kids ? .23 : .27)); c.font = `bold ${s}px ${FONT}`; L.forEach((t, i) => c.fillText(t, w / 2, h * (kids ? .41 + i * .245 : .52 + i * .3)));
+  if (kids) kids(c, ink);
+  [[.12, .17], [.88, .17]].forEach(([x, y]) => { for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.5708; c.fillStyle = '#f08aa4'; c.beginPath(); c.arc(w * x + Math.cos(a) * h * .042, h * y + Math.sin(a) * h * .042, h * .034, 0, 7); c.fill(); } c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(w * x, h * y, h * .026, 0, 7); c.fill(); });
+}); };
 export const FONT = '"Kaisei HarunoUmi","Noto Serif JP",serif';
 
 /* ── 形 ── */

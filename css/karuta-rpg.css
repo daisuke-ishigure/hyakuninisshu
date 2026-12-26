@@ -79,6 +79,10 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 @keyframes rp-hop { 50% { transform: translateY(-7px); } }
 #rp-stick { position: absolute; z-index: 2; width: 104px; height: 104px; margin: -52px 0 0 -52px; border: 3px solid rgba(255, 255, 255, .7); border-radius: 50%; background: rgba(40, 30, 24, .22); pointer-events: none; }
 #rp-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255, 255, 255, .88); }
+#rp-fin { position: absolute; left: 50%; top: 46%; z-index: 11; margin: 0; color: #fff; font-family: "Kaisei HarunoUmi", serif; font-size: min(15vh, 27vw, 150px); font-weight: 700; line-height: 1.1; letter-spacing: 0; white-space: nowrap; writing-mode: vertical-rl; -webkit-text-stroke: .13em #b82343; paint-order: stroke fill; filter: drop-shadow(0 0 .12em rgba(20, 16, 40, .85)); transform: translate(-50%, -50%); pointer-events: none; animation: rp-fin .7s cubic-bezier(.2, 1.5, .5, 1); }
+#rp-fin[hidden] { display: none; }
+#rp-fin span { display: inline-block; }
+@keyframes rp-fin { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
 #rp-toast { position: absolute; left: 50%; top: 128px; z-index: 12; width: max-content; max-width: min(92%, 460px); padding: 9px 18px; border-radius: 12px; background: rgba(40, 28, 20, .93); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.55; text-align: center; text-wrap: balance; word-break: auto-phrase; opacity: 0; pointer-events: none; transform: translate(-50%, -12px); transition: opacity .25s, transform .25s; }
 #game-section:not([data-mode="walk"]) #rp-toast { top: 58px; }
 #game-section[data-mode="talk"]:has(#rp-talk:not(.away)) #rp-toast { top: auto; bottom: calc(var(--ph, 45%) + 26px); }
