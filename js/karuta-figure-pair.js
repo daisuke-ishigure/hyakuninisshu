@@ -40,7 +40,7 @@ export function createPair(d) {
     const side = 2 * up(h, -.13, -.07) - 1, m = side * Math.max(0, GAP - Math.abs(h)) * up(-cos, -.8, -.1) * Math.sin(PI * w);   // もともと通る側へよける。真ん中を通るときは、いつも同じ側
     const x = dz / L * m, z = -dx / L * m, rx = mix(ax, bx, w) + x, rz = mix(az, bz, w) + z, r = Math.hypot(rx, rz) || 1;
     // 向きを変えたり、となりへ回ったりしながら近づくときは、前かがみの頭どうしが当たらないように、とちゅうだけ間を広げる
-    const turn = Math.max(up(-cos, -.6, 0), ...['A', 'B'].map(n => up(Math.abs(wrap(b[n].yaw - a[n].yaw)), .9, 2))), far = .28 * turn * Math.sin(PI * w) * (1 - up(r, .6, .95));
+    const turn = Math.max(up(-cos, -.6, 0), ...['A', 'B'].map(n => up(Math.abs(wrap(b[n].yaw - a[n].yaw)), .9, 2))), far = turn * (.28 * Math.sin(PI * w) * (1 - up(r, .6, .95)) + .16 * Math.sin(PI * w) ** 2);
     return [x + rx / r * far, z + rz / r * far];
   }
 
@@ -149,8 +149,9 @@ export function createPair(d) {
       const w = t - to, h1 = cl((t - k) / dn), high = t < off ? 0 : t < to ? y0 * ((t - off) / ps) ** 2 : t < k ? y0 + v0 * w - .5 * GRAV * w * w : Math.max(0, y1 * (1 + 2 * h1) * (1 - h1) * (1 - h1) - v1 * dn * h1 * (1 - h1) * (1 - h1));
       const dip = up(t, off - .5, off - .1) * (1 - up(t, off, to)), set = t < k ? 1 : high / y1;
       const PA = POSE0(); jumpPose(PA, it, { ...r, fail: false, takeoff: off }, Math.min(t, k - .001)); PA.lift = high; PA.lean = 0; PA.hipY = high > .001 ? HIP : null;
+      if (t > off && p <= .1) Object.assign(PA, { lL: [-.22, 0, -.04], lR: [-.16, 0, .04], kL: .12, kR: .1 });   // 上がる間は脚をそろえてのばす（後ろにいるライオンに足が当たらないように）
       if (t >= to) {
-        if (p < .3 && !r.fail) { PA.lL = [0, 0, -1.15]; PA.lR = [0, 0, 1.15]; PA.kL = PA.kR = 0; PA.aL = [-.2, 0, -1.6]; PA.aR = [-.2, 0, 1.6]; PA.eL = PA.eR = .1; PA.k = 20; }   // 脚を左右に大きくひらく
+        if (p > .1 && p < .29 && R > 1) { PA.lL = [0, 0, -1.15]; PA.lR = [0, 0, 1.15]; PA.kL = PA.kR = 0; PA.aL = [-.2, 0, -1.6]; PA.aR = [-.2, 0, 1.6]; PA.eL = PA.eR = .1; PA.k = 20; }   // 脚を左右に大きくひらく
         else if (p > .8) Object.assign(PA, { lL: [.1, 0, -.05], lR: [.05, 0, .05], kL: .25 * set, kR: .1, tx: .04 + .1 * set, hdx: .16 * set, aL: [-1.1, 0, -.35], aR: [-1.1, 0, .35], eL: .3, eR: .3, k: 16 });
         if (t >= k && h1 >= 1) PA.kR = .1 + .5 * Math.exp(-(t - k - dn) * 5) * up(t, k + dn, k + dn + .1);
         if (r.fail && t > k - .1) PA.tz = .18 * Math.sin((t - k) * 20) * Math.exp(-(t - k) * 2.5);
@@ -160,8 +161,8 @@ export function createPair(d) {
       const B = stand({ kL: .25 + .75 * dip + .55 * bend, kR: .25 + .75 * dip + .55 * bend, tx: (t < to ? .34 : .14) + .12 * dip - (t < to ? .32 : .12) * hi, hdx: -.2 - .3 * hi, aL: hi > .3 ? [-2.3, 0, -.3] : [-1.0, 0, -.2], aR: hi > .3 ? [-2.3, 0, .3] : [-1.0, 0, .2], eL: .1, eR: .1, k: 16 });
       // はじめは後ろから、受けとめるときは向かい合わせ：手をそえる側が入れかわる
       const h = t < k - .2 ? [on('B', 'L', [-.12, .11, -.03], grip), on('B', 'R', [.12, .11, -.03], grip)] : [...WAIST(grip), on('A', 'L', [.14, .43, .05], grip * up(.52 - high, 0, .1)), on('A', 'R', [-.14, .43, .05], grip * up(.52 - high, 0, .1))];
-      const sd = .05 * up(t, to, k);   // 受けとめるときは、少し左右にずれて、顔がぶつからないように
-      return { A: body(-sd, mix(.19, .23, p) + (r.fail ? 0 : .09 * up(p, 0, .3) * (1 - up(p, .5, 1))), yaw, PA), B: body(sd, -.22 + .04 * up(t, to, k) - .06 * up(t, k + .1, k + .8), 0, B), holds: h };
+      const sd = .05 * up(t, to, k), gap = r.fail ? 0 : up(p, 0, .3) * (1 - up(p, .55, 1));   // sd … 受けとめるときは、少し左右にずれて、顔がぶつからないように。gap … 脚をひらいて閉じる間、ライオンの頭からはなれておく
+      return { A: body(-sd, mix(.19, .23, p) + .11 * gap, yaw, PA), B: body(sd, -.22 - .08 * gap + .04 * up(t, to, k) - .06 * up(t, k + .1, k + .8), 0, B), holds: h };
     },
     /* リフト：ライオンがパンダの腰を両手で支え、自分の肩を中心にした弧をえがいて頭の上へ押し上げる。上では、パンダの重心（腰のあたり）が、ライオンのまっすぐな腕と足の真上に来る。
        途中は重さが前にかかるので、ライオンは体を後ろへかたむけてつり合いをとる（P.load）。パンダの位置は、ライオンの実際の肩から決める（ride）ので、手が離れない。
@@ -330,7 +331,7 @@ export function createPair(d) {
   const pullIn = (p, c, R) => { v1.subVectors(p, c); const l = v1.length(); if (l > R) p.copy(c).addScaledVector(v1, R / l); };
   // とどかないとき：2匹を水平に近づける。a・b … 肩（または手をそえる所）の世界座標、max … とどく長さ、w … つないでいる強さ
   function closer(fa, fb, a, b, max, w) {
-    const dx = b.x - a.x, dz = b.z - a.z, h = Math.hypot(dx, dz), dy = b.y - a.y, want = Math.sqrt(Math.max(.04, max * max - dy * dy)), g = (h - want) * (1 - up(h - want, .12, .45)) * w / 2;   // まだ遠いときは引きよせない（いきおいで行きすぎて、ぶつかるため）
+    const dx = b.x - a.x, dz = b.z - a.z, h = Math.hypot(dx, dz), dy = b.y - a.y, want = Math.sqrt(Math.max(.04, max * max - dy * dy)), g = (h - want) * (1 - up(h - want, .12, .45)) * w * w / 2;   // まだ遠いときは引きよせない（いきおいで行きすぎて、ぶつかるため）
     if (g <= 0 || h < 1e-4) return;
     const x = dx / h * g, z = dz / h * g; fa.root.position.x += x; fa.root.position.z += z; fb.root.position.x -= x; fb.root.position.z -= z;
     fa.root.updateWorldMatrix(false, true); fb.root.updateWorldMatrix(false, true);
