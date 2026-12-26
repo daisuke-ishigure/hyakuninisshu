@@ -1,0 +1,319 @@
+@charset "UTF-8";
+/* 百人一首 3D RPG（karuta-rpg.html）。タイトル画面は、ほかの3Dゲーム（css/karuta-tugofwar.css など）と同じ見た目。
+   ゲーム中は 3D を画面いっぱいに描き、上に目標と幸福度、下に会話、必要なときに手帳・歌・章のおわりを重ねる。動きは js/karuta-rpg.js */
+:root { --vh100: 100dvh; }
+main { display: block; padding: 0; }
+.hidden, #game-section [hidden], #start-section [hidden] { display: none !important; }
+#start-section { width: 100%; max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }
+.game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
+.intro-body { padding: 0 22px 24px; }
+@media (max-width: 400px) { .intro-body { padding: 0 12px 20px; } }
+.intro-body .breadcrumb { display: flex; flex-wrap: wrap; margin: 0 0 .6em; padding: 12px 0 0; list-style: none; color: #666; font-size: 16px; }
+.intro-body .breadcrumb li:not(:last-of-type)::after { content: "》"; margin: 0 .4em; color: #aaa; }
+.game-title { margin: 0 0 .8em; padding: 1rem .5rem .75rem; border-top: 3px solid #b82343; border-bottom: 3px solid #b82343; background: #fff; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.3rem; font-weight: bold; }
+.game-title small { display: block; font-size: .72em; }
+.rp-lead { margin: 0 0 14px; font-size: 15px; line-height: 1.8; text-align: center; text-wrap: balance; word-break: auto-phrase; }
+.rp-record { margin: 4px 0 8px; color: #555; font-size: 14px; text-align: center; }
+.rp-record b { color: #b82343; font-size: 1.2em; }
+.action-btn { display: block; min-width: 220px; margin: 4px auto 10px; padding: 12px 32px; border: 2px solid #b82343; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+.action-btn.second { background: #fff; color: #b82343; }
+.action-btn:hover { opacity: .85; }
+.action-btn:disabled { opacity: .6; cursor: wait; }
+.rp-hint { min-height: 1.6em; margin: 0; color: #666; font-size: 13px; text-align: center; }
+.rp-device-note { margin: 4px auto 10px; max-width: 30em; padding: 8px 12px; border-radius: 8px; background: #f4f1ea; color: #555; font-size: 13px; line-height: 1.7; text-align: center; }
+#start-section h2.rp-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.15rem; font-weight: bold; }
+#start-section h2.rp-h2::before, #start-section h2.rp-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: url(../img/double_arrow_right.svg) center / contain no-repeat; }
+#start-section h2.rp-h2::after { background-image: url(../img/double_arrow_left.svg); }
+.rp-steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.rp-steps li { position: relative; margin: 0 0 8px; padding: 10px 12px 10px 52px; border-radius: 8px; background: #fff4e0; font-size: 1rem; line-height: 1.7; counter-increment: s; }
+.rp-steps li::before { content: counter(s); position: absolute; left: 12px; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: #b82343; color: #fff; font-weight: 700; line-height: 28px; text-align: center; }
+.rp-steps b { display: block; }
+.rp-keys { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; line-height: 1.6; }
+.rp-keys th, .rp-keys td { padding: 7px 8px; border: 1px solid #e3d6c2; text-align: center; }
+.rp-keys th { background: #f7efe0; }
+kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #f4f4f4; font-size: .9em; }
+.rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
+.rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
+
+/* ── ゲーム画面 ── */
+body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
+body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
+body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bottom: 0; }
+#game-section { position: relative; width: 100%; height: var(--vh100); overflow: hidden; background: #cbb89a; color: #33291f; font-family: "Noto Sans JP", sans-serif; user-select: none; -webkit-user-select: none; }
+#game-section button { font-family: inherit; letter-spacing: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#game-section button:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+#rp-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+#rp-top { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 8px; pointer-events: none; }
+#rp-top button { pointer-events: auto; }
+#rp-goal { flex: 1 1 0; min-width: 0; max-width: 420px; padding: 5px 12px 6px; border: 2px solid #8a5a2e; border-radius: 10px; background: rgba(255, 250, 238, .95); color: #33291f; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: left; text-wrap: balance; word-break: auto-phrase; }
+#rp-goal small { display: block; color: #a3532b; font-size: 11px; }
+.rp-tools { display: flex; gap: 6px; }
+@media (min-width: 641px) { .rp-tools { order: 3; } #rp-happy { margin-left: auto; } }
+.rp-tools button { min-width: 42px; height: 42px; padding: 0 10px; border: 2px solid #8a5a2e; border-radius: 10px; background: rgba(255, 250, 238, .95); color: #33291f; font-size: 14px; font-weight: 700; }
+#rp-book-btn { background: #b82343 !important; border-color: #fff4dc !important; color: #fff !important; }
+#rp-happy { display: flex; align-items: center; gap: 7px; padding: 3px 12px; border-radius: 20px; background: rgba(40, 30, 24, .72); color: #fff; font-size: 13px; font-weight: 700; }
+#rp-happy::before { content: attr(data-face); font-size: 18px; }
+#rp-happy u { width: clamp(70px, 22vw, 170px); height: 10px; overflow: hidden; border-radius: 6px; background: rgba(255, 255, 255, .28); }
+#rp-happy i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #ff9d5c, #ffd84a, #8fd95a); transition: width 1.2s; }
+#rp-happy em { padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, .4); font-style: normal; }
+#game-section:not([data-mode="walk"]) #rp-top { visibility: hidden; }
+#game-section:not([data-mode="walk"]) .rp-tools { visibility: visible; }
+#game-section:not([data-mode="walk"]) #rp-book-btn { display: none; }
+#game-section:not([data-mode="walk"]) .rp-tools { margin-left: auto; }
+#rp-act { position: absolute; z-index: 4; padding: 6px 16px 8px; border: 3px solid #fff; border-radius: 14px; background: #b82343; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); color: #fff; font-size: 17px; font-weight: 700; line-height: 1.3; white-space: nowrap; transform: translate(-50%, -100%); }
+#rp-act::after { content: ""; position: absolute; left: 50%; top: calc(100% + 1px); border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; transform: translateX(-50%); }
+#rp-act small { display: block; font-size: 11px; opacity: .9; }
+#rp-mark { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; }
+#rp-mark b { position: absolute; left: -17px; top: -40px; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; background: #ffb400; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); color: #5a2a00; font-size: 20px; line-height: 28px; text-align: center; animation: rp-hop 1s infinite; }
+#rp-mark i { display: none; position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; color: #ffb400; font-size: 17px; font-style: normal; line-height: 52px; text-align: right; text-shadow: 0 0 4px #5a2a00; }
+#rp-mark.far b { top: -17px; animation: none; }
+#rp-mark.far i { display: block; left: -30px; top: -30px; width: 60px; height: 60px; line-height: 60px; }
+/* いちばん近いお手伝い（緑） */
+#rp-help { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; }
+#rp-help b { position: absolute; left: -17px; top: -56px; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; background: #1f7a3d; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); color: #fff; font-size: 16px; line-height: 28px; text-align: center; }
+#rp-help span { position: absolute; left: -40px; top: -20px; width: 80px; color: #fff; font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; text-shadow: 0 0 3px #0d3d1d, 0 0 3px #0d3d1d, 0 1px 4px #0d3d1d; }
+#rp-help i { display: none; position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; color: #35b562; font-size: 19px; font-style: normal; line-height: 64px; text-align: right; text-shadow: 0 0 4px #06270f, 0 0 2px #06270f; }
+#rp-help.far b { top: -17px; }
+#rp-help.far i { display: block; }
+#rp-help.far span { display: none; }
+@keyframes rp-hop { 50% { transform: translateY(-7px); } }
+#rp-stick { position: absolute; z-index: 2; width: 104px; height: 104px; margin: -52px 0 0 -52px; border: 3px solid rgba(255, 255, 255, .7); border-radius: 50%; background: rgba(40, 30, 24, .22); pointer-events: none; }
+#rp-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(255, 255, 255, .88); }
+#rp-toast { position: absolute; left: 50%; top: 128px; z-index: 12; width: max-content; max-width: min(92%, 460px); padding: 9px 18px; border-radius: 12px; background: rgba(40, 28, 20, .93); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.55; text-align: center; text-wrap: balance; word-break: auto-phrase; opacity: 0; pointer-events: none; transform: translate(-50%, -12px); transition: opacity .25s, transform .25s; }
+#game-section:not([data-mode="walk"]) #rp-toast { top: 58px; }
+#game-section[data-mode="talk"]:has(#rp-talk:not(.away)) #rp-toast { top: auto; bottom: calc(var(--ph, 45%) + 26px); }
+#rp-toast.on { opacity: 1; transform: translate(-50%, 0); }
+#rp-toast b { margin-right: .5em; color: #ffd65c; }
+#rp-toast .perk { display: block; color: #ffe9b8; font-size: 13px; }
+#rp-toast .perk b { margin-right: .2em; }
+
+/* 主人公をえらぶ */
+#rp-pick { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 12px max(18px, 3vh); background: linear-gradient(transparent, rgba(30, 20, 14, .82) 38%); text-align: center; }
+#rp-pick p { margin: 0 0 10px; color: #fff; font-size: 20px; font-weight: 700; text-shadow: 0 1px 5px #000; }
+#rp-pick div { display: flex; justify-content: center; gap: 12px; margin-bottom: 12px; }
+#rp-pick div button { width: min(40vw, 170px); padding: 10px; border: 3px solid #fff; border-radius: 12px; background: rgba(255, 255, 255, .9); color: #33291f; font-size: 18px; font-weight: 700; }
+#rp-pick div button.on { border-color: #ffd65c; background: #b82343; color: #fff; }
+#rp-hgo { padding: 11px 44px; border: 0; border-radius: 12px; background: #ffb400; color: #4a2400; font-size: 18px; font-weight: 700; }
+
+/* 会話 */
+#rp-talk { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 0 16px 14px; border-top: 4px solid #8a5a2e; background: #fffaf0; transition: transform .28s; }
+#rp-talk.away { visibility: hidden; transform: translateY(105%); transition: transform .28s, visibility 0s .28s; }
+#rp-say { position: relative; min-height: 118px; padding-top: 22px; cursor: pointer; }
+#rp-name { position: absolute; left: -4px; top: -21px; margin: 0; padding: 4px 18px; border: 3px solid #fffaf0; border-radius: 20px; background: #8a5a2e; color: #fff; font-size: 15px; font-weight: 700; }
+#rp-name.me { background: #b82343; }
+#rp-text { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.75; word-break: auto-phrase; }
+#rp-text.narr { color: #6a4a2c; font-family: "Noto Serif JP", serif; font-weight: 700; }
+#rp-text span { visibility: hidden; letter-spacing: 0; }
+#rp-text span.on { visibility: visible; }
+#rp-next { position: absolute; right: 2px; bottom: 0; color: #b82343; font-size: 18px; animation: rp-hop 1s infinite; }
+#rp-menu { max-height: 56vh; padding-top: 10px; overflow-y: auto; }
+.rp-hub { margin-bottom: 8px; text-align: center; }
+.rp-hub p { margin: 0; font-size: 13px; font-weight: 700; }
+.rp-hub .cl b { color: #b82343; font-size: 1.25em; }
+.rp-hub .cl small { display: block; color: #75614b; font-size: 12px; }
+.rp-hidden { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; margin: 3px 0 5px; padding: 5px 8px; border-radius: 8px; background: #f3e7cf; font-family: "Kaisei HarunoUmi", serif; font-size: 18px; line-height: 1.35; }
+.rp-hidden span { white-space: nowrap; }
+.rp-hidden i { color: #b39a76; font-style: normal; }
+.rp-hidden b { color: #b82343; }
+.rp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.rp-opt { min-height: 46px; padding: 6px 10px; border: 2px solid #c9a878; border-radius: 10px; background: #fff; color: #33291f; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.rp-opt small { display: block; font-size: 11px; font-weight: 500; }
+.rp-opt.done { background: #f1ebdf; color: #7b6a55; }
+.rp-opt.main { border-color: #b82343; background: #b82343; color: #fff; }
+.rp-opt.main:disabled { opacity: .55; cursor: default; }
+.rp-opt.sub { grid-column: 1 / -1; min-height: 38px; }
+.rp-opt:nth-child(3) { grid-column: 1; }
+@media (hover: hover) { .rp-opt:hover:not(:disabled) { box-shadow: 0 0 0 3px rgba(255, 180, 0, .5); } }
+#rp-fly.karuta_card { position: absolute; left: 50%; top: 46%; z-index: 6; width: 92px; margin: 0; }
+#rp-fly.go { animation: rp-fly 1.25s ease-in-out forwards; }
+@keyframes rp-fly { 0% { transform: translate(-150%, 30%) scale(.4) rotate(-14deg); opacity: 0; } 35% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; } 65% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; } 100% { transform: translate(60%, -10%) scale(.35) rotate(10deg); opacity: 0; } }
+
+/* 手帳 */
+#rp-book { position: absolute; inset: 0; z-index: 8; display: flex; justify-content: center; padding: 8px; background: rgba(30, 20, 14, .6); }
+.rp-book-in { position: relative; display: flex; flex-direction: column; width: min(820px, 100%); overflow: hidden; border-radius: 12px; background: #fffaf0; }
+.rp-book-h { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 7px 8px 7px 14px; background: #6d4526; }
+.rp-book-h h2 { margin: 0; padding: 0; border: 0; background: none; color: #fff; font-size: 16px; font-weight: 700; }
+#rp-close { flex: none; padding: 7px 16px; border: 0; border-radius: 8px; background: #fffaf0; color: #6d4526; font-size: 14px; font-weight: 700; }
+#rp-tabs { display: flex; flex: none; background: #e9d9ba; }
+#rp-tabs button { flex: 1; padding: 10px 2px; border: 0; background: none; color: #6d4526; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#rp-tabs button.on { background: #fffaf0; color: #b82343; box-shadow: inset 0 3px #b82343; }
+#rp-page { flex: 1; min-height: 0; padding: 12px 14px 24px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 15px; line-height: 1.75; }
+#rp-page h3 { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 4px; padding: 0; border: 0; background: none; color: #6d4526; font-size: 16px; font-weight: 700; }
+#rp-page h3 em { color: #b82343; font-size: 12px; font-style: normal; }
+#rp-page h4 { margin: 8px 0 0; padding: 0; border: 0; background: none; color: #b82343; font-size: 14px; }
+#rp-page h4.tale, #rp-song-info h3.tale { color: #3d7a52; }
+#rp-page p { margin: 0 0 6px; }
+#rp-page .none { padding: 30px 10px; color: #75614b; text-align: center; }
+#rp-page.pg-clue section { margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: #f7ecd6; }
+#rp-page.pg-clue section.ok { background: #e9f2dc; }
+#rp-page ul, #rp-pickinfo ul { margin: 0; padding: 0; list-style: none; }
+#rp-page.pg-clue li, #rp-pickinfo li { display: flex; gap: 8px; margin: 0; padding: 3px 0; background: none; font-size: 15px; line-height: 1.5; }
+#rp-page.pg-clue li b, #rp-pickinfo li b { flex: none; min-width: 5.2em; height: 1.65em; border-radius: 5px; background: #8a5a2e; color: #fff; font-size: 12px; line-height: 1.65em; text-align: center; }
+#rp-page .uta { margin: 0; font-family: "Kaisei HarunoUmi", serif; font-size: 17px; }
+#rp-page .uta small { display: block; font-size: 13px; }
+#rp-page .cnt { margin: 0 0 8px; font-weight: 700; text-align: center; }
+#rp-page .cnt b { color: #b82343; font-size: 1.5em; }
+#rp-page .tip { color: #75614b; font-size: 13px; text-align: center; }
+#rp-page details { margin-bottom: 8px; padding: 8px 12px; border-radius: 10px; background: #f7ecd6; }
+#rp-page summary { display: flex; align-items: center; gap: 10px; font-family: "Kaisei HarunoUmi", serif; font-size: 16px; line-height: 1.55; cursor: pointer; list-style: none; }
+#rp-page summary::-webkit-details-marker { display: none; }
+#rp-page summary .no { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #b82343; color: #fff; font: 700 14px/34px "Noto Sans JP", sans-serif; text-align: center; }
+#rp-page summary i { margin-left: auto; color: #e0a100; font-style: normal; white-space: nowrap; }
+#rp-page .poet { margin-top: 8px; font-weight: 700; }
+#rp-page details a { margin-left: 12px; color: #b82343; }
+.dots { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 4px; margin-top: 14px; }
+.dots i { border-radius: 5px; background: #ece2cf; color: #a8997f; font-size: 12px; font-style: normal; line-height: 26px; text-align: center; }
+.dots i.on { background: #b82343; color: #fff; font-weight: 700; }
+.rp-mini { padding: 7px 14px; border: 2px solid #8a5a2e; border-radius: 9px; background: #fff; color: #6d4526; font-size: 14px; font-weight: 700; }
+.rp-mini:disabled { opacity: .5; }
+#rp-pickinfo { flex: none; max-height: 34%; padding: 8px 12px; overflow-y: auto; border-bottom: 2px solid #e3cfa8; background: #f7ecd6; text-align: center; }
+#rp-pickinfo ul { text-align: left; }
+#rp-pickinfo li { padding: 2px 0; font-size: 14px; }
+#rp-pickinfo .rp-mini { margin-top: 5px; padding: 5px 14px; }
+#rp-find { flex: none; padding: 8px 12px 4px; }
+#rp-q { box-sizing: border-box; width: 100%; padding: 9px 12px; border: 2px solid #c9a878; border-radius: 9px; background: #fff; font-size: 16px; user-select: text; -webkit-user-select: text; }
+#rp-chips { display: flex; gap: 6px; padding: 7px 0 3px; overflow-x: auto; }
+#rp-chips button { flex: none; padding: 5px 12px; border: 1.5px solid #c9a878; border-radius: 16px; background: #fff; color: #6d4526; font-size: 13px; font-weight: 700; }
+#rp-chips button.on { border-color: #b82343; background: #b82343; color: #fff; }
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 9px; }
+.rp-grid .none { grid-column: 1 / -1; }
+.rp-card { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: #33291f; font-size: 12px; font-weight: 700; line-height: 1.35; }
+.rp-card .karuta_card { width: 100%; margin: 0 0 4px; }
+.rp-card span:last-of-type { letter-spacing: 0; }
+.rp-card.ok .karuta_card { opacity: .5; }
+.rp-card > i { position: absolute; left: -3px; top: -5px; padding: 1px 7px; border-radius: 10px; background: #3d7a52; color: #fff; font-size: 11px; font-style: normal; }
+#rp-sheet { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(30, 20, 14, .66); }
+#rp-sheet .in { display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: min(520px, 100%); max-height: 100%; padding: 16px; overflow-y: auto; border-radius: 14px; background: #fffaf0; }
+#rp-sheet .karuta_card { flex: none; width: min(38%, 170px); margin: 0; }
+#rp-sheet .tx { flex: 1; min-width: 0; text-align: center; }
+#rp-sheet .low { margin: 0 0 8px; font-family: "Kaisei HarunoUmi", serif; font-size: 20px; line-height: 2; }
+#rp-sheet .nm { margin: 0 0 10px; font-size: 15px; font-weight: 700; line-height: 1.9; }
+#rp-sheet .dn { margin: 0 0 8px; color: #3d7a52; font-size: 13px; font-weight: 700; }
+#rp-sheet .bt { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rp-give { width: 100%; padding: 12px 8px; border: 0; border-radius: 10px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; order: -1; }
+#rp-page svg { display: block; width: min(100%, 560px); margin: 0 auto; }
+#rp-page svg .lb text { fill: #33291f; stroke: #fffaf0; stroke-width: 3.5px; paint-order: stroke; font-size: 14px; font-weight: 700; }
+#rp-page svg .go circle { fill: #ffb400; stroke: #fff; stroke-width: 2.5; }
+#rp-page svg .go text { fill: #5a2a00; font-size: 15px; font-weight: 700; }
+#rp-page svg .tie { fill: none; stroke: #ffd34d; stroke-width: 4; stroke-dasharray: 2 8; stroke-linecap: round; filter: drop-shadow(0 0 3px #b97a00); }
+#rp-page .lg .c { width: 22px; height: 0; border-top: 4px dotted #d99a00; border-radius: 0; }
+#rp-page .lg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 6px 0 16px; font-size: 13px; }
+#rp-page .lg i { width: 18px; height: 18px; margin-left: 10px; border-radius: 50%; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; }
+#rp-page .lg .a { width: 0; height: 0; border: 7px solid transparent; border-top: 0; border-bottom: 15px solid #b82343; border-radius: 0; }
+#rp-page .lg .b { background: #ffb400; }
+#rp-page .lg .h { background: #1f7a3d; color: #fff; font-size: 11px; }
+#rp-page svg .hp circle { fill: #1f7a3d; stroke: #fff; stroke-width: 2; }
+#rp-page svg .hp text { fill: #fff; font-size: 11px; font-weight: 700; }
+.world { position: relative; width: min(100%, 560px); margin: 0 auto 10px; aspect-ratio: 16 / 9; border-radius: 12px; background: radial-gradient(ellipse 25% 32% at 22% 60%, #b9a274 60%, transparent 64%), radial-gradient(ellipse 22% 26% at 40% 27%, #c7b27c 60%, transparent 64%), radial-gradient(ellipse 27% 30% at 73% 33%, #dcc26a 60%, transparent 64%), radial-gradient(ellipse 24% 32% at 78% 72%, #8d9384 60%, transparent 64%), radial-gradient(ellipse 20% 24% at 53% 53%, #a888a4 60%, transparent 64%), #8cc4d6; }
+.world div { position: absolute; width: 92px; margin: -20px 0 0 -46px; text-wrap: balance; word-break: auto-phrase; font-size: 11px; font-weight: 700; line-height: 1.3; text-align: center; opacity: .72; }
+.world div.open { opacity: 1; }
+.world b { display: block; width: 24px; height: 24px; margin: 0 auto 2px; border-radius: 50%; background: #75614b; color: #fff; font-size: 13px; line-height: 24px; }
+.world .open b { background: #b82343; box-shadow: 0 0 0 4px rgba(255, 255, 255, .7); }
+#rp-page .wl li { margin: 0 0 6px; padding: 7px 12px; border-radius: 8px; background: #f1ebdf; font-size: 13px; line-height: 1.6; }
+#rp-page .wl li.open { background: #f7dfc0; }
+.wl b { display: block; font-size: 14px; }
+.wl em { margin-left: 8px; color: #b82343; font-size: 12px; font-style: normal; }
+.wl em.off { color: #857560; }
+#rp-page .who { font-size: 20px; font-weight: 700; text-align: center; }
+#rp-page .who small { display: block; color: #75614b; font-size: 13px; }
+#rp-page .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 8px; }
+#rp-page .stats li { margin: 0; padding: 8px 12px; border-radius: 10px; background: #f7ecd6; font-size: 13px; line-height: 1.5; }
+#rp-page .stats b { font-size: 16px; }
+#rp-page .stats p { margin: 0; }
+#rp-page .lv { margin-left: 10px; color: #b82343; }
+#rp-page .lv i { color: #dccbab; font-style: normal; }
+#rp-page .perk { color: #857560; }
+#rp-page .perk.ok { color: #3d7a52; font-weight: 700; }
+.vol { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 16px; font-weight: 700; }
+.vol button { min-width: 48px; padding: 8px; border: 2px solid #c9a878; border-radius: 8px; background: #fff; color: #33291f; font-size: 14px; }
+.vol button.on { border-color: #b82343; background: #b82343; color: #fff; }
+
+/* 歌がそろう */
+#rp-song { position: absolute; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px; background: radial-gradient(circle at 50% 42%, rgba(120, 84, 30, .82), rgba(26, 16, 26, .94)); transition: opacity .35s; }
+#rp-song.out { opacity: 0; }
+#rp-song .stage { position: absolute; inset: 0; pointer-events: none; }
+#rp-song .half { position: absolute; left: 50%; top: 46%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(38vw, 190px); height: min(56vh, 330px); border: 4px solid #cfa94e; border-radius: 6px; background: #fffaf0; opacity: 0; }
+#rp-song .half p, #rp-poem p { margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif; line-height: 1.9; white-space: nowrap; }
+#rp-song .half p { font-size: min(25px, 5.6vh, 5vw); }
+#rp-half-u { transform: translate(140%, -50%) rotate(9deg); }
+#rp-half-l { transform: translate(-240%, -50%) rotate(-9deg); }
+#rp-song.fly .half { opacity: 1; box-shadow: 0 0 34px 8px rgba(255, 214, 92, .75); transition: transform 1.3s cubic-bezier(.3, .1, .2, 1), opacity .4s; }
+#rp-song.fly #rp-half-u { transform: translate(8%, -50%); }
+#rp-song.fly #rp-half-l { transform: translate(-108%, -50%); }
+#rp-song.join .half { transition: transform .4s ease-in, opacity .5s .5s; opacity: 0; }
+#rp-song.join #rp-half-u { transform: translate(-1%, -50%); }
+#rp-song.join #rp-half-l { transform: translate(-99%, -50%); }
+.flash { position: absolute; left: 50%; top: 46%; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(255, 224, 120, .8) 40%, transparent 70%); opacity: 0; }
+#rp-song.join .flash { animation: rp-flash 1.3s .3s ease-out; }
+@keyframes rp-flash { 0% { transform: scale(.2); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(26); opacity: 0; } }
+#rp-song .full { position: relative; display: flex; align-items: stretch; justify-content: center; gap: 12px; width: min(860px, 100%); min-height: 0; opacity: 0; transform: scale(.94); transition: opacity .6s, transform .6s; }
+#rp-song:not(.show) .full { pointer-events: none; }
+#rp-song.show .full { opacity: 1; transform: none; }
+#rp-poem { display: flex; flex: none; flex-direction: row-reverse; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; padding: 14px 16px; border: 4px solid #cfa94e; border-radius: 6px; background: #fffaf0; box-shadow: 0 0 40px rgba(255, 214, 92, .5); }
+#rp-poem p { font-size: min(27px, 6.4vh); }
+#rp-poem cite { align-self: flex-end; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif; font-size: min(17px, 4.2vh); font-style: normal; line-height: 1.8; white-space: nowrap; }
+#rp-song-info { flex: 1; min-width: 0; padding: 12px 16px; overflow-y: auto; border-radius: 8px; background: rgba(255, 250, 240, .97); font-size: 15px; line-height: 1.75; }
+#rp-song-info h3 { margin: 8px 0 0; padding: 0; border: 0; background: none; color: #b82343; font-size: 14px; }
+#rp-song-info p { margin: 0; }
+#rp-song-info .st { color: #e0a100; font-size: 24px; line-height: 1.2; }
+#rp-song-info .st i { color: #ddd0b6; font-style: normal; }
+#rp-song-info .st small { margin-left: 8px; color: #b82343; font-size: 14px; font-weight: 700; }
+#rp-song-info p > small { color: #75614b; }
+#rp-song-next, #rp-end-ok { position: relative; flex: none; padding: 11px 52px; border: 3px solid #fff; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; }
+#game-section[data-mode="song"] .rp-tools, #game-section[data-mode="book"] .rp-tools { visibility: hidden; }
+
+/* 章のおわり */
+#rp-end { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(24, 16, 30, .55); }
+#rp-end .in { box-sizing: border-box; width: min(520px, 100%); max-height: 100%; padding: 18px 18px 20px; overflow-y: auto; border: 4px solid #cfa94e; border-radius: 14px; background: #fffaf0; text-align: center; }
+#rp-end .ch { margin: 0; color: #8a5a2e; font-weight: 700; }
+#rp-end h2 { margin: 0 0 6px; padding: 0; border: 0; background: none; color: #33291f; font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 900; }
+#rp-end blockquote { margin: 0 0 4px; padding: 0; border: 0; background: none; color: #b82343; font-family: "Noto Serif JP", serif; font-size: 20px; font-weight: 700; line-height: 1.7; }
+#rp-end p { margin: 0 0 8px; font-size: 15px; line-height: 1.7; }
+#rp-end .res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 12px; padding: 0; list-style: none; }
+#rp-end .res li { margin: 0; padding: 8px 2px; border-radius: 8px; background: #f7ecd6; font-size: 13px; }
+#rp-end .res small { display: block; }
+#rp-end .res b { color: #b82343; font-size: 24px; }
+#rp-end .soon { color: #75614b; font-size: 14px; }
+
+@media (max-width: 640px) and (orientation: portrait) {
+  #rp-song .full { flex-direction: column; height: calc(100% - 62px); }
+  #rp-poem { padding: 10px; }
+  #rp-poem p { font-size: min(23px, 3.1vh); line-height: 1.75; }
+  #rp-poem cite { font-size: 14px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #rp-talk { left: 50%; right: auto; width: min(720px, 100%); margin-left: calc(min(720px, 100%) / -2); border-radius: 14px 14px 0 0; }
+  #rp-say { min-height: 84px; padding-top: 16px; }
+  #rp-text { font-size: 16px; line-height: 1.6; }
+  #rp-menu { max-height: 54vh; padding-top: 6px; }
+  .rp-hub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; margin-bottom: 4px; }
+  .rp-hidden { padding: 1px 8px; font-size: 15px; }
+  .rp-hub .cl small { display: inline; margin-left: 6px; }
+  .rp-list { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .rp-opt { min-height: 40px; padding: 3px 6px; font-size: 14px; }
+  .rp-opt:nth-child(3), .rp-opt.sub { grid-column: auto; }
+  .rp-opt.main { grid-column: span 2; }
+  #rp-goal { font-size: 13px; }
+  #game-section[data-mode="walk"] #rp-toast { top: auto; bottom: 14px; }
+  #rp-pick p { margin-bottom: 4px; font-size: 16px; }
+  #rp-pick div { display: inline-flex; margin: 0 10px 0 0; }
+  #rp-pick div button { width: 110px; padding: 8px; font-size: 15px; }
+  #rp-hgo { padding: 9px 24px; font-size: 16px; }
+  .rp-book-in { display: flex; }
+  .pick .rp-book-in { display: grid; grid-template: auto auto minmax(0, 1fr) / 40% 60%; }
+  .pick #rp-find { grid-area: 2 / 2; }
+  .pick .rp-book-h { grid-column: 1 / -1; }
+  .pick #rp-pickinfo { grid-area: 2 / 1 / 4 / 2; min-height: 0; max-height: none; border: 0; }
+  .pick #rp-page { grid-area: 3 / 2; min-height: 0; }
+}
+@media (min-width: 900px) and (min-height: 481px) {
+  #rp-talk { left: 50%; right: auto; bottom: 18px; width: 820px; margin-left: -410px; padding: 0 22px 16px; border: 4px solid #8a5a2e; border-radius: 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+  #rp-talk.away { transform: translateY(120%); }
+  #rp-text { font-size: 20px; }
+  .rp-list { grid-template-columns: repeat(3, 1fr); }
+  .rp-opt:nth-child(3), .rp-opt.sub { grid-column: auto; }
+  .rp-opt.main { grid-column: span 2; }
+  .rp-opt { font-size: 16px; }
+  .rp-grid { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { #rp-mark b, #rp-next { animation: none; } }

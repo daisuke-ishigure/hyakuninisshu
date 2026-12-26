@@ -1795,7 +1795,7 @@
 
   // カメラに「文字や問題に隠れない範囲」を教える（単位はpx）
   function freeArea() {
-    const W = innerWidth, H = innerHeight;
+    const W = innerWidth, H = el.gameScreen.clientHeight || innerHeight; // 盤の絵はツールバーの裏まであるので、見えている高さを使う
     const r = { l: 0, t: 0, r: W, b: H };
     const box = (e) => (e && !e.classList.contains('sgr-hidden') ? e.getBoundingClientRect() : null);
     const head = box(el.playersPanel), quiz = box(el.quizModal), dice = box(el.diceArea);
@@ -1815,12 +1815,17 @@
   }
 
   function wireHud() {
+    window.addEventListener('scroll', () => { if (window.scrollY && document.documentElement.classList.contains('gv')) window.scrollTo(0, 0); }, { passive: true });
     el.viewBtn = document.getElementById('sgr-view-btn');
     el.soundBtn = document.getElementById('sgr-sound-btn');
     el.viewBtn.addEventListener('click', () => { if (S3) updateViewBtn(S3.toggleView()); });
     el.soundBtn.addEventListener('click', () => { if (S3) el.soundBtn.textContent = S3.sound.toggle() ? '音あり' : '音なし'; });
-    // iPhone：3Dの盤を、ホームバーの下まで広げる（css/mubeyama-sugoroku-3d.css は env(safe-area-inset-*) でボタンをよけてある）
-    import(new URL('js/game-viewport.js?20261226-02', document.baseURI).href).then((m) => m.gameViewport({ relayout: () => window.dispatchEvent(new Event('resize')), css: 'html.gv, html.gv body { background: #6d6338 !important; }', on: () => document.documentElement.classList.contains('sgr-3d-on') })).catch(() => {});
+    // iPhone：position: fixed のままだとツールバーの裏に描かれないので、ゲーム中は固定をやめて、3Dの盤を画面のいちばん下まで伸ばす（css/mubeyama-sugoroku-3d.css は env(safe-area-inset-*) でボタンをよけてある）
+    import(new URL('js/game-viewport.js?20261226-02', document.baseURI).href).then((m) => m.gameViewport({ relayout: () => window.dispatchEvent(new Event('resize')), css: `
+html.gv, html.gv body { background: #6d6338 !important; }
+html.gv body { height: 100%; }
+html.gv body > header, html.gv body > footer, html.gv .sp-appbar, html.gv .back-to-top { display: none !important; }
+@media (orientation: portrait) { html.gv #sgr-app { position: absolute; inset: 0 0 auto 0; height: var(--vh100); overflow: visible; } html.gv .sgr-stage, html.gv #sgr-app .sgr-overlay { bottom: calc(-1 * var(--ext)); } }`, on: () => document.documentElement.classList.contains('sgr-3d-on') })).catch(() => {});
     import(new URL('js/game-quit-dialog.js?20261226-01', document.baseURI).href).then((m) => {
       m.wireQuit(document.getElementById('sgr-quit-btn'), { text: 'ゲームをやめて、最初の画面にもどりますか？', now: () => state.gameOver, onQuit: resetToStart });
     });
@@ -1844,8 +1849,9 @@
         document.documentElement.classList.toggle('sgr-3d-on', !!S3);
         el.startScreen.classList.add('sgr-hidden');
         el.gameScreen.classList.remove('sgr-hidden');
-        if (!S3) window.scrollTo(0, 0);
-        initGame();
+        window.scrollTo(0, 0);
+        // iPhone は、画面の高さが決まってから盤を描き始める（js/game-viewport.js が html に gv を付ける）
+        return Promise.resolve().then(() => new Promise((ok) => (document.documentElement.classList.contains('gv') ? setTimeout(ok, 80) : ok()))).then(initGame);
       }).finally(() => {
         starting = false;
         el.startBtn.textContent = label;
