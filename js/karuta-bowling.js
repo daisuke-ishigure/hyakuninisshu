@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as C from './karuta-bowling-core.js?20261216-01';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
-import { gameViewport } from './game-viewport.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-02';
 
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).has('debug');

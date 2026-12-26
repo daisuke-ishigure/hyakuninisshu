@@ -7,7 +7,7 @@ import * as C from './karuta-tugofwar-core.js?20261225-14';
 import { createInput } from './karuta-tugofwar-input.js?20261225-14';
 import { createScene } from './karuta-tugofwar-scene.js?20261225-14';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
-import { gameViewport } from './game-viewport.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-02';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), DEBUG = params.has('debug');
@@ -152,7 +152,7 @@ function placeView() { const sec = $('game-section'), v = panelOpen() ? view.qui
 function panel(open) { $('tg-quiz').classList.toggle('away', !open); placeView(); }
 // 3D を見せる所：メーターにかくれない範囲
 function stepView() { const v = panelOpen() ? view.quiz : view.full, c = view.cur, m = game.live ? Math.min(72, v.h * .25) : 0, want = { x: v.x, y: v.y + m, w: v.w, h: v.h - m }; ['x', 'y', 'w', 'h'].forEach(k => { c[k] += (want[k] - c[k]) * .14; if (Math.abs(want[k] - c[k]) < .6) c[k] = want[k]; }); }
-const gv = gameViewport({ relayout: () => relayout(), bg: '#6fc0de', canvas: '#tg-canvas', panels: { '#tg-pads': 'rgba(8, 44, 78, .88)' }, fills: ['#tg-result'] });
+const gv = gameViewport({ relayout: () => relayout(), bg: '#6fc0de', canvas: '#tg-canvas', panels: { '#tg-pads': 'rgba(8, 44, 78, .88)' }, fills: ['#tg-result'], tint: { '#tg-pads': '#0a3a5c' } });
 function syncViewport() { gv.sync(); }
 
 /* ── 文字の演出 ── */

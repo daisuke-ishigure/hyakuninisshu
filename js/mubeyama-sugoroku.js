@@ -1820,7 +1820,7 @@
     el.viewBtn.addEventListener('click', () => { if (S3) updateViewBtn(S3.toggleView()); });
     el.soundBtn.addEventListener('click', () => { if (S3) el.soundBtn.textContent = S3.sound.toggle() ? '音あり' : '音なし'; });
     // iPhone：3Dの盤を、ホームバーの下まで広げる（css/mubeyama-sugoroku-3d.css は env(safe-area-inset-*) でボタンをよけてある）
-    import(new URL('js/game-viewport.js?20261226-01', document.baseURI).href).then((m) => m.gameViewport({ relayout: () => window.dispatchEvent(new Event('resize')), on: () => document.documentElement.classList.contains('sgr-3d-on') })).catch(() => {});
+    import(new URL('js/game-viewport.js?20261226-02', document.baseURI).href).then((m) => m.gameViewport({ relayout: () => window.dispatchEvent(new Event('resize')), css: 'html.gv, html.gv body { background: #6d6338 !important; }', on: () => document.documentElement.classList.contains('sgr-3d-on') })).catch(() => {});
     import(new URL('js/game-quit-dialog.js?20261226-01', document.baseURI).href).then((m) => {
       m.wireQuit(document.getElementById('sgr-quit-btn'), { text: 'ゲームをやめて、最初の画面にもどりますか？', now: () => state.gameOver, onQuit: resetToStart });
     });

@@ -11,7 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import * as C from './karuta-figure-core.js?20261224-01';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
-import { gameViewport } from './game-viewport.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-02';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -1701,9 +1701,9 @@ function applyView() {
   camera.fov = w < h ? 52 : 40;
   camera.updateProjectionMatrix();
 }
-const gv = gameViewport({ relayout: () => relayout(), bg: '#05060d', canvas: '#fg-canvas', fills: ['#fg-result'], css: `
-html.gv #fg-quiz:not(.side) #fg-qtop::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: var(--sab); background: #f6ecd8; }
-html.gv #fg-quiz.away:not(.side) #fg-qtop { transform: translateY(calc(105% + var(--sab))); }
+const gv = gameViewport({ relayout: () => relayout(), bg: '#05060d', canvas: '#fg-canvas', fills: ['#fg-result'], tint: { '#fg-quiz': '#f6ecd8' }, css: `
+html.gv #fg-quiz:not(.side) #fg-qtop::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: var(--ext); background: #f6ecd8; }
+html.gv #fg-quiz.away:not(.side) #fg-qtop { transform: translateY(calc(105% + var(--ext))); }
 html.gv #fg-quiz.side.away #fg-qtop { transform: translateX(calc(110% + var(--sar))); }` });
 function syncViewport() { gv.sync(); }
 

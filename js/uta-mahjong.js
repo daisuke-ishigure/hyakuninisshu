@@ -5,7 +5,7 @@
    牌の絵：上の句の牌 … 歌人の絵（img/zNN.webp）と上の句／下の句の牌 … 取り札と同じひらがな。色 ＝ 歌人の種類 */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as R from './uta-mahjong-core.js?20261214-01';
-import { gameViewport } from './game-viewport.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-02';
 
 const EN = document.documentElement.lang === 'en';
 const $ = id => document.getElementById(id);

@@ -9,7 +9,7 @@ import * as L from './karuta-snowboard-slope.js?20261225-09';
 import { createInput } from './karuta-snowboard-input.js?20261225-11';
 import { createScene } from './karuta-snowboard-scene.js?20261225-23';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
-import { gameViewport } from './game-viewport.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-02';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), DEBUG = params.has('debug');

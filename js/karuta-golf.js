@@ -12,7 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as C from './karuta-golf-core.js?20261219-01';
 import * as X from './karuta-golf-dracon.js?20261226-02';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
-import { gameViewport } from './game-viewport.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-02';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);

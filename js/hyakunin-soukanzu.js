@@ -13,7 +13,7 @@ import { portrait } from './soukanzu-portraits.js?20261224-20';
 import { ruby } from './soukanzu-ruby.js?20261224-20';
 import { play, soundOn, setSound, setSoundSpeed, hushSound, tileAudio, sndClack, sndSlide, sndDraw } from './soukanzu-sound.js?20261224-20';
 import { stopFx, sakura, fireworks, bolt, quickFx } from './soukanzu-fx.js?20261224-20';
-import { gameViewport } from './game-viewport.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-02';
 
 const $ = id => document.getElementById(id);
 const CLAIM_MS = { easy: 2600, normal: 2000, hard: 1400 };   // 早取りを待つ時間（ヒント「あり」で、関係のある人を持っているときは2倍）
