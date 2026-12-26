@@ -1,8 +1,8 @@
 /* 百人一首 3D RPG（karuta-rpg.html）第1章「国境の村」の景色。共通のしくみは js/karuta-rpg-scene.js、部品は js/karuta-rpg-kit.js。
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。建物や物は、南がわ（手前）に人が立てるように置く。 */
 import * as THREE from 'three';
-import { V, clamp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261226-60';
-import { merge } from './karuta-rpg-figure.js?20261226-60';
+import { V, clamp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261226-62';
+import { merge } from './karuta-rpg-figure.js?20261226-62';
 
 const PATHS = [   // 道（地面の絵・草をはやさない所）。[点…]、はば
   [[[-15, -4], [-15, 0], [-11, 2.2], [-5, 2.6], [0, 1.6], [6, 1.4], [12, 3.2], [14.5, 6.4], [24, 7.6]], 1.5],
@@ -25,8 +25,9 @@ export const land1 = {
   broad: ['#5f9a3e', '#78ad48', '#4b8a44', '#8fb852'], cedar: ['#3f7a4a', '#4c8a4c', '#35703f'],
   noTree: (x, z) => z > 8.4 && Math.abs(x) < 26 || Math.abs(x) < 3.4 && z < 0 || x > 0 && Math.abs(z - 7.6) < 2.4,
   trees: [[-18.4, 1.4], [-17.6, -11.4], [-12, -11.6], [12.6, -11.8], [18.4, -10.6], [18.6, 1.2]],
+  songTree: [-7.4, -1.2],   // 「歌の木」（百首の旅。js/karuta-rpg-scene.js の songs）
   dent: (x, z) => (inPond(x, z, -.4) ? .3 : 0),
-  free: (x, z, m = .15) => pathD(x, z) > m && !inField(x, z, .3) && !inPond(x, z, .2) && !HOUSES.some(h => Math.abs(x - h.x) < h.w / 2 + .5 && Math.abs(z - h.z) < h.d / 2 + .6) && !(Math.abs(x + 15) < 2.6 && z < -6.2 && z > -11) && !(Math.abs(x) < 3 && z < -12.5),
+  free: (x, z, m = .15) => pathD(x, z) > m && !inField(x, z, .3) && !inPond(x, z, .2) && !HOUSES.some(h => Math.abs(x - h.x) < h.w / 2 + .5 && Math.abs(z - h.z) < h.d / 2 + .6) && Math.hypot(x + 7.4, z + 1.2) > .6 && !(Math.abs(x + 15) < 2.6 && z < -6.2 && z > -11) && !(Math.abs(x) < 3 && z < -12.5),
   paint(g, k, X, Z, lush) {
     g.fillStyle = lush ? '#6d4a2e' : '#7d6448'; g.fillRect(X(FIELD.x - FIELD.w / 2), Z(FIELD.z - FIELD.d / 2), FIELD.w * k, FIELD.d * k);
     g.fillStyle = lush ? '#c2ae7c' : '#8f7d5e'; g.beginPath(); g.ellipse(X(POND.x), Z(POND.z), (POND.a + .35) * k, (POND.b + .35) * k, 0, 0, 7); g.fill(); g.fillStyle = '#74644a'; g.beginPath(); g.ellipse(X(POND.x), Z(POND.z), POND.a * k, POND.b * k, 0, 0, 7); g.fill();

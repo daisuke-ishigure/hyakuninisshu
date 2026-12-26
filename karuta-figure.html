@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム | 時雨の百人一首</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。2匹でスロージャンプやリフトに挑むペアモードもあります。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
   <script>
@@ -51,7 +51,7 @@
   "operatingSystem": "Web Browser",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Educational Game",
-  "description": "百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。2匹でスロージャンプやリフトに挑むペアモードもあります。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。出題される20首は先に見て覚えられます。",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -63,15 +63,15 @@
     "url": "https://hyakuninisshu.com/"
   },
   "url": "https://hyakuninisshu.com/karuta-figure.html",
-  "image": "https://hyakuninisshu.com/img/ogp_karuta_figure.webp?20261218-03"
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_figure.webp?20261227-01"
 }
 </script>
   <!-- OGP -->
   <meta property="og:locale" content="ja">
   <meta property="og:type" content="website">
   <meta property="og:title" content="百人一首 かるたフィギュアスケート — 上の句・下の句を覚える無料のフィギュアスケートゲーム">
-  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。">
-  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_figure.webp?20261218-03">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dフィギュアスケートゲーム。パンダかライオンを選んで、「カルメン」「白鳥の湖」など9曲から選んだ曲に合わせて、ジャンプ・スピン・イナバウアーなどを演技します。2匹でスロージャンプやリフトに挑むペアモードもあります。技の前に上の句を見て下の句の札を3枚から選び、連続正解で技が決まります。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_figure.webp?20261227-01">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta-figure.html">
   <meta property="og:site_name" content="時雨の百人一首">
   <meta name="twitter:card" content="summary_large_image">
@@ -144,7 +144,7 @@
               <button type="button" class="mode-btn" data-v="canon">カノン</button>
             </div>
           </div>
-          <div class="diff-section">
+          <div class="diff-section" id="fg-chara">
             <p class="diff-label">スケーター</p>
             <div class="diff-row" data-opt="chara">
               <button type="button" class="mode-btn" data-v="panda">パンダ</button>
@@ -155,7 +155,7 @@
             <p class="diff-label">モード</p>
             <div class="diff-row" data-opt="mode">
               <button type="button" class="mode-btn" data-v="free">フリースケーティング</button>
-              <button type="button" class="mode-btn" data-v="vs" id="fg-vs-btn">ライオンと対戦</button>
+              <button type="button" class="mode-btn" data-v="pair">ペア</button>
             </div>
           </div>
           <div class="diff-section">
@@ -228,7 +228,7 @@
             <li>出題は決まった20首です。「別の20首に入れ替える」を押すと入れ替わり、苦手札が先に入ります。</li>
             <li>まちがえた歌は苦手札として記録されます。苦手札は次のゲームと共通です：<a href="/karuta-taisen.html">対戦型かるたゲーム（ロボット対戦）</a>・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/karuta-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・<a href="/karuta-dragonboat.html">百人一首 かるたドラゴンボートレース</a>・<a href="/karuta-snowboard.html">百人一首 かるたスノーボード</a>・<a href="/karuta-tugofwar.html">百人一首 かるた海上綱引き</a>・<a href="/karuta-basketball.html">百人一首 かるたバスケットボール</a>。</li>
             <li>曲ごとにプログラムがちがいます。成績は曲とプログラムごとに、この機器のブラウザに記録されます。</li>
-            <li>対戦では、もう1匹が同じプログラムを同時にすべります。</li>
+            <li>ペアでは、パンダとライオンが2匹で1つの演技をします。スロージャンプやツイストリフトは、正解がたりないと回転数がへります。リフト・デススパイラル・ペアスピンは、正解の数でレベルが決まります。</li>
             <li>オンライン対戦で相手の通信が切れて戻らないときは、ロボットが代わって続けます。オンライン対戦は成績に数えません。ほかの人と重なりにくい合言葉にしてください。</li>
             <li>パソコンでは、数字キーの<kbd>1</kbd>〜<kbd>3</kbd>でも選べます。</li>
           </ul>
@@ -330,7 +330,7 @@
   <script src="js/fuda-face.js?20261226-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。演技の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-figure.js?20261226-46"></script>
+  <script type="module" src="js/karuta-figure.js?20261226-50"></script>
 </body>
 
 </html>

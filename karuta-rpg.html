@@ -58,7 +58,7 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-rpg.css?20261226-60">
+  <link rel="stylesheet" href="css/karuta-rpg.css?20261226-62">
   <!-- three.js（3D の村・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -102,7 +102,7 @@
           <button id="rp-continue" class="action-btn" type="button" disabled hidden>続きから</button>
           <button id="rp-new" class="action-btn" type="button" disabled>旅に出る</button>
           <p class="rp-hint" id="rp-load" role="status">読み込み中…</p>
-          <p class="rp-device-note">試作版です。最終章まで、全五章（25首）遊べます。<br>スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子<br>※こおろぎの声：効果音ラボ<br>※ニワトリ・ほととぎすの声：NHKクリエイティブ・ライブラリー</p>
+          <p class="rp-device-note">試作版です。最終章まで、全五章（25首）と、「百首の旅」（国境の村・すすきの里・こがねの町の45首）が遊べます。<br>スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子<br>※こおろぎの声：効果音ラボ<br>※ニワトリ・ほととぎすの声：NHKクリエイティブ・ライブラリー</p>
 
           <h2 class="rp-h2">遊び方</h2>
           <ol class="rp-steps">
@@ -128,7 +128,8 @@
             <li>札を贈れる回数には限りがあります。なくなったら、新しい手がかりを見つけると、また贈れます。</li>
             <li>似ている歌を贈ると、どこがちがうかを話してくれます。それも手がかりになります。</li>
             <li>札は、下の句の言葉や歌人の名前でさがせます。「知恵で札をしぼる」を使うと、候補が12枚になります。</li>
-            <li>100枚からさがすのが大変なときは、「（村の名前）の札だけ」をえらぶと、今いる村で使う5枚だけになります。いつでも切りかえられます。</li>
+            <li>100枚からさがすのが大変なときは、「（村の名前）の札だけ」をえらぶと、今いる村で使う札だけになります（物語では5枚、「百首の旅」では15枚）。いつでも切りかえられます。</li>
+            <li>国境の村・すすきの里・こがねの町では、村の5首がそろうと、「百首の旅」が始まります。青い「歌」の印の動物が、短い相談をしてきます。歌を贈るたびに、「歌の木」に花がさきます。先に次の章へ進んでも、地図からいつでももどれます。</li>
             <li>しぼらずに1回で当てると、星が3つつきます。</li>
             <li>オレンジの「！」は次に会う人、緑の「手」はいちばん近いお手伝いの場所です。画面の外にあるときは、矢印が方向をさします。</li>
             <li>がれきをどけたり、花に水をやったりすると、主人公の力と村の幸福度が上がります。力が上がると、できることがふえます。</li>
@@ -153,6 +154,7 @@
       </div>
       <div id="rp-mark" hidden aria-hidden="true"><i>▶</i><b>！</b></div>
       <div id="rp-help" hidden aria-hidden="true"><i>▶</i><b>手</b><span>お手伝い</span></div>
+      <div id="rp-asks" hidden aria-hidden="true"><div><i>▶</i><b>歌</b></div><div><i>▶</i><b>歌</b></div><div><i>▶</i><b>歌</b></div></div>
       <button type="button" id="rp-act" hidden></button>
       <div id="rp-stick" hidden aria-hidden="true"><i></i></div>
       <div id="rp-fly" hidden aria-hidden="true"></div>
@@ -213,7 +215,7 @@
   </footer>
 
   <script src="js/fuda-face.js?20261226-01"></script>
-  <script type="module" src="js/karuta-rpg.js?20261226-60"></script>
+  <script type="module" src="js/karuta-rpg.js?20261226-62"></script>
 </body>
 
 </html>

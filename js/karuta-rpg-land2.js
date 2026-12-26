@@ -2,8 +2,8 @@
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。
    uGrow … 稲の実り、uPlum … つる草のほどけぐあい（0 おおわれている → 1 紅葉したつるが少し残る）。 */
 import * as THREE from 'three';
-import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261226-60';
-import { merge } from './karuta-rpg-figure.js?20261226-60';
+import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261226-62';
+import { merge } from './karuta-rpg-figure.js?20261226-62';
 
 const PATHS = [
   [[[0, 30], [0, 12], [.4, 6], [0, 1], [0, -4], [0, -9.6]], 1.8], [[[-.5, 1], [-5, 1.8], [-8, 2.6], [-10.4, 2.5]], 1.3], [[[-1, -1], [-5.6, -4.4], [-11.6, -5.6], [-14.6, -5.7]], 1.2],
@@ -19,14 +19,15 @@ function hill(x, z) {   // 里をかこむ山。第1章より高い
 }
 
 export const land2 = {
-  paths: PATHS, plaza: PLAZA, hill, houses: HOUSES,
+  paths: PATHS, plaza: PLAZA, hill, houses: HOUSES, moonX: -4, moonY: 40,
   ground: [{ base: '#96866a', spots: ['rgba(170,154,122,1)', 'rgba(118,102,80,1)', 'rgba(140,132,102,1)'], edge: '#8c7b5d', road: '#b3a084', far: 'rgba(104,94,76,1)' }, { base: '#a8a04a', spots: ['rgba(196,172,82,1)', 'rgba(128,146,62,1)', 'rgba(214,150,74,1)'], edge: '#b09a5c', road: '#dcc08c', far: 'rgba(150,104,52,1)' }],
   grass: [[.4, .34, .22], [.56, .47, .12]], flowers: ['#c9a4f2', '#9c7be0', '#ffffff', '#ff9fc0', '#ffcf5a'],
   broad: ['#d9552b', '#e8a035', '#c4392d', '#e0bd3e', '#b9632c'], cedar: ['#4c7a4a', '#587f46', '#3f6b44'],
   noTree: (x, z) => z > 8.4 && Math.abs(x) < 26,
   trees: [[-18.6, -1.2], [-17.6, -11.4], [-10.4, -12.4], [5.0, -12.2], [18.4, -11.4], [18.8, .2], [-4.4, -11.9], [18.6, 8.2], [-4.9, -2.0]],
+  songTree: [-5.2, 6.2],   // 「歌の木」（百首の旅）
   dent: (x, z) => (inPond(x, z, -.4) ? .3 : 0),
-  free: (x, z, m = .15) => pathD(x, z) > m && !inField(x, z, .35) && !inPond(x, z, .25) && !HOUSES.some(h => near(h, x, z, .5, .6)) && ![HUT, HERMIT, KURA].some(h => near(h, x, z, .3, .4)),
+  free: (x, z, m = .15) => pathD(x, z) > m && !inField(x, z, .35) && !inPond(x, z, .25) && Math.hypot(x + 5.2, z - 6.2) > .6 && !HOUSES.some(h => near(h, x, z, .5, .6)) && ![HUT, HERMIT, KURA].some(h => near(h, x, z, .3, .4)),
   paint(g, k, X, Z, lush) {
     g.fillStyle = lush ? '#7a5a38' : '#6d5a45'; g.fillRect(X(FIELD.x - FIELD.w / 2), Z(FIELD.z - FIELD.d / 2), FIELD.w * k, FIELD.d * k);
     g.fillStyle = lush ? '#c2ae7c' : '#8f7d5e'; g.beginPath(); g.ellipse(X(POND.x), Z(POND.z), (POND.a + .35) * k, (POND.b + .35) * k, 0, 0, 7); g.fill(); g.fillStyle = '#4d5a52'; g.beginPath(); g.ellipse(X(POND.x), Z(POND.z), POND.a * k, POND.b * k, 0, 0, 7); g.fill();
@@ -103,7 +104,9 @@ export const land2 = {
     /* 里のさく（南） */
     for (let x = -20; x <= 20; x += 1.25) { if (Math.abs(x) < 1.9 || R() < .16) continue; cyl(world, M.old, .05, .045, .75, x, .36, 13.5, (R() - .5) * .2, 0, (R() - .5) * .25, 8); if (R() < .8) box(world, M.old, 1.3, .06, .04, x + .6, .5, 13.5, 0, 0, (R() - .5) * .16); }
     /* 祭りのちょうちん */
-    const fest = grp(scene), lamps = []; { const P = [[-5.4, -2.2], [5.6, -3.4], [5.8, 5.4], [-5.6, 5.4]]; P.forEach(([x, z]) => { cyl(fest, M.beam, .07, .06, 3, x, 1.5, z); ball(fest, M.gold, x, 3.05, z, .1); }); P.forEach((a, i) => { const b = P[(i + 1) % 4], c = new THREE.QuadraticBezierCurve3(V(a[0], 2.9, a[1]), V((a[0] + b[0]) / 2, 2.0, (a[1] + b[1]) / 2), V(b[0], 2.9, b[1])); add(fest, new THREE.TubeGeometry(c, 20, .015, 5), M.char); for (let k = 1; k < 7; k++) { const p = c.getPoint(k / 7), l = lantern(scene, p.x, p.y - .2, p.z, .85); lamps.push(l); l.visible = false; } }); fest.visible = false; }
+    const fest = grp(scene), lamps = []; { const P = [[-5.4, -2.2], [5.6, -3.4], [5.8, 5.4], [-6.9, 5.2]], side = P.map(() => ({ g: grp(fest), l: [] })); P.forEach(([x, z], i) => { const g = side[i].g; cyl(g, M.beam, .07, .06, 3, x, 1.5, z); ball(g, M.gold, x, 3.05, z, .1); });
+      live.push(() => { if (env.fest) P.forEach((a, i) => { const b = P[(i + 1) % 4], q = K.cam.p, dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((q.x - a[0]) * dx + (q.z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1), on = K.cam.mode !== 'talk' || Math.hypot(a[0] + dx * t - q.x, a[1] + dz * t - q.z) > 3; side[i].g.visible = on; side[i].l.forEach(l => { l.visible = on; }); }); });   // 話すとき、カメラのすぐ前に来る飾りは隠す
+      P.forEach((a, i) => { const b = P[(i + 1) % 4], c = new THREE.QuadraticBezierCurve3(V(a[0], 2.9, a[1]), V((a[0] + b[0]) / 2, 2.0, (a[1] + b[1]) / 2), V(b[0], 2.9, b[1])); add(side[i].g, new THREE.TubeGeometry(c, 20, .015, 5), M.char); for (let k = 1; k < 7; k++) { const p = c.getPoint(k / 7), l = lantern(scene, p.x, p.y - .2, p.z, .85); lamps.push(l); side[i].l.push(l); l.visible = false; } }); fest.visible = false; }
 
     const act = {
       rice: fast => { if (fast) { U.uGrow.value = 1; return null; } return tween(3, t => { U.uGrow.value = t; if (Math.random() < .5) fx.add(V(FIELD.x + rnd(-4, 4), .6, FIELD.z + rnd(-2.6, 2.6)), V(0, rnd(.4, 1), 0), { life: 1.2, size: .09, color: '#ffe27a' }); }); },

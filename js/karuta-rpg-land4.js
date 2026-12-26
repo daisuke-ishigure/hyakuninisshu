@@ -2,8 +2,8 @@
    はじめは切り株だらけ。緑が広がった所から、切り株の上に木がのびる（forest）。
    uGrow … 川の水（0 かれている → 1 下流まで流れている）。川の真ん中は cx(z)。 */
 import * as THREE from 'three';
-import { V, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261226-60';
-import { merge } from './karuta-rpg-figure.js?20261226-60';
+import { V, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261226-62';
+import { merge } from './karuta-rpg-figure.js?20261226-62';
 
 const PATHS = [
   [[[0, 30], [0, 12], [0, 5], [0, 2]], 2.0], [[[0, 11], [4.3, 10.9]], 1.3], [[[2.4, -1.4], [5.2, -3.8], [9.8, -4.1], [11.2, -6], [12, -7.8]], 1.5], [[[10.4, -4.4], [16.4, -3.4]], 1.2], [[[2.4, 1.8], [5.4, 4.3], [9.8, 4.6], [15.6, 5.4]], 1.5],

@@ -1,7 +1,7 @@
 /* 百人一首 3D RPG（karuta-rpg.html）の3Dで使う部品：計算・緑の広がりのシェーダー・テクスチャ・形・粒。
    使う所：js/karuta-rpg-scene.js（共通のしくみ）と js/karuta-rpg-land1.js・-land2.js（村ごとの景色）。 */
 import * as THREE from 'three';
-import { canvasTex } from './karuta-rpg-figure.js?20261226-60';
+import { canvasTex } from './karuta-rpg-figure.js?20261226-62';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const rng = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };

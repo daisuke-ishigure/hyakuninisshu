@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261226-60';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261226-60';
-import { land1 } from './karuta-rpg-land1.js?20261226-60';
-import { land2 } from './karuta-rpg-land2.js?20261226-60';
-import { land3 } from './karuta-rpg-land3.js?20261226-60';
-import { land4 } from './karuta-rpg-land4.js?20261226-60';
-import { land5 } from './karuta-rpg-land5.js?20261226-60';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261226-62';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261226-62';
+import { land1 } from './karuta-rpg-land1.js?20261226-62';
+import { land2 } from './karuta-rpg-land2.js?20261226-62';
+import { land3 } from './karuta-rpg-land3.js?20261226-62';
+import { land4 } from './karuta-rpg-land4.js?20261226-62';
+import { land5 } from './karuta-rpg-land5.js?20261226-62';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -35,7 +35,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
       void main() { vec3 v = normalize(d); vec3 c = mix(b, a, smoothstep(0., .55, v.y)); vec2 q = v.xz / (v.y + .18) * 1.6; float cl = ns(q) * .5 + ns(q * 2.1) * .3 + ns(q * 4.3) * .2; c = mix(c, mix(vec3(1.), b, .35), smoothstep(.5, .78, cl) * .55 * smoothstep(.02, .2, v.y) * (1. - n * .85));
       vec2 s = v.xy * 90.; float st = step(.985, h(floor(s))) * smoothstep(.45, .1, length(fract(s) - .5)); c += st * n * smoothstep(.05, .3, v.y); gl_FragColor = vec4(c, 1.); #include <colorspace_fragment>
       }` })); sky.material.fragmentShader = sky.material.fragmentShader.replace('gl_FragColor = vec4(c, 1.); #include', 'gl_FragColor = vec4(c, 1.);\n#include'); sky.renderOrder = -10; scene.add(sky);
-  const moon = grp(scene, 9, 14, -88); { const m = new THREE.Mesh(new THREE.CircleGeometry(5.2, 48), new THREE.MeshBasicMaterial({ fog: false, transparent: true, toneMapped: false, map: canvasTex(256, 256, (g, w) => { g.fillStyle = '#fff3c4'; g.fillRect(0, 0, w, w); [[90, 90, 34], [160, 120, 44], [110, 170, 28], [180, 190, 20], [60, 150, 16]].forEach(([x, y, r]) => { g.fillStyle = 'rgba(214,190,130,.38)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); }) })), h = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(256, 256, (g, w) => { const q = g.createRadialGradient(128, 128, 30, 128, 128, 128); q.addColorStop(0, 'rgba(255,240,190,.75)'); q.addColorStop(.4, 'rgba(255,232,170,.2)'); q.addColorStop(1, 'rgba(255,232,170,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); }) })); h.position.z = -.2; moon.add(h, m); moon.visible = false; }
+  const moon = grp(scene, land.moonX ?? 9, 14, -88); { const m = new THREE.Mesh(new THREE.CircleGeometry(5.2, 48), new THREE.MeshBasicMaterial({ fog: false, transparent: true, toneMapped: false, map: canvasTex(256, 256, (g, w) => { g.fillStyle = '#fff3c4'; g.fillRect(0, 0, w, w); [[90, 90, 34], [160, 120, 44], [110, 170, 28], [180, 190, 20], [60, 150, 16]].forEach(([x, y, r]) => { g.fillStyle = 'rgba(214,190,130,.38)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); }) })), h = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ fog: false, transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(256, 256, (g, w) => { const q = g.createRadialGradient(128, 128, 30, 128, 128, 128); q.addColorStop(0, 'rgba(255,240,190,.75)'); q.addColorStop(.4, 'rgba(255,232,170,.2)'); q.addColorStop(1, 'rgba(255,232,170,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); }) })); h.position.z = -.2; moon.add(h, m); moon.visible = false; }
 
   /* 地面 */
   const TS = mobile ? 1536 : 2048, dry = groundTex(TS, false, land), wet = groundTex(TS, true, land); dry.anisotropy = wet.anisotropy = 8;
@@ -183,13 +183,31 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     if (here.deeds[d.kind]) deeds[d.id] = here.deeds[d.kind](d);
   });
 
+  /* 歌の木（百首の旅）：1首そろうごとに、枝に短ざくが下がり、花がさく。list … そろった歌の始まりの言葉（そろった順） */
+  const songT = land.songTree && (() => {
+    const [tx, tz] = land.songTree, N = 15, g = grp(scene, tx, 0, tz), wood = grp(g), tips = [], c = block(tx, tz, .4); c.off = true; g.visible = false; const curve = (pts, r) => { const q = new THREE.CatmullRomCurve3(pts.map(p => V(...p))); const G = new THREE.TubeGeometry(q, 16, r, 8), o = G.attributes.position; for (let i = 0; i <= 16; i++) { const m = q.getPointAt(i / 16), k = 1 - .82 * (i / 16) ** 1.4; for (let j = 0; j <= 8; j++) { const n = i * 9 + j; o.setXYZ(n, m.x + (o.getX(n) - m.x) * k, m.y + (o.getY(n) - m.y) * k, m.z + (o.getZ(n) - m.z) * k); } } G.computeVertexNormals(); add(wood, G, M.bark); return q; };
+    curve([[0, 0, 0], [.08, .5, .02], [-.05, 1.0, 0], [.02, 1.6, .02], [.06, 2.7, 0]], .15); for (let i = 0; i < 6; i++) { const a = -1.57 + (i - 2.5) * .62, h = 1.25 + (i % 3) * .3; [1, -1].forEach(s => { if (s < 0 && i % 2) return; const x = Math.sin((i - 2.5) * .9) * 1.45, z = s * (.35 + (i % 2) * .4); curve([[0, h - .2, 0], [x * .45, h + .35, z * .5], [x, h + .62 + (i % 2) * .3, z]], .075); }); } merge(wood);
+    // 短ざくの場所：手前から見て、重ならないように3段
+    for (let i = 0; i < N; i++) { const row = i % 3, k = Math.floor(i / 3), x = (k - 2) * .62 + (row - 1) * .2; tips.push(V(x, [1.95, 2.55, 3.05][row] - Math.abs(k - 2) * .1, [.72, .5, .2][row] - Math.abs(k - 2) * .08)); } const order = [7, 3, 11, 6, 1, 13, 8, 4, 10, 0, 14, 5, 9, 2, 12].map(i => tips[i]);
+    const petal = merged(h => { for (let i = 0; i < 5; i++) { const a = i * 1.2566, q = add(h, new THREE.SphereGeometry(.06, 5, 4), M.white, Math.cos(a) * .06, 0, Math.sin(a) * .06); q.scale.set(1, .5, 1); } add(h, new THREE.SphereGeometry(.035, 5, 4), M.white, 0, .03, 0); }), pm = ['#ffd9e4', '#ffb3c8', '#fff3f6'].map(k => std(k, { roughness: .7 })), rt = rng(11);
+    const cl = order.map(p => { const o = grp(g, p.x, p.y, p.z); for (let i = 0; i < 24; i++) { const a = rt() * 6.283, r = Math.sqrt(rt()) * .52, m = add(o, petal, pm[i % 3], Math.cos(a) * r, (rt() - .35) * .5, Math.sin(a) * r - .16, rt() * 3, rt() * 3, 0); m.scale.setScalar(.8 + rt() * .6); } merge(o); o.visible = false; return o; });
+    const PAPER = ['#fff6dc', '#ffd9d9', '#dcefff', '#e3f5d4', '#f0e2ff'], strips = [], strip = (i, t) => { const p = order[i], o = grp(g, p.x * 1.06, p.y - .26, p.z + .52), tex = textTex(64, 224, (q, a, b) => { q.fillStyle = PAPER[i % 5]; q.fillRect(0, 0, a, b); q.strokeStyle = '#c9a24a'; q.lineWidth = 4; q.strokeRect(3, 3, a - 6, b - 6); q.fillStyle = '#33291f'; q.textAlign = 'center'; const s = Math.min(38, 196 / [...t].length); q.font = `${s}px ${FONT}`; [...t].forEach((k, j) => q.fillText(k, a / 2, 14 + s * (j + .86))); }); cyl(o, M.rope, .008, .008, .16, 0, 0, 0, 0, 0, 0, 5); const m = add(o, new THREE.PlaneGeometry(.2, .7), std(0xffffff, { map: tex, side: THREE.DoubleSide }), 0, -.42, 0); m.material.envMapIntensity = .45; o.userData.k = i; strips.push(o); return o; };
+    live.push(t => { if (g.visible) strips.forEach(o => { o.rotation.z = Math.sin(t * 1.4 + o.userData.k) * .06; o.rotation.y = Math.sin(t * .9 + o.userData.k * 2) * .22; }); });
+    function set(on, list, grow) {   // grow … 最後の1首を、今さかせる
+      g.visible = on; c.off = !on; while (strips.length > list.length) { const o = strips.pop(); o.traverse(m => { if (m.isMesh && m.material.map) { m.material.map.dispose(); m.material.dispose(); m.geometry.dispose(); } }); g.remove(o); }
+      while (strips.length < Math.min(N, list.length)) strip(strips.length, list[strips.length]); cl.forEach((o, i) => { o.visible = i < list.length; o.scale.setScalar(1); }); if (!grow || !list.length) return Promise.resolve();
+      const i = list.length - 1, o = cl[i], s = strips[i]; glitter(tx + order[i].x, tz + order[i].z, 26, order[i].y - .3, ['#ffb3c8', '#ffe27a', '#ffffff']); return tween(1.3, t => { o.scale.setScalar(Math.max(.01, t)); s.scale.set(1, Math.max(.01, t), 1); });
+    }
+    return { set, x: tx, z: tz };
+  })();
+
   /* 進みぐあいに合わせて、村をその姿にする（続きから・はじめから） */
   // 村の人がふえる（歌がそろうと、見えていない人が出てくる）
   const crowd = n => story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis && n >= c.at) { [p.x, p.z] = p.home; p.h.position.set(p.x, 0, p.z); show(p, true); puff(p.x, p.z, 8); } p.mood = n ? 'happy' : 'sad'; });
-  function restore({ solved, deeds: dd, happy, pos }) {
+  function restore({ solved, deeds: dd, happy, pos, songs = [] }) {
     cancel(); const n = solved.length; U.uL.value.forEach((u, i) => { if (i) u.set(0, 0, 0); }); U.uGrow.value = U.uPlum.value = U.uGlow.value = 0;
     people.forEach(p => { if (p !== me) Object.assign(p, { mood: '', act: 'idle', rest: null, to: null, talking: false, look: 0 }); }); Object.keys(story.extra || {}).forEach(k => show(people.get(k), false));
-    Object.entries(land.home).forEach(([k, [x, z, r]]) => act.seat(k, x, z, r)); here.reset(n, pos);
+    Object.entries(land.home).forEach(([k, [x, z, r]]) => act.seat(k, x, z, r)); here.reset(n, pos); if (songT) songT.set(n === story.people.length, songs);
     solved.forEach(k => { bloom(k, true); const p = people.get(k); p.mood = 'happy'; p.rest = null; here.settle(k); }); story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); [p.x, p.z] = p.home; show(p, n >= c.at); p.mood = n ? 'happy' : 'sad'; }); dd.forEach(id => deeds[id] && deeds[id].done(true)); setHappy(happy, true); env.night = env.nightTo = env.dusk = env.duskTo = 0;
     const s = pos || story.start; Object.assign(me, { x: s.x, z: s.z, ry: s.ry || 0, face: s.ry || 0, act: 'idle', mood: '' }); collide(me); camera2.follow(); setEnv(); camera2.cut();
   }
@@ -198,5 +216,5 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   setHero('panda'); restore({ solved: [], deeds: [], happy: 0, pos: null });
   function dispose() { cancel(); const geos = new Set(), mt = new Set(); scene.traverse(o => { if (o.geometry) geos.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => mt.add(m)); if (o.isInstancedMesh) o.dispose(); }); geos.forEach(q => q.dispose()); mt.forEach(m => { ['map', 'emissiveMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); [wet, noiseT, scene.environment].forEach(t => t.dispose()); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } renderer.renderLists.dispose(); }
   act.home = k => act.seat(k, ...land.home[k]); act.settle = k => here.settle(k);
-  return { id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
+  return { id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
 }

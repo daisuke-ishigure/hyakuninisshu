@@ -12,7 +12,7 @@
      スピードボーナス：正解するたびに、問題が出てから答えるまでの秒数で点を足す（CONFIG.speed。2秒以内 +1.0・4秒以内 +0.5）。
      ジャンプで転倒（0問）とイナバウアーでバランスをくずした（0問）ときは −1点の減点。
    - イナバウアー（大技・3問）：1問で「挑戦」、2問で「深く美しい」、3問で「スペシャル」。正解の数で基礎点が上がる（stage）。最後に演技構成点（PCS：正答率・成功した技の割合・速さ）を足す。
-   - 対戦：ライオンも同じプログラムを同時にすべる。ライオンは難易度（プログラム）ごとの速さと正しさで答える（simulateCpu）。 */
+   - オンライン対戦：2人が同じプログラムを同時にすべる。相手の通信が切れたときは、ロボットが代わる。ロボットは難易度（プログラム）ごとの速さと正しさで答える（simulateCpu）。 */
 
 export const CONFIG = {
   choices: 3,          // 選択肢の数（正解1＋ほかの歌2。ユーザー指定で3択）
@@ -43,6 +43,12 @@ export const KIND_TIME = {
   spiral: { pre: .4, post: 1.4 },
   spread: { pre: .4, post: 1.4 },
   inaba: { pre: .4, post: 1.4 },
+  // ここからペアの技。key … スロージャンプは着氷、ツイストリフトはキャッチ、リフトは上がりきった時、デススパイラルとペアスピンは回り始め
+  throw: { pre: 3, post: .6, after: 2.2 },
+  twist: { pre: 3, post: 1, after: 1.7 },
+  plift: { pre: 1.3, post: 1.4 },
+  death: { pre: 1, post: 1.4 },
+  pspin: { pre: .9, post: 1.4 },
 };
 export const SIZE = { 1: 'small', 2: 'mid', 3: 'big', 4: 'super' };
 // 基礎点：ジャンプは回転数ごと（ISU の値を子ども向けに丸めた）。スピン・ステップはレベル1〜4（lv）。スパイラル・スプレッドイーグルは成功だけ（bv）
@@ -62,11 +68,27 @@ export const ELEMENTS = {
   spiral:   { kind: 'spiral', need: 1, dur: 3.0, bv: 2.0 },
   spread:   { kind: 'spread', need: 1, dur: 3.0, bv: 2.0 },
   inaba:    { kind: 'inaba', need: 3, dur: 3.4, stage: [1.2, 2.4, 4.0] },   // 1問：挑戦／2問：深く美しい／3問：スペシャル（基礎点が高い）
+  /* ペアの技（モード「ペア」だけ。動きは js/karuta-figure-pair.js）。
+     rots・bvs … 続けて正解した数ごとの回転数と基礎点（最後が成功）。スロー・ツイストは、正解がたりないと回転数がへる */
+  sbs1:     { kind: 'jump', need: 1, rot: 1, sbs: true },
+  sbs2:     { kind: 'jump', need: 2, rot: 2, sbs: true },
+  thS2:     { kind: 'throw', need: 2, rots: [0, 1, 2], bvs: [0, 1.1, 2.8] },
+  thS:      { kind: 'throw', need: 3, rots: [0, 1, 2, 3], bvs: [0, 1.1, 2.8, 5.8] },
+  thLo:     { kind: 'throw', need: 3, rots: [0, 1, 2, 3], bvs: [0, 1.1, 3.0, 6.4] },
+  thLz:     { kind: 'throw', need: 4, rots: [0, 1, 2, 2.5, 3], bvs: [0, 1.1, 3.2, 5.0, 9.5] },
+  twist2:   { kind: 'twist', need: 2, rots: [0, 1, 2], bvs: [0, 1.2, 3.2] },
+  twist3:   { kind: 'twist', need: 3, rots: [0, 1, 2, 3], bvs: [0, 1.2, 3.2, 6.2] },
+  twist4:   { kind: 'twist', need: 4, rots: [0, 1, 2, 3, 4], bvs: [0, 1.2, 3.2, 6.2, 10.0] },
+  lift:     { kind: 'plift', need: 2, dur: 4.6, lv: [1.5, 2.2, 3.0, 3.6] },
+  lift1:    { kind: 'plift', need: 3, dur: 4.6, lv: [2.0, 3.0, 4.2, 5.4], one: true },
+  death:    { kind: 'death', need: 2, dur: 4.0, lv: [1.5, 2.2, 2.9, 3.5] },
+  pspin:    { kind: 'pspin', need: 1, pos: ['camel', 'hug'], dur: 3.4, lv: [1.0, 1.5, 2.0, 2.5] },
+  pcombo:   { kind: 'pspin', need: 3, pos: ['camel', 'sit', 'hug'], dur: 3.4, lv: [2.0, 2.5, 3.2, 3.9] },
 };
 
 /* 曲（SONGS）：曲のファイル・しらべ（MUSIC）・プログラム（programs）・最後のポーズの時刻など。
    プログラム：技（el）と、その技の時刻（key：ジャンプは着氷、ほかは技の始まり）。どれも曲のアクセントに合わせた。
-   pcs … 演技構成点の満点。cpu … 対戦の相手の強さ（答える秒数 min〜max と正しさ acc）。同じ難しさなら、どの曲でも同じ強さ。 */
+   pcs … 演技構成点の満点。cpu … 相手の代わりのロボットの強さ（答える秒数 min〜max と正しさ acc）。同じ難しさなら、どの曲でも同じ強さ。 */
 const CPU = { junior: { acc: .78, min: 2.4, max: 4.6 }, senior: { acc: .86, min: 1.8, max: 3.5 }, champion: { acc: .92, min: 1.3, max: 2.7 } };
 const PCS = { junior: 10, senior: 15, champion: 20 };
 const prog = (lv, list) => ({ pcs: PCS[lv], cpu: CPU[lv], list });
@@ -367,13 +389,63 @@ export const SONGS = {
     },
   },
 };
+/* ペアのプログラム（モード「ペア」）：ひとりのプログラムとは技も時刻も別。どの曲・どの級にも、スロージャンプ・ツイストリフト・リフト・デススパイラル・ペアスピンのうち4つ以上を入れた
+   （スローは、初級がサルコウかループ、中級がサルコウ・ループ・ルッツのどれか、上級はどの曲もトリプルルッツ）。
+   時刻は曲のアクセント（MUSIC.accents）から、1問あたりの時間がひとりのときとそろい（初級 約3.3秒・中級 約2.9秒・上級 約2.7秒）、前の技が終わってから次の技に入れるように選んだ。 */
+export const PAIR_PROGRAMS = {
+  carmen: {
+    junior: prog('junior', [{ el: 'thS', key: 14.26 }, { el: 'pspin', key: 19.17 }, { el: 'twist2', key: 30.85 }, { el: 'death', key: 39.90 }, { el: 'sbs1', key: 47.06 }, { el: 'lift', key: 55.36 }]),
+    senior: prog('senior', [{ el: 'twist3', key: 12.00 }, { el: 'thLo', key: 24.82 }, { el: 'lift', key: 32.74 }, { el: 'sbs2', key: 42.92 }, { el: 'pspin', key: 47.06 }, { el: 'death', key: 55.36 }]),
+    champion: prog('champion', [{ el: 'thLo', key: 12.00 }, { el: 'death', key: 19.17 }, { el: 'twist3', key: 30.85 }, { el: 'thLz', key: 45.93 }, { el: 'lift1', key: 55.36 }]),
+  },
+  nocturne: {
+    junior: prog('junior', [{ el: 'sbs1', key: 6.96 }, { el: 'twist2', key: 18.21 }, { el: 'sbs2', key: 28.71 }, { el: 'pspin', key: 33.21 }, { el: 'lift', key: 42.21 }, { el: 'thLo', key: 55.71 }, { el: 'lift', key: 64.71 }, { el: 'death', key: 73.71 }]),
+    senior: prog('senior', [{ el: 'death', key: 6.96 }, { el: 'pcombo', key: 18.21 }, { el: 'thS2', key: 28.71 }, { el: 'twist3', key: 42.21 }, { el: 'thS', key: 55.71 }, { el: 'sbs2', key: 64.71 }, { el: 'lift', key: 72.21 }]),
+    champion: prog('champion', [{ el: 'death', key: 6.96 }, { el: 'lift1', key: 18.21 }, { el: 'thLz', key: 33.21 }, { el: 'twist4', key: 46.71 }, { el: 'pspin', key: 51.21 }, { el: 'thS', key: 64.71 }, { el: 'death', key: 72.21 }]),
+  },
+  waltz: {
+    junior: prog('junior', [{ el: 'lift', key: 7.73 }, { el: 'twist2', key: 18.25 }, { el: 'death', key: 26.56 }, { el: 'thS', key: 41.35 }, { el: 'pspin', key: 46.18 }]),
+    senior: prog('senior', [{ el: 'pspin', key: 3.99 }, { el: 'lift', key: 12.26 }, { el: 'thLz', key: 28.33 }, { el: 'twist3', key: 41.35 }, { el: 'death', key: 48.18 }]),
+    champion: prog('champion', [{ el: 'pspin', key: 3.99 }, { el: 'thLz', key: 18.25 }, { el: 'lift1', key: 28.33 }, { el: 'twist3', key: 41.35 }, { el: 'death', key: 48.18 }]),
+  },
+  tango: {
+    junior: prog('junior', [{ el: 'thLo', key: 12.50 }, { el: 'lift', key: 20.77 }, { el: 'pspin', key: 26.40 }, { el: 'twist2', key: 36.84 }, { el: 'death', key: 45.04 }]),
+    senior: prog('senior', [{ el: 'thLo', key: 11.74 }, { el: 'pspin', key: 15.88 }, { el: 'twist3', key: 30.12 }, { el: 'death', key: 36.84 }, { el: 'lift', key: 45.04 }]),
+    champion: prog('champion', [{ el: 'twist3', key: 11.12 }, { el: 'pspin', key: 15.88 }, { el: 'thLz', key: 31.15 }, { el: 'death', key: 38.38 }, { el: 'lift1', key: 48.68 }]),
+  },
+  swan: {
+    junior: prog('junior', [{ el: 'death', key: 9.35 }, { el: 'pspin', key: 15.98 }, { el: 'twist2', key: 27.43 }, { el: 'sbs1', key: 34.75 }, { el: 'thLo', key: 49.35 }, { el: 'lift', key: 57.77 }]),
+    senior: prog('senior', [{ el: 'twist3', key: 13.69 }, { el: 'lift', key: 22.64 }, { el: 'pcombo', key: 34.75 }, { el: 'thS', key: 49.35 }, { el: 'death', key: 57.77 }]),
+    champion: prog('champion', [{ el: 'lift1', key: 11.06 }, { el: 'thLz', key: 27.43 }, { el: 'twist4', key: 43.80 }, { el: 'pspin', key: 49.35 }, { el: 'death', key: 57.77 }]),
+  },
+  winter: {
+    junior: prog('junior', [{ el: 'twist2', key: 10.92 }, { el: 'death', key: 19.30 }, { el: 'lift', key: 28.44 }, { el: 'thS', key: 42.21 }, { el: 'sbs1', key: 48.70 }, { el: 'pspin', key: 53.22 }]),
+    senior: prog('senior', [{ el: 'thLz', key: 15.73 }, { el: 'twist3', key: 28.44 }, { el: 'death', key: 36.96 }, { el: 'lift', key: 46.18 }, { el: 'pspin', key: 51.76 }]),
+    champion: prog('champion', [{ el: 'twist3', key: 10.92 }, { el: 'lift1', key: 21.22 }, { el: 'sbs2', key: 30.87 }, { el: 'thLz', key: 44.46 }, { el: 'pcombo', key: 53.22 }]),
+  },
+  mozart: {
+    junior: prog('junior', [{ el: 'lift', key: 9.03 }, { el: 'sbs1', key: 16.79 }, { el: 'twist2', key: 27.04 }, { el: 'death', key: 35.04 }, { el: 'thS', key: 49.80 }, { el: 'pspin', key: 53.80 }]),
+    senior: prog('senior', [{ el: 'lift', key: 7.04 }, { el: 'sbs2', key: 16.79 }, { el: 'twist3', key: 29.06 }, { el: 'death', key: 37.05 }, { el: 'thLo', key: 49.80 }, { el: 'pspin', key: 53.80 }]),
+    champion: prog('champion', [{ el: 'thLz', key: 14.29 }, { el: 'twist3', key: 27.04 }, { el: 'lift1', key: 37.05 }, { el: 'thLo', key: 49.80 }, { el: 'death', key: 56.80 }]),
+  },
+  tell: {
+    junior: prog('junior', [{ el: 'sbs1', key: 6.59 }, { el: 'thLo', key: 20.41 }, { el: 'twist2', key: 29.88 }, { el: 'pspin', key: 35.24 }, { el: 'death', key: 44.29 }, { el: 'lift', key: 54.33 }]),
+    senior: prog('senior', [{ el: 'pcombo', key: 10.74 }, { el: 'twist3', key: 23.99 }, { el: 'thS', key: 36.98 }, { el: 'death', key: 44.29 }, { el: 'lift', key: 52.18 }]),
+    champion: prog('champion', [{ el: 'death', key: 6.59 }, { el: 'thLz', key: 20.41 }, { el: 'twist4', key: 35.24 }, { el: 'lift1', key: 46.55 }, { el: 'pspin', key: 52.18 }]),
+  },
+  canon: {
+    junior: prog('junior', [{ el: 'pspin', key: 4.77 }, { el: 'sbs1', key: 11.92 }, { el: 'lift', key: 20.67 }, { el: 'twist2', key: 31.42 }, { el: 'thS', key: 45.89 }, { el: 'death', key: 53.71 }]),
+    senior: prog('senior', [{ el: 'thLz', key: 16.44 }, { el: 'twist3', key: 29.19 }, { el: 'pspin', key: 34.61 }, { el: 'death', key: 42.98 }, { el: 'lift', key: 52.78 }]),
+    champion: prog('champion', [{ el: 'sbs2', key: 8.31 }, { el: 'twist3', key: 20.67 }, { el: 'thLz', key: 34.61 }, { el: 'pcombo', key: 42.98 }, { el: 'lift1', key: 53.71 }]),
+  },
+};
 export const SONG_KEYS = Object.keys(SONGS);
 export let MUSIC = null, PROGRAMS = null, SONG = null;
 /* 曲を選ぶ：MUSIC・PROGRAMS・CONFIG.musicEnd・CONFIG.finalPose をその曲のものにする（ほかのファイルは C.MUSIC などをそのまま読めばよい） */
-export function setSong(key) {
+export function setSong(key, pair = false) {   // pair … ペアのプログラム
   SONG = SONGS[key] ? key : 'carmen';
   const S = SONGS[SONG];
-  MUSIC = S.music; PROGRAMS = S.programs; CONFIG.musicEnd = S.musicEnd; CONFIG.finalPose = S.finalPose;
+  MUSIC = S.music; PROGRAMS = pair ? PAIR_PROGRAMS[SONG] : S.programs; CONFIG.musicEnd = S.musicEnd; CONFIG.finalPose = S.finalPose;
 }
 setSong('carmen');
 export const PROGRAM_KEYS = ['junior', 'senior', 'champion'];
@@ -389,7 +461,7 @@ export function timeline(prog) {
     const E = ELEMENTS[el], T = KIND_TIME[E.kind];
     const close = key - T.pre;
     const last = i === P.list.length - 1;
-    const end = E.kind === 'jump' ? key + 1.2 : Math.min(last ? CONFIG.finalPose - .3 : 99, key + (E.dur || 3));
+    const end = E.kind === 'jump' ? key + 1.2 : T.after ? key + T.after : Math.min(last ? CONFIG.finalPose - (['plift', 'death', 'pspin'].includes(E.kind) ? .8 : .3) : 99, key + (E.dur || 3));
     const item = { i, el, key, need: E.need, kind: E.kind, open, close, end, window: close - open };
     open = key + T.post;
     return item;
@@ -413,19 +485,20 @@ export function judge(item, r) {
   const ok = n >= need, fail = n <= 0, part = !ok && !fail;
   let bv = 0, rot = null, level = null, ded = 0;
   if (E.kind === 'jump') { rot = jumpRot(item.el, n); bv = fail ? 0 : JUMP_BV[rot] || 0; if (fail) ded = 1; }
+  else if (E.rots) { rot = E.rots[n]; bv = E.bvs[n]; if (fail && E.kind === 'throw') ded = 1; }   // スロージャンプ・ツイストリフト
   else if (E.lv) { level = levelOf(n, need); bv = level ? E.lv[level - 1] : 0; }
   else if (E.stage) { bv = n ? E.stage[n - 1] : 0; if (fail) ded = 1; }
   else bv = ok ? E.bv : 0;
   let goe;
   if (ok) goe = clamp(Math.round(1 + 4 * s) - r.misses, -2, 5);
   else if (part && E.stage) goe = clamp(Math.round(2 * s) - r.misses, -2, 2);   // イナバウアーの「挑戦」「深く美しい」は失敗ではない
-  else if (part) goe = clamp(Math.round(-1 + 2 * s) - r.misses - (E.kind === 'jump' && n <= need - 2 ? 1 : 0), -3, 1);
-  else goe = E.kind === 'jump' ? -5 : -3;
+  else if (part) goe = clamp(Math.round(-1 + 2 * s) - r.misses - ((E.kind === 'jump' || E.rots) && n <= need - 2 ? 1 : 0), -3, 1);
+  else goe = E.kind === 'jump' || E.kind === 'throw' ? -5 : -3;
   const pts = round2(Math.max(0, bv * (1 + goe / 10)));
   return { el: item.el, kind: E.kind, n, need, ok, part, fail, rot, level, bv, goe, pts, ded, speed: s };
 }
 /* 満点の目安（全部成功・GOE +5・PCS 満点・全問がいちばん速いスピードボーナス） */
-export const maxTotal = prog => round2(timeline(prog).reduce((a, it) => { const E = ELEMENTS[it.el]; const bv = E.kind === 'jump' ? JUMP_BV[E.rot] : E.lv ? E.lv[3] : E.stage ? E.stage[E.stage.length - 1] : E.bv; return a + bv * 1.5 + it.need * CONFIG.speed[0].pts; }, 0) + PROGRAMS[prog].pcs);
+export const maxTotal = prog => round2(timeline(prog).reduce((a, it) => { const E = ELEMENTS[it.el]; const bv = E.kind === 'jump' ? JUMP_BV[E.rot] : E.bvs ? E.bvs[E.bvs.length - 1] : E.lv ? E.lv[3] : E.stage ? E.stage[E.stage.length - 1] : E.bv; return a + bv * 1.5 + it.need * CONFIG.speed[0].pts; }, 0) + PROGRAMS[prog].pcs);
 
 /* 総合得点。results … judge の結果の配列。answers … { ok, time } の配列（正答率とスピードボーナス）。
    戻り値 { tes, pcs, bonus（スピードボーナス）, fast（いちばん速いボーナスの回数）, good（2番目の回数）, ded, total, rank, pct } */

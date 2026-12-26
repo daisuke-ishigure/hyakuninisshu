@@ -1,7 +1,7 @@
 /* 百人一首 かるたフィギュアスケート（karuta-figure.html）の画面・音・3D。ルール・プログラム・採点・ライオンの AI は js/karuta-figure-core.js。
    - 曲（ビゼー「カルメン」・ショパン「ノクターン」・チャイコフスキー「花のワルツ」・アルゼンチンタンゴ・チャイコフスキー「白鳥の湖」・ヴィヴァルディ「冬」・モーツァルト「アイネ・クライネ・ナハトムジーク」・ロッシーニ「ウィリアム・テル」序曲・パッヘルベル「カノン」から選んだ曲。core の SONGS）を Web Audio で流し、その再生時刻をゲームの時計にする（タブを離れると曲も時計も止まる）。
    - 技の前に出題パネル（上：技・連続正解・残り時間・上の句、下：下の句の札3枚）。時間は曲の時刻で決まっていて、技は曲のアクセントで行う。
-   - 3D（three.js）：屋内のアイスリンク・スポットライト・観客。パンダ（桜をイメージしたピンクの衣装・ミニスカート）かライオン（闘牛士の衣装）を選んですべる。対戦ではもう一方も同時にすべる。
+   - 3D（three.js）：屋内のアイスリンク・スポットライト・観客。パンダ（桜をイメージしたピンクの衣装・ミニスカート）かライオン（闘牛士の衣装）を選んですべる。ペアでは2匹で1つの演技をする。オンライン対戦（合言葉）ではもう一方を相手がすべる（game.vs。ライオンのロボットと対戦するモードは 2026-12-26 に削除。ロボットは相手の通信が切れたときの代わりだけ）。
      動きはすべて「曲の時刻 t」と技の結果から決める（choreo）。同じ t なら同じ姿になるので、フレームが落ちても曲とずれない。
    - 20首の決め方・入れ替え・「先に20首を見て覚える」・苦手札の記録は、かるたラグビー（js/karuta-rugby.js）と同じ。
    ?debug を付けると window.KF からテストできる（KF.answer(true) など）。 */
@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import * as C from './karuta-figure-core.js?20261226-41';
+import * as C from './karuta-figure-core.js?20261226-43';
+import { createPair } from './karuta-figure-pair.js?20261226-01';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
@@ -23,7 +24,7 @@ const MOBILE = window.matchMedia && window.matchMedia('(pointer: coarse)').match
 /* ── 設定（localStorage） ── */
 const OPT_KEY = 'karuta-figure-opt', REC_KEY = 'karuta-figure-record';
 const OPT_DEFAULT = { song: 'carmen', chara: 'panda', mode: 'free', prog: 'junior', dir: 'kami', kmr: 'off', sound: 'on', voice: 'on' };   // dir：'kami'＝上の句を見て下の句の札を選ぶ（指示書の出し方）／'shimo'＝逆
-const OPT_VALUES = { song: C.SONG_KEYS, chara: ['panda', 'lion'], mode: ['free', 'vs'], prog: C.PROGRAM_KEYS, dir: ['kami', 'shimo'], kmr: ['on', 'off'], sound: ['on', 'off'], voice: ['on', 'off'] };
+const OPT_VALUES = { song: C.SONG_KEYS, chara: ['panda', 'lion'], mode: ['free', 'pair'], prog: C.PROGRAM_KEYS, dir: ['kami', 'shimo'], kmr: ['on', 'off'], sound: ['on', 'off'], voice: ['on', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -31,14 +32,17 @@ Object.keys(OPT_VALUES).forEach(k => { if (!OPT_VALUES[k].includes(opt[k])) opt[
 // オンライン対戦の間は、先に入った人の設定（game.net.my）で2人とも遊ぶ。opt は自分の設定のまま残す
 const my = k => (game.net ? game.net.my[k] : opt[k]);
 const REV = () => my('dir') === 'shimo';
-C.setSong(opt.song);
+const PAIR = () => my('mode') === 'pair';   // ペア：パンダとライオンが2匹で1つの演技をする（動きは js/karuta-figure-pair.js）
+const useSong = () => C.setSong(my('song'), PAIR());   // 曲を選ぶ（ペアのときは、ペアのプログラム）
+C.setSong(opt.song, opt.mode === 'pair');
 // 記録は曲とプログラムごと（カルメンは前からの記録をそのまま使えるよう、プログラムの名前だけ）
-const recKey = p => (C.SONG === 'carmen' ? p : `${C.SONG}:${p}`);
+const recKey = p => (PAIR() ? `pair:${C.SONG}:${p}` : C.SONG === 'carmen' ? p : `${C.SONG}:${p}`);
 // プレイヤーのキャラクター（パンダかライオン）。対戦の相手はもう一方
 /* ── 言語：英語版 karuta-figure_en.html は <html lang="en">（同じ js。札と歌は日本語のまま） ── */
 const EN = document.documentElement.lang === 'en', LANG = EN ? 'en' : 'ja';
-const NAME = EN ? { panda: 'Panda', lion: 'Lion' } : { panda: 'パンダ', lion: 'ライオン' };
-const ME = () => my('chara'), RIVAL = () => (my('chara') === 'lion' ? 'panda' : 'lion');
+const NAME = EN ? { panda: 'Panda', lion: 'Lion', pair: 'Pair' } : { panda: 'パンダ', lion: 'ライオン', pair: 'ペア' };
+const PAIR_NAME = EN ? 'Panda & Lion' : 'パンダ＆ライオン';
+const ME = () => (PAIR() ? 'panda' : my('chara')), RIVAL = () => (ME() === 'lion' ? 'panda' : 'lion');   // ペアでは [0] がパンダ、[1] がライオン
 
 /* ── ことば（EN … 英語版、その下が日本語） ── */
 const rotEn = r => (r % 1 ? `${Math.floor(r)}½ rotations` : `${r} rotation${r > 1 ? 's' : ''}`);
@@ -47,6 +51,9 @@ const T = EN ? {
     single: 'Single Jump', double: 'Double Jump', triple: 'Triple Jump', axel3: 'Triple Axel', quad: 'Quad Jump', axel4: 'Quad Axel',
     upright: 'Upright Spin', sit: 'Sit Spin', camel: 'Camel Spin', combo: 'Combination Spin',
     step: 'Step Sequence', spiral: 'Spiral', spread: 'Spread Eagle', inaba: 'Ina Bauer',
+    // ペアの技
+    sbs1: 'Side-by-Side Single', sbs2: 'Side-by-Side Double', thS2: 'Throw Double Salchow', thS: 'Throw Triple Salchow', thLo: 'Throw Triple Loop', thLz: 'Throw Triple Lutz',
+    twist2: 'Double Twist Lift', twist3: 'Triple Twist Lift', twist4: 'Quad Twist Lift', lift: 'Lift', lift1: 'One-Hand Lift', death: 'Death Spiral', pspin: 'Pair Spin', pcombo: 'Pair Combination Spin',
   },
   size: { small: 'Small', mid: 'Medium', big: 'Big', super: 'Super' },
   prog: { junior: 'Beginner', senior: 'Intermediate', champion: 'Advanced' },
@@ -98,15 +105,20 @@ const T = EN ? {
       champion: 'About 2.4–3 seconds per question. A quad jump, a quad axel at the climax, and a quiet spiral to finish.',
     },
   },
+  pairHint: {
+    junior: 'About 3–3.5 seconds per question. A triple throw jump, a double twist lift, a lift and a death spiral.',
+    senior: 'About 3 seconds per question. A triple throw jump and a triple twist lift.',
+    champion: 'About 2.5–3 seconds per question. Take on a throw triple Lutz and a one-hand lift.',
+  },
   progFull: p => `${T.prog[p]}: ${T.progName[p]}`,
-  mode: { free: 'Free Skating', vs: 'Versus' },
+  mode: { free: 'Free Skating', pair: 'Pairs' },
   need: n => `${n} in a row`,
   rotN: rotEn,
   jumpOf: r => (r === 1 ? 'Single Jump' : r === 2 ? 'Double Jump' : r === 3 ? 'Triple Jump' : r === 3.5 ? 'Triple Axel' : r === 4 ? 'Quad Jump' : r === 4.5 ? 'Quad Axel' : `${r}-rotation jump`),
   res: {
     jumpOk: 'landed!', jumpPart: r => `only ${rotEn(r)}…`, jumpFail: 'Fall…',
     inaba: ['', 'Ina Bauer attempt', 'A deep, beautiful Ina Bauer', 'Special Ina Bauer!'], inabaShort: ['Lost balance', 'Attempt', 'Deep & beautiful', 'Special'],
-    lv: l => `Level ${l}`, spinFail: 'The spin fell apart…', stepFail: 'Stumbled…', balFail: 'Lost balance…', ok: 'Clean!',
+    lv: l => `Level ${l}`, spinFail: 'The spin fell apart…', stepFail: 'Stumbled…', balFail: 'Lost balance…', ok: 'Clean!', liftFail: 'Couldn’t get off the ice…',
   },
   short: { fall: 'Fall', fail: 'Failed', clean: 'Clean', ok: ' (clean)', lv: l => `Level ${l}`, rot: r => `Landed (${rotEn(r)})` },
   ready: 'Ready! Here comes the element', go: 'Here comes the element', left: s => `${s}s left`, sec: s => `${s}s`,
@@ -114,20 +126,19 @@ const T = EN ? {
   qKami: 'Upper verse', qShimo: 'Lower verse',
   ans: 'Answer:', timeUp: 'Time’s up', spd: 'Speed bonus',
   spdLine: (x) => `${x.fast} × +1.0, ${x.good} × +0.5 (total +${x.bonus.toFixed(1)})`,
-  get you() { return NAME[ME()]; }, get cpu() { return NAME[RIVAL()]; }, tes: 'Technical', pcs: 'Components', ded: 'Deductions', total: 'Total',
+  get you() { return NAME[PAIR() ? 'pair' : ME()]; }, get cpu() { return NAME[RIVAL()]; }, tes: 'Technical', pcs: 'Components', ded: 'Deductions', total: 'Total',
   pts: ' pts', ptsOf: x => `${x} pts`, colon: ': ', plus: ' + ', minus: ' − ',
   sub: (pts, bv, goe, ded) => `${pts} pts (base ${bv}, GOE ${goe})${ded ? `  deduction −${ded}` : ''}`,
   start: 'Start skating', musicLoad: 'Loading the music…', loading: 'Loading poems…', loadErr: 'Failed to load. Please reload the page.',
   noWebgl: 'This device can’t display the 3D view.', quitAsk: 'Stop skating?',
   soundOn: '♪ Sound on', soundOff: '♪ Sound off',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: Chopin, “Nocturne”', waltz: 'Music: Tchaikovsky, “Waltz of the Flowers”', tango: 'Music: Argentine Tango', swan: 'Music: Tchaikovsky, “Swan Lake”', winter: 'Music: Vivaldi, “Winter” from The Four Seasons', mozart: 'Music: Mozart, “Eine kleine Nachtmusik”', tell: 'Music: Rossini, “William Tell” Overture', canon: 'Music: Pachelbel, “Canon in D”' },
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : PAIR() ? PAIR_NAME : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: Chopin, “Nocturne”', waltz: 'Music: Tchaikovsky, “Waltz of the Flowers”', tango: 'Music: Argentine Tango', swan: 'Music: Tchaikovsky, “Swan Lake”', winter: 'Music: Vivaldi, “Winter” from The Four Seasons', mozart: 'Music: Mozart, “Eine kleine Nachtmusik”', tell: 'Music: Rossini, “William Tell” Overture', canon: 'Music: Pachelbel, “Canon in D”' },
   end: 'Finished!', kc: 'Kiss and Cry',
-  rank: 'Rank', rec: (b) => `Best ${b.toFixed(2)} pts`, noRec: 'no record yet.', vsRec: r => `Versus ${r.w} W ${r.l} L ${r.d} D`,
-  recLine: (p, R) => `${T.prog[p]} record: ${R.best ? `<b>${R.best.toFixed(2)}</b> pts` : ''}${R.w || R.l || R.d ? `  ${T.vsRec(R)}` : ''}`, recNone: p => `${T.prog[p]}: ${T.noRec}`,
+  rank: 'Rank', rec: (b) => `Best ${b.toFixed(2)} pts`, noRec: 'no record yet.',
+  recLine: (p, R) => `${T.prog[p]} record: <b>${R.best.toFixed(2)}</b> pts`, recNone: p => `${T.prog[p]}: ${T.noRec}`,
   stats: ['Accuracy', 'Avg. answer time', 'Clean elements', 'Failed elements', 'Best streak', 'Questions answered'],
   table: ['Element', 'Result', 'Base', 'GOE', 'Score'],
   get win() { return `The ${NAME[ME()]} wins!`; }, get lose() { return `The ${NAME[RIVAL()]} wins`; }, draw: 'A tie!',
-  vsBtn: () => `Versus the ${NAME[RIVAL()]}`,
   best: 'New personal best!',
   missed: 'Poems you missed (tap to open the poem page)', noMiss: 'No mistakes. Well done!',
   okList: 'Clean elements', ngList: 'Failed elements (including partly done)', none: 'None', listSep: ', ',
@@ -146,6 +157,9 @@ const T = EN ? {
     single: 'シングルジャンプ', double: 'ダブルジャンプ', triple: 'トリプルジャンプ', axel3: 'トリプルアクセル', quad: '4回転ジャンプ', axel4: '4回転半ジャンプ',
     upright: 'アップライトスピン', sit: 'シットスピン', camel: 'キャメルスピン', combo: 'コンビネーションスピン',
     step: 'ステップシークエンス', spiral: 'スパイラル', spread: 'スプレッドイーグル', inaba: 'イナバウアー',
+    // ペアの技
+    sbs1: '2人でシングルジャンプ', sbs2: '2人でダブルジャンプ', thS2: 'スロー・ダブルサルコウ', thS: 'スロー・トリプルサルコウ', thLo: 'スロー・トリプルループ', thLz: 'スロー・トリプルルッツ',
+    twist2: 'ダブルツイストリフト', twist3: 'トリプルツイストリフト', twist4: '4回転ツイストリフト', lift: 'リフト', lift1: '片手リフト', death: 'デススパイラル', pspin: 'ペアスピン', pcombo: 'ペアコンビネーションスピン',
   },
   size: { small: '小技', mid: '中技', big: '大技', super: '超大技' },
   prog: { junior: '初級', senior: '中級', champion: '上級' },
@@ -197,15 +211,20 @@ const T = EN ? {
       champion: '1問あたり約2.4〜3秒。4回転ジャンプ、いちばん盛り上がる所で4回転半、最後は静かにスパイラル。',
     },
   },
+  pairHint: {
+    junior: '1問あたり約3〜3.5秒。スロー・トリプルジャンプ、ダブルツイストリフト、リフト、デススパイラルなど。',
+    senior: '1問あたり約3秒。スロージャンプもツイストリフトもトリプルになります。',
+    champion: '1問あたり約2.5〜3秒。スロー・トリプルルッツと片手リフトに挑みます。',
+  },
   progFull: p => `${T.prog[p]}「${T.progName[p]}」`,
-  mode: { free: 'フリースケーティング', vs: '対戦' },
+  mode: { free: 'フリースケーティング', pair: 'ペア' },
   need: n => `${n}問連続`,
   rotN: r => (r % 1 ? `${Math.floor(r)}回転半` : `${r}回転`),
   jumpOf: r => (r === 1 ? 'シングルジャンプ' : r === 2 ? 'ダブルジャンプ' : r === 3 ? 'トリプルジャンプ' : r === 3.5 ? 'トリプルアクセル' : r === 4 ? '4回転ジャンプ' : r === 4.5 ? '4回転半ジャンプ' : `${r}回転ジャンプ`),
   res: {
     jumpOk: '成功！', jumpPart: r => `${r}回転に…`, jumpFail: '転倒…',
     inaba: ['', 'イナバウアーに挑戦', '深く美しいイナバウアー', 'スペシャルイナバウアー！'], inabaShort: ['バランスをくずした', '挑戦', '深く美しい', 'スペシャル'],
-    lv: l => `レベル${l}`, spinFail: 'スピンがくずれた…', stepFail: 'つまずいた…', balFail: 'バランスをくずした…', ok: '成功！',
+    lv: l => `レベル${l}`, spinFail: 'スピンがくずれた…', stepFail: 'つまずいた…', balFail: 'バランスをくずした…', ok: '成功！', liftFail: '上がらなかった…',
   },
   short: { fall: '転倒', fail: '失敗', clean: '成功', ok: '（成功）', lv: l => `レベル${l}`, rot: r => `成功（${T.rotN(r)}）` },
   ready: '準備OK！　技に入ります', go: '技に入ります', left: s => `あと${s}秒`, sec: s => `${s}秒`,
@@ -213,20 +232,19 @@ const T = EN ? {
   qKami: '上の句', qShimo: '下の句',
   ans: '正解は', timeUp: '時間切れ', spd: 'スピードボーナス',
   spdLine: (x) => `${x.fast}回 +1.0・${x.good}回 +0.5（合計 +${x.bonus.toFixed(1)}点）`,
-  get you() { return NAME[ME()]; }, get cpu() { return NAME[RIVAL()]; }, tes: '技術点', pcs: '演技構成点', ded: '減点', total: '総合得点',
+  get you() { return NAME[PAIR() ? 'pair' : ME()]; }, get cpu() { return NAME[RIVAL()]; }, tes: '技術点', pcs: '演技構成点', ded: '減点', total: '総合得点',
   pts: '点', ptsOf: x => `${x}点`, colon: '：', plus: ' ＋ ', minus: ' − ',
   sub: (pts, bv, goe, ded) => `${pts}点（基礎点 ${bv}・出来栄え ${goe}）${ded ? `　減点 −${ded}` : ''}`,
   start: '演技スタート', musicLoad: '曲を読み込み中…', loading: '歌を読み込み中…', loadErr: '読み込みに失敗しました。ページを読み込み直してください。',
   noWebgl: 'この端末では3Dの画面を表示できません。', quitAsk: '演技をやめますか？',
   soundOn: '♪ 音あり', soundOff: '♪ 音なし',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：ショパン「ノクターン」', waltz: '曲：チャイコフスキー「花のワルツ」', tango: '曲：アルゼンチンタンゴ', swan: '曲：チャイコフスキー「白鳥の湖」', winter: '曲：ヴィヴァルディ「四季」より「冬」', mozart: '曲：モーツァルト「アイネ・クライネ・ナハトムジーク」', tell: '曲：ロッシーニ「ウィリアム・テル」序曲', canon: '曲：パッヘルベル「カノン」' },
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : PAIR() ? PAIR_NAME : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：ショパン「ノクターン」', waltz: '曲：チャイコフスキー「花のワルツ」', tango: '曲：アルゼンチンタンゴ', swan: '曲：チャイコフスキー「白鳥の湖」', winter: '曲：ヴィヴァルディ「四季」より「冬」', mozart: '曲：モーツァルト「アイネ・クライネ・ナハトムジーク」', tell: '曲：ロッシーニ「ウィリアム・テル」序曲', canon: '曲：パッヘルベル「カノン」' },
   end: '演技終了！', kc: 'キス・アンド・クライ',
-  rank: 'ランク', rec: (b) => `ベスト ${b.toFixed(2)}点`, noRec: 'まだ記録はありません。', vsRec: r => `対戦 ${r.w}勝 ${r.l}敗 ${r.d}分`,
-  recLine: (p, R) => `${T.prog[p]}の記録：${R.best ? `<b>${R.best.toFixed(2)}</b>点` : ''}${R.w || R.l || R.d ? `　${T.vsRec(R)}` : ''}`, recNone: p => `${T.prog[p]}は、${T.noRec}`,
+  rank: 'ランク', rec: (b) => `ベスト ${b.toFixed(2)}点`, noRec: 'まだ記録はありません。',
+  recLine: (p, R) => `${T.prog[p]}の記録：<b>${R.best.toFixed(2)}</b>点`, recNone: p => `${T.prog[p]}は、${T.noRec}`,
   stats: ['正答率', '平均回答時間', '成功した技', '失敗した技', '最高連続正解', '答えた数'],
   table: ['技', '結果', '基礎点', '出来栄え', '得点'],
   get win() { return `${NAME[ME()]}の勝ち！`; }, get lose() { return `${NAME[RIVAL()]}の勝ち`; }, draw: '同点！',
-  vsBtn: () => `${NAME[RIVAL()]}と対戦`,
   best: '自己ベスト更新！',
   missed: 'まちがえた歌（タップで歌のページへ）', noMiss: 'まちがえた歌はありません。お見事！',
   okList: '成功した技', ngList: '失敗した技（一部成功をふくむ）', none: 'なし', listSep: '、',
@@ -505,7 +523,7 @@ function glowTex(c0, c1) {
 }
 
 /* ── キャラクター（かるたラグビーの figure を写して、スケートぐつと衣装に変えた）。
-   パンダ＝桜（花びら模様のピンクの胴・花びら形のすその二重のミニスカート・頭に桜の花かざり・白いスケートぐつ）、ライオン＝闘牛士（青に金の刺しゅうの上着・白いシャツに赤いネクタイ・
+   パンダ＝桜（花びら模様のピンクの、体にぴったりの半そで・花びら形のすその二重のミニスカート・頭に桜の花かざり・白いスケートぐつ）、ライオン＝闘牛士（青に金の刺しゅうの、体にぴったりの上着・白いシャツに赤いネクタイ・
    金のズボン・ピンクのくつ下・黒い帽子・黒いスケートぐつ）。前は +z。腕と脚は付け根で回す。顔は材質ごとに1つの形にまとめる（bake） */
 const HIP = .46, THIGH = .23, SHIN = HIP - THIGH, ANKLE = .09, UPARM = .21, FORE = .18, HAND = .055,   // 脚は太もも＋すね、腕は二の腕＋前腕（ひざと肘が曲がって見える長さ。ユーザー要望 2026-12-24）
   HEAD_R = .37, BLADE = .05;
@@ -517,22 +535,33 @@ function geos() {
   Object.assign(GEO, {
     // 腕と脚は、付け根から先まで1つにつながった回転体。関節（ひざ・肘）のところで骨2本に重みを分けて、つながったまま曲げる（skinLimb）
     leg: skinGeo([[0, -HIP + .04], [.05, -HIP + .048], [.058, -HIP + .08], [.061, -HIP + .125], [.07, -THIGH - .07], [.073, -THIGH - .03], [.076, -THIGH], [.079, -THIGH + .06], [.088, -.1], [.096, 0], [.0672, .0672], [0, .095]], THIGH),
-    breech: skinGeo([[0, -THIGH - .064], [.06, -THIGH - .062], [.079, -THIGH - .053], [.08, -THIGH - .035], [.079, -THIGH], [.082, -THIGH + .06], [.09, -.1], [.096, 0], [.0672, .0672], [0, .095]], THIGH),   // ひざ下までのズボン（ライオン）
+    breech: skinGeo([[0, -THIGH - .064], [.055, -THIGH - .062], [.0685, -THIGH - .055], [.071, -THIGH - .035], [.076, -THIGH], [.079, -THIGH + .06], [.088, -.1], [.096, 0], [.0672, .0672], [0, .095]], THIGH),   // ひざ下までのズボン（ライオン）
     shin: limbGeo([[0, -SHIN + .04], [.05, -SHIN + .048], [.058, -SHIN + .08], [.063, -.1], [.066, -.055], [.055, -.02], [0, 0]]),
     knee: new THREE.SphereGeometry(.074, 20, 14), elbow: new THREE.SphereGeometry(.0645, 20, 14),   // 深く曲げたときに関節がやせて見えないように、中につめる玉
     joint: new THREE.SphereGeometry(.085, 16, 12),
     pelvis: new THREE.SphereGeometry(.2, 28, 16), round: new THREE.SphereGeometry(1, 24, 16),
     arm: skinGeo([[0, -UPARM - FORE - .05], [.046, -UPARM - FORE - .04], [.064, -UPARM - FORE - .012], [.066, -UPARM - FORE + .03], [.07, -UPARM - .06], [.067, -UPARM], [.07, -UPARM + .06], [.076, -.06], [.08, 0], [.0566, .0566], [0, .08]], UPARM),
-    body: new THREE.CapsuleGeometry(.2, .06, 8, 32),
-    sleeve: new THREE.CapsuleGeometry(.088, .07, 8, 16), collar: new THREE.TorusGeometry(.12, .026, 10, 28),
-    band: new THREE.CylinderGeometry(.205, .215, .07, 40, 1, true),
+    // 衣装は体にぴったり：胴は腰のくびれた1つの形で、帯・シャツ・えりは胴の表面に沿わせたうすい布（bodyShell）。そでは腕の輪郭より .004 だけ外
+    body: bodyShell(-.06, .46, 0), sash: bodyShell(.075, .125, .003), collar: bodyShell(.375, .4, .003), jacket: bodyShell(.09, .455, .0001), waist: bodyShell(-.0595, .1, .0001),   // ライオンは帯の下で、上着とズボンの腰まわりに分ける（重ねると、反ったときに上着がはみ出す）
+    sleeve: new THREE.LatheGeometry(new THREE.SplineCurve([[.0775, -.12], [.079, -.09], [.081, -.05], [.084, 0], [.0594, .0594], [0, .084]].map(p => new THREE.Vector2(...p))).getPoints(30).map(p => p.setX(Math.max(0, p.x))), 28),
+    hem: new THREE.TorusGeometry(.077, .0045, 8, 32), cuff: new THREE.TorusGeometry(.066, .0055, 8, 32),
     head: new THREE.SphereGeometry(R, 40, 28),
     tail: new THREE.TubeGeometry(tail, 24, .026, 10), tailTip: new THREE.SphereGeometry(.065, 16, 12),
-    front: new THREE.CylinderGeometry(.207, .222, .26, 32, 1, true, -.5, 1),
-    skirt: petalHem(.205, .33, .15, 10, .028), skirt2: petalHem(.21, .355, .13, 10, .022, Math.PI / 10),   // ミニスカート（すそは花びらの形。下の段は花びら半分ずらす）
-    bootShaft: new THREE.CylinderGeometry(.079, .07, .11, 24), skirtTop: new THREE.CylinderGeometry(.1, .206, .006, 40, 1, true), blade: new THREE.BoxGeometry(.014, .045, .3),
+    front: bodyShell(.1, .41, .002, -.5, 1),
+    skirt: petalHem(.171, .315, .15, 10, .028).scale(1, 1, BODY_Z), skirt2: petalHem(.186, .335, .13, 10, .022, Math.PI / 10).scale(1, 1, BODY_Z),   // ミニスカート（すそは花びらの形。下の段は花びら半分ずらす）
+    bootShaft: new THREE.CylinderGeometry(.079, .07, .11, 24), skirtTop: new THREE.CylinderGeometry(.1, .172, .006, 40, 1, true).scale(1, 1, BODY_Z), blade: new THREE.BoxGeometry(.014, .045, .3),
   });
   return GEO;
+}
+// 胴の輪郭（[半径, 高さ]）：腰から、くびれ、胸、肩へ。前後は BODY_Z 倍にうすくする
+const BODY_Z = .88, BODY = [[0, -.06], [.12, -.055], [.178, -.025], [.186, .01], [.17, .065], [.157, .12], [.163, .18], [.18, .25], [.186, .31], [.172, .365], [.135, .41], [.08, .445], [0, .46]];
+let bodyLine = null;
+// 胴の表面から off だけ外に沿う布（高さ y0〜y1、前を 0 として p0 から pl の角度）
+function bodyShell(y0, y1, off, p0 = 0, pl = Math.PI * 2) {
+  bodyLine ??= new THREE.SplineCurve(BODY.map(p => new THREE.Vector2(...p))).getSpacedPoints(160);
+  const at = y => { const i = Math.max(1, bodyLine.findIndex(p => p.y >= y)), a = bodyLine[i - 1], b = bodyLine[i]; return new THREE.Vector2(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y || 1) + off, y); };
+  const pts = off ? Array.from({ length: 33 }, (_, i) => at(y0 + (y1 - y0) * i / 32)) : bodyLine.map(p => new THREE.Vector2(Math.max(0, p.x), p.y));
+  return new THREE.LatheGeometry(pts, 48, p0, pl).scale(1, 1, BODY_Z);
 }
 // すそが花びらの形になった筒：n 枚の花びら、それぞれの先に桜の花びらのような小さな切れこみ
 function petalHem(rTop, rBot, h, n, depth, off = 0) {
@@ -657,21 +686,17 @@ skinLimb(thigh, knee, P ? G.leg : G.breech, thighM, G.knee); if (!P) add(knee, G
   };
   const [legL, kneeL, footL] = leg(-.1), [legR, kneeR, footR] = leg(.1);
   const torso = new THREE.Group(); hip.add(torso);
-  add(hip, G.pelvis, P ? mats.pandaB : mats.goldPants, 0, -.01).scale.set(1, .56, .86);
+  add(hip, G.pelvis, P ? mats.pandaB : mats.goldPants, 0, -.01).scale.set(.96, .56, .84);
   let skirt = null;
   if (P) {   // 桜の衣装：花びら模様のピンクの胴・濃いピンクのえりとリボン・花びら形のすその二重のミニスカート（回るとふくらむ）
-    add(torso, G.body, mats.dress, 0, .22);
-    add(torso, G.collar, mats.lace, 0, .43).rotation.x = Math.PI / 2;
-    add(torso, G.band, mats.lace, 0, .06);
+    add(torso, G.body, mats.dress); add(torso, G.collar, mats.lace); add(torso, G.sash, mats.lace);
     skirt = new THREE.Group(); skirt.position.y = .05; torso.add(skirt);
     add(skirt, G.skirt2, mats.skirtIn, 0, -.075);   // 下の段（白に近いピンク）
     add(skirt, G.skirt, mats.skirt, 0, -.055);      // 上の段（桜もよう）
     add(skirt, G.skirtTop, mats.skirt, 0, .018);     // ふくらんだときに、帯との間のすきまをふさぐ
   } else {   // 闘牛士：青に金の刺しゅうの上着、前は白いシャツに赤いネクタイ、赤い帯
-    add(torso, G.body, mats.jacket, 0, .22);
-    const fr = add(torso, G.front, mats.shirt, 0, .27); fr.castShadow = false;
-    add(torso, G.band, mats.sash, 0, .06);
-    add(torso, G.collar, mats.gold, 0, .43).rotation.x = Math.PI / 2;
+    add(torso, G.jacket, mats.jacket); add(torso, G.front, mats.shirt).castShadow = false;
+    add(torso, G.waist, mats.goldPants); add(torso, G.sash, mats.sash); add(torso, G.collar, mats.goldPants);
     const tl = new THREE.Group(); tl.position.set(0, .04, -.19); hip.add(tl); add(tl, G.tail, mats.lion); add(tl, G.tailTip, mats.mane[0], .24, .17, -.26);
   }
   const head = new THREE.Group(); head.position.y = .44 + R * .8; torso.add(head);
@@ -717,11 +742,10 @@ skinLimb(thigh, knee, P ? G.leg : G.breech, thighM, G.knee); if (!P) add(knee, G
                     : lids(head, { x: .36, y: .06, d: R * .955, s: .07, wr: .88, mat: mats.lion, line: mats.browL });
   const expr = expressions(head, P ? { browX: .36, browY: .42, browD: R * .985, browM: mats.pandaB, browL: .06, mouthY: -.34, mouthD: R * 1.0, mouthW: .035, mouthY2: -.33, mouthD2: R * .9 + .058 }
                                    : { browX: .36, browY: .38, browD: R * .99, browM: mats.browL, browL: .065, mouthY: -.33, mouthD: R * 1.04, mouthW: .032 });
-  // 腕：パンダは黒い腕（肩にピンクのフリル）、ライオンは上着のそで（肩に金のかざり）と黄色い手
+  // 腕：パンダは黒い腕にぴったりの半そで、ライオンは手首までの細い上着のそで（腕と同じ皮なので、肘といっしょに曲がる）と黄色い手
   const limb = x => {
     const p = new THREE.Group(); p.position.set(x, .33, 0); torso.add(p);
-    const el = new THREE.Group(); el.position.y = -UPARM; p.add(el); p.userData.elbow = el; skinLimb(p, el, G.arm, skin, G.elbow);   // 肘から先
-    add(p, G.joint, P ? mats.dress : mats.jacket);
+    const el = new THREE.Group(); el.position.y = -UPARM; p.add(el); p.userData.elbow = el; skinLimb(p, el, G.arm, P ? skin : mats.jacketS, G.elbow);   // 肘から先
     {   // 手（パンダもライオンも）：大きめの平たい手のひら。手のひら（+z）にピンクの肉球：真ん中にハートに近い形の大きな1つ、その上に弧を描いて指の4つ
       // 手首（wrist）は毎フレーム、手のひらが体の前を向くように回す（applyPose）
       const w = new THREE.Group(); w.position.y = -FORE - HAND; el.add(w); p.userData.wrist = w;
@@ -731,8 +755,8 @@ skinLimb(thigh, knee, P ? G.leg : G.breech, thighM, G.knee); if (!P) add(knee, G
       pad(-.024, -.006, .034, .032); pad(.024, -.006, .034, .032); pad(0, -.034, .04, .03);   // 大きな肉球（上の2つのふくらみ＋下の丸み）
       [[-.07, .036], [-.026, .07], [.026, .07], [.07, .036]].forEach(([x, y]) => pad(x, y, .025, .029));   // 指の肉球
     }
-    if (P) add(p, G.round, mats.lace, 0, .01, 0).scale.set(.11, .06, .11);
-    else { add(p, G.sleeve, mats.jacket, 0, -.055); add(p, G.round, mats.gold, 0, .02, 0).scale.set(.12, .05, .11); }
+    if (P) { add(p, G.sleeve, mats.dressS); add(p, G.hem, mats.lace, 0, -.12).rotation.x = Math.PI / 2; }
+    else add(el, G.cuff, mats.goldPants, 0, -.1).rotation.x = Math.PI / 2;
     return p;
   };
   const armL = limb(-.225), armR = limb(.225);
@@ -865,12 +889,12 @@ function buildMotion(tl) {
     let m = Math.min(1, (t - 1.1) / 1.2);
     if (t > C.CONFIG.finalPose - .6) m *= Math.max(0, (C.CONFIG.finalPose - t) / .6);
     for (const it of tl) {
-      if (it.kind === 'spin') {
+      if (it.kind === 'spin' || it.kind === 'pspin' || it.kind === 'death') {
         if (t > it.key - .7 && t < it.key) m *= Math.max(0, (it.key - t) / .7);
         else if (t >= it.key && t < it.end) m = 0;
         else if (t >= it.end && t < it.end + .9) m *= .25 + .75 * (t - it.end) / .9;
       } else if (it.kind === 'step' && t >= it.key && t < it.end) m *= .62;
-      else if ((it.kind === 'spiral' || it.kind === 'spread' || it.kind === 'inaba') && t >= it.key && t < it.end) m *= .85;
+      else if ((it.kind === 'spiral' || it.kind === 'spread' || it.kind === 'inaba' || it.kind === 'plift') && t >= it.key && t < it.end) m *= .85;
       else if (it.kind === 'jump' && t > it.close && t < it.key) m *= 1.12;
     }
     return m;
@@ -895,6 +919,7 @@ const trapE = (ru, rd) => p => { const a = ru, b = 1 - rd, area = 1 - (a + rd) /
 /* 技の結果が決まったら（出題を閉じたとき）、その技の向きの変化を予定する。r … judge の結果 */
 const SPIN_REV = [1.1, 1.5, 1.9, 2.3, 2.7];   // レベル0〜4の、1秒あたりの回転数
 function planElement(sk, it, r) {
+  if (game.pair) { pair.plan(it, r); return; }
   const E = C.ELEMENTS[it.el];
   if (it.kind === 'jump') {
     const R = r.fail ? 1 : r.rot, A = .42 + .2 * R;
@@ -944,6 +969,7 @@ function resolveLazy(sk, fin = false) {   // 回ったあとの向きを「後�
 const ARMS_OUT = [[-.15, 0, -1.35], [-.15, 0, 1.35]];
 const akimbo = (P, S) => { P['a' + S] = [-.25, 0, (S === 'L' ? -1 : 1) * .12]; P['e' + S] = 1.75; P['b' + S] = [1, 0, .15]; };   // 手を腰に当てて、肘を横へはる
 function itemSpan(it, r) {
+  if (game.pair) return pair.span(it);
   if (it.kind === 'jump') return [it.close, it.key + (r && r.fail ? 2.0 : 1.15)];
   const T0 = it.key - C.KIND_TIME[it.kind].pre;
   if (it.kind === 'spin') return [T0, (r && r.spinEnd ? r.spinEnd : it.end) + .75];
@@ -1260,13 +1286,29 @@ function choreo(sk, t) {
 /* 演技の終わりの表情：ランク S・A はうれしい顔、C はしょんぼり、B はふだんの笑顔（最後のポーズの時には、技の採点も答えもそろっている） */
 function endMood(sk) {
   if (DEBUG && window.KF && KF.mood) return KF.mood;   // テスト：表情を決めておく
-  const i = skaters.indexOf(sk), ans = i === 0 ? game.answers : game.cpuAnswers;
+  const i = skaters.indexOf(sk), ans = i === 0 || game.pair ? game.answers : game.cpuAnswers;
   const r = C.total(game.prog, sk.res.filter(Boolean), ans.length ? ans : [{ ok: false }]).rank;
   return r === 'S' || r === 'A' ? 'happy' : r === 'C' ? 'sad' : 'normal';
 }
 /* ── 毎フレーム：スケーターの位置・向き・姿 ── */
 const _p = {};
+function drawTrack(sk, x0, z0, lift, t) {   // 氷のあと（刃が氷にふれている間）。着氷のすぐあとは、深くえぐれて白く太い
+  if (!trackCtx || lift >= .02 || t <= 0) { sk.tr = null; return; }
+  const x = (x0 + RX) / (2 * RX) * trackCtx.canvas.width, y = (z0 + RZ) / (2 * RZ) * trackCtx.canvas.height;
+  if (sk.tr) { const deep = sk.deep > t; trackCtx.strokeStyle = deep ? 'rgba(255,255,255,.95)' : TRACK_COL; trackCtx.lineWidth = deep ? 1 + 2.4 * Math.min(1, sk.deep - t) : 1; trackCtx.beginPath(); trackCtx.moveTo(sk.tr[0], sk.tr[1]); trackCtx.lineTo(x, y); trackCtx.stroke(); trackDirty = true; }
+  sk.tr = [x, y];
+}
+const pair = createPair({ THREE, C, tl: () => game.tl, POSE0, pathAt, sAt, jumpPose, spinPos, glidePose, openingPose, finalPose, applyPose, ease, airE, trapE, HIP, BLADE, UPARM, LOW, reachOf, res: () => skaters[0].res });
+function stepPair(t, dt) {
+  const [a, b] = skaters, q = pair.step(a.f, b.f, t, dt), end = t >= C.CONFIG.finalPose - .3 && (game.state === 'play' || game.state === 'end');
+  skaters.forEach(sk => {
+    const p = sk.f.root.position; sk.f.root.visible = true; sk.yaw = sk.f.root.rotation.y;
+    setExpr(sk.f, end ? (sk.mood ??= endMood(sk)) : 'normal');
+    sk.dir = [Math.sin(q.yaw), Math.cos(q.yaw)]; stepScrape(sk, dt); drawTrack(sk, p.x, p.z, p.y - BLADE, t);
+  });
+}
 function stepSkaters(t, dt) {
+  if (game.pair) { stepPair(t, dt); return; }
   const s = sAt(Math.max(0, t));
   skaters.forEach(sk => {
     if (!sk.on) { sk.f.root.visible = false; return; }
@@ -1285,12 +1327,7 @@ function stepSkaters(t, dt) {
     P.flare = Math.max(P.flare, Math.min(1, spinV / 14));
     applyPose(sk.f, P, Math.min(.05, dt));
     sk.dir = [Math.sin(_p.yaw), Math.cos(_p.yaw)]; stepScrape(sk, dt);
-    // 氷のあと（刃が氷にふれている間）。着氷のすぐあとは、深くえぐれて白く太い
-    if (trackCtx && P.lift < .02 && t > 0) {
-      const x = (_p.x + RX) / (2 * RX) * trackCtx.canvas.width, y = (_p.z + RZ) / (2 * RZ) * trackCtx.canvas.height;
-      if (sk.tr) { const deep = sk.deep > t; trackCtx.strokeStyle = deep ? 'rgba(255,255,255,.95)' : TRACK_COL; trackCtx.lineWidth = deep ? 1 + 2.4 * Math.min(1, sk.deep - t) : 1; trackCtx.beginPath(); trackCtx.moveTo(sk.tr[0], sk.tr[1]); trackCtx.lineTo(x, y); trackCtx.stroke(); trackDirty = true; }
-      sk.tr = [x, y];
-    } else sk.tr = null;
+    drawTrack(sk, _p.x, _p.z, P.lift, t);
   });
 }
 const TRACK_COL = 'rgba(140,160,185,.5)';
@@ -1445,18 +1482,25 @@ const _ct = new THREE.Vector3(), _cp = new THREE.Vector3(), _v = new THREE.Vecto
 function stepCamera(t, real) {
   const a = skaters[0], b = skaters[1];
   if (!a) return;
-  const pa = a.f.root.position;
+  const pa = game.pair ? pair.center(a.f, b.f) : a.f.root.position;   // ペアは2匹の真ん中を追う
   _ct.set(pa.x, .68 + Math.max(0, pa.y - BLADE) * .5, pa.z);
   let dist = 6.2, h = 2.1, dir = null, kpos = 2.2;
-  const vs = b && b.on;
+  const vs = b && b.on && !game.pair; if (game.pair) dist += .5;
   let gx = 0, gz = 0, gap = 0;   // プレイヤーから相手への向きと距離
   if (vs) { const pb = b.f.root.position; gx = pb.x - pa.x; gz = pb.z - pa.z; gap = Math.hypot(gx, gz) || 1; gx /= gap; gz /= gap; const k = Math.min(.35, gap * .15); _ct.x += gx * k; _ct.z += gz * k; dist += .4; }   // 相手のいる側をほんの少しだけ広くあける
   const yaw = a.yaw || 0, fx = Math.sin(yaw), fz = Math.cos(yaw);
   const it = game.tl ? game.tl.find(i => { const r = a.res[i.i]; if (!r) return false; const [s0, s1] = itemSpan(i, r); return t >= s0 && t < s1; }) : null;
   const inX = -_ct.x, inZ = -_ct.z, inL = Math.hypot(inX, inZ) || 1, inD = [inX / inL, inZ / inL];   // スケーターからリンクの真ん中への向き
   void fx; void fz;
-  if (game.state === 'intro' || t < 1.6) { cam.orbit += real * .3; const o = Math.sin(cam.orbit * .5) * .5; dir = [inD[0] * Math.cos(o) - inD[1] * Math.sin(o), inD[0] * Math.sin(o) + inD[1] * Math.cos(o)]; dist = vs ? 4.6 : 3.8; h = 1.05; kpos = 3; }
-  else if (t >= C.CONFIG.finalPose - .5) { dir = inD; dist = vs ? 4.9 : 3.7; h = 1.05; kpos = 2.5; if (t > C.CONFIG.musicEnd + 1) { dist = vs ? 5.8 : 5.2; h = 1.6; } }
+  if (game.pair && it && t > it.close && t < C.CONFIG.finalPose - .5) {   // ペアの技：全身と高さが入るように、少し引いて横から。その場で回る技は、まわりをゆっくり回る
+    const pp = pathAt(sAt(t), 0, {}), still = it.kind === 'death' || it.kind === 'pspin', tall = it.kind === 'twist' || it.kind === 'plift';
+    if (still) { cam.orbit += real * .3; const o = Math.sin(cam.orbit) * .6; dir = [inD[0] * Math.cos(o) - inD[1] * Math.sin(o), inD[0] * Math.sin(o) + inD[1] * Math.cos(o)]; }
+    else { dir = [Math.cos(pp.yaw), -Math.sin(pp.yaw)]; if (dir[0] * pa.x + dir[1] * pa.z > 0) dir = [-dir[0], -dir[1]]; }
+    if (it.kind === 'jump') { const sx = dir[0] + 1.1 * Math.sin(pp.yaw), sz = dir[1] + 1.1 * Math.cos(pp.yaw), sl = Math.hypot(sx, sz); dir = [sx / sl, sz / sl]; }   // ならんで跳ぶときは、重ならないように斜め前から
+    dist = tall ? 6.6 : still ? 5 : 6.2; h = tall ? 1.7 : it.kind === 'death' ? 1.7 : 1.4; kpos = 2.6;
+    if (tall) _ct.y = Math.max(_ct.y, 1.05 + Math.max(0, pa.y - BLADE) * .35);
+  } else if (game.state === 'intro' || t < 1.6) { cam.orbit += real * .3; const o = Math.sin(cam.orbit * .5) * .5; dir = [inD[0] * Math.cos(o) - inD[1] * Math.sin(o), inD[0] * Math.sin(o) + inD[1] * Math.cos(o)]; dist = vs ? 4.6 : game.pair ? 4.7 : 3.8; h = 1.05; kpos = 3; }
+  else if (t >= C.CONFIG.finalPose - .5) { dir = inD; dist = vs || game.pair ? 4.9 : 3.7; h = 1.05; kpos = 2.5; if (t > C.CONFIG.musicEnd + 1) { dist = vs || game.pair ? 5.8 : 5.2; h = 1.6; } }
   else if (it && it.kind === 'jump') { const pp = pathAt(sAt(t), 0, {}); dir = [Math.cos(pp.yaw), -Math.sin(pp.yaw)]; if (dir[0] * pa.x + dir[1] * pa.z > 0) dir = [-dir[0], -dir[1]]; dist = vs ? 5.7 : 5.4; h = 1.25; kpos = 2.6; }
   else if (it && it.kind === 'inaba' && t > it.key - .5) { const pp = pathAt(sAt(t), 0, {}), ay = a.f.root.rotation.y, v = _v.set(Math.sin(pp.yaw) + .75 * Math.sin(ay), 0, Math.cos(pp.yaw) + .75 * Math.cos(ay)).normalize(); dir = [v.x, v.z]; dist = vs ? 4.7 : 4.3; h = 1.15; kpos = 2.4; }   // イナバウアー：横向きにすべるので、進む先から少し前に回って（斜め前から）撮ると、そらした姿と顔が見える
   else if (it && it.kind === 'spin' && t > it.key - .2) { cam.orbit += real * .45; const o = Math.sin(cam.orbit) * .9; dir = [inD[0] * Math.cos(o) - inD[1] * Math.sin(o), inD[0] * Math.sin(o) + inD[1] * Math.cos(o)]; dist = vs ? 4.8 : 4.4; h = 1.45; }
@@ -1471,6 +1515,12 @@ function stepCamera(t, real) {
     if (Math.abs(an) < lim) { const q = Math.atan2(gz, gx) + cam.side * lim; dir = [Math.cos(q), Math.sin(q)]; }
   }
   if (camera.aspect < 1) { dist *= Math.min(1.9, 1 / Math.pow(camera.aspect, .45)); h += .3; }   // 縦長の画面は横が狭いので、少し引く
+  if (game.pair && game.state === 'play') {   // ペア：出題パネルで狭くなっても2匹が切れないように、空いている高さと幅（view.free・view.freeW）に入る所まで引く
+    const tall = it && (it.kind === 'plift' || it.kind === 'twist'), need = tall ? 3.7 : it && it.kind === 'throw' ? 3.2 : 2.2, wide = it && it.kind === 'throw' && t > a.res[it.i].takeoff ? 4.3 : 2.4;
+    const far = Math.min(tall ? 13 : 11, Math.max(need / (view.free || 1), wide / (view.freeW || 1)) / (2 * Math.tan(camera.fov * Math.PI / 360)));
+    if (far > dist) { h += (far - dist) * .12; dist = far; }
+    if (tall) _ct.y = Math.max(_ct.y, 1.35); else if (it && it.kind === 'throw') _ct.y = Math.max(_ct.y, 1.1);
+  }
   _cp.set(_ct.x + dir[0] * dist, h, _ct.z + dir[1] * dist);
   // カメラは観客席に入らない（フェンスのすぐ上まで）
   const cx = Math.max(-RX - .2, Math.min(RX + .2, _cp.x)), cz = Math.max(-RZ - .2, Math.min(RZ + .2, _cp.z));
@@ -1509,6 +1559,8 @@ function initGL() {
   // 材質（かるたラグビーと同じソフビ人形のような質感）
   const fur = (color, sheenColor, roughness = .62, sheen = .35) => new THREE.MeshPhysicalMaterial({ color, roughness, sheen, sheenColor, sheenRoughness: .5, clearcoat: .15, clearcoatRoughness: .5 });
   const gloss = (color, roughness = .2) => new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat: 1, clearcoatRoughness: .08 });
+  // 衣装：体にそう、のびる布。てかりを出すとよろいに見えるので、つやは布の毛羽（sheen）だけ
+  const knit = (color, sheenColor, map = null) => new THREE.MeshPhysicalMaterial({ color, map, roughness: .72, sheen: .6, sheenColor, sheenRoughness: .5, envMapIntensity: .7, side: THREE.DoubleSide });
   const satin = (color, sheenColor, map = null) => new THREE.MeshPhysicalMaterial({ color, map, roughness: .42, sheen: .7, sheenColor, sheenRoughness: .35, clearcoat: .25, clearcoatRoughness: .3, side: THREE.DoubleSide });
   mats.pandaW = fur(0xfbfbf8, 0xffffff, .6); mats.pandaB = fur(0x202027, 0x6a6a78, .5);
   mats.lion = fur(0xf7b23a, 0xffcf70, .55);
@@ -1535,9 +1587,11 @@ function initGL() {
   });
   sakura.wrapS = sakura.wrapT = THREE.RepeatWrapping; sakura.repeat.set(2, 1.4);
   const sakuraS = sakura.clone(); sakuraS.repeat.set(3, .9); sakuraS.needsUpdate = true;
-  mats.dress = satin(0xffffff, 0xffb8cf, sakura); mats.skirt = satin(0xffffff, 0xffb8cf, sakuraS);
+  mats.dress = knit(0xffffff, 0xffb8cf, sakura);
+  const sakuraA = sakura.clone(); sakuraA.repeat.set(1, .5); sakuraA.needsUpdate = true; mats.dressS = knit(0xffffff, 0xffb8cf, sakuraA);   // そで
+  mats.skirt = satin(0xffffff, 0xffb8cf, sakuraS);
   mats.skirtIn = satin(0xfbc4d5, 0xffe4ee);                     // スカートの下の段（うすいピンク）
-  mats.lace = satin(0xd8336a, 0xff8fb0);                        // えり・リボン・肩のフリル（濃いピンク）
+  mats.lace = knit(0xd8336a, 0xff8fb0);                        // えり・腰のリボン・そで口（濃いピンク）
   mats.pawPad = fur(0xf7a3bc, 0xffd6e4, .55);   // パンダの肉球（ピンク）
   mats.rose = fur(0xff9fbe, 0xffd6e4, .5); mats.roseD = fur(0xd8336a, 0xff8fb0, .5);   // 桜の花かざり（花びら・花の中心）
   mats.bootW = gloss(0xf6f4ef, .25); mats.bootB = gloss(0x16161b, .25);
@@ -1545,15 +1599,16 @@ function initGL() {
   const jacketTex = canvasTex(256, 256, (g, w, h) => {   // 闘牛士の上着：青に金のもよう
     g.fillStyle = '#1d3f9e'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#f2c14e'; g.lineWidth = 5; g.fillStyle = '#f2c14e';
-    for (let y = 18; y < h; y += 46) for (let x = 0; x < w; x += 40) { g.beginPath(); g.arc(x + (y / 46 % 2) * 20, y, 9, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(x + (y / 46 % 2) * 20, y, 3, 0, 7); g.fill(); }
+    for (let y = 18; y < h; y += 46) for (let i = -1; i <= 6; i++) { const x = (i + ((y - 18) / 46 % 2) / 2) * w / 6; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }   // 左右の端でつながるように
     g.fillRect(0, 0, w, 10); g.fillRect(0, h - 12, w, 12);
   });
   jacketTex.wrapS = jacketTex.wrapT = THREE.RepeatWrapping; jacketTex.repeat.set(2, 1);
-  mats.jacket = satin(0xffffff, 0xffe0a0, jacketTex); mats.jacket.side = THREE.FrontSide;
+  mats.jacket = knit(0xffffff, 0x8fa8ff, jacketTex); mats.jacket.side = THREE.FrontSide;
+  const jacketA = jacketTex.clone(); jacketA.repeat.set(1, 1); jacketA.needsUpdate = true; mats.jacketS = knit(0xffffff, 0x8fa8ff, jacketA); mats.jacketS.side = THREE.FrontSide;   // そで
   mats.shirt = new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#d0102c'; g.beginPath(); g.moveTo(w * .42, 0); g.lineTo(w * .58, 0); g.lineTo(w * .54, h * .7); g.lineTo(w / 2, h * .8); g.lineTo(w * .46, h * .7); g.fill(); g.fillStyle = '#e6c25a'; g.fillRect(0, 0, w * .12, h); g.fillRect(w * .88, 0, w * .12, h); }), roughness: .6, side: THREE.DoubleSide });
-  mats.sash = satin(0xc8102e, 0xff6070); mats.sash.side = THREE.DoubleSide;
+  mats.sash = knit(0xc8102e, 0xff6070); mats.sash.side = THREE.DoubleSide;
   mats.gold = new THREE.MeshPhysicalMaterial({ color: 0xf0c04a, metalness: .7, roughness: .3, clearcoat: .5 });
-  mats.goldPants = satin(0xe2b13c, 0xfff0b0); mats.goldPants.side = THREE.FrontSide;
+  mats.goldPants = knit(0xe2b13c, 0xfff0b0); mats.goldPants.side = THREE.FrontSide;
   mats.stocking = fur(0xf5a3b7, 0xffd0dc, .6);
   mats.hat = fur(0x18181d, 0x505060, .5);
   mats.flowers = [0xd8102a, 0xffd23a, 0xff7eb0, 0xffffff].map(c => fur(c, 0xffffff, .6));
@@ -1694,13 +1749,14 @@ function applyView() {
   const a = $('fg-top').offsetHeight, b = open && !side ? h - box.offsetTop : 0, fw = open && side ? box.offsetLeft : w;
   const dx = Math.round((fw - w) / 2), d = Math.round((a - b) / 2);
   // 技の結果の文字の位置：真ん中にいるスケーターの顔にかからないように、出題中はその下のほう
-  const half = Math.max(side ? 34 : 46, $('fg-call').offsetHeight / 2), fc = open || (side && h < 560) ? `${Math.round(h - b - half - 6)}px` : '27%';
+  const half = Math.max(side ? 34 : 46, $('fg-call').offsetHeight / 2), fc = open || (side && (h < 560 || game.pair)) ? `${Math.round(h - b - half - 6)}px` : '27%';
   $('game-section').style.setProperty('--fx', `${Math.round(fw / 2)}px`); $('game-section').style.setProperty('--fw', `${fw - 12}px`);
   if (fc !== viewFc) { $('game-section').style.setProperty('--fc', fc); viewFc = fc; }
   const key = `${dx},${d}`;
   if (key === viewD && camera.aspect === w / h) return;
   viewD = key;
   const ax = Math.abs(dx), ay = Math.abs(d);
+  view.free = Math.max(.15, (h - a - b) / (h + 2 * ay)); view.freeW = fw / (h + 2 * ay);   // 空いている所の高さと幅（画面の高さを1として）
   if (ax < 2 && ay < 2) camera.clearViewOffset(); else camera.setViewOffset(w + 2 * ax, h + 2 * ay, dx > 0 ? 0 : 2 * ax, d > 0 ? 0 : 2 * ay, w, h);
   camera.fov = w < h ? 52 : 40;
   camera.updateProjectionMatrix();
@@ -1712,7 +1768,7 @@ html.gv #fg-quiz.side.away #fg-qtop { transform: translateX(calc(110% + var(--sa
 function syncViewport() { gv.sync(); }
 
 /* ── ゲームの状態 ── */
-const game = { state: 'idle', prog: 'junior', vs: false, tl: null, deck: null, q: null, opened: -1, answers: [], stats: null, score: [0, 0], ded: [0, 0], jobs: [], called: new Set(), best: 0, net: null, peer: null, rng: Math.random, wall0: 0 };
+const game = { state: 'idle', prog: 'junior', vs: false, pair: false, tl: null, deck: null, q: null, opened: -1, answers: [], stats: null, score: [0, 0], ded: [0, 0], jobs: [], called: new Set(), best: 0, net: null, peer: null, rng: Math.random, wall0: 0 };
 function at(t, fn, must = false) { game.jobs.push({ t, fn, must }); }
 function runJobs(t) { if (!game.jobs.length) return; const due = game.jobs.filter(j => t >= j.t); if (!due.length) return; game.jobs = game.jobs.filter(j => t < j.t); due.sort((a, b) => a.t - b.t).forEach(j => { if (!game.net || j.must || t - j.t < 1.5) j.fn(); }); }   // オンラインで画面を離れて戻ったとき、過ぎた音はまとめて鳴らさない
 
@@ -1888,7 +1944,7 @@ function closeQuiz() {
   const avg = q.times.length ? q.times.reduce((a, b) => a + b, 0) / q.times.length : null;
   if (DEBUG && window.KF && KF.force && KF.force[it.i] != null) q.streak = KF.force[it.i];   // テスト：技の出来を決めておく
   const r = C.judge(it, { n: q.streak, misses: q.misses, avg });
-  skaters[0].res[it.i] = r; planElement(skaters[0], it, r);
+  skaters[0].res[it.i] = r; planElement(skaters[0], it, r); if (game.pair) skaters[1].res[it.i] = r;
   sendNet(`e:${it.i}`);
   if (game.vs && q.cpu.peer) peerSettle();
   else if (game.vs) {
@@ -1905,11 +1961,23 @@ function closeQuiz() {
 /* 技の音・文字・得点を、曲の時刻に合わせて予定する */
 function scheduleElement(it) {
   const r = skaters[0].res[it.i], rival = () => (game.vs ? skaters[1].res[it.i] : null);   // オンラインの相手の結果は、少しおくれて届くことがある
-  const both = fn => { fn(skaters[0], r); if (rival()) fn(skaters[1], rival()); };
+  const both = fn => { fn(skaters[0], r); if (game.pair) fn(skaters[1], r); else if (rival()) fn(skaters[1], rival()); };
   // 2人の時刻がちがうこと（回転数で踏み切りの時刻が変わる）は、それぞれの時刻に予定する
-  const each = (when, fn) => [0, 1].forEach(i => { if (i && !game.vs) return; at(when((i && rival()) || r), () => { const x = i ? rival() : r; if (x) fn(skaters[i], x); }); });
+  const each = (when, fn) => [0, 1].forEach(i => { if (i && !game.vs && !(game.pair && C.ELEMENTS[it.el].sbs)) return; at(when((i && rival()) || r), () => { let x = i && !game.pair ? rival() : r; if (game.pair && r.fail && it.kind === 'jump' && i !== it.i % 2) x = { ...r, fail: false }; if (x) fn(skaters[i], x); }); });
   let callT;
-  if (it.kind === 'jump') {
+  if (it.kind === 'twist') {   // ツイストリフト：投げ上げる音 → 回る → 腰を受けとめて、そっと氷へ
+    at(r.takeoff - .05, () => { SND.push(); if (r.fail) SND.whoosh(); else SND.jump(); }); each(x => x.takeoff, sk => iceBurst(sk, 'push', .8));
+    rotCounter(it, r);
+    at(it.key, () => (r.fail ? SND.part() : SND.toe())); at(it.key + .72, () => { SND.skid(.5, .4); iceBurst(skaters[0], 'ring', .6); });
+    callT = it.key + .3;
+  } else if (it.kind === 'plift') {
+    at(it.key - .62, () => SND.whoosh()); at(it.key, () => { if (r.level >= 3) { flashBoost = 1.6; SND.ooh(); } });
+    callT = it.key + .9;
+  } else if (it.kind === 'death') {
+    at(it.key - .3, () => { SND.skid(1.0, .5); both(sk => iceBurst(sk, 'ring', .8)); });
+    if (r.level) { at(it.key + 1, () => { SND.skid(1.6, .3); if (r.level >= 3) flashBoost = 1.8; }); at(it.key + 2.2, () => iceBurst(skaters[0], 'ring', .6)); } else at(it.key + .8, () => SND.aww());
+    callT = it.key + 1;
+  } else if (it.kind === 'jump' || it.kind === 'throw') {
     at(r.takeoff, () => SND.jump());
     // 踏み切り：トウを突いて氷がはね（アクセルは、エッジで氷を削りながら）、けった瞬間にもう一度飛び散る
     const axel = C.ELEMENTS[it.el].axel;
@@ -1926,7 +1994,7 @@ function scheduleElement(it) {
     if (r.fail) at(it.key - FALL_LEAD, () => { r.fallFile = playFile('fall'); });   // 転倒の音（ぶつかる音が着氷の時刻に来るように）
     at(it.key, () => { if (r.fail) { if (!r.fallFile) SND.fall(); SND.aww(); } else SND.landing(); });
     callT = it.key + .25;
-  } else if (it.kind === 'spin') {
+  } else if (it.kind === 'spin' || it.kind === 'pspin') {
     at(it.key, () => { SND.spin(Math.max(.8, r.spinEnd - it.key)); SND.skid(.5, .45); both(sk => iceBurst(sk, 'ring', .7)); });
     if (!r.level) at(r.spinEnd, () => SND.aww());   // スピンがくずれた
     spinSwish(it, r);
@@ -1943,6 +2011,9 @@ function scheduleElement(it) {
   at(callT, () => { if (game.peer) peerEl(it.i).called = true; elementCall(it, r, rival()); }, true);
 }
 function resultText(it, r) {
+  if (C.ELEMENTS[it.el].rots) return r.ok ? `${elName(it.el)}　${T.res.jumpOk}` : r.fail ? `${elName(it.el)}　${it.kind === 'throw' ? T.res.jumpFail : T.res.liftFail}` : `${elName(it.el)} → ${T.res.jumpPart(r.rot)}`;
+  if (it.kind === 'jump' && r.ok && C.ELEMENTS[it.el].sbs) return `${elName(it.el)}　${T.res.jumpOk}`;
+  if (['plift', 'death', 'pspin'].includes(it.kind)) return `${elName(it.el)}　${r.level ? T.res.lv(r.level) : it.kind === 'plift' ? T.res.liftFail : it.kind === 'death' ? T.res.balFail : T.res.spinFail}`;
   if (it.kind === 'jump') return r.ok ? `${T.jumpOf(r.rot)} ${T.res.jumpOk}` : r.fail ? `${elName(it.el)}　${T.res.jumpFail}` : `${elName(it.el)} → ${T.res.jumpPart(r.rot)}`;
   if (it.kind === 'spin') return r.level ? `${elName(it.el)}　${T.res.lv(r.level)}` : `${elName(it.el)}　${T.res.spinFail}`;
   if (it.kind === 'step') return r.level ? `${elName(it.el)}　${T.res.lv(r.level)}` : `${elName(it.el)}　${T.res.stepFail}`;
@@ -2045,7 +2116,7 @@ function playGame() {
   stopMusic(); clock.mode = 'none';
   if (!looping) { looping = true; lastReal = 0; requestAnimationFrame(frame); }
   const net = game.net;
-  C.setSong(my('song')); game.prog = my('prog'); game.vs = my('mode') === 'vs';
+  useSong(); game.prog = my('prog'); game.vs = my('mode') === 'vs'; game.pair = PAIR();
   // オンライン：2人とも同じ歌・同じ札の並びから始まる（まちがえた歌がもう一度出るので、その後は人によって変わる）
   game.rng = net ? netMod.makeRng(net.seed ^ 0x5bd1e995) : Math.random;
   game.peer = net ? { ev: [], gone: !net.live } : null; if (net) { net.idle = false; net.last = Date.now(); }
@@ -2054,8 +2125,8 @@ function playGame() {
   game.deck = C.makeDeck(my('set'), net ? netMod.makeRng(net.seed) : Math.random); game.q = null; game.opened = -1; game.answers = []; game.cpuAnswers = []; game.jobs = []; game.score = [0, 0];
   game.stats = { q: 0, ok: 0, times: [], missed: [], run: 0, best: 0 };
   setCast();
-  skaters.forEach((sk, i) => { sk.res = []; sk.turns = []; sk.on = i === 0 || game.vs; sk.tr = null; sk.yaw = null; sk.ps = null; sk.mood = null; setExpr(sk.f, 'normal'); sk.f.root.position.y = BLADE; });
-  skaters.forEach(sk => { if (sk.on) faceCenter(sk); });
+  skaters.forEach((sk, i) => { sk.res = []; sk.turns = []; sk.on = i === 0 || game.vs || game.pair; if (sk.f) pair.clear(sk.f); sk.tr = null; sk.yaw = null; sk.ps = null; sk.mood = null; setExpr(sk.f, 'normal'); sk.f.root.position.y = BLADE; });
+  if (game.pair) pair.begin(); else skaters.forEach(sk => { if (sk.on) faceCenter(sk); });
   if (trackCtx) { trackCtx.clearRect(0, 0, trackCtx.canvas.width, trackCtx.canvas.height); trackTex.needsUpdate = true; }
   clearFlowers(); clearIce();
   $('fg-result').classList.add('hidden'); $('fg-quiz').classList.add('away'); $('fg-call').className = ''; $('fg-rot').className = '';
@@ -2109,7 +2180,7 @@ function showResult() {
   const rec = readJSON(REC_KEY, {}); const R = rec[recKey(prog)] || { best: 0, w: 0, l: 0, d: 0 };
   const net = game.net, newBest = !net && tot0.total > (R.best || 0); if (newBest) R.best = tot0.total;
   let outcome = '';
-  if (tot1) { outcome = tot0.total > tot1.total ? 'win' : tot0.total < tot1.total ? 'lose' : 'draw'; if (!net) R[outcome === 'win' ? 'w' : outcome === 'lose' ? 'l' : 'd']++; }
+  if (tot1) { outcome = tot0.total > tot1.total ? 'win' : tot0.total < tot1.total ? 'lose' : 'draw'; }
   if (!net) { rec[recKey(prog)] = R; saveJSON(REC_KEY, rec); }   // オンライン対戦は成績に数えない
   const S = game.stats;
   const pct = S.q ? `${Math.round(S.ok / S.q * 100)}%` : '—';
@@ -2127,7 +2198,7 @@ function showResult() {
     <p class="fg-ellist spd"><b>${T.spd}${T.colon}</b>${T.spdLine(tot0)}</p>
     <p class="fg-ellist"><b>${T.okList}${T.colon}</b>${okEl.map(it => elName(it.el)).join(T.listSep) || T.none}</p>
     <p class="fg-ellist ng"><b>${T.ngList}${T.colon}</b>${ngEl.map(it => elName(it.el)).join(T.listSep) || T.none}</p>
-    <p class="fg-rec">${T.progFull(prog)}　${net ? T.net.rec : `${T.rec(R.best)}${game.vs ? `　${T.vsRec(R)}` : ''}`}</p>
+    <p class="fg-rec">${T.progFull(prog)}　${net ? T.net.rec : T.rec(R.best)}</p>
     <h3 class="fg-sub">${missed ? T.missed : T.noMiss}</h3>${missed ? `<ul class="fg-missed">${missed}</ul>` : ''}`;
   const box = document.createElement('div'); $('fg-result-body').appendChild(box);
   if (ka && ka.weakBox) ka.weakBox(box, { lang: LANG, cards: (ns, el) => { el.innerHTML = `<ul class="fg-missed">${ns.filter(n => songOf(n)).map(songItem).join('')}</ul>`; } });
@@ -2137,6 +2208,7 @@ function showResult() {
 }
 function resultShort(it, r) {
   const S = T.short;
+  if (C.ELEMENTS[it.el].rots) return r.fail ? (it.kind === 'throw' ? S.fall : S.fail) : r.ok ? S.rot(r.rot) : `${T.rotN(r.rot)}`;
   if (it.kind === 'jump') return r.fail ? S.fall : r.ok ? S.rot(r.rot) : `${T.rotN(r.rot)}`;
   if (it.kind === 'inaba') return T.res.inabaShort[r.n] + (r.ok ? S.ok : '');
   if (r.level != null) return r.level ? `${S.lv(r.level)}${r.ok ? S.ok : ''}` : S.fail;
@@ -2148,7 +2220,7 @@ function songItem(n) {
 }
 function quit() {
   closeQuit(); quizAsk.full();
-  if (game.net) { const n = game.net; game.net = null; n.leave(); C.setSong(opt.song); showNet(''); $('fg-again').hidden = false; $('fg-again').disabled = false; $('fg-again').textContent = againLabel; }
+  if (game.net) { const n = game.net; game.net = null; n.leave(); useSong(); showNet(''); $('fg-again').hidden = false; $('fg-again').disabled = false; $('fg-again').textContent = againLabel; }
   game.peer = null;
   runId++; clearTimeout(introTimer); stopMusic(); clock.mode = 'none'; game.state = 'idle'; game.q = null; game.jobs = [];
   if (ac) ac.suspend();
@@ -2211,15 +2283,15 @@ function showStart() {
     row.querySelectorAll('.mode-btn').forEach(b => { const on = String(opt[k]) === b.dataset.v; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); });
   });
   $('fg-lead').textContent = T.lead[opt.dir];
-  $('fg-vs-btn').textContent = T.vsBtn();
-  $('fg-prog-hint').textContent = T.progHint[C.SONG][opt.prog];
+  $('fg-chara').hidden = PAIR();   // ペアは2匹ともすべるので、スケーターは選ばない
+  $('fg-prog-hint').textContent = PAIR() ? T.pairHint[opt.prog] : T.progHint[C.SONG][opt.prog];
   $('fg-prog-list').innerHTML = C.timeline(opt.prog).map(it => `<li><em class="sz ${sizeOf(it.el)}">${T.size[sizeOf(it.el)]}</em>${elName(it.el)}<small>${T.need(it.need)}</small></li>`).join('');
   const R = readJSON(REC_KEY, {})[recKey(opt.prog)];
-  $('fg-record').innerHTML = R && (R.best || R.w || R.l || R.d) ? T.recLine(opt.prog, R) : T.recNone(opt.prog);
+  $('fg-record').innerHTML = R && R.best ? T.recLine(opt.prog, R) : T.recNone(opt.prog);
 }
 document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('.mode-btn'); if (!b) return;
-  opt[row.dataset.opt] = b.dataset.v; quizAsk.pick(row.dataset.opt); saveJSON(OPT_KEY, opt); C.setSong(opt.song); fetchMusic(opt.song); showStart();
+  opt[row.dataset.opt] = b.dataset.v; quizAsk.pick(row.dataset.opt); saveJSON(OPT_KEY, opt); useSong(); fetchMusic(opt.song); showStart();
   initAudio(); SND.select();
 }));
 $('fg-start').addEventListener('click', startGame);
@@ -2232,7 +2304,7 @@ function netStart(s) {
   joining = null; $('fg-wait').close();
   const c = s.cfg, chara = s.role === 'a' ? c.chara : c.chara === 'lion' ? 'panda' : 'lion';   // 後から入った人は、もう片方のスケーター
   game.net = { my: { song: c.song, prog: c.prog, dir: c.dir, set: c.set, chara, mode: 'vs' }, seed: s.seed, get live() { return s.live; }, send: s.send, recv: s.recv, giveUp: s.giveUp, leave: s.leave, ready: false, peerReady: false, again: false, peerAgain: false, idle: false, last: Date.now() };
-  C.setSong(c.song); showNet(''); netLoop(game.net); startGame();
+  useSong(); showNet(''); netLoop(game.net); startGame();
 }
 async function netLoop(n) {   // 相手から届いたものを順に受けとる
   for (;;) {
@@ -2377,7 +2449,7 @@ loadData().then(() => { $('fg-start').disabled = false; $('fg-join').disabled = 
 
 if (DEBUG) {
   window.KF = {
-    C, game, opt, skaters, get t() { return mt(); }, get q() { return game.q; },
+    C, game, opt, skaters, pair, get t() { return mt(); }, get q() { return game.q; },
     answer(right) { const q = game.q; if (!q || !q.cur || q.cur.picked != null || q.done) return false; pick(right ? q.cur.n : q.cur.nums.find(x => x !== q.cur.n)); return true; },
     start: startGame, quit, cam, get camera() { return camera; }, pause() { if (ac) ac.suspend(); }, resume() { if (ac) ac.resume(); }, seek(sec) { if (clock.mode === 'audio') { stopMusic(); musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.connect(musicGain); clock.t0 = ac.currentTime - sec; musicSrc.start(0, sec); } else if (clock.mode === 'perf') clock.p0 = performance.now() - sec * 1000 - clock.paused; },
   };

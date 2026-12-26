@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>Karuta Figure Skating – Free 3D Game | Shigure no Hyakunin Isshu</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A free 3D figure skating game for learning the Hyakunin Isshu. Pick the lower verse that matches the upper verse to land jumps, spins and an Ina Bauer to music.">
+  <meta name="description" content="A free 3D figure skating game for learning the Hyakunin Isshu. Pick the lower verse that matches the upper verse to land jumps and spins to music, solo or in Pairs mode with throw jumps and lifts.">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
   <script>
@@ -51,7 +51,7 @@
   "operatingSystem": "Web Browser",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Educational Game",
-  "description": "A free 3D figure skating game for learning the Hyakunin Isshu. Pick the lower verse that matches the upper verse to land jumps, spins and an Ina Bauer to music.",
+  "description": "A free 3D figure skating game for learning the Hyakunin Isshu. Pick the lower verse that matches the upper verse to land jumps and spins to music, solo or in Pairs mode with throw jumps and lifts.",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -63,15 +63,15 @@
     "url": "https://hyakuninisshu.com/"
   },
   "url": "https://hyakuninisshu.com/karuta-figure_en.html",
-  "image": "https://hyakuninisshu.com/img/ogp_karuta_figure_en.webp?20261218-01"
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_figure_en.webp?20261227-01"
 }
 </script>
   <!-- OGP -->
   <meta property="og:locale" content="en">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hyakunin Isshu Karuta Figure Skating – Free 3D Skating Game">
-  <meta property="og:description" content="A free 3D figure skating game for learning the Hyakunin Isshu. Pick the lower verse that matches the upper verse to land jumps, spins and an Ina Bauer to music.">
-  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_figure_en.webp?20261218-01">
+  <meta property="og:description" content="A free 3D figure skating game for learning the Hyakunin Isshu. Pick the lower verse that matches the upper verse to land jumps and spins to music, solo or in Pairs mode with throw jumps and lifts.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_figure_en.webp?20261227-01">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta-figure_en.html">
   <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
   <meta name="twitter:card" content="summary_large_image">
@@ -144,7 +144,7 @@
               <button type="button" class="mode-btn" data-v="canon">Canon in D</button>
             </div>
           </div>
-          <div class="diff-section">
+          <div class="diff-section" id="fg-chara">
             <p class="diff-label">Skater</p>
             <div class="diff-row" data-opt="chara">
               <button type="button" class="mode-btn" data-v="panda">Panda</button>
@@ -155,7 +155,7 @@
             <p class="diff-label">Mode</p>
             <div class="diff-row" data-opt="mode">
               <button type="button" class="mode-btn" data-v="free">Free Skating</button>
-              <button type="button" class="mode-btn" data-v="vs" id="fg-vs-btn">Versus the Lion</button>
+              <button type="button" class="mode-btn" data-v="pair">Pairs</button>
             </div>
           </div>
           <div class="diff-section">
@@ -228,7 +228,7 @@
             <li>Questions come from a fixed set of 20 poems. “Switch to 20 different poems” changes them, with your weak cards first.</li>
             <li>Poems you miss are saved as weak cards, shared with these games: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/karuta-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>, <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a>, <a href="/karuta-dragonboat_en.html">Hyakunin Isshu Karuta Dragon Boat Race</a>, <a href="/karuta-snowboard_en.html">Hyakunin Isshu Karuta Snowboarding</a>, <a href="/karuta-tugofwar_en.html">Hyakunin Isshu Karuta Sea Tug-of-War</a>, <a href="/karuta-basketball_en.html">Hyakunin Isshu Karuta Basketball</a>.</li>
             <li>Each piece has its own programs. Records are kept per piece and program, only in this browser.</li>
-            <li>In Versus mode, the other skater skates the same program at the same time.</li>
+            <li>In Pairs, the panda and the lion skate one program together. With too few right answers, throw jumps and twist lifts lose rotations. Your streak sets the level of lifts, death spirals and pair spins.</li>
             <li>In an online match, if your opponent loses connection and does not return, a robot takes over. Online matches are not counted in your record. Choose a password that others are unlikely to use.</li>
             <li>On a computer, you can also use the number keys <kbd>1</kbd>–<kbd>3</kbd>.</li>
           </ul>
@@ -330,7 +330,7 @@
   <script src="js/fuda-face.js?20261226-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。演技の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-figure.js?20261226-46"></script>
+  <script type="module" src="js/karuta-figure.js?20261226-50"></script>
 </body>
 
 </html>

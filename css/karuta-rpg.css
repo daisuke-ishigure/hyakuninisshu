@@ -346,3 +346,14 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #rp-find.few #rp-q, #rp-find.few #rp-chips { display: none; }
 .rp-grid.few { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; margin: 0 auto; }
 @media (min-width: 900px) { .rp-grid.few { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 900px; } }
+
+/* 百首の旅：相談がある人の印（青い「歌」） */
+#rp-asks { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; }
+#rp-asks > div { position: absolute; left: 0; top: 0; }
+#rp-asks b { position: absolute; left: -16px; top: -38px; width: 32px; height: 32px; border: 3px solid #fff; border-radius: 50%; background: #2563b0; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); color: #fff; font-size: 16px; line-height: 26px; text-align: center; }
+#rp-asks i { display: none; position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; color: #4d94ea; font-size: 18px; font-style: normal; line-height: 60px; text-align: right; text-shadow: 0 0 4px #0b2342; }
+#rp-asks .far b { top: -16px; }
+#rp-asks .far i { display: block; }
+#rp-page .lg .s { background: #2563b0; color: #fff; font-size: 11px; }
+#rp-page svg .sk circle { fill: #2563b0; stroke: #fff; stroke-width: 2; }
+#rp-page svg .sk text { fill: #fff; font-size: 11px; font-weight: 700; }
