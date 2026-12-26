@@ -6,6 +6,7 @@
 import * as C from './karuta-basketball-core.js?20261226-02';
 import { createScene, CANCEL } from './karuta-basketball-scene.js?20261226-15';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search), DEBUG = params.has('debug'), SPEED = DEBUG ? Math.max(.1, Number(params.get('fast')) || 1) : 1;
 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -169,7 +170,7 @@ async function quiz({ role, kind, label, rate, cut = 0, msg, fast }) {
   const r = await new Promise(res => { $('kb-choices').querySelectorAll('.kb-choice').forEach(b => { b.disabled = false; }); lastTick = 0; asking = { res, t0: gnow(), lim, correct: n }; timer = { t0: asking.t0, lim, rate, cut, stop: null }; }); cheerStop(); if (tok !== runNo || r == null) throw CANCEL;
   const ok = r.pick === n, inTime = !!cut && ok && r.time <= lim * cut; $('kb-choices').querySelectorAll('.kb-choice').forEach(b => { const x = Number(b.dataset.n); b.disabled = true; if (x === n && ok) { b.classList.add('ok'); b.insertAdjacentHTML('beforeend', `<span class="kb-stamp">${say('正解', 'Correct')}</span>`); } else b.classList.add(x === n ? 'answer' : x === r.pick ? 'ng' : 'dim'); });
   S.q++; game.answers.push({ n, ok }); if (ok) { S.ok++; S.times.push(r.time); S.streak++; S.best = Math.max(S.best, S.streak); SND.ok(); } else { S.streak = 0; SND.ng(); buzz(90); if (!S.missed.includes(n)) S.missed.push(n); game.deck.again(n); game.again.add(n); if (!game.reviewed && !game.half.includes(n)) game.half.push(n); }
-  text('kb-msg', ok ? `<span><b class="ok">○</b>${say(`${r.time.toFixed(1)}秒で正解！`, `Correct in ${r.time.toFixed(1)}s!`)}${cut && !inTime ? say(' でも間に合わない', ' But too late') : ''}</span>` : `<span><b class="ng">×</b>${r.pick == null ? say('時間切れ', 'Time’s up') : say('ちがいます', 'Not that one')}${sp}${say('正解は', 'Answer: ')}<span class="ans" lang="ja">${ansOf(n)}</span></span>`);
+  text('kb-msg', ok ? `<span><b class="ok">○</b>${say(`${r.time.toFixed(1)}秒で正解！`, `Correct in ${r.time.toFixed(1)}s!`)}${cut && !inTime ? say(' でも間に合わない', ' But too late') : ''}</span>` : `<span><b class="ng">×</b>${r.pick == null ? say('時間切れ', 'Time’s up.') : say('ちがいます', 'Not that one.')}${sp}${say('正解は', 'Answer: ')}<span class="ans" lang="ja">${ansOf(n)}</span></span>`);
   const pm = $('kb-poem'); if (!ok) { pm.className = 'ng'; pm.innerHTML = poemHTML(n); pm.hidden = false; fillTori(pm); }   // まちがえたときは、上の句と取り札をセットで見せて覚えられるように
   if (ok && S.streak % C.CONFIG.zoneStreak === 0 && !game.fever) zoneOn(S.streak); await wait(ok ? 620 : 2100); return { ok, sp: ok ? C.speedOf(r.time, lim) : 0, time: r.time, cut: inTime };
 }
@@ -308,14 +309,15 @@ function layout() {
   const gap = sideP && !row ? 10 : 6, K = C.CONFIG.choices, EX = row ? 142 : 182, iw = pw - (sideP ? 32 : 18) - (K + 1) * gap;
   const qh = Math.floor(Math.max(80, Math.min(iw / (.7 + K * 312 / 438), sideP ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438); sec.style.setProperty('--gap', `${gap}px`);
   ph = Math.round(row ? ph : Math.min(Math.max(qh + EX + (sideP ? 24 : 0), 330), h - top - (sideP ? 16 : 100))); sec.style.setProperty('--ph', `${ph}px`);
-  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`); if (window.FudaFace) window.FudaFace.fit($('kb-choices')); view.full = { x: 0, y: top, w, h: h - top }; view.quiz = sideP ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) }; if (!view.cur) view.cur = { ...view.quiz }; view.W = w; view.H = h; if (scene) scene.resize(w, h);
+  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`); if (window.FudaFace) window.FudaFace.fit($('kb-choices')); view.full = { x: 0, y: top, w, h: h - top }; view.quiz = sideP ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) }; if (!view.cur) view.cur = { ...view.quiz }; view.W = w; view.H = h + gv.ext(); if (scene) scene.resize(w, view.H);   // gv.ext：iPhone でホームバーの下まで広げた分
 }
 let looping = false, last = 0;
 function frame(now) {
   if (!looping) return; requestAnimationFrame(frame); const real = Math.min(.05, (now - (last || now)) / 1000); last = now; if (document.hidden || pausedAt != null) return; stepWaits(); updateTimer(); ambience();
   const want = $('kb-quiz').classList.contains('away') || !$('kb-result').classList.contains('hidden') ? view.full : view.quiz, c = view.cur; ['x', 'y', 'w', 'h'].forEach(k => { c[k] += (want[k] - c[k]) * (1 - Math.exp(-real * 9)); }); scene.S.view = { ...c, W: view.W, H: view.H }; const n = Math.ceil(SPEED); for (let i = 0; i < n; i++) scene.update(real * SPEED / n);
 }
-const vh = () => document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : innerHeight}px`), relayout = () => { vh(); if (looping) layout(); }; window.addEventListener('resize', relayout); if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
+const gv = gameViewport({ relayout: () => relayout(), bg: '#0b1020', canvas: '#kb-canvas', panels: { '#kb-quiz': '#f6ecd8' }, fills: ['#kb-result', '#kb-tac', '#kb-review', '#kb-tip'] });
+const vh = () => gv.sync(), relayout = () => { vh(); if (looping) layout(); }; window.addEventListener('resize', relayout); if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
 
 /* ── 開始・終了 ── */
 function clearStage() { dropWaits(); if (asking) { const a = asking; asking = null; a.res(null); } cheerStop(0); timer = null; if (tacWait) { const w = tacWait; tacWait = null; w.rej(CANCEL); } $('kb-tac').classList.add('hidden'); closeReview(true); $('kb-vs').className = ''; $('kb-tip').hidden = true; $('kb-call').className = ''; $('kb-call').innerHTML = ''; panel(false); chip(null); zoneClear(); }

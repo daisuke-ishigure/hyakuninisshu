@@ -7,6 +7,7 @@
 import * as C from './karuta-dragonboat-core.js?20261223-11';
 import { createInput } from './karuta-dragonboat-input.js?20261223-11';
 import { createScene } from './karuta-dragonboat-scene.js?20261223-11';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), DEBUG = params.has('debug');
@@ -17,8 +18,8 @@ const COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').ma
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'karuta-dragonboat-opt', REC_KEY = 'karuta-dragonboat-record';
-const OPT_DEFAULT = { team: 'panda', diff: 'easy', dist: 'middle', dir: 'kami', kmr: 'off', ctrl: COARSE ? (typeof window.DeviceOrientationEvent !== 'undefined' ? 'tilt' : 'touch') : 'key', sens: 'mid', vol: 'mid' };
-const OPT_VALUES = { team: ['panda', 'lion'], diff: Object.keys(C.CONFIG.difficulty), dist: Object.keys(C.CONFIG.distances), dir: ['kami', 'shimo'], kmr: ['on', 'off'], ctrl: ['tilt', 'touch', 'key'], sens: Object.keys(C.SENS), vol: ['off', 'low', 'mid', 'high'] };
+const OPT_DEFAULT = { team: 'panda', diff: 'easy', dist: 'middle', dir: 'kami', kmr: 'off', ctrl: COARSE ? (typeof window.DeviceOrientationEvent !== 'undefined' ? 'tilt' : 'touch') : 'key', sens: 'mid', voice: 'on', vol: 'mid' };
+const OPT_VALUES = { team: ['panda', 'lion'], diff: Object.keys(C.CONFIG.difficulty), dist: Object.keys(C.CONFIG.distances), dir: ['kami', 'shimo'], kmr: ['on', 'off'], ctrl: ['tilt', 'touch', 'key'], sens: Object.keys(C.SENS), voice: ['on', 'off'], vol: ['off', 'low', 'mid', 'high'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -140,13 +141,13 @@ function seaStart() {
   const line = (type, freq, q, rate) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.loop = true; s.loopEnd = (n - f) / ac.sampleRate; s.playbackRate.value = rate; b.type = type; b.frequency.value = freq; b.Q.value = q; g.gain.value = 0; s.connect(b); b.connect(g); g.connect(master); s.start(0, Math.random() * 5); return { b, g }; };
   sea = { low: line('lowpass', 520, .3, .8), surf: line('bandpass', 1500, .4, 1), wash: line('bandpass', 1100, .5, 1.15), crowd: line('bandpass', 1050, .6, .9) };
 }
-function seaStep(on) {
-  if (!sea) return; const t = ac.currentTime, k = gnow() / 1000, set = (p, v, c = .15) => p.setTargetAtTime(v, t, c), m = R && R.me, v = on && m ? Math.max(0, m.v) : 0;
+function seaStep(on) {   // 読み上げの間は、波・声援・こぐ音を小さく
+  if (!sea) return; const t = ac.currentTime, k = gnow() / 1000, set = (p, v, c = .15) => p.setTargetAtTime(v, t, c), m = R && R.me, v = on && m ? Math.max(0, m.v) : 0, q = voice ? .5 : 1;
   // うねり：周期のちがう波を重ねて、ザザーンと寄せては返す
   const a = Math.max(0, Math.sin(k * .95)) ** 2, b = Math.max(0, Math.sin(k * .61 + 1.9)) ** 2, sw = Math.min(1, a * .75 + b * .7), pull = m && on ? C.pushOf(m.phase) : 1;
-  set(sea.low.g.gain, on ? (.8 + sw * .75) * SEA : 0); set(sea.surf.g.gain, on ? (.17 + sw * .7) * SEA : 0); set(sea.surf.b.frequency, 900 + sw * 1500);
-  set(sea.wash.g.gain, v * .075 * SEA * (.65 + .35 * pull), .06); set(sea.wash.b.frequency, 800 + v * 130);
-  const c = on && scene ? Math.max(0, 1 - scene.crowdNear() / 75) : 0; set(sea.crowd.g.gain, c * (.3 + (R && R.me.spurt ? .25 : 0)), .3);
+  set(sea.low.g.gain, on ? (.8 + sw * .75) * SEA * q : 0); set(sea.surf.g.gain, on ? (.17 + sw * .7) * SEA * q : 0); set(sea.surf.b.frequency, 900 + sw * 1500);
+  set(sea.wash.g.gain, v * .075 * SEA * q * (.65 + .35 * pull), .06); set(sea.wash.b.frequency, 800 + v * 130);
+  const c = on && scene ? Math.max(0, 1 - scene.crowdNear() / 75) : 0; set(sea.crowd.g.gain, c * q * (.3 + (R && R.me.spurt ? .25 : 0)), .3);
 }
 const SND = {
   select: () => tone(1320, .05, { vol: .08 }), tick: () => tone(1760, .03, { vol: .06 }),
@@ -154,7 +155,7 @@ const SND = {
   splash: r => noise(.7 + r * .12, { vol: .22 + r * .08, freq: 900, to: 3000, q: .5, attack: .03 }),
   count: () => { drum(120, .6); tone(660, .16, { vol: .12, type: 'triangle' }); },
   gun: () => { noise(.09, { vol: 1, freq: 1800, q: .3 }); noise(.7, { vol: .45, freq: 500, to: 120, q: .5 }); tone(140, .2, { type: 'sine', vol: .6, to: 45 }); },
-  stroke: (n, t) => { drum(n % 2 ? 84 : 104, t ? .55 : .34); if (t) drum(150, .28, .13); noise(.24, { vol: t ? .15 : .09, freq: 1300, to: 2400, q: .7, attack: .05 }); },
+  stroke: (n, t) => { const q = voice ? .5 : 1; drum(n % 2 ? 84 : 104, (t ? .55 : .34) * q); if (t) drum(150, .28 * q, .13); noise(.24, { vol: (t ? .15 : .09) * q, freq: 1300, to: 2400, q: .7, attack: .05 }); },
   orb: () => { if (playFile('charge', 1.4)) return; tone(1175, .16, { type: 'sine', vol: .22 }); tone(2350, .12, { type: 'sine', vol: .08, at: .02 }); },
   overtake: () => { [0, .12, .24].forEach((a, i) => drum(110 + i * 15, .5, a)); noise(1.4, { vol: .22, freq: 1100, q: .4, attack: .15 }); }, passed: () => drum(70, .5),
   draft: () => noise(.9, { vol: .3, freq: 500, to: 2200, q: 1.2, attack: .25 }), dolphin: () => { [0, .16, .3].forEach((a, i) => tone(2400 + i * 260, .11, { type: 'sine', vol: .07, at: a, to: 3500 + i * 300 })); noise(.6, { vol: .2, freq: 1600, at: .1 }); },
@@ -174,6 +175,19 @@ const SND = {
   win: () => { [0, .14, .28, .42, .5, .58, .66, .8].forEach((a, i) => drum(95 + i * 8, .45 + i * .03, a)); SND.roar(); },
   lose: () => { drum(75, .5); drum(62, .5, .35); },
 };
+
+/* 読み上げ（競技かるたの読手の声 sound/d_001〜100.mp3）。上の句の終わりと下の句の始まり（1/100 秒）は、ファイルの無音の部分を測った値。
+   出題が上の句なら上の句だけ、下の句なら下の句だけを流す（答えのほうは流さない） */
+const KAMI_END = [662, 714, 684, 706, 690, 680, 658, 652, 694, 680, 638, 668, 662, 660, 608, 672, 656, 660, 666, 682, 664, 638, 690, 692, 630, 646, 638, 658, 676, 680, 586, 658, 664, 656, 688, 668, 694, 658, 658, 686, 662, 684, 664, 652, 662, 678, 674, 660, 648, 622, 660, 642, 640, 668, 652, 642, 692, 656, 658, 672, 676, 682, 652, 588, 618, 664, 682, 618, 636, 670, 664, 692, 648, 652, 684, 620, 660, 648, 628, 634, 652, 656, 636, 626, 658, 596, 656, 672, 654, 646, 640, 652, 650, 656, 652, 636, 638, 648, 674, 698], SHIMO_AT = [850, 866, 856, 892, 888, 914, 842, 810, 864, 872, 818, 872, 854, 876, 786, 868, 876, 854, 884, 856, 842, 834, 878, 898, 856, 822, 822, 836, 864, 826, 800, 860, 882, 830, 832, 808, 844, 810, 782, 902, 822, 826, 786, 818, 826, 808, 814, 888, 864, 842, 836, 824, 824, 850, 886, 804, 858, 864, 820, 834, 830, 852, 828, 778, 824, 840, 814, 818, 808, 858, 828, 860, 782, 838, 856, 812, 834, 866, 824, 822, 856, 856, 820, 810, 844, 804, 842, 878, 798, 800, 830, 828, 828, 824, 820, 812, 860, 832, 870, 904];
+const vbuf = new Map(); let voice = null, voiceTok = 0;
+function loadVoice(n) {
+  if (!ac || opt.voice === 'off' || opt.vol === 'off') return null; if (!vbuf.has(n)) { if (vbuf.size > 4) vbuf.delete(vbuf.keys().next().value); vbuf.set(n, fetch(`sound/d_${String(n).padStart(3, '0')}.mp3?v=20260527`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => ac.decodeAudioData(a)).catch(() => { vbuf.delete(n); return null; })); } return vbuf.get(n);
+}
+async function readSong(n) {
+  stopVoice(); const tok = ++voiceTok, b = await loadVoice(n); if (!b || tok !== voiceTok || !soundOn()) return; const s = ac.createBufferSource(), g = ac.createGain(), from = REV() ? SHIMO_AT[n - 1] / 100 - .08 : 0, len = REV() ? b.duration - from : KAMI_END[n - 1] / 100 + .15;
+  s.buffer = b; g.gain.value = 1.7; s.connect(g); g.connect(master); s.start(0, from, len); voice = { s, g }; s.onended = () => { if (voice && voice.s === s) voice = null; };
+}
+function stopVoice() { voiceTok++; if (!voice) return; const v = voice; voice = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, .04); v.s.stop(ac.currentTime + .2); } catch (e) { /* もう止まっている */ } }
 
 /* ── 動き（tween）。やめると、待っているものは CANCEL で止まる ── */
 let run = 0;
@@ -199,15 +213,16 @@ function layout() {
   css('--pw', pw); css('--ph', ph); css('--qh', Math.floor(qh)); css('--cw', Math.floor(cw));
   if (window.FudaFace) window.FudaFace.fit($('db-choices'));
   const fx = $('db-fx'); if (fx.width !== W || fx.height !== H) { fx.width = W; fx.height = H; }
-  view.W = W; view.H = H; view.full = { x: 0, y: 0, w: W, h: H };
+  view.W = W; view.H = H + gv.ext(); view.full = { x: 0, y: 0, w: W, h: H };
   view.quiz = side ? { x: 0, y: top, w: W - pw - 16, h: H - top } : { x: 0, y: top, w: W, h: Math.max(90, H - top - ph) };
   if (!view.cur) view.cur = { ...view.full };
   const v = view.quiz, el = $('db-view'); css('--vx', v.x); css('--vy', v.y); css('--vw', v.w); css('--vh', v.h); el.classList.toggle('wide', v.w > v.h * 1.3);
-  if (scene) scene.size(W, H);
+  if (scene) scene.size(W, view.H);
 }
 const panelOpen = () => !$('db-quiz').classList.contains('away');
 function stepView() { const want = panelOpen() ? view.quiz : view.full, c = view.cur; ['x', 'y', 'w', 'h'].forEach(k => { c[k] += (want[k] - c[k]) * .1; }); }
-function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : innerHeight}px`); }
+const gv = gameViewport({ relayout: () => relayout(), bg: '#8fd0ea', canvas: '#db-canvas', panels: { '#db-quiz': '#f6ecd8' }, fills: ['#db-result', '#db-ask'] });
+function syncViewport() { gv.sync(); }
 
 /* ── 文字の演出・スピードの線 ── */
 async function call(big, cls, ms, sub = '') {
@@ -266,8 +281,8 @@ function leap() { game.dolphinAt = R.time; scene.dolphins(Math.random() < .5 ? 1
 async function quizLoop() {
   const S = game.stats; $('db-role').textContent = T.role[opt.dir];
   while (!game.closing) {
-    const n = game.deck.next(), lim = D().limit, me = R.me; showQuestion(n); $('db-msg').innerHTML = '';
-    const tok = run, r = await ask(C.choicesFor(n, opt.set), n, lim); if (tok !== run) throw CANCEL; if (r.abort || game.closing) return;
+    const n = game.nextN, lim = D().limit, me = R.me; showQuestion(n); $('db-msg').innerHTML = ''; readSong(n);
+    const tok = run, r = await ask(C.choicesFor(n, opt.set), n, lim); if (tok !== run) throw CANCEL; stopVoice(); if (r.abort || game.closing) return;
     const ok = r.pick === n; game.asked.push(n); game.answers.push({ n, ok }); S.q++; markChoices(n, r.pick);
     if (ok) {
       S.ok++; S.times.push(r.time); const a = C.answerOk(me, r.time, lim); SND.ok(); SND.splash(a.rank); scene.splash(0, a.rank); if (a.rank === 2) S.full++;
@@ -278,6 +293,7 @@ async function quizLoop() {
       game.deck.again(n); if (!S.missed.includes(n)) S.missed.push(n);
     }
     if (ok && me.combo >= 5 && me.combo % 5 === 0) { leap(); pop(say(`${me.combo}連続正解　イルカも応援`, `${me.combo} in a row! Dolphins cheer`), 'gold'); }
+    game.nextN = game.deck.next(); loadVoice(game.nextN);   // 次の歌の声を先に読み込んでおく
     hudCombo(); await wait(ok ? 750 : 1700);
   }
 }
@@ -344,8 +360,9 @@ function onEvent(e) {
   else if (e.t === 'goal') { if (!mine && !R.me.done && !game.final) pop(say(`${team().foe.name}チームがゴール`, `The ${team().foe.name}s have finished`), 'bad'); if (mine) { SND.roar(); buzz([80, 60, 80, 60, 200]); scene.confetti(); playFile('big-applause', .7); if (game.goalRes) game.goalRes(); } }
 }
 async function playRace() {
-  ++run; tweens.clear(); asking = null; timer = null;
+  ++run; tweens.clear(); asking = null; timer = null; stopVoice();
   R = C.newRace(opt.dist, opt.diff); Object.assign(game, { live: false, closing: false, deck: C.makeDeck([...opt.set]), asked: [], answers: [], strokes: 0, final: false, slow: 1, goalRes: null, stats: { q: 0, ok: 0, times: [], full: 0, missed: [] } });
+  game.nextN = game.deck.next(); loadVoice(game.nextN);
   $('db-result').classList.add('hidden'); $('db-quiz').classList.add('away'); $('game-section').classList.remove('final', 'turbo'); $('db-call').className = ''; $('db-call').innerHTML = ''; $('db-choices').innerHTML = ''; $('db-question').classList.add('empty'); $('db-msg').innerHTML = '';
   seaStart(); game.dolphinAt = 0; game.fullAt = 0; game.rankAt = 0; scene.clearMood(); scene.setTeam(opt.team === 'lion' ? 1 : 0); scene.build(R); setupHud(); showPads(); input.release();
   try {
@@ -363,7 +380,7 @@ async function playRace() {
 }
 // ゴールの少し手前：問題を閉じて、スローで横から見せる
 function enterFinal() {
-  game.final = game.closing = true; settle({ abort: true }); timer = null; $('db-quiz').classList.add('away'); $('game-section').classList.add('final'); $('db-pop').innerHTML = '';
+  game.final = game.closing = true; settle({ abort: true }); timer = null; stopVoice(); $('db-quiz').classList.add('away'); $('game-section').classList.add('final'); $('db-pop').innerHTML = '';
   game.slow = REDUCED ? .8 : .42; scene.setCam('goal');
 }
 async function finish() {
@@ -445,7 +462,7 @@ async function startGame() {
 }
 function quit() {
   closeAsk();
-  run++; asking = null; timer = null; stepTweens(); looping = false; R = null; game.live = false; seaStep(false); fadeOut(fireSnd); input.release();
+  run++; asking = null; timer = null; stopVoice(); stepTweens(); looping = false; R = null; game.live = false; seaStep(false); fadeOut(fireSnd); input.release();
   document.body.classList.remove('game-active'); $('game-section').classList.add('hidden'); $('game-section').classList.remove('final', 'turbo', 'intro'); $('start-section').classList.remove('hidden'); $('db-result').classList.add('hidden'); $('db-call').className = ''; $('db-call').innerHTML = ''; window.scrollTo(0, 0); showStart();
 }
 $('db-start').addEventListener('click', startGame);
@@ -462,7 +479,7 @@ function askQuit() {
 }
 let lastVol = opt.vol !== 'off' ? opt.vol : 'mid';
 function showSound() { const on = opt.vol !== 'off'; $('db-sound').textContent = on ? say('音あり', 'Sound on') : say('音なし', 'Sound off'); $('db-sound').setAttribute('aria-pressed', String(on)); }
-$('db-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol = opt.vol; opt.vol = 'off'; } else opt.vol = lastVol; save(); initAudio(); showSound(); SND.select(); });
+$('db-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol = opt.vol; opt.vol = 'off'; stopVoice(); } else opt.vol = lastVol; save(); initAudio(); showSound(); SND.select(); });
 // 左右のボタン・まっすぐに合わせる
 [['db-left', 'left'], ['db-right', 'right']].forEach(([id, side]) => {
   const b = $(id), set = on => { input.press(side, on); b.classList.toggle('on', on); };

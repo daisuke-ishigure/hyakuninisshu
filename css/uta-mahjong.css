@@ -543,3 +543,4 @@ html body .um-poem-text, html body .um-poems span[lang] { font-family: "Noto Ser
 #um-study .um-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
 #um-study-body .um-weak-in { color: #b45f00; font-weight: 700; }
 .um-study-btns { display: flex; flex: none; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px 12px; border-top: 1px solid #e2d5bd; background: #fffaf0; }
+@media (max-width: 700px) and (orientation: portrait) { #um-toast:not(.big) { top: 27%; } }   /* スマホの縦向き：下のボタンにかからないように、卓の上に出す */

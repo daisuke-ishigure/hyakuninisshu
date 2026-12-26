@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as C from './karuta-bowling-core.js?20261216-01';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -748,10 +749,11 @@ function layout() {
   sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) { window.FudaFace.fit($('kb-choices')); window.FudaFace.fit($('kb-question')); }
-  view.w = w; view.h = h;
+  const H = h + gv.ext();   // iPhone：ホームバーの下まで広げたキャンバスの高さ
+  view.w = w; view.h = H;
   view.side = side; view.full = { x: 0, y: top, w, h: h - top }; view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
   if (!view.cur) view.cur = { ...view.quiz };
-  if (renderer) { renderer.setSize(w, h, false); }
+  if (renderer) { renderer.setSize(w, H, false); }
 }
 function applyView() {
   const want = $('kb-quiz').classList.contains('away') || !$('kb-result').classList.contains('hidden') ? view.full : view.quiz;
@@ -1232,8 +1234,10 @@ function quit() {
 }
 function again() { stopFireworks(); camHold = false; $('kb-result').classList.add('hidden'); rackNow(); resetBall(); playGame(++run); }
 function showSound() { $('kb-sound').textContent = opt.sound === 'on' ? T.soundOn : T.soundOff; $('kb-sound').setAttribute('aria-pressed', String(opt.sound === 'on')); }
+const relayout = () => { syncViewport(); if (document.body.classList.contains('game-active')) layout(); };
+const gv = gameViewport({ relayout: () => relayout(), bg: '#0b0e1c', canvas: '#kb-canvas', panels: { '#kb-quiz': '#f6ecd8' }, fills: ['#kb-flash', '#kb-result'] });
 function syncViewport() {   // iOS Safari の 100dvh のずれ対策（js/uta-mahjong.js と同じ）
-  document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : window.innerHeight}px`);
+  gv.sync();
 }
 
 /* ── スタート画面 ── */

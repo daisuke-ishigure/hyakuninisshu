@@ -317,3 +317,5 @@ html[lang="en"] body .fg-missed .uta,
 html[lang="en"] body .fg-missed .uta span {
   font-family: "Kaisei HarunoUmi", serif !important;
 }
+/* 正解の歌は、句の切れ目で折り返す（言葉の途中で切らない） */
+#fg-ans { text-wrap: balance; } #fg-ans span { word-break: keep-all; }

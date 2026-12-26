@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import * as C from './karuta-figure-core.js?20261224-01';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -1662,7 +1663,7 @@ function drawBoard() {
 const view = { w: 1, h: 1 };
 function layout() {
   const sec = $('game-section'), w = sec.clientWidth, h = sec.clientHeight;
-  view.w = w; view.h = h;
+  const H = h + gv.ext(); view.w = w; view.h = H;   // H … iPhone でホームバーの下まで広げたキャンバスの高さ
   // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする。EX：札のほか（見出し・時間の棒・ランプ・スピードボーナス・下の文）の高さ
   const side = w / h > 1.12 && w >= 520, row = side && h < 560, top = $('fg-top').offsetHeight + 6, gap = side && !row ? 10 : 6, EX = row ? 164 : 202;
   const pw = !side ? w : Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54)));
@@ -1671,8 +1672,8 @@ function layout() {
   [['--top', top], ['--pw', pw], ['--ph', qh + EX], ['--gap', gap], ['--qh', qh], ['--cw', Math.floor(qh * 312 / 438)]].forEach(([k, v]) => sec.style.setProperty(k, `${v}px`));
   if (window.FudaFace) window.FudaFace.fit($('fg-choices'));
   if (renderer) {
-    renderer.setSize(w, h, false); camera.aspect = w / h; viewDirty = true; viewD = null; applyView();
-    if (reflector) { const pr = renderer.getPixelRatio(), k = MOBILE ? .4 : .55; reflector.getRenderTarget().setSize(Math.round(w * pr * k), Math.round(h * pr * k)); }
+    renderer.setSize(w, H, false); camera.aspect = w / H; viewDirty = true; viewD = null; applyView();
+    if (reflector) { const pr = renderer.getPixelRatio(), k = MOBILE ? .4 : .55; reflector.getRenderTarget().setSize(Math.round(w * pr * k), Math.round(H * pr * k)); }
   }
 }
 // パネルの位置を読むとレイアウトの計算が起きるので、毎フレームではなく、パネルの大きさや表示が変わったときだけ読む
@@ -1700,7 +1701,11 @@ function applyView() {
   camera.fov = w < h ? 52 : 40;
   camera.updateProjectionMatrix();
 }
-function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : window.innerHeight}px`); }
+const gv = gameViewport({ relayout: () => relayout(), bg: '#05060d', canvas: '#fg-canvas', fills: ['#fg-result'], css: `
+html.gv #fg-quiz:not(.side) #fg-qtop::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: var(--sab); background: #f6ecd8; }
+html.gv #fg-quiz.away:not(.side) #fg-qtop { transform: translateY(calc(105% + var(--sab))); }
+html.gv #fg-quiz.side.away #fg-qtop { transform: translateX(calc(110% + var(--sar))); }` });
+function syncViewport() { gv.sync(); }
 
 /* ── ゲームの状態 ── */
 const game = { state: 'idle', prog: 'junior', vs: false, tl: null, deck: null, q: null, opened: -1, answers: [], stats: null, score: [0, 0], ded: [0, 0], jobs: [], called: new Set(), best: 0, net: null, peer: null, rng: Math.random, wall0: 0 };

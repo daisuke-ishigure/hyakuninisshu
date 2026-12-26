@@ -11,6 +11,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as C from './karuta-rugby-core.js?20261217-06';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -83,7 +84,7 @@ const T = EN ? {
     duelSlow: lim => `<span>The Lions are unsure — you have <b class="y">${lim}s</b></span>`,
   },
   tag: { attack: 'Attack', conv: 'Conversion', race: 'Maul', setScrum: 'Scrum', touch: 'Kick to touch', punt: 'Punt', duelKickoff: 'Kick-off', scrum: (i, n) => `Scrum ${i}/${n}`, dash: (i, n) => `Breakaway ${i}/${n}`, kick: (i, n) => `Kick ${i}/${n}`, duel: 'Tackle!', duelScrum: 'Push back!', duelKick: 'Blocked!' },
-  okIn: t => `Correct in ${t}s!`, wrong: 'Wrong', timeUp: 'Time’s up', answerIs: x => ` The answer: “<span class="ans" lang="ja">${x}</span>”`,
+  okIn: t => `Correct in ${t}s!`, wrong: 'Wrong', timeUp: 'Time’s up', answerIs: x => `. The answer: “<span class="ans" lang="ja">${x}</span>”`,
   gain: m => `${m} m gained!`, bigGain: m => `Big gain! ${m} m!`, combo: k => `${k} in a row!`,
   turnover: 'Turnover!', turnoverSub: 'The Lions steal the ball', tackled: 'Tackled!', lostBall: 'They stole the ball at the tackle…',
   maulWin: 'Maul drives on!', maulStopped: 'Maul stopped…', maulStoppedSub: 'The Lions win the ball', maulHeld: 'Maul stopped!', maulHeldSub: 'You win the ball!',
@@ -1159,11 +1160,12 @@ function layout() {
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) window.FudaFace.fit($('kr-choices'));
   const fx = $('kr-fx'); if (fx.width !== w || fx.height !== h) { fx.width = w; fx.height = h; }
-  view.w = w; view.h = h;
+  const H = h + gv.ext();   // iPhone：ホームバーの下まで広げたキャンバスの高さ
+  view.w = w; view.h = H;
   view.full = { x: 0, y: top, w, h: h - top };
   view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
   if (!view.cur) view.cur = { ...view.quiz };
-  if (renderer && (view.rw !== w || view.rh !== h)) { view.rw = w; view.rh = h; renderer.setSize(w, h, false); }
+  if (renderer && (view.rw !== w || view.rh !== H)) { view.rw = w; view.rh = H; renderer.setSize(w, H, false); }
 }
 function applyView() {
   const want = $('kr-quiz').classList.contains('away') || !$('kr-result').classList.contains('hidden') ? view.full : view.quiz;
@@ -1176,7 +1178,8 @@ function applyView() {
   camera.setViewOffset(w, h, w / 2 - (c.x + c.w / 2), h / 2 - (c.y + c.h / 2), w, h);
   camera.updateProjectionMatrix();
 }
-function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : window.innerHeight}px`); }
+const gv = gameViewport({ relayout: () => relayout(), bg: '#0b1020', canvas: '#kr-canvas', panels: { '#kr-quiz': '#f6ecd8' }, fills: ['#kr-flash', '#kr-result', '#kr-tac', '#kr-review', '#kr-tip'] });
+function syncViewport() { gv.sync(); }
 
 /* ── 2D の効果（花火・スピードの線） ── */
 let fxList = [], lines = null;

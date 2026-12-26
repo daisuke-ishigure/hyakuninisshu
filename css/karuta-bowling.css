@@ -293,3 +293,5 @@ html[lang="en"] body #kb-msg .ans {
   font-family: "Kaisei HarunoUmi", serif !important;
 }
 #kb-quiz.row #kb-msg { min-height: 1.6em; }   /* 横向きのスマホ：札の高さをとる */
+/* 正解の歌は、句の切れ目で折り返す（言葉の途中で切らない） */
+#kb-msg { text-wrap: balance; word-break: auto-phrase; } #kb-msg .ans { word-break: keep-all; }

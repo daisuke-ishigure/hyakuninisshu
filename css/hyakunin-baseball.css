@@ -505,3 +505,6 @@ html[lang="en"] body .hb-missed .uta span {
 #hb-quiz.row #hb-tactic.swing { grid-template-columns: repeat(3, 1fr); }
 #hb-quiz.row .swing .hb-tac { flex-direction: column; gap: 2px; padding: 5px 6px; text-align: left; }
 #hb-quiz.row .swing .hb-tac img { height: 52px; margin: 0; } #hb-quiz.row .swing .hb-tac span { width: 100%; } #hb-quiz.row .swing .hb-tac b { text-align: center; }
+@media (max-width: 480px) { #hb-score td.tm .yo { display: none; } }   /* スマホ：チームの名前が欠けないように「（あなた）」を省く（ラグビーと同じ） */
+/* 正解の歌は、句の切れ目で折り返す（言葉の途中で切らない） */
+#hb-msg { text-wrap: balance; word-break: auto-phrase; } #hb-msg .ans { word-break: keep-all; }

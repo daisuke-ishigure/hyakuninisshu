@@ -246,3 +246,6 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* 英語版：style.css の書体の指定より、札の書体を優先する */
 html[lang="en"] body .tg-ckami p, html[lang="en"] body .tg-skami p, html[lang="en"] body #tg-kami, html[lang="en"] body .tg-kmr, html[lang="en"] body .tg-missed span.uta { font-family: "Kaisei HarunoUmi", serif !important; }
 @media (max-width: 480px) { html[lang="en"] .tg-bal.foe p { font-size: 12px; } html[lang="en"] .tg-bal.foe p b { font-size: 12px; } html[lang="en"] #tg-bal p, html[lang="en"] #tg-bal p b { font-size: 13px; } }
+/* かたむいたときは「バランス」の見出しをかくして、言葉が欠けないようにする */
+#tg-bal:is(.warn, .danger) p { justify-content: flex-end; } #tg-bal:is(.warn, .danger) p span { display: none; }
+@media (max-width: 760px) { .tg-bal.foe { padding-left: 7px; padding-right: 7px; } .tg-bal.foe p { gap: 3px; } .tg-bal.foe p b { font-size: 12px; letter-spacing: 0; } #tg-foe-p i { width: 7px; height: 7px; } }

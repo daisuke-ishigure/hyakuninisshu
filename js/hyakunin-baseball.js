@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as C from './hyakunin-baseball-core.js?20261220-06';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -71,7 +72,7 @@ const T = EN ? {
   grade: ['Best', 'Good', 'Hittable', 'Risky'], gradeLong: ['Best pitch!', 'Good pitch', 'Hittable pitch', 'Risky pitch'], rate: p => `${p}% sure`,
   inning: (i, h) => `${h ? 'Bot' : 'Top'} ${ORD(i)}`, soundOn: '🔊 Sound', soundOff: '🔇 Sound', speed: k => `⚡ ${k} km/h`,
   youPitch: 'You are pitching', yourPoem: 'Your pitch', okIn: t => `Correct in ${t}s!`, late: 'Too slow', wrong: 'Wrong',
-  answerIs: x => ` The answer: “<span class="ans" lang="ja">${x}</span>”`,
+  answerIs: x => `. The answer: “<span class="ans" lang="ja">${x}</span>”`,
   lead: { kami: 'Look at the upper verse and choose the card with its lower verse.<br>The faster you answer, the farther the ball flies!', shimo: 'Look at the lower-verse card and choose its upper verse.<br>The faster you answer, the farther the ball flies!' },
   studyNote: { kami: 'Look at the right card (upper verse) and choose the left card (lower verse).', shimo: 'Look at the right card (lower verse) and choose the left card (upper verse).' },
   cpuPitchThink: 'The pitcher is thinking…', sign: 'Pitcher’s question', cpuPitchMsg: '<span>The pitcher is choosing a card</span>',
@@ -1119,12 +1120,13 @@ function layout() {
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) window.FudaFace.fit($('hb-choices'));
   const fx = $('hb-fx'); if (fx.width !== w || fx.height !== h) { fx.width = w; fx.height = h; }
-  view.w = w; view.h = h;
+  const H = h + gv.ext();   // iPhone：ホームバーの下まで広げたキャンバスの高さ
+  view.w = w; view.h = H;
   view.full = { x: 0, y: top, w, h: h - top };
   view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
   sec.style.setProperty('--cut-w', `${view.quiz.w}px`); sec.style.setProperty('--cut-y', `${Math.round(view.quiz.y + view.quiz.h * .5)}px`);   // 「集中！」の帯は、札にかからないよう 3D の見える所に出す
   if (!view.cur) view.cur = { ...view.quiz };
-  if (renderer && (view.rw !== w || view.rh !== h)) { view.rw = w; view.rh = h; renderer.setSize(w, h, false); }
+  if (renderer && (view.rw !== w || view.rh !== H)) { view.rw = w; view.rh = H; renderer.setSize(w, H, false); }
 }
 function applyView() {
   const want = $('hb-quiz').classList.contains('away') || !$('hb-result').classList.contains('hidden') ? view.full : view.quiz;
@@ -1137,13 +1139,8 @@ function applyView() {
   camera.setViewOffset(w, h, w / 2 - (c.x + c.w / 2), h / 2 - (c.y + c.h / 2), w, h);
   camera.updateProjectionMatrix();
 }
-/* 画面の高さ。スマホのアドレスバーが縮んだあとに visualViewport の値が古いままだと下に余白が残るので、100dvh の実測と比べて大きいほうを使う */
-const dvhProbe = document.createElement('div');
-dvhProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100dvh;visibility:hidden;pointer-events:none';
-document.body.appendChild(dvhProbe);
-let vhNow = 0;
-const screenH = () => Math.round(Math.max(window.visualViewport ? window.visualViewport.height : window.innerHeight, dvhProbe.offsetHeight));
-function syncViewport() { vhNow = screenH(); document.documentElement.style.setProperty('--vh100', `${vhNow}px`); }
+const gv = gameViewport({ relayout: () => relayout(), bg: '#0b1020', canvas: '#hb-canvas', panels: { '#hb-quiz': '#f6ecd8' }, fills: ['#hb-flash', '#hb-result'] });
+function syncViewport() { gv.sync(); }
 
 /* ── 2D の効果（花火・スピードの線） ── */
 let fxList = [], lines = null;
@@ -1458,7 +1455,7 @@ function updateHud(v = {}) {
   const g = game.g, inning = v.inning ?? g.inning, half = v.half ?? g.half, outs = v.outs ?? g.outs, bases = v.bases ?? g.bases, live = !g.over || v.half != null;
   $('hb-inning').textContent = T.inning(inning, half);
   $('hb-score').querySelector('tbody').innerHTML = [0, 1].map(t =>
-    `<tr class="p${charaOf(ownerOf(t))}${half === t && live ? ' batting' : ''}"><td class="bat">${half === t && live ? '▶' : ''}</td><td class="tm"><i></i>${teamName(t)}${t === C.playerTeam(g) ? T.you : ''}</td><td class="run">${g.score[t]}</td></tr>`).join('');
+    `<tr class="p${charaOf(ownerOf(t))}${half === t && live ? ' batting' : ''}"><td class="bat">${half === t && live ? '▶' : ''}</td><td class="tm"><i></i>${teamName(t)}${t === C.playerTeam(g) ? `<span class="yo">${T.you}</span>` : ''}</td><td class="run">${g.score[t]}</td></tr>`).join('');
   const d = $('hb-diamond'); ['b1', 'b2', 'b3'].forEach((c, i) => d.querySelector('.' + c).classList.toggle('on', !!bases[i]));
   const sk = game.strikes || 0;
   const bl = game.balls || 0;
@@ -2512,7 +2509,6 @@ document.addEventListener('keydown', e => {
 const relayout = () => { syncViewport(); if (document.body.classList.contains('game-active')) layout(); };
 window.addEventListener('resize', relayout);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', relayout);
-setInterval(() => { if (document.body.classList.contains('game-active') && screenH() !== vhNow) relayout(); }, 500);   // resize が届かないブラウザのため
 $('game-section').addEventListener('touchmove', e => { if (!e.target.closest('#hb-result-body')) e.preventDefault(); }, { passive: false });
 
 /* ── 起動 ── */

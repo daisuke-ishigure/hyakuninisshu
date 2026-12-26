@@ -7,6 +7,7 @@ import * as C from './karuta-tugofwar-core.js?20261225-14';
 import { createInput } from './karuta-tugofwar-input.js?20261225-14';
 import { createScene } from './karuta-tugofwar-scene.js?20261225-14';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), DEBUG = params.has('debug');
@@ -144,14 +145,15 @@ function layout() {
     pw = Math.min(720, Math.max(400, W * .54)); const inW = pw - 28 - 12 - (K - 1) * GAP; qh = Math.min(inW / (.7 + K * 312 / 438), H - top - foot - 16 - HEAD - 38, 260); cw = qh * 312 / 438; ph = qh + HEAD + 38;
   } else { if (side) pw = Math.min(480, Math.max(300, W * .48)); const inW = pw - 24 - 12 - (K - 1) * GAP, inH = side ? H - top - foot - 12 - HEAD : Math.min(H * .25, 230); qh = Math.min(inW / (.7 + K * 312 / 438), inH, 230); cw = qh * 312 / 438; ph = qh + HEAD + 12; }
   css('--bh', bh); css('--foot', foot); css('--pw', pw); css('--ph', ph); css('--qh', Math.floor(qh)); css('--cw', Math.floor(cw)); if (window.FudaFace) window.FudaFace.fit($('tg-choices'));
-  view.W = W; view.H = H; view.quiz = side ? { x: 0, y: top, w: W - pw - 14, h: H - top - foot } : { x: 0, y: top, w: W, h: Math.max(90, H - top - foot - ph) }; view.full = { x: 0, y: top, w: W, h: H - top - foot }; if (!view.cur) view.cur = { ...view.full }; placeView(); if (scene) scene.size(W, H);
+  view.W = W; view.H = H + gv.ext(); view.quiz = side ? { x: 0, y: top, w: W - pw - 14, h: H - top - foot } : { x: 0, y: top, w: W, h: Math.max(90, H - top - foot - ph) }; view.full = { x: 0, y: top, w: W, h: H - top - foot }; if (!view.cur) view.cur = { ...view.full }; placeView(); if (scene) scene.size(W, view.H);
 }
 const panelOpen = () => !$('tg-quiz').classList.contains('away');
 function placeView() { const sec = $('game-section'), v = panelOpen() ? view.quiz : view.full; if (!v) return; [['--vx', v.x], ['--vy', v.y], ['--vw', v.w], ['--vh', v.h]].forEach(([k, x]) => sec.style.setProperty(k, `${Math.round(x)}px`)); $('tg-view').classList.toggle('wide', v.w > v.h * 1.2); }
 function panel(open) { $('tg-quiz').classList.toggle('away', !open); placeView(); }
 // 3D を見せる所：メーターにかくれない範囲
 function stepView() { const v = panelOpen() ? view.quiz : view.full, c = view.cur, m = game.live ? Math.min(72, v.h * .25) : 0, want = { x: v.x, y: v.y + m, w: v.w, h: v.h - m }; ['x', 'y', 'w', 'h'].forEach(k => { c[k] += (want[k] - c[k]) * .14; if (Math.abs(want[k] - c[k]) < .6) c[k] = want[k]; }); }
-function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : innerHeight}px`); }
+const gv = gameViewport({ relayout: () => relayout(), bg: '#6fc0de', canvas: '#tg-canvas', panels: { '#tg-pads': 'rgba(8, 44, 78, .88)' }, fills: ['#tg-result'] });
+function syncViewport() { gv.sync(); }
 
 /* ── 文字の演出 ── */
 async function call(big, cls, ms, sub = '') {
@@ -330,7 +332,7 @@ const POS = x => (C.clamp(x / 1.35, -1, 1) * 50 + 50).toFixed(1), STATE = ['', '
 function hud() {
   const [a, b] = X.f, la = C.levelOf(a.x), lb = C.levelOf(b.x), sec = $('game-section'), way = a.x > 0 ? 1 : -1;
   const g = $('tg-bal'); g.style.setProperty('--x', `${POS(a.x)}%`); g.className = `tg-bal ${STATE[la]}`; g.style.setProperty('--o', C.clamp(a.over / C.CONFIG.fallAfter, 0, 1).toFixed(2));
-  text('tg-bal-t', la === 2 ? (way > 0 ? say('前に落ちそう！', 'Falling forward!') : say('うしろに落ちそう！', 'Falling backward!')) : la ? (way > 0 ? say('前へかたむいています', 'Leaning forward') : say('うしろへかたむいています', 'Leaning backward')) : say('安定', 'Steady'));
+  text('tg-bal-t', la === 2 ? (way > 0 ? say('前に落ちそう！', 'Falling forward!') : say('うしろに落ちそう！', 'Falling backward!')) : la ? (way > 0 ? say('前へかたむき中', 'Leaning forward') : say('うしろへかたむき中', 'Leaning backward')) : say('安定', 'Steady'));
   const h = $('tg-foe'); h.style.setProperty('--x', `${POS(-b.x)}%`); h.className = `tg-bal foe ${STATE[lb]}`; text('tg-foe-t', `${team().foe.icon} ${lb === 2 ? say('危ない！', 'Danger!') : lb ? say('ぐらぐら', 'Shaky') : say('安定', 'Steady')}`);
   // もどすボタンを光らせる（針と反対のほう）
   const nagged = X.seal[1] && a.x > -.2, sv = X.surge, soon = sv && sv.t > -1.5 && sv.t < C.surgeHit(sv.dir, 0) + .2, need = la ? -way : soon ? -C.surgeWay(sv.dir, 0) : nagged ? -1 : 0; $('tg-brace').classList.toggle('need', !!soon && a.brace <= 0 && a.stam >= C.CONFIG.brace.cost); $('tg-left').classList.toggle('need', need < 0); $('tg-right').classList.toggle('need', need > 0); sec.classList.toggle('danger', la === 2 && game.live);

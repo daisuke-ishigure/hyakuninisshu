@@ -371,3 +371,6 @@ html[lang="en"] #sb-view:not(.wide):has(#sb-call > *) :is(#sb-acc, #sb-combo) { 
 /* 種目の紹介の間も、「やめる」「音」のボタンは出しておく */
 #game-section.intro #sb-top .sb-tools { visibility: visible; }
 #game-section.intro .sb-tools button { background: rgba(10, 32, 66, .75); }
+/* 長い技の名前は、「小技」などの印のあとで折り返す（名前の途中で切らない） */
+#sb-trick .nm { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+@media (orientation: landscape) { #sb-view.touch #sb-trick { padding-left: 4px; padding-right: 4px; } #game-section #sb-view.touch #sb-trick .nm { font-size: 13px; } #sb-view.touch #sb-trick .sb-size { margin-right: 2px; margin-left: 2px; } }

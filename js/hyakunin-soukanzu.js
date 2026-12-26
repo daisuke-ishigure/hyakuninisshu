@@ -13,6 +13,7 @@ import { portrait } from './soukanzu-portraits.js?20261224-20';
 import { ruby } from './soukanzu-ruby.js?20261224-20';
 import { play, soundOn, setSound, setSoundSpeed, hushSound, tileAudio, sndClack, sndSlide, sndDraw } from './soukanzu-sound.js?20261224-20';
 import { stopFx, sakura, fireworks, bolt, quickFx } from './soukanzu-fx.js?20261224-20';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const CLAIM_MS = { easy: 2600, normal: 2000, hard: 1400 };   // 早取りを待つ時間（ヒント「あり」で、関係のある人を持っているときは2倍）
@@ -985,7 +986,13 @@ function quit() {
 }
 // 「練習」の入口：まだ遊んだことのない人には大きく、練習や対戦をした人には小さく出す
 function showDrill() { $('sk-drill').classList.toggle('first', !opt.drill && !opt.found.length); }
-function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : window.innerHeight}px`); resize(); }
+const gv = gameViewport({ relayout: () => syncViewport(), css: `
+html.gv:has(#game-section[data-season="spring"]), html.gv body.game-active:has(#game-section[data-season="spring"]) { background: #f3b9cb !important; }
+html.gv:has(#game-section[data-season="summer"]), html.gv body.game-active:has(#game-section[data-season="summer"]) { background: #2d6a6a !important; }
+html.gv:has(#game-section[data-season="autumn"]), html.gv body.game-active:has(#game-section[data-season="autumn"]) { background: #d98b4b !important; }
+html.gv:has(#game-section[data-season="winter"]), html.gv body.game-active:has(#game-section[data-season="winter"]) { background: #a9bfd4 !important; }
+html.gv #um-top { padding-top: 4px; }` });
+function syncViewport() { gv.sync(); resize(); }
 
 // ===== 先に24組を見て覚える・関係の図鑑 =====
 let book = 'deck';

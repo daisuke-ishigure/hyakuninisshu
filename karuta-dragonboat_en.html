@@ -64,7 +64,7 @@
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-dragonboat.css?20261226-02">
+  <link rel="stylesheet" href="css/karuta-dragonboat.css?20261226-32">
   <!-- three.js（3D の海・ボート・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -168,6 +168,13 @@
             </div>
           </div>
           <div class="diff-section">
+            <p class="diff-label">Read poems aloud</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+          <div class="diff-section">
             <p class="diff-label">Volume</p>
             <div class="diff-row" data-opt="vol">
               <button type="button" class="mode-btn" data-v="off">Off</button>
@@ -177,7 +184,7 @@
             </div>
           </div>
 
-          <p class="db-device-note">On smartphones, the animation may be choppy.</p>
+          <p class="db-device-note">On smartphones, the animation may be choppy.<br>※Reader: Noriko Makifuji</p>
           <p class="db-record" id="db-record"></p>
           <button id="db-study-btn" class="db-btn" type="button" disabled>Study the 20 poems first</button>
           <p class="db-study-sub">↑︎ You can also switch the poems here.</p>
@@ -317,7 +324,7 @@
   <script src="js/fuda-face.js?20261223-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-dragonboat.js?20261226-02"></script>
+  <script type="module" src="js/karuta-dragonboat.js?20261226-32"></script>
 </body>
 
 </html>

@@ -9,6 +9,7 @@ import * as L from './karuta-snowboard-slope.js?20261225-09';
 import { createInput } from './karuta-snowboard-input.js?20261225-11';
 import { createScene } from './karuta-snowboard-scene.js?20261225-23';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), DEBUG = params.has('debug');
@@ -158,13 +159,14 @@ function layout() {
     pw = Math.min(720, Math.max(400, W * .54)); const inW = pw - 28 - 12 - (K - 1) * GAP; qh = Math.min(inW / (.7 + K * 312 / 438), H - top - 16 - HEAD - 38, 260); cw = qh * 312 / 438; ph = qh + HEAD + 38;
   } else { if (side) pw = Math.min(520, Math.max(320, W * .52)); const inW = pw - 24 - 12 - (K - 1) * GAP, inH = side ? H - top - 16 - HEAD - 14 : Math.min(H * .36, 270); qh = Math.min(inW / (.7 + K * 312 / 438), inH, 270); cw = qh * 312 / 438; ph = qh + HEAD + 14; }
   css('--pw', pw); css('--ph', ph); css('--qh', Math.floor(qh)); css('--cw', Math.floor(cw)); if (window.FudaFace) window.FudaFace.fit($('sb-choices'));
-  view.W = W; view.H = H; view.full = { x: 0, y: 0, w: W, h: H }; view.quiz = side ? { x: 0, y: top, w: W - pw - 16, h: H - top } : { x: 0, y: top, w: W, h: Math.max(90, H - top - ph) }; if (!view.cur) view.cur = { ...view.full }; placeView(); if (scene) scene.size(W, H);
+  view.W = W; view.H = H; view.CH = H + gv.ext(); view.full = { x: 0, y: 0, w: W, h: H }; view.quiz = side ? { x: 0, y: top, w: W - pw - 16, h: H - top } : { x: 0, y: top, w: W, h: Math.max(90, H - top - ph) }; if (!view.cur) view.cur = { ...view.full }; placeView(); if (scene) scene.size(W, view.CH);
 }
 const panelOpen = () => !$('sb-quiz').classList.contains('away');
 function placeView() { const sec = $('game-section'), top = $('sb-top').offsetHeight + 8, v = panelOpen() ? view.quiz : { x: 0, y: top, w: view.W, h: view.H - top }, el = $('sb-view'); [['--vx', v.x], ['--vy', v.y], ['--vw', v.w], ['--vh', v.h]].forEach(([k, x]) => sec.style.setProperty(k, `${Math.round(x)}px`)); el.classList.toggle('wide', v.w > v.h * 1.2); }
 function panel(open) { $('sb-quiz').classList.toggle('away', !open); placeView(); }
 function stepView() { const want = panelOpen() ? view.quiz : view.full, c = view.cur; ['x', 'y', 'w', 'h'].forEach(k => { c[k] += (want[k] - c[k]) * .12; }); }
-function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : innerHeight}px`); }
+const gv = gameViewport({ relayout: () => relayout(), bg: '#bcd9f0', canvas: '#sb-canvas', panels: { '#sb-quiz': '#f6ecd8' }, fills: ['#sb-result', '#sb-fade'] });
+function syncViewport() { gv.sync(); }
 
 /* ── 文字の演出 ── */
 async function call(big, cls, ms, sub = '') {
@@ -559,7 +561,7 @@ function frame(now) {
   game.boostT = Math.max(0, game.boostT - g); game.rushT = Math.max(0, game.rushT - g);   // 集中線は、正解して加速し始めるときだけ
   game.slowMo = Math.max(0, game.slowMo - g); if (game.method === 'tilt' && game.live && !game.who && !game.pads && R.mode !== 'air' && !input.live) { game.pads = true; showPads(); pop(say('ボタンで操作できます', 'Use the on-screen buttons')); }
   const k = (game.slowMo > 0 ? .4 : 1) * (R.mode === 'air' && game.hang ? hangRate() : R.mode === 'air' && R.air.ok && !REDUCED ? 1 - .5 * Math.sin(Math.PI * C.clamp((R.air.t / R.air.T - .28) / .44, 0, 1)) : 1) * (R.mode === 'approach' && !game.who && !game.askOn ? D().slow * C.lerp(1, 1.4, C.clamp((R.e - C.CONFIG.timing.watch) / .4, 0, 1)) : 1) * (game.ff && game.who ? 2.6 : 1), dt = g * k;
-  if (game.live) { carry += dt; let n = 0; while (carry >= STEP && n++ < 40) { carry -= STEP; stepRun(); } stepTimer(g); game.dt = dt; hud(); if (bot) bot.step(); } stepView(); scene.guide(!game.live ? null : R.mode === 'approach' ? (R.press == null && !(R.open && !R.need) ? R : null) : opt.event === 'gs' && game.racing && R.gate < L.GATES ? R : opt.event === 'sx' && game.racing && R.need ? R : null); scene.draw(dt, view.cur, view.W, view.H, real, game.hang ? g : dt);
+  if (game.live) { carry += dt; let n = 0; while (carry >= STEP && n++ < 40) { carry -= STEP; stepRun(); } stepTimer(g); game.dt = dt; hud(); if (bot) bot.step(); } stepView(); scene.guide(!game.live ? null : R.mode === 'approach' ? (R.press == null && !(R.open && !R.need) ? R : null) : opt.event === 'gs' && game.racing && R.gate < L.GATES ? R : opt.event === 'sx' && game.racing && R.need ? R : null); scene.draw(dt, view.cur, view.W, view.CH, real, game.hang ? g : dt);
 }
 
 /* ── スタート画面の設定 ── */

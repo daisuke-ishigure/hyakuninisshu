@@ -484,3 +484,6 @@ body.kg-dracon .only-round, body:not(.kg-dracon) .only-dracon { display: none !i
 /* 横向きのスマホ：答え合わせは、札の横に歌人名を置いて枠におさめる */
 #kg-quiz.row #kg-poem { flex-direction: row; gap: 16px; padding: 3px 10px; }
 #kg-quiz.row #kg-poem .kg-pset { --cw: 72px; }
+@media (max-width: 380px) { .kg-dracon #kg-score td.run { min-width: 4.1em; font-size: 13px; } .kg-dracon #kg-score td.run small { font-size: 10px; } .kg-dracon #kg-score td.ox i { width: .95em; } .kg-dracon #kg-score td.tm { font-size: 11px; letter-spacing: -.02em; } .kg-dracon #kg-score td.tm i { margin-right: 0; } }   /* 小さなスマホ：名前が欠けないようにする */
+/* 正解の歌は、句の切れ目で折り返す（言葉の途中で切らない） */
+#kg-msg { text-wrap: balance; word-break: auto-phrase; } #kg-msg .ans { word-break: keep-all; }

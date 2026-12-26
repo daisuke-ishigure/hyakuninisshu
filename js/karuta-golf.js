@@ -12,6 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as C from './karuta-golf-core.js?20261219-01';
 import * as X from './karuta-golf-dracon.js?20261226-02';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -1093,14 +1094,15 @@ function layout() {
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) window.FudaFace.fit($('kg-choices'));
   const fx = $('kg-fx'); fx.width = w; fx.height = h;
-  view.w = w; view.h = h;
+  const H = h + gv.ext();   // iPhone：ホームバーの下まで広げたキャンバスの高さ
+  view.w = w; view.h = H;
   view.full = { x: 0, y: top, w, h: h - top };
   view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
   if (DRA()) { const yh = Math.min(64, view.quiz.h * .3); view.quiz.y += yh; view.quiz.h -= yh; }   // ドラコン：飛距離の表示の下に2人を見せる
   const sh = shot.offsetHeight || 200;
   view.shot = side ? { x: 0, y: top, w: w - sw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(120, h - top - sh) };
   if (!view.cur) view.cur = { ...view.full };
-  if (renderer) renderer.setSize(w, h, false);
+  if (renderer) renderer.setSize(w, H, false);
   drawMap();
 }
 function applyView() {
@@ -1114,7 +1116,8 @@ function applyView() {
   camera.setViewOffset(w, h, w / 2 - (c.x + c.w / 2), h / 2 - (c.y + c.h / 2), w, h);
   camera.updateProjectionMatrix();
 }
-function syncViewport() { document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : window.innerHeight}px`); }
+const gv = gameViewport({ relayout: () => relayout(), bg: '#0b1020', canvas: '#kg-canvas', panels: { '#kg-quiz': '#f6ecd8', '#kg-shot': '#f6ecd8' }, fills: ['#kg-flash', '#kg-result', '#kg-tip', '#kg-card'] });
+function syncViewport() { gv.sync(); }
 
 /* ── ホールの見取り図（左上）：コースの絵を縮めて、ボール・ねらいの線と輪・カップ・相手のボール ── */
 let mapBase = null;

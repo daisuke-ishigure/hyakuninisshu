@@ -5,6 +5,7 @@
    牌の絵：上の句の牌 … 歌人の絵（img/zNN.webp）と上の句／下の句の牌 … 取り札と同じひらがな。色 ＝ 歌人の種類 */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as R from './uta-mahjong-core.js?20261214-01';
+import { gameViewport } from './game-viewport.js?20261226-01';
 
 const EN = document.documentElement.lang === 'en';
 const $ = id => document.getElementById(id);
@@ -1381,8 +1382,14 @@ function quit() {
   $('game-section').classList.add('hidden'); $('start-section').classList.remove('hidden'); window.scrollTo(0, 0);
   showMet();
 }
+const gv = gameViewport({ relayout: () => syncViewport(), css: `
+html.gv:has(#game-section[data-season="spring"]), html.gv body.game-active:has(#game-section[data-season="spring"]) { background: #f3b9cb !important; }
+html.gv:has(#game-section[data-season="summer"]), html.gv body.game-active:has(#game-section[data-season="summer"]) { background: #2d6a6a !important; }
+html.gv:has(#game-section[data-season="autumn"]), html.gv body.game-active:has(#game-section[data-season="autumn"]) { background: #d98b4b !important; }
+html.gv:has(#game-section[data-season="winter"]), html.gv body.game-active:has(#game-section[data-season="winter"]) { background: #a9bfd4 !important; }
+html.gv #um-top { padding-top: 4px; }` });
 function syncViewport() {                              // iOS Safari の 100dvh のずれ対策（js/kimariji-yumiya.js と同じ）
-  document.documentElement.style.setProperty('--vh100', `${window.visualViewport ? window.visualViewport.height : window.innerHeight}px`);
+  gv.sync();
   resize();
 }
 

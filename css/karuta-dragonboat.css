@@ -310,3 +310,4 @@ html[lang="en"] body .db-missed .uta span {
 #db-ask p { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
 #db-ask .db-btn { min-width: 110px; min-height: 46px; }
 #db-ask .db-result-btns { border-top: 0; }
+@media (max-width: 480px), (max-height: 480px) { #db-fire b { font-size: 17px; } #db-fire small { font-size: 11px; } }

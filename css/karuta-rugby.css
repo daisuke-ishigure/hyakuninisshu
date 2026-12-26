@@ -673,3 +673,6 @@ html[lang="en"] body .kr-missed .uta span {
 #kr-quiz.row #kr-lamps { flex: none; margin-left: 0; } #kr-quiz.row #kr-timer { margin-left: auto; }
 #kr-quiz.row #kr-qrate { right: 92px; width: 200px; }
 @media (max-width: 760px) { #kr-quiz.row #kr-qrate, html[lang="en"] #kr-quiz.row #kr-qrate { width: 112px; } #kr-quiz.row #kr-qrate .lb { display: none; } #kr-quiz.row #kr-poem .kr-pset { --cw: 58px; } #kr-quiz.row #kr-poem.ng { bottom: calc(4.9em + 10px); } }
+/* 正解の歌は、句の切れ目で折り返す（言葉の途中で切らない） */
+#kr-msg { text-wrap: balance; word-break: auto-phrase; } #kr-msg .ans { word-break: keep-all; }
+@media (max-width: 400px) { html[lang="en"] #kr-half { padding: 2px 7px; font-size: 12px; } html[lang="en"] #kr-score td { padding: 0 2px; } html[lang="en"] #kr-score td.tm { font-size: 12px; letter-spacing: 0; } html[lang="en"] #kr-score td.tm i { margin-right: 1px; } html[lang="en"] .kr-field { flex: 0 0 72px; min-width: 0; } html[lang="en"] #kr-togo { white-space: normal; } }   /* 英語の小さなスマホ：チームの名前が欠けないように */
