@@ -741,9 +741,9 @@ function layout() {
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row);
   sec.style.setProperty('--kb-top', `${top}px`);
   // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする
-  const K = 3, gap = side && !row ? 10 : 6, EX = row ? 134 : 164; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
-  if (side) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
-  const innerW = pw - (side ? 32 : 18) - (K + 1) * gap;
+  const K = 3, gap = side ? (row ? 4 : 8) : 3, EX = row ? 106 : 150; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
+  const innerW = pw - (side ? 26 : 10) - K * gap - 4;
   const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
   if (!row) ph = Math.round(Math.min(qh + EX + (side ? 24 : 0), h - top - (side ? 16 : 90)));
   sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
@@ -1036,9 +1036,9 @@ function ask(idx, answers, my, lim, carry = 0) {
     $('kb-question').classList.toggle('tori', tori);
     if (tori) {
       const p = $('kb-tori').querySelector('p');
-      if (window.FudaFace) window.FudaFace.render(p, song.torihuda); else p.innerHTML = song.torihuda;
+      if (window.FudaFace) window.FudaFace.render(p, song.torihuda, { vcenter: true, big: true }); else p.innerHTML = song.torihuda;
       $('kb-kami').innerHTML = '';
-    } else $('kb-kami').innerHTML = song.yomihuda.split('<br>').slice(0, 3).map(l => `<span class="on">${l}</span>`).join('<br>');
+    } else { const ls = song.yomihuda.split('<br>').slice(0, 3); $('kb-kami').style.setProperty('--n', Math.max(...ls.map(l => [...l.replace(/<[^>]+>/g, '')].length))); } if (!$('kb-question').classList.contains('tori')) $('kb-kami').innerHTML = song.yomihuda.split('<br>').slice(0, 3).map(l => `<span class="on">${l}</span>`).join('<br>');
     // 選択肢
     const box = $('kb-choices'); box.innerHTML = '';
     const btns = choices.map((s, i) => {
@@ -1048,7 +1048,7 @@ function ask(idx, answers, my, lim, carry = 0) {
         b.setAttribute('aria-label', k);
       } else {
         b.classList.add('karuta_card'); b.innerHTML = '<p></p>'; b.setAttribute('aria-label', shimoText(s));
-        if (window.FudaFace) window.FudaFace.render(b.querySelector('p'), s.torihuda); else b.querySelector('p').innerHTML = s.torihuda;
+        if (window.FudaFace) window.FudaFace.render(b.querySelector('p'), s.torihuda, { vcenter: true, big: true }); else b.querySelector('p').innerHTML = s.torihuda;
       }
       b.addEventListener('click', () => pick(i));
       box.appendChild(b); return b;
@@ -1286,7 +1286,7 @@ function renderStudy() {
     card.className = 'kb-study-card'; pair.className = 'kb-study-pair'; pair.setAttribute('aria-hidden', 'true');   // 歌は下に文字でも出すので、読み上げソフトには出さない
     const w = weak.get(nm);
     if (w) { card.classList.add('weak'); card.insertAdjacentHTML('beforeend', `<p class="kb-weak-tag"><b>${T.weakTag}</b>${note ? note(w.ok, w.recent) : ''}</p>`); }
-    const tori = () => { const d = document.createElement('div'), p = document.createElement('p'); d.className = 'karuta_card kb-sfuda'; d.appendChild(p); if (window.FudaFace) window.FudaFace.render(p, s.torihuda); else p.innerHTML = s.torihuda; return d; };
+    const tori = () => { const d = document.createElement('div'), p = document.createElement('p'); d.className = 'karuta_card kb-sfuda'; d.appendChild(p); if (window.FudaFace) window.FudaFace.render(p, s.torihuda, { vcenter: true, big: true }); else p.innerHTML = s.torihuda; return d; };
     let q, ans;
     if (kima) {
       q = tori();

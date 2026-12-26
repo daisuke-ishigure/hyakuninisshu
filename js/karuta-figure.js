@@ -1665,9 +1665,9 @@ function layout() {
   const sec = $('game-section'), w = sec.clientWidth, h = sec.clientHeight;
   const H = h + gv.ext(); view.w = w; view.h = H;   // H … iPhone でホームバーの下まで広げたキャンバスの高さ
   // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする。EX：札のほか（見出し・時間の棒・ランプ・スピードボーナス・下の文）の高さ
-  const side = w / h > 1.12 && w >= 520, row = side && h < 560, top = $('fg-top').offsetHeight + 6, gap = side && !row ? 10 : 6, EX = row ? 164 : 202;
-  const pw = !side ? w : Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54)));
-  const qh = Math.floor(Math.max(80, Math.min((pw - (side ? 32 : 18) - 4 * gap) / (.7 + 3 * 312 / 438), side ? h - top - 16 - EX : h * .56 - EX, 260)));
+  const side = w / h > 1.12 && w >= 520, row = side && h < 560, top = $('fg-top').offsetHeight + 6, gap = side ? (row ? 4 : 8) : 3, EX = row ? 136 : 190;
+  const pw = !side ? w : Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54)));
+  const qh = Math.floor(Math.max(80, Math.min((pw - (side ? 26 : 10) - 3 * gap - 4) / (.7 + 3 * 312 / 438), side ? h - top - 16 - EX : h * .56 - EX, 260)));
   $('fg-quiz').classList.toggle('side', side); $('fg-quiz').classList.toggle('row', row); view.side = side;
   [['--top', top], ['--pw', pw], ['--ph', qh + EX], ['--gap', gap], ['--qh', qh], ['--cw', Math.floor(qh * 312 / 438)]].forEach(([k, v]) => sec.style.setProperty(k, `${v}px`));
   if (window.FudaFace) window.FudaFace.fit($('fg-choices'));
@@ -1759,7 +1759,7 @@ function renderQuestion(n) {
   if (REV()) {
     el.className = 'shimo';
     el.innerHTML = `<span class="lb">${T.qShimo}</span><div class="karuta_card fg-qfuda"><p></p></div>`;
-    const p = el.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true }); else p.innerHTML = songOf(n).torihuda;
+    const p = el.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true, big: true }); else p.innerHTML = songOf(n).torihuda;
   } else {
     el.className = 'kami';
     el.innerHTML = `<span class="lb">${T.qKami}</span><p lang="ja">${kamiVertHTML(n, opt.kmr === 'on')}</p>`; el.style.setProperty('--n', longest(kamiLines(n)));
@@ -1772,7 +1772,7 @@ function renderChoices(nums) {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.innerHTML = '<p></p>';
     b.setAttribute('aria-label', `${i + 1}：${(REV() ? kanaKami(n) : kanaShimo(n)).replace(/\s+/g, ' ')}`);
     if (REV()) { b.className = 'fg-choice fg-ckami'; b.style.setProperty('--n', longest(kamiLines(n))); b.querySelector('p').innerHTML = kamiVertHTML(n, opt.kmr === 'on'); }
-    else { b.className = 'fg-choice karuta_card'; const p = b.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true }); else p.innerHTML = songOf(n).torihuda; }
+    else { b.className = 'fg-choice karuta_card'; const p = b.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true, big: true }); else p.innerHTML = songOf(n).torihuda; }
     b.insertAdjacentHTML('beforeend', `<i class="k">${i + 1}</i>`);
     b.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { e.preventDefault(); pick(n); } });
     b.addEventListener('click', () => pick(n));
@@ -2326,7 +2326,7 @@ function renderStudy() {
     if (w) { card.classList.add('weak'); card.insertAdjacentHTML('beforeend', `<p class="fg-weak-tag"><b>${T.weakTag}</b>${note ? note(w.ok, w.recent) : ''}</p>`); }
     const q = document.createElement('div'); q.className = 'fg-sfuda fg-skami'; q.style.setProperty('--n', longest(kamiLines(n))); q.innerHTML = `<p>${kamiVertHTML(n)}</p>`;
     const ans = document.createElement('div'), p = document.createElement('p'); ans.className = 'karuta_card fg-sfuda'; ans.appendChild(p);
-    if (window.FudaFace) window.FudaFace.render(p, s.torihuda, { vcenter: true }); else p.innerHTML = s.torihuda;
+    if (window.FudaFace) window.FudaFace.render(p, s.torihuda, { vcenter: true, big: true }); else p.innerHTML = s.torihuda;
     if (REV()) pair.append(q, ans); else pair.append(ans, q);
     card.appendChild(pair);
     card.insertAdjacentHTML('beforeend', `<p class="fg-study-uta" lang="ja"><span>${kanaKamiHTML(n)}</span>　<span>${kanaShimo(n)}</span></p>${EN && s.modern_en ? `<p class="fg-study-en">${s.modern_en}</p>` : ''}<p class="fg-study-poet"><a href="${poemPage(n)}" target="_blank" rel="noopener">${T.no(n, poetOf(s))}</a></p>`);

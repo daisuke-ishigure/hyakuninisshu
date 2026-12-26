@@ -1084,12 +1084,12 @@ function layout() {
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row); shot.classList.toggle('side', side);
   sec.style.setProperty('--kg-top', `${top}px`);
   // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする
-  const K = C.CONFIG.choices, gap = side && !row ? 10 : 6, EX = row ? 134 : 164; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
-  if (side) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
+  const K = C.CONFIG.choices, gap = side ? (row ? 4 : 8) : 3, EX = row ? 106 : 152; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
   const sw = side ? Math.round(Math.min(400, Math.max(300, w * .34))) : w; sec.style.setProperty('--sw', `${sw}px`);
-  const innerW = pw - (side ? 32 : 18) - (K + 1) * gap;
+  const innerW = pw - (side ? 26 : 10) - K * gap - 4;
   const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
-  if (!row) ph = Math.round(Math.min(Math.max(qh + EX + (side ? 24 : 0), 330), h - top - (side ? 16 : 90)));
+  if (!row) ph = Math.round(Math.min(Math.max(qh + EX + (side ? 24 : 0), 280), h - top - (side ? 16 : 90)));
   sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) window.FudaFace.fit($('kg-choices'));
@@ -1235,7 +1235,7 @@ function poemHTML(n) {
   return `<div class="kg-pset"><div class="kg-pfuda kg-pkami" style="--n:${longest(kamiLines(n))}"><p lang="ja">${kami}</p></div><div class="karuta_card kg-pfuda kg-ptori" data-n="${n}" lang="ja"><p></p></div></div><p class="nm">${poetOf(s)}</p>`;
 }
 function fillTori(root) {
-  root.querySelectorAll('.kg-ptori').forEach(el => { const t = songOf(Number(el.dataset.n)).torihuda, p = el.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, t, { vcenter: true }); else p.innerHTML = t; });
+  root.querySelectorAll('.kg-ptori').forEach(el => { const t = songOf(Number(el.dataset.n)).torihuda, p = el.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, t, { vcenter: true, big: true }); else p.innerHTML = t; });
 }
 function showPoem(n, ok) { const el = $('kg-poem'); el.className = ok ? 'ok' : 'ng'; el.innerHTML = poemHTML(n); el.hidden = false; fillTori(el); }
 function hidePoem() { $('kg-poem').hidden = true; }
@@ -1249,7 +1249,7 @@ function showQuestion(n, tag) {
     let f = q.querySelector('.kg-qfuda');
     if (!f) { f = document.createElement('div'); f.className = 'karuta_card kg-qfuda'; f.innerHTML = '<p></p>'; q.prepend(f); }
     $('kg-kami').innerHTML = '';
-    if (window.FudaFace) window.FudaFace.render(f.querySelector('p'), songOf(n).torihuda, { vcenter: true }); else f.querySelector('p').innerHTML = songOf(n).torihuda;
+    if (window.FudaFace) window.FudaFace.render(f.querySelector('p'), songOf(n).torihuda, { vcenter: true, big: true }); else f.querySelector('p').innerHTML = songOf(n).torihuda;
   } else {
     $('kg-kami').innerHTML = kamiHTML(n); q.style.setProperty('--n', longest(kamiLines(n)));
   }
@@ -1267,7 +1267,7 @@ function renderChoices(nums) {
     if (REV()) { b.className = 'kg-choice kg-ckami'; b.style.setProperty('--n', longest(kamiLines(n))); b.querySelector('p').innerHTML = kamiHTML(n); }
     else {
       b.className = 'kg-choice karuta_card';
-      if (window.FudaFace) window.FudaFace.render(b.querySelector('p'), s.torihuda, { vcenter: true }); else b.querySelector('p').innerHTML = s.torihuda;
+      if (window.FudaFace) window.FudaFace.render(b.querySelector('p'), s.torihuda, { vcenter: true, big: true }); else b.querySelector('p').innerHTML = s.torihuda;
     }
     b.addEventListener('click', () => pick(n));
     box.appendChild(b);
@@ -2145,7 +2145,7 @@ function renderStudy() {
     q.innerHTML = `<p>${kamiHTML(n)}</p>`;
     const ans = document.createElement('div'), p = document.createElement('p');
     ans.className = 'karuta_card kg-sfuda'; ans.appendChild(p);
-    if (window.FudaFace) window.FudaFace.render(p, s.torihuda, { vcenter: true }); else p.innerHTML = s.torihuda;
+    if (window.FudaFace) window.FudaFace.render(p, s.torihuda, { vcenter: true, big: true }); else p.innerHTML = s.torihuda;
     if (REV()) pair.append(q, ans); else pair.append(ans, q);
     card.appendChild(pair);
     card.insertAdjacentHTML('beforeend', `<p class="kg-study-uta" lang="ja"><span>${kanaKamiHTML(n)}</span>　<span>${kanaShimo(n)}</span></p><p class="kg-study-poet"><a href="${poemPage(n)}" target="_blank" rel="noopener">${T.no(n, poetOf(s))}</a></p>`);

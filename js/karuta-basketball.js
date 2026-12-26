@@ -54,7 +54,7 @@ async function loadData() { const r = await fetch('js/hyakunin.json?20261212-01'
 const lines = n => songOf(n).yomihuda.split('<br>'), kamiLines = n => lines(n).slice(0, 3), kanaKami = n => kamiLines(n).join('　'), kanaShimo = n => lines(n).slice(3).join('　'), longest = ls => Math.max(...ls.map(l => [...l].length)), ansOf = n => (REV() ? kanaKami(n) : kanaShimo(n)), headOf = n => ansOf(n)[0];
 const red = (n, on) => { let k = on ? [...songOf(n).kimariji].length : 0; return kamiLines(n).map(l => { const cs = [...l], m = Math.min(k, cs.length); k -= m; return m ? `<span class="kb-kmr">${cs.slice(0, m).join('')}</span>${cs.slice(m).join('')}` : l; }); };
 const kamiHTML = n => red(n, opt.kmr === 'on').join('<br>'), kanaKamiHTML = n => red(n, true).join('　'), poetOf = n => (EN ? songOf(n).name_en : songOf(n).name), noOf = n => say(`${n}番　${poetOf(n)}`, `${n}. ${poetOf(n)}`), poemPage = n => `${n}${EN ? '_en' : ''}.html`;
-const tori = (p, n) => { if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true }); else p.innerHTML = songOf(n).torihuda; };
+const tori = (p, n) => { if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true, big: true }); else p.innerHTML = songOf(n).torihuda; };
 /* 体育館の壁に掲げる取り札（20首。同じ歌を2回入れない） */
 const WALL = [1, 2, 3, 5, 7, 9, 10, 13, 17, 24, 33, 35, 50, 57, 66, 77, 81, 94, 99, 100];
 /* 出題する歌：初級20首・中級50首・上級100首。苦手札 → まだ出会っていない歌 → 出会った歌 の順に入れる。苦手札はほかのゲームと共通の記録（js/karuta-analysis.js） */
@@ -305,10 +305,10 @@ const view = { cur: null, full: null, quiz: null };
 function layout() {
   const sec = $('game-section'), w = sec.clientWidth || innerWidth, h = sec.clientHeight || innerHeight, q = $('kb-quiz'), low = h < 480; sec.classList.toggle('low', low); const top = $('kb-top').offsetHeight + 6, sideP = w / h > 1.12 && w >= 520, row = sideP && h < 560; q.classList.toggle('side', sideP); q.classList.toggle('short', row); sec.classList.toggle('wide', sideP); sec.style.setProperty('--kb-top', `${top}px`); let pw = w, ph;
   // 問題の札は右・答えの札3枚は左に、横1列（かるたスノーボードと同じ並び）。4枚が入るいちばん大きな札にする
-  if (sideP) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
-  const gap = sideP && !row ? 10 : 6, K = C.CONFIG.choices, EX = row ? 142 : 182, iw = pw - (sideP ? 32 : 18) - (K + 1) * gap;
+  if (sideP) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
+  const gap = sideP ? (row ? 4 : 8) : 3, K = C.CONFIG.choices, EX = row ? 106 : 152, iw = pw - (sideP ? 26 : 10) - K * gap - 4;
   const qh = Math.floor(Math.max(80, Math.min(iw / (.7 + K * 312 / 438), sideP ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438); sec.style.setProperty('--gap', `${gap}px`);
-  ph = Math.round(row ? ph : Math.min(Math.max(qh + EX + (sideP ? 24 : 0), 330), h - top - (sideP ? 16 : 100))); sec.style.setProperty('--ph', `${ph}px`);
+  ph = Math.round(row ? ph : Math.min(Math.max(qh + EX + (sideP ? 24 : 0), 280), h - top - (sideP ? 16 : 100))); sec.style.setProperty('--ph', `${ph}px`);
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`); if (window.FudaFace) window.FudaFace.fit($('kb-choices')); view.full = { x: 0, y: top, w, h: h - top }; view.quiz = sideP ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) }; if (!view.cur) view.cur = { ...view.quiz }; view.W = w; view.H = h + gv.ext(); if (scene) scene.resize(w, view.H);   // gv.ext：iPhone でホームバーの下まで広げた分
 }
 let looping = false, last = 0;

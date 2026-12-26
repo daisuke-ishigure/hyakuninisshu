@@ -55,7 +55,7 @@ async function loadData() {
 const kanaLines = n => songOf(n).yomihuda.split('<br>'), kamiLines = n => kanaLines(n).slice(0, 3), kanaKami = n => kamiLines(n).join('　'), kanaShimo = n => kanaLines(n).slice(3).join('　');
 const kanaKamiHTML = n => { const cs = [...kanaKami(n)], k = [...songOf(n).kimariji].length; return `<span class="tg-kmr">${cs.slice(0, k).join('')}</span>${cs.slice(k).join('')}`; };
 function kamiHTML(n) { let k = opt.kmr === 'on' ? [...songOf(n).kimariji].length : 0; return kamiLines(n).map(l => { const cs = [...l], m = Math.min(k, cs.length); k -= m; return m ? `<span class="tg-kmr">${cs.slice(0, m).join('')}</span>${cs.slice(m).join('')}` : l; }).join('<br>'); }
-const longest = ls => Math.max(...ls.map(l => [...l].length)), face = (p, n) => { const t = songOf(n).torihuda; if (window.FudaFace) window.FudaFace.render(p, t, { vcenter: true }); else p.innerHTML = t; };
+const longest = ls => Math.max(...ls.map(l => [...l].length)), face = (p, n) => { const t = songOf(n).torihuda; if (window.FudaFace) window.FudaFace.render(p, t, { vcenter: true, big: true }); else p.innerHTML = t; };
 
 // 出題する20首（ほかのゲームと同じ決め方。「別の20首に入れ替える」まで同じ歌が出る）
 const SET_N = C.CONFIG.setSize; opt.met = Array.isArray(opt.met) ? [...new Set(opt.met.filter(n => ALL.includes(n)))] : [];
@@ -138,13 +138,13 @@ function stepTweens() { const now = gnow(); for (const t of [...tweens]) if (t.t
 /* ── 画面の大きさ ── 縦長：上に3D・その下に出題・いちばん下に操作のボタン。横長：右に出題・下に操作のボタン */
 let scene = null; const view = { W: 1, H: 1, quiz: null, full: null, cur: null };
 function layout() {
-  const sec = $('game-section'), W = sec.clientWidth || innerWidth, H = sec.clientHeight || innerHeight, top = $('tg-top').offsetHeight + 8, quiz = $('tg-quiz'), css = (k, v) => sec.style.setProperty(k, `${Math.round(v)}px`), K = C.CONFIG.choices, GAP = 8;
+  const sec = $('game-section'), W = sec.clientWidth || innerWidth, H = sec.clientHeight || innerHeight, top = $('tg-top').offsetHeight + 8, quiz = $('tg-quiz'), css = (k, v) => sec.style.setProperty(k, `${Math.round(v)}px`), K = C.CONFIG.choices, GAP = W / H > 1.12 && W >= 520 ? (H < 560 ? 4 : 8) : 3;
   const side = W / H > 1.12 && W >= 520, low = H < 480, stack = side && H >= 620, bh = low ? 60 : Math.min(84, Math.max(66, H * .1)), HEAD = 26 + 20 + 21 + (low ? 8 : 14) + 26, foot = bh + 12;
-  quiz.classList.toggle('side', side); quiz.classList.toggle('row', true); sec.classList.toggle('low', low); let pw = W, ph = 0, qh, cw;
+  quiz.classList.toggle('side', side); quiz.classList.toggle('row', true); quiz.classList.toggle('low', side && !stack); sec.classList.toggle('low', low); let pw = W, ph = 0, qh, cw;
   if (stack) {   // パソコンなど：問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び・大きさ）
-    pw = Math.min(720, Math.max(400, W * .54)); const inW = pw - 28 - 12 - (K - 1) * GAP; qh = Math.min(inW / (.7 + K * 312 / 438), H - top - foot - 16 - HEAD - 38, 260); cw = qh * 312 / 438; ph = qh + HEAD + 38;
-  } else { if (side) pw = Math.min(480, Math.max(300, W * .48)); const inW = pw - 24 - 12 - (K - 1) * GAP, inH = side ? H - top - foot - 12 - HEAD : Math.min(H * .25, 230); qh = Math.min(inW / (.7 + K * 312 / 438), inH, 230); cw = qh * 312 / 438; ph = qh + HEAD + 12; }
-  css('--bh', bh); css('--foot', foot); css('--pw', pw); css('--ph', ph); css('--qh', Math.floor(qh)); css('--cw', Math.floor(cw)); if (window.FudaFace) window.FudaFace.fit($('tg-choices'));
+    pw = Math.min(720, Math.max(400, W * .54)); const inW = pw - 26 - 4 - K * GAP; qh = Math.min(inW / (.7 + K * 312 / 438), H - top - foot - 16 - HEAD - 38, 260); cw = qh * 312 / 438; ph = qh + HEAD + 38;
+  } else { if (side) pw = Math.min(560, Math.max(300, W * .54)); const inW = pw - (side ? 22 : 10) - 4 - K * GAP, inH = side ? H - top - foot - 6 - 102 : Math.min(H * .27, 230); qh = Math.min(inW / (.7 + K * 312 / 438), inH, 230); cw = qh * 312 / 438; ph = qh + (side ? 102 : HEAD + 12); }
+  css('--bh', bh); css('--foot', foot); css('--pw', pw); css('--ph', ph); css('--qh', Math.floor(qh)); css('--cw', Math.floor(cw)); css('--gap', GAP); if (window.FudaFace) window.FudaFace.fit($('tg-choices'));
   view.W = W; view.H = H + gv.ext(); view.quiz = side ? { x: 0, y: top, w: W - pw - 14, h: H - top - foot } : { x: 0, y: top, w: W, h: Math.max(90, H - top - foot - ph) }; view.full = { x: 0, y: top, w: W, h: H - top - foot }; if (!view.cur) view.cur = { ...view.full }; placeView(); if (scene) scene.size(W, view.H);
 }
 const panelOpen = () => !$('tg-quiz').classList.contains('away');

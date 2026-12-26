@@ -1110,9 +1110,9 @@ function layout() {
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row);
   sec.style.setProperty('--hb-top', `${top}px`);
   // 問題の札は右・答えの札3枚は左に、横1列（かるたスノーボード・バスケットボールと同じ並び）。4枚が入るいちばん大きな札にする
-  const K = C.CONFIG.choices, gap = side && !row ? 10 : 6, EX = row ? 134 : 164; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
-  if (side) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); if (view.watch) pw = Math.min(pw, Math.round(Math.max(340, w * PIT_VIEW.side))); sec.style.setProperty('--pw', `${pw}px`); }
-  const innerW = pw - (side ? 32 : 18) - (K + 1) * gap;
+  const K = C.CONFIG.choices, gap = side ? (row ? 4 : 8) : 3, EX = row ? 118 : 150; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54))); if (view.watch) pw = Math.min(pw, Math.round(Math.max(340, w * PIT_VIEW.side))); sec.style.setProperty('--pw', `${pw}px`); }
+  const innerW = pw - (side ? 26 : 10) - K * gap - 4;
   const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
   if (quiz.classList.contains('tactic')) { if (!side) ph = Math.round(Math.max(Math.min(h * .58, 600, Math.max(h * .48, 360), h - top - 110), Math.min(h * .64, 640, h - top - 170))); }   // 作戦のボタンは高さがいる
   else if (!row) ph = Math.round(Math.min(qh + EX + (side ? 24 : 0), h - top - (side ? 16 : 100)));
@@ -1299,7 +1299,7 @@ function showQuestion(n, tag, cpu = false) {
     let f = q.querySelector('.hb-qfuda');
     if (!f) { f = document.createElement('div'); f.className = 'karuta_card hb-qfuda'; f.innerHTML = '<p></p>'; q.prepend(f); }
     $('hb-kami').innerHTML = '';
-    if (window.FudaFace) window.FudaFace.render(f.querySelector('p'), songOf(n).torihuda, { vcenter: true }); else f.querySelector('p').innerHTML = songOf(n).torihuda;
+    if (window.FudaFace) window.FudaFace.render(f.querySelector('p'), songOf(n).torihuda, { vcenter: true, big: true }); else f.querySelector('p').innerHTML = songOf(n).torihuda;
   } else {
     const ls = kamiLines(n);
     $('hb-kami').innerHTML = kamiHTML(n); q.style.setProperty('--n', longest(ls));
@@ -1320,7 +1320,7 @@ function renderChoices(nums, { hidden = false, clickable = true } = {}) {
       b.className = 'hb-choice hb-ckami'; b.style.setProperty('--n', longest(ls)); b.querySelector('p').innerHTML = kamiHTML(n);
     } else {
       b.className = 'hb-choice karuta_card';
-      if (window.FudaFace) window.FudaFace.render(b.querySelector('p'), s.torihuda, { vcenter: true }); else b.querySelector('p').innerHTML = s.torihuda;
+      if (window.FudaFace) window.FudaFace.render(b.querySelector('p'), s.torihuda, { vcenter: true, big: true }); else b.querySelector('p').innerHTML = s.torihuda;
     }
     if (clickable) b.addEventListener('click', () => pick(n));
     box.appendChild(b);
@@ -2472,7 +2472,7 @@ function renderStudy() {
     q.innerHTML = `<p>${kamiHTML(n)}</p>`;
     const ans = document.createElement('div'), p = document.createElement('p');
     ans.className = 'karuta_card hb-sfuda'; ans.appendChild(p);
-    if (window.FudaFace) window.FudaFace.render(p, s.torihuda, { vcenter: true }); else p.innerHTML = s.torihuda;
+    if (window.FudaFace) window.FudaFace.render(p, s.torihuda, { vcenter: true, big: true }); else p.innerHTML = s.torihuda;
     if (REV()) pair.append(q, ans); else pair.append(ans, q);   // 縦書きの札なので右から読む：右に問題・左に答え
     card.appendChild(pair);
     card.insertAdjacentHTML('beforeend', `<p class="hb-study-uta" lang="ja"><span>${plain(s.first)}</span>　<span>${plain(s.second)}</span></p>${EN && s.modern_en ? `<p class="hb-study-en">${s.modern_en}</p>` : ''}<p class="hb-study-poet"><a href="${poemPage(n)}" target="_blank" rel="noopener">${T.no(n, poetOf(s))}</a></p>`);

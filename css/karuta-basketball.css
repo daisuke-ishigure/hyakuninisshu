@@ -115,7 +115,7 @@ html[lang="en"] #kb-question .tag { top: -11px; font-size: 10px; line-height: 1.
 /* 文字は札に入るかぎり大きく：高さは一番長い行の字数（--n。js で入れる）、幅は3行で決まる小さいほう。
    Kaisei HarunoUmi の字形は字の枠より少し上に描かれるので、見た目で天地の真ん中になるよう少し下げる（js/fuda-face.js の center と同じ考え） */
 /* 上の句は縦書き3行。幅と高さを決めておく：Safari は、文字を入れ替えたときに幅を計算し直さず、札からはみ出す */
-#kb-kami { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--qh, 170px) * .012); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 170px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 170px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#kb-kami { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--qh, 170px) * .012); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 170px) - 6px) * .95 / var(--n, 8)), calc(var(--qh, 170px) * .152)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 /* 下の句 → 上の句のモード：問題は下の句の取り札（js/fuda-face.js）。札のふち・背景は取り札の表が描く */
 #kb-question.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
 #kb-question .kb-qfuda { display: none; }
@@ -130,7 +130,7 @@ html[lang="en"] #kb-question .tag { top: -11px; font-size: 10px; line-height: 1.
 .kb-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 /* 下の句 → 上の句のモードの選択肢：上の句の札（問題の札と同じ見た目。文字の大きさの決め方も同じ） */
 .kb-choice.kb-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
-.kb-choice.kb-ckami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+.kb-choice.kb-ckami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .95 / var(--n, 8)), calc(var(--cw, 80px) * .214)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
 @media (hover: hover) { .kb-choice:hover:not(:disabled) { transform: translateY(-4px); } }
 .kb-choice:disabled { cursor: default; }
 .kb-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
@@ -204,7 +204,7 @@ html[lang="en"] #kb-question .tag { top: -11px; font-size: 10px; line-height: 1.
 .kb-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 /* 上の句の札（ゲームの問題の札と同じ見た目） */
 .kb-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
-.kb-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+.kb-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .95 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 #kb-study .kb-study-card p.kb-study-uta, #kb-study .kb-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
 .kb-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
 .kb-study-uta span { display: inline-block; }   /* 上の句・下の句の途中では折り返さない */
@@ -403,7 +403,7 @@ html[lang="en"] #kb-call.try .big { font-size: clamp(46px, 13vw, 120px); }
 .kb-pfuda { position: relative; flex: none; width: var(--cw); border-radius: 4px; }
 .kb-pfuda.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); cursor: default; }
 .kb-pkami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
-.kb-pkami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; top: calc(var(--cw) * .017); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+.kb-pkami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; top: calc(var(--cw) * .017); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw) * 1.404 - 6px) * .95 / var(--n, 8)), calc(var(--cw) * .214)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
 .kb-pkami .kb-kmr { color: #c8102e; }
 #kb-review-list .kb-pset { --cw: 66px; margin: 4px 0; }
 @media (max-width: 600px) { #kb-review-list .kb-pset { --cw: 58px; } }
@@ -546,3 +546,15 @@ html[lang="en"] body .kb-missed .uta span {
 /* 正解の歌は、句の切れ目で折り返す（言葉の途中で切らない） */
 #kb-msg { text-wrap: balance; word-break: auto-phrase; } #kb-msg .ans { word-break: keep-all; }
 #kb-question .tag, html[lang="en"] #kb-question .tag { top: -18px; line-height: 16px; }   /* 札の1文字目にかからないように（ほかの3Dゲームと同じ位置） */
+/* 札をできるだけ大きく：左右の余白と札の間をつめ、文のまわりの空きも減らす（札の大きさは js の layout()）。見出しと文は端に寄りすぎないように */
+#kb-quiz:not(.side) { padding-left: 4px; padding-right: 4px; } #kb-quiz.side { padding-left: 12px; padding-right: 12px; }
+#kb-quiz:not(.side) > :not(.kb-qbody) { margin-left: 6px; margin-right: 6px; }
+.kb-qbody { gap: calc(var(--gap, 6px) + 4px); }
+#kb-quiz.side.short { gap: 4px; padding-top: 5px; padding-bottom: 5px; }
+#kb-question p, .kb-choice.kb-ckami p { flex: none; }
+/* 答えのあとの歌：下の札はかくし、枠に入るいちばん大きさの札を、作者の名前と横に並べて出す */
+#kb-quiz:has(#kb-poem:not([hidden])) .kb-qbody { visibility: hidden; }
+#kb-quiz:not(.side) #kb-poem, #kb-quiz.short #kb-poem { flex-direction: row; gap: 14px; margin: 0; padding: 3px 10px; top: 42px; }
+#kb-quiz.short #kb-poem { top: 34px; }
+#kb-quiz:not(.side) #kb-poem .kb-pset { --cw: min(100px, calc((var(--ph) - 144px) / 1.404)); } #kb-quiz.short #kb-poem .kb-pset { --cw: min(100px, calc((var(--ph) - 130px) / 1.404)); }
+#kb-quiz:not(.side) #kb-poem .nm, #kb-quiz.short #kb-poem .nm { max-width: 8em; }

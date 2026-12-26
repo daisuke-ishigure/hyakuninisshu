@@ -167,7 +167,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* 文字は札に入るかぎり大きく：高さは一番長い行の字数（--n。js で入れる）、幅は3行で決まる小さいほう。
    Kaisei HarunoUmi の字形は字の枠より少し上に描かれるので、見た目で天地の真ん中になるよう少し下げる（js/fuda-face.js の center と同じ考え） */
 /* 上の句は縦書き3行。幅と高さを決めておく：Safari は、文字を入れ替えたときに幅を計算し直さず、札からはみ出す */
-#kr-kami { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--qh, 170px) * .012); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 170px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 170px) * .142)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#kr-kami { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--qh, 170px) * .012); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 170px) - 6px) * .95 / var(--n, 8)), calc(var(--qh, 170px) * .152)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 /* 下の句 → 上の句のモード：問題は下の句の取り札（js/fuda-face.js）。札のふち・背景は取り札の表が描く */
 #kr-question.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
 #kr-question .kr-qfuda { display: none; }
@@ -182,7 +182,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .kr-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 /* 下の句 → 上の句のモードの選択肢：上の句の札（問題の札と同じ見た目。文字の大きさの決め方も同じ） */
 .kr-choice.kr-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
-.kr-choice.kr-ckami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+.kr-choice.kr-ckami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .95 / var(--n, 8)), calc(var(--cw, 80px) * .214)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
 @media (hover: hover) { .kr-choice:hover:not(:disabled) { transform: translateY(-4px); } }
 .kr-choice:disabled { cursor: default; }
 .kr-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
@@ -225,7 +225,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .kr-btn { padding: 8px 18px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 15px; font-weight: 700; cursor: pointer; }
 .kr-btn.main { background: #b82343; color: #fff; }
 
-@media (max-width: 400px) {
+@media (max-width: 440px) {
   #kr-top { gap: 5px; padding: 4px 6px; }
   #kr-score { font-size: 13px; }
   .kr-tools button { padding: 2px 5px; font-size: 11px; }
@@ -279,7 +279,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .kr-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 /* 上の句の札（ゲームの問題の札と同じ見た目） */
 .kr-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
-.kr-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+.kr-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .95 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 #kr-study .kr-study-card p.kr-study-uta, #kr-study .kr-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
 .kr-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
 .kr-study-uta span { display: inline-block; }   /* 上の句・下の句の途中では折り返さない */
@@ -329,7 +329,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #kr-gauge::after { content: "🏉"; position: absolute; top: 50%; left: calc(6% + var(--p, .5) * 88%); font-size: 13px; line-height: 1; transform: translate(-50%, -50%); transition: left .8s ease; filter: drop-shadow(0 0 2px #fff); }
 #kr-gauge.cpu::after { filter: drop-shadow(0 0 3px #f08a1c); }
 #kr-togo { margin: 0; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 400px) { .kr-field { flex-basis: 100px; min-width: 76px; } #kr-togo { font-size: 10px; } }
+@media (max-width: 440px) { .kr-field { flex-basis: 100px; min-width: 76px; } #kr-togo { font-size: 10px; } }
 
 /* 攻撃の時間の棒：「大きく前進（1/3）・前進」の帯の上を針が進む（core の fastWithin と合わせる） */
 #kr-bar .z.big { flex: 0 0 33.333%; border-radius: 4px 0 0 4px; background: linear-gradient(180deg, #ffd34a, #e0a100); color: #5a3a00; }
@@ -542,7 +542,7 @@ html[lang="en"] #kr-call.try .big { font-size: clamp(46px, 13vw, 120px); }
 .kr-pfuda { position: relative; flex: none; width: var(--cw); border-radius: 4px; }
 .kr-pfuda.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); cursor: default; }
 .kr-pkami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
-.kr-pkami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; top: calc(var(--cw) * .017); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw) * .2)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+.kr-pkami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; top: calc(var(--cw) * .017); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw) * 1.404 - 6px) * .95 / var(--n, 8)), calc(var(--cw) * .214)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
 .kr-pkami .kr-kmr { color: #c8102e; }
 #kr-review-list .kr-pset { --cw: 66px; margin: 4px 0; }
 @media (max-width: 600px) { #kr-review-list .kr-pset { --cw: 58px; } }
@@ -635,11 +635,11 @@ html[lang="en"] #kr-call.try .big { font-size: clamp(46px, 13vw, 120px); }
 #kr-call br.sp { display: none; }
 @media (max-width: 600px) { #kr-call br.sp { display: inline; } }
 /* 細いスマホ（幅380px以下）：得点表示のチーム名が切れないように少し小さく */
-@media (max-width: 380px) { #kr-score { font-size: 12px; } #kr-score td { padding: 0 2px; } #kr-score td.tm i { margin-right: 2px; } }
+@media (max-width: 440px) { #kr-score { font-size: 12px; } #kr-score td { padding: 0 2px; } #kr-score td.tm i { margin-right: 2px; } }
 /* スマホ：作戦の表示（あなた × ライオン 有利・不利）は、長いときは2行に折り返す */
 @media (max-width: 600px) { #kr-tacinfo { white-space: normal; overflow: visible; text-overflow: clip; border-radius: 14px; line-height: 1.4; } }
 /* 細いスマホ：得点表示の絵文字（🐼🦁）を省いて、チーム名を全部見せる */
-@media (max-width: 380px) { #kr-score td.tm i { display: none; } }
+@media (max-width: 440px) { #kr-score td.tm i { display: none; } }
 
 /* 英語版：歌の字も取り札と同じ書体にする（css/style.css の英語ページ用の書体指定（p・span に !important）より詳細度を上げる） */
 html[lang="en"] body .kr-skami p,
@@ -675,4 +675,16 @@ html[lang="en"] body .kr-missed .uta span {
 @media (max-width: 760px) { #kr-quiz.row #kr-qrate, html[lang="en"] #kr-quiz.row #kr-qrate { width: 112px; } #kr-quiz.row #kr-qrate .lb { display: none; } #kr-quiz.row #kr-poem .kr-pset { --cw: 58px; } #kr-quiz.row #kr-poem.ng { bottom: calc(4.9em + 10px); } }
 /* 正解の歌は、句の切れ目で折り返す（言葉の途中で切らない） */
 #kr-msg { text-wrap: balance; word-break: auto-phrase; } #kr-msg .ans { word-break: keep-all; }
-@media (max-width: 400px) { html[lang="en"] #kr-half { padding: 2px 7px; font-size: 12px; } html[lang="en"] #kr-score td { padding: 0 2px; } html[lang="en"] #kr-score td.tm { font-size: 12px; letter-spacing: 0; } html[lang="en"] #kr-score td.tm i { margin-right: 1px; } html[lang="en"] .kr-field { flex: 0 0 72px; min-width: 0; } html[lang="en"] #kr-togo { white-space: normal; } }   /* 英語の小さなスマホ：チームの名前が欠けないように */
+@media (max-width: 440px) { html[lang="en"] #kr-half { padding: 2px 7px; font-size: 12px; } html[lang="en"] #kr-score td { padding: 0 2px; } html[lang="en"] #kr-score td.tm { font-size: 12px; letter-spacing: 0; } html[lang="en"] #kr-score td.tm i { margin-right: 1px; } html[lang="en"] .kr-field { flex: 0 0 72px; min-width: 0; } html[lang="en"] #kr-togo { white-space: normal; } }   /* 英語の小さなスマホ：チームの名前が欠けないように */
+/* 札をできるだけ大きく：左右の余白と札の間をつめ、文のまわりの空きも減らす（札の大きさは js の layout()）。見出しと文は端に寄りすぎないように */
+#kr-quiz:not(.side) { padding-left: 4px; padding-right: 4px; } #kr-quiz.side { padding-left: 12px; padding-right: 12px; }
+#kr-quiz:not(.side) > :not(.kr-qbody) { margin-left: 6px; margin-right: 6px; }
+.kr-qbody { gap: calc(var(--gap, 6px) + 4px); }
+#kr-quiz.side.row { gap: 4px; padding-top: 5px; padding-bottom: 5px; }
+#kr-question p, .kr-choice.kr-ckami p { flex: none; }
+/* 答えのあとの歌：下の札はかくし、枠に入るいちばん大きさの札を、作者の名前と横に並べて出す */
+#kr-quiz:has(#kr-poem:not([hidden])) .kr-qbody { visibility: hidden; }
+#kr-quiz:not(.side) #kr-poem, #kr-quiz.row #kr-poem { flex-direction: row; gap: 14px; margin: 0; padding: 3px 10px; top: 42px; }
+#kr-quiz.row #kr-poem { top: 34px; }
+#kr-quiz:not(.side) #kr-poem .kr-pset { --cw: min(100px, calc((var(--ph) - 144px) / 1.404)); } #kr-quiz.row #kr-poem .kr-pset { --cw: min(100px, calc((var(--ph) - 130px) / 1.404)); }
+#kr-quiz:not(.side) #kr-poem .nm, #kr-quiz.row #kr-poem .nm { max-width: 8em; }

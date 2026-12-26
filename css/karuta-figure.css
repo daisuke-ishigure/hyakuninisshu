@@ -87,7 +87,7 @@ kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #
 .fg-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 .fg-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
 /* 上の句は縦書き3行。幅と高さを決めておく：Safari は、文字を入れ替えたときに幅を計算し直さず、札からはみ出す */
-.fg-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .88 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+.fg-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); text-align: start; margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .95 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
 #fg-study .fg-study-card p.fg-study-uta, #fg-study .fg-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
 .fg-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
 .fg-study-uta span { display: inline-block; }
@@ -191,8 +191,8 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #fg-qtext:empty { visibility: hidden; }
 #fg-qtext .lb { position: absolute; z-index: 1; top: -18px; left: 50%; padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; transform: translateX(-50%); }
 #fg-qtext.kami p, .fg-ckami p { position: relative; width: 4.35em; height: calc(var(--n, 8) * 1em); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
-#fg-qtext.kami p { top: calc(var(--qh, 150px) * .012); font-size: min(calc((var(--qh, 150px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 150px) * .142)); }
-.fg-ckami p { top: calc(var(--cw, 80px) * .017); font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); }
+#fg-qtext.kami p { top: calc(var(--qh, 150px) * .012); font-size: min(calc((var(--qh, 150px) - 6px) * .95 / var(--n, 8)), calc(var(--qh, 150px) * .152)); }
+.fg-ckami p { top: calc(var(--cw, 80px) * .017); font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .95 / var(--n, 8)), calc(var(--cw, 80px) * .214)); }
 #fg-qtext.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
 #fg-qtext .fg-qfuda { position: absolute; inset: 0; cursor: default; }
 #fg-qtext.pop { animation: fg-pop .25s ease-out; }
@@ -319,3 +319,8 @@ html[lang="en"] body .fg-missed .uta span {
 }
 /* 正解の歌は、句の切れ目で折り返す（言葉の途中で切らない） */
 #fg-ans { text-wrap: balance; } #fg-ans span { word-break: keep-all; }
+/* 札をできるだけ大きく：左右の余白と札の間をつめ、文のまわりの空きも減らす（札の大きさは js の layout()）。見出しと文は端に寄りすぎないように */
+#fg-quiz:not(.side) #fg-qtop { padding-left: 4px; padding-right: 4px; } #fg-quiz.side #fg-qtop { padding-left: 12px; padding-right: 12px; }
+#fg-quiz:not(.side) #fg-qtop > :not(.fg-qbody) { margin-left: 6px; margin-right: 6px; }
+.fg-qbody { gap: calc(var(--gap, 6px) + 4px); }
+#fg-qtext p, .fg-choice.fg-ckami p { flex: none; }
