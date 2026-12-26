@@ -1,25 +1,27 @@
 /* 百人一首 3D RPG「100のうた、世界をつなぐ旅」（karuta-rpg.html）の進行・会話・手帳・保存・音。
    ほかのファイル：物語 js/karuta-rpg-story.js（第1章）・-story2.js〜-story5.js、3D js/karuta-rpg-scene.js（景色は -land1.js〜-land5.js）、登場人物 js/karuta-rpg-figure.js。歌は js/hyakunin.json（原文・歌人名はここからだけ読む）。
-   流れ：start（はじめから・続きから）→ 歩く → interact（話す・調べる・手伝う）→ 会話 talk → 札をえらぶ pickCard → 正解なら complete（歌がそろう → 村が変わる）→ 5首で finale → 次の章へ travel（最終章は、物語の結び）。
+   流れ：start（はじめから・続きから）→ 歩く → interact（話す・調べる・手伝う）→ 会話 talk → 札をえらぶ pickCard → 正解なら complete（歌がそろう → 村が変わる）→ 5首で finale → 次の章へ travel（最終章は、物語の結び）。100首すべてがそろうと grand（百首の結び）。
    章：REGION がいまいる章（enter で切りかえ）。人やお手伝いの id は、章がちがっても重ならないようにする。
    記録 G：ch いまいる章、solved そろった歌の人（全部の章）、clues 人ごとに見つけた手がかり、tries 贈れる回数など、deeds 手伝ったこと、stats 主人公の力。1つ進むたびに保存する。
    ?debug で window.RP（テスト用） */
-import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261226-62';
-import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261226-62';
-import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261226-62';
-import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261226-62';
-import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20261226-62';
-import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261226-62';
-import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261226-62';
-import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261226-62';
-import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261226-62';
+import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261227-01';
+import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-01';
+import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-01';
+import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-01';
+import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20261227-01';
+import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261227-01';
+import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-01';
+import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-01';
+import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-01';
+import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-01';
+import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261227-01';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';
 
 const $ = id => document.getElementById(id), el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const DEBUG = new URLSearchParams(location.search).has('debug'), FAST = DEBUG ? Number(new URLSearchParams(location.search).get('fast')) || 1 : 1, REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const REGIONS = [REGION1, REGION2, REGION3, REGION4, REGION5], ASKS = { 1: ASKS1, 2: ASKS2, 3: ASKS3 }, SIDE = Object.entries(ASKS).flatMap(([ch, a]) => a.list.map(p => Object.assign(p, { id: `u${p.uta}`, ch: +ch }))), MAIN = REGIONS.flatMap(r => r.people), ALL = [...MAIN, ...SIDE], NOTES = { ...ASKNOTES1, ...ASKNOTES2, ...ASKNOTES3, ...NOTES1, ...NOTES2, ...NOTES3, ...NOTES4, ...NOTES5 }; let REGION = REGION1, PEOPLE = REGION.people; const enter = ch => { REGION = REGIONS[ch - 1]; PEOPLE = REGION.people; REGION.crowd.forEach((c, i) => { NAME[`c${i}`] = c.name || '村の人'; }); };
+const REGIONS = [REGION1, REGION2, REGION3, REGION4, REGION5], ASKS = { 1: ASKS1, 2: ASKS2, 3: ASKS3, 4: ASKS4, 5: ASKS5 }, SIDE = Object.entries(ASKS).flatMap(([ch, a]) => a.list.map(p => Object.assign(p, { id: `u${p.uta}`, ch: +ch }))), MAIN = REGIONS.flatMap(r => r.people), ALL = [...MAIN, ...SIDE], NOTES = { ...ASKNOTES1, ...ASKNOTES2, ...ASKNOTES3, ...ASKNOTES4, ...ASKNOTES5, ...NOTES1, ...NOTES2, ...NOTES3, ...NOTES4, ...NOTES5 }; let REGION = REGION1, PEOPLE = REGION.people; const enter = ch => { REGION = REGIONS[ch - 1]; PEOPLE = REGION.people; REGION.crowd.forEach((c, i) => { NAME[`c${i}`] = c.name || '村の人'; }); };
 const person = id => ALL.find(p => p.id === id), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const NAME = { me: '', elder: REGION1.elder.name }; MAIN.forEach(p => { NAME[p.id] = p.name; }); REGIONS.forEach(r => Object.entries(r.extra || {}).forEach(([k, e]) => { NAME[k] = e.name; })); SIDE.forEach(p => { p.name = /^c\d/.test(p.who) ? REGIONS[p.ch - 1].crowd[+p.who.slice(1)].name : NAME[p.who]; }); enter(1);
 
@@ -36,6 +38,7 @@ const got = () => PEOPLE.filter(p => solved(p.id)).length, helped = () => REGION
 const solved = id => G.solved.includes(id), open = p => !p.need || solved(p.need), target = () => PEOPLE.find(p => !solved(p.id)), heard = id => G.clues[id] || (G.clues[id] = []);
 // 百首の旅（本編の5首がそろった村での、短い相談）。sides … この村の分、asks … 今、相談がある人（3人まで）
 const sides = (r = REGION) => SIDE.filter(p => p.ch === r.id), sideLeft = (r = REGION) => sides(r).filter(p => !solved(p.id)).length, asks = () => (done(REGION) ? sides().filter(p => !solved(p.id)).slice(0, 3) : []), askBy = id => asks().find(p => p.who === id), who = p => p.who || p.id, clues = p => (p.who ? 3 : 5);
+const all100 = (g = G) => g.solved.length === ALL.length, sage = () => (REGION.id === 5 ? 'oldking' : 'elder');   // all100 … 100首すべてそろった。sage … 歌の木を案内する老人
 const songList = () => G.solved.filter(id => sides().some(p => p.id === id)).map(id => strip(SONGS[person(id).uta].up.split(/<br\s*\/?>/)[0])), state = pos => ({ solved: here(), deeds: G.deeds, happy: happy() / 100, pos, songs: songList() });
 const DEEDS = 3, DEED = 30 / DEEDS;   // お手伝い1つで上がる幸福度
 const happy = () => Math.min(100, got() * 14 + helped() * DEED);
@@ -75,7 +78,7 @@ const setMode = m => { mode = m; sec.dataset.mode = m; if (m !== 'walk') { keys.
 let tToast = 0; function toast(html, sec2 = 2.6) { const t = $('rp-toast'); t.innerHTML = html; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('on'), sec2 * 1000); }
 function hud() {
   const v = happy(), t = target(); $('rp-happy-v').textContent = v; $('rp-happy-bar').style.width = `${v}%`; $('rp-happy').dataset.face = v < 20 ? '😢' : v < 45 ? '😟' : v < 70 ? '🙂' : v < 95 ? '😊' : '🥰'; X.setHappy(v / 100); X.setQuick(1 + rank('brave') * .2);
-  $('rp-goal').innerHTML = `<small>つぎにすること</small>${t ? t.goal : gate() && !done(REGIONS[gate().to - 1]) ? gate().goal : asks().length ? `百首の旅：相談を聞く（あと${sideLeft()}首）` : helped() < DEEDS ? `村のお手伝いをする（あと${DEEDS - helped()}こ）` : `${REGION.id === 5 ? '都' : '村'}の人たちと話す`}`; $('rp-songs').textContent = `${G.solved.length}`;
+  $('rp-goal').innerHTML = `<small>つぎにすること</small>${t ? t.goal : gate() && !done(REGIONS[gate().to - 1]) ? gate().goal : asks().length ? `百首の旅：相談を聞く（あと${sideLeft()}首）` : helped() < DEEDS ? `村のお手伝いをする（あと${DEEDS - helped()}こ）` : `${all100() ? '百首、達成！　' : ''}${REGION.id === 5 ? '都' : '村'}の人たちと話す`}`; $('rp-songs').textContent = `${G.solved.length}`;
 }
 function gain(id, n = 1) { const s = STATS.find(q => q.id === id), a = rank(id); G.stats[id] += n; const b = rank(id); if (b > a) { if (id === 'kind') ALL.forEach(p => { if (G.tries[p.id] && !solved(p.id)) G.tries[p.id].left += b - a; }); return `<b>${s.name}＋${n}</b><span class="perk">できることが増えた：${s.tiers[b - 1][1]}</span>`; } return `<b>${s.name}＋${n}</b>`; }
 
@@ -107,8 +110,9 @@ function addClue(p, i) {
 }
 const clue = (p, i) => (p.who ? (i ? p.topics[i - 1].clue : p.clue) : i < 3 ? p.topics[i].clue : i === 3 ? p.look.clue : p.friend.clue);
 
+const byTree = a => !!X.songs && done(REGION) && Math.hypot(a.x - X.songs.x, a.z + 4.5 - X.songs.z) < 3;   // 会話のカメラが「歌の木」を通りぬける所（その場面へ、すぐ切りかえる）
 async function talk(id) { $('rp-toast').classList.remove('on');
-  setMode('talk'); const a = X.people.get(id), p = person(id); await X.meet(id);
+  setMode('talk'); const a = X.people.get(id), p = person(id); if (byTree(a)) { X.camera.talk(id); X.camera.cut(); } await X.meet(id);
   const ask = askBy(id); if (ask) { if (await askTalk(ask)) return; a.mood = 'happy'; }
   else if (id === 'elder') {
     const t = target(), q = PEOPLE.find(z => z.friend.from === 'elder' && !solved(z.id)); if (q && heard(q.id).length && !heard(q.id).includes(4)) { await say(q.friend.lines); addClue(q, 4); } else await say([['elder', REGION.elder.tips[t ? PEOPLE.indexOf(t) : 5], 'talk']]);
@@ -116,7 +120,7 @@ async function talk(id) { $('rp-toast').classList.remove('on');
   else if (!p) { const c = REGION.crowd[+id.slice(1)], n = got(); await say([[id, c.lines[n], n ? 'happy' : 'sad']]); }
   else if (solved(id)) {
     const q = PEOPLE.find(z => z.friend.from === id && open(z) && !solved(z.id));
-    if (q && !heard(q.id).includes(4)) { await say(q.friend.lines); addClue(q, 4); } else await say([[id, p.idle[(a.n = (a.n ?? -1) + 1) % p.idle.length], 'happy']]);
+    if (q && !heard(q.id).includes(4)) { await say(q.friend.lines); addClue(q, 4); } else { const I = typeof p.idle === 'function' ? p.idle(ALL.length - G.solved.length) : p.idle; await say([[id, I[(a.n = (a.n ?? -1) + 1) % I.length], 'happy']]); }
   } else if (!open(p)) await say(p.lock);
   else { if (!G.hello.includes(id)) { if (p.gift) { X.me.act = 'give'; setTimeout(() => { if (X.me.act === 'give') X.me.act = 'idle'; }, 1600); } await say(p.hello); G.hello.push(id); save(); } if (await hub(p)) return; }
   leave();
@@ -163,19 +167,20 @@ async function askTalk(p) { if (!G.hello.includes(p.id)) { await say(p.hello); G
 async function askDone(p, a) {
   const L = typeof p.after === 'function' ? p.after(done(REGIONS[REGIONS.length - 1])) : p.after, id = who(p), T = tallView(), n = sides().length - sideLeft(), at = [a.x, a.z, a.ry], up = p.moon, off = up ? REGION.crowd.map((c, i) => X.people.get(`c${i}`)).filter(q => q !== a && q.vis && Math.hypot(q.x, q.z - 4.4) < 5) : [];
   if (up) {   // 広場で、二人で月を見上げる
-    closeTalk(); off.forEach(q => X.show(q, false)); X.act.night(1); X.act.seat(id, .75, 4.4, Math.PI * .97); X.act.seat('me', -.55, 4.5, Math.PI * .97); const u = REGION.id === 2 ? .7 : 0; X.camera.shot(...(T ? [[-.1, 1.2, 8.6], [.4, 2.3 + u, 0]] : [[.2 - u * .5, 1.2, 8.2], [.9 - u * .4, 2.2 + u, 0]]), 1.8); X.camera.cut(); a.act = X.me.act = 'look'; play('koorogi', .3, 5); await X.wait(3 / FAST); a.act = X.me.act = 'idle'; a.face = -.6; X.me.face = .6; X.camera.shot(...(T ? [[.1, 1.7, 9.6], [.1, .95, 4.4]] : [[.1, 1.6, 8.6], [.1, 1.0, 4.4]]), 2.2);
+    closeTalk(); off.forEach(q => X.show(q, false)); if (REGION.id === 5) X.env.moonY = 34; X.act.night(1); X.act.seat(id, .75, 4.4, Math.PI * .97); X.act.seat('me', -.55, 4.5, Math.PI * .97); const u = REGION.id === 2 ? .7 : 0; X.camera.shot(...(T ? [[-.1, 1.2, 8.6], [.4, 2.3 + u, 0]] : [[.2 - u * .5, 1.2, 8.2], [.9 - u * .4, 2.2 + u, 0]]), 1.8); X.camera.cut(); a.act = X.me.act = 'look'; play('koorogi', .3, 5); await X.wait(3 / FAST); a.act = X.me.act = 'idle'; a.face = -.6; X.me.face = .6; X.camera.shot(...(T ? [[.1, 1.7, 9.6], [.1, .95, 4.4]] : [[.1, 1.6, 8.6], [.1, 1.0, 4.4]]), 2.2);
   } else { X.camera.talk(id); X.glitter(a.x, a.z, 34, .9, p.c); cheer(id); play('applause', .1, 2.5); await X.wait(.9 / FAST); a.act = 'idle'; }
-  await say(L); closeTalk(); setMode('cut'); if (up) { off.forEach(q => X.show(q, true)); X.act.night(0); X.act.seat(id, ...at); a.rest = null; X.me.rest = null; }
-  X.camera.shot(...treeShot()); if (up || Math.hypot(a.x - X.songs.x, a.z - X.songs.z) > 6) X.camera.cut(); await X.wait(.9 / FAST); play('kozutsumi', .3, 1.2); await X.songs.set(true, songList(), true); await X.wait(.7 / FAST);
+  await say(L); closeTalk(); setMode('cut'); if (up) { off.forEach(q => X.show(q, true)); X.act.night(0); X.env.moonY = 0; X.act.seat(id, ...at); a.rest = null; X.me.rest = null; }
+  X.camera.shot(...treeShot()); if (up || byTree(a) || Math.hypot(a.x - X.songs.x, a.z - X.songs.z) > 6) X.camera.cut(); await X.wait(.9 / FAST); play('kozutsumi', .3, 1.2); await X.songs.set(true, songList(), true); await X.wait(.7 / FAST);
   if (sideLeft()) { if (up) { X.act.seat('me', X.songs.x + .9, X.songs.z + 1.7, Math.PI); X.me.rest = null; } leave(); toast(`<b>歌の木に、花がさいた</b>${n}／${sides().length}首`, 3); return; }
-  const near = ASKS[REGION.id].row.filter(([k]) => X.people.get(k)), K = near.map(([k]) => { const q = X.people.get(k); return [k, q.x, q.z, q.ry]; }), e = X.people.get('elder'); K.push(['elder', e.x, e.z, e.ry]);   // この村の全部の歌がそろった
-  near.forEach(([k, x, z]) => { X.act.seat(k, X.songs.x + x, X.songs.z + z, -x * .2, 'dance'); X.people.get(k).mood = 'happy'; }); X.act.seat('elder', X.songs.x + .7, X.songs.z + 1.5, -.1); X.act.seat('me', X.songs.x - .3, X.songs.z + 2.4, 0, 'dance'); X.me.mood = 'happy'; X.camera.shot([X.songs.x, 3.1, X.songs.z + (T ? 11.5 : 8.6)], [X.songs.x, 1.5, X.songs.z], 2); play('wadaiko', .4, 4); play('applause', .3, 6); for (let i = 0; i < 4; i++) { X.glitter(X.songs.x, X.songs.z + .6, 30, 2.4, ['#ffb3c8', '#ffe27a', '#ffffff']); await X.wait(.6 / FAST); }
-  await say(ASKS[REGION.id].end); closeTalk(); X.me.rest = null; K.forEach(([k, x, z, r]) => { X.act.seat(k, x, z, r); X.people.get(k).rest = null; }); X.act.seat('me', X.songs.x + .9, X.songs.z + 2.2, 0); X.me.rest = null; leave(); toast(`<b>${REGION.name}の${5 + n}首が、全部つながった</b>`, 4);
+  const near = ASKS[REGION.id].row.filter(([k]) => X.people.get(k)), K = near.map(([k]) => { const q = X.people.get(k); return [k, q.x, q.z, q.ry]; }), S = sage(), e = X.people.get(S); K.push([S, e.x, e.z, e.ry]);   // この村の全部の歌がそろった
+  near.forEach(([k, x, z]) => { X.act.seat(k, X.songs.x + x, X.songs.z + z, -x * .2, 'dance'); X.people.get(k).mood = 'happy'; }); X.act.seat(S, X.songs.x + .7, X.songs.z + 1.5, -.1); X.act.seat('me', X.songs.x - .3, X.songs.z + 2.4, 0, 'dance'); X.me.mood = 'happy'; X.camera.shot([X.songs.x, 3.1, X.songs.z + (T ? 11.5 : 8.6)], [X.songs.x, 1.5, X.songs.z], 2); play('wadaiko', .4, 4); play('applause', .3, 6); for (let i = 0; i < 4; i++) { X.glitter(X.songs.x, X.songs.z + .6, 30, 2.4, ['#ffb3c8', '#ffe27a', '#ffffff']); await X.wait(.6 / FAST); }
+  await say(ASKS[REGION.id].end); closeTalk(); X.me.rest = null; K.forEach(([k, x, z, r]) => { X.act.seat(k, x, z, r); X.people.get(k).rest = null; }); X.act.seat('me', X.songs.x + .9, X.songs.z + 2.2, 0); X.me.rest = null; leave(); toast(`<b>${REGION.name}の${5 + n}首が、全部つながった</b>`, 4); if (all100()) { setMode('cut'); await X.wait(2.4 / FAST); await grand(); }
 }
 const treeShot = () => { const { x, z } = X.songs; return tallView() ? [[x + .2, 2.9, z + 5.4], [x, 1.8, z], 3] : [[x + .3, 2.6, z + 5.2], [x, 1.75, z], 3]; };
 // はじめて「歌の木」を見せる。本編の5首がそろった村で、1回だけ
 async function openAsks() {
-  if (!ASKS[REGION.id] || !done(REGION) || G.seen.includes(`a${REGION.id}`)) return; setMode('cut'); const e = X.people.get('elder'), at = [e.x, e.z, e.ry], { x, z } = X.songs, L = ASKS[REGION.id].open, T = tallView(); X.camera.shot(...treeShot()); X.camera.cut(); await say(L.slice(0, 1)); X.act.seat('me', x - .55, z + 1.9, .3); X.act.seat('elder', x + .75, z + 1.7, -.5); X.camera.shot(...(T ? [[x + .1, 1.9, z + 7.4], [x + .1, 1.1, z + 1]] : [[x + .1, 1.7, z + 6.4], [x + .1, 1.15, z + 1]]), 2.4); await say(L.slice(1)); closeTalk(); X.act.seat('elder', ...at); e.rest = null; X.me.rest = null; G.seen.push(`a${REGION.id}`); leave();
+  if (all100() && !G.seen.includes('e100')) { await grand(); return; }
+  if (!ASKS[REGION.id] || !done(REGION) || G.seen.includes(`a${REGION.id}`)) return; setMode('cut'); const S = sage(), e = X.people.get(S), at = [e.x, e.z, e.ry], { x, z } = X.songs, L = ASKS[REGION.id].open, T = tallView(); X.camera.shot(...treeShot()); X.camera.cut(); await say(L.slice(0, 1)); X.act.seat('me', x - .55, z + 1.9, .3); X.act.seat(S, x + .75, z + 1.7, -.5); X.camera.shot(...(T ? [[x + .1, 1.9, z + 7.4], [x + .1, 1.1, z + 1]] : [[x + .1, 1.7, z + 6.4], [x + .1, 1.15, z + 1]]), 2.4); await say(L.slice(1)); closeTalk(); X.act.seat(S, ...at); e.rest = null; X.me.rest = null; G.seen.push(`a${REGION.id}`); leave();
 }
 async function tree() { setMode('talk'); X.turn(X.me, X.songs.x, X.songs.z); const n = sides().length, k = n - sideLeft(); X.camera.shot(...treeShot()); await say([['', k ? `歌の木に、短ざくが${k}枚下がっている。${k < n ? `あと${n - k}枚だ。` : 'この村の歌が、全部そろっている。'}` : '歌の木は、まだ、つぼみもない。村の歌がそろうのを待っている。'], ...(k < n ? [['me', `今、相談があるのは、${asks().map(p => p.name).join('・')}だね。`, 'talk']] : [])]); leave(); X.camera.follow(); }
 const cheer = (...ids) => ids.forEach(id => { const p = X.people.get(id); p.act = 'cheer'; p.mood = 'happy'; });
@@ -281,10 +286,29 @@ async function underSky(E) {
   const T = tallView(), all = up => { X.people.forEach(p => { if (p.vis) { p.rest = up ? 'look' : 'dance'; p.face = up ? Math.PI + p.x * .05 : -p.x * .07; } }); if (up) X.camera.shot(...(T ? [[0, 1.5, 11.4], [0, 3.6, 0]] : [[0, 1.3, 9.6], [0, 3.0, 0]]), 1.6); else X.camera.shot(...(T ? [[0, 4.6, 17.4], [0, .9, 4.4]] : [[0, 3.7, 14.4], [0, .95, 4.4]]), 1.6); };
   await say(E.slice(0, 1)); all(true); await say(E.slice(1, 4)); all(false); await say(E.slice(4, 7)); closeTalk(); all(true); X.act.shell(-7, 14, 0); X.act.shell(7, 14, 0); await X.wait(1.2 / FAST); X.act.shell(0, 16, 1); play('hanabi_renzoku', .4, 6); await say(E.slice(7)); closeTalk(); await X.wait(1.6 / FAST);
 }
+/* 百首の結び：100首すべてがそろった夜。どの村にいても、三色の都で始まる。1回見たあとは、手帳の図鑑から、もう一度見られる */
+async function grand() {
+  setMode('cut'); $('rp-toast').classList.remove('on'); X.me.to = null; await say(GRAND.open.slice(0, 1)); X.glitter(X.me.x, X.me.z, 40, .9); play('shou', .4, 6); await say(GRAND.open.slice(1, 3)); closeTalk(); const T = tallView();
+  await travel(5, { title: '<p>百首の旅</p><h2>百の灯の夜</h2><small>三人の王の都</small>', dark() {
+    X.songs.set(false, []); X.act.festival(true); X.env.night = .95; X.act.night(.95); GRAND.guests.forEach(([id, x, z]) => X.guest(MAIN.find(p => p.id === id), x, z, -x * .05)); GRAND.seats.forEach(([id, x, z]) => { X.show(X.people.get(id), true); X.act.seat(id, x, z, -x * .05); }); X.act.seat('oldking', .62, 6.0, -.1); X.act.seat('me', -.55, 6.1, .1); X.people.forEach(p => { p.mood = 'happy'; });
+    X.camera.shot([T ? 0 : 5, 9, T ? 25 : 17], [0, .6, 3]); X.camera.cut();
+  } });
+  const all = (f, r) => X.people.forEach(p => { if (p.vis) { p.act = 'idle'; f(p); p.rest = r; } }), front = r => all(p => { p.face = -p.x * .05; }, r), sky2 = () => all(p => { p.face = Math.PI + p.x * .04; }, 'look'), wide = s => X.camera.shot(...(T ? [[0, 5.6, 25], [0, 1.0, 3.6]] : [[0, 3.9, 16.4], [0, 1.0, 3.6]]), s), look = s => X.camera.shot(...(T ? [[0, 1.5, 11.4], [0, 4.7, 0]] : [[0, 1.3, 10.6], [0, 3.6, 0]]), s);
+  wide(.8); play('wadaiko', .35, 4); await say(GRAND.open.slice(3)); closeTalk(); play('applause', .25, 5); await X.wait(.6 / FAST);
+  for (const [x, ...L] of GRAND.parts) { const cx = x < -4 ? x + (T ? 1.9 : 1.1) : x > 2 && x < 4 && T ? x + 1.6 : x; X.camera.shot(...(T ? [[cx, 2.0, 12.4], [x, 1.0, 3.8]] : [[cx, 1.8, x ? 9.2 : 10], [x, 1.0, 3.6]]), 3); if (!x) { X.act.seat('me', -2.6, 6.6, .4); X.act.seat('oldking', 2.6, 6.6, -.4); } X.people.forEach(p => { p.rest = Math.abs(p.x - x) < 1.3 && p !== X.me && p.z < 5.5 ? 'dance' : null; }); play('kozutsumi', .3, 1.2); await say(L); }
+  X.people.forEach(p => { p.rest = null; }); X.act.seat('oldking', .62, 6.0, -.5); X.act.seat('me', -.55, 6.1, .5); X.camera.shot(...(T ? [[0, 1.6, 11.6], [0, .95, 6]] : [[0, 1.6, 10.8], [0, .95, 6]]), 2.6); await say(GRAND.scroll.slice(0, 1)); X.me.act = 'give'; play('shou', .5, 9); for (let i = 0; i < 3; i++) { X.glitter(-.3, 6.4, 30, .8); await X.wait(.4 / FAST); } X.me.act = 'idle'; await say(GRAND.scroll.slice(1)); closeTalk();
+  sky2(); look(1.2); const S = X.lights(Array.from({ length: 100 }, (_, i) => strip(SONGS[i + 1].up.split(/<br\s*\/?>/)[0])), T); play('kozutsumi', .35, 1.2); play('shou', .4, 12); await S.rise(9 / FAST); await say(GRAND.sky.slice(0, 2)); closeTalk(); play('hyoushigi', .2, .6); await S.arch(4.5 / FAST); for (let i = 0; i < 4; i++) X.glitter(-2.4 + i * 1.6, 5.6, 14, 1.4); await say(GRAND.sky.slice(2)); closeTalk();
+  const bang = () => play('hanabi', .3, 3); X.act.fireworks(false, bang); [[-9, 14, 1], [9, 15, 2], [0, 18, 0]].forEach(a => X.act.shell(...a)); await X.wait(1.4 / FAST); play('hanabi_renzoku', .4, 6); X.act.fireworks(true, () => {}); await X.wait(4 / FAST); X.act.fireworks(true, bang); front('dance'); wide(1.6); play('applause', .3, 6); play('wadaiko', .4, 4); await X.wait(1.4 / FAST); X.camera.shot(...(T ? [[0, 2.6, 15], [0, 1.3, 5]] : [[0, 2.3, 12.4], [0, 1.25, 5]]), 1.6); await say(GRAND.last.slice(0, 2)); closeTalk(); sky2(); look(1.4); await say(GRAND.last.slice(2)); closeTalk(); await X.wait(1.2 / FAST);
+  if (!G.seen.includes('e100')) G.seen.push('e100'); save(); await grandCard(); await travel(5, { title: '<p>旅は、つづく</p><h2>三色の都</h2><small>三人の王の都</small>' }); leave();
+}
+function grandCard() {
+  setMode('song'); const t = ALL.reduce((n, p) => n + (G.stars[p.id] || 0), 0), o = $('rp-end'); $('rp-end-body').innerHTML = `<p class="ch">100のうた、世界をつなぐ旅</p><h2>百首、達成！</h2><blockquote>${GRAND.quote}</blockquote><p class="msg">あなたは、<b class="ttl">百首の旅人</b> になりました。</p><ul class="res"><li><small>つないだ歌</small><b>100</b>／100首</li><li><small>星</small><b>${t}</b>／300</li><li><small>お手伝い</small><b>${G.deeds.length}</b>／${DEEDS * REGIONS.length}</li></ul><div class="fin"><b>あなたが聞いた、百の歌</b><ul>${SONGS.slice(1).map(s => `<li><small>${s.n}</small><a href="${s.n}.html" target="_blank" rel="noopener" lang="ja">${s.up.split(/<br\s*\/?>/)[0]}</a></li>`).join('')}</ul><p>歌をえらぶと、くわしい解説のページが開きます。</p></div>`;
+  $('rp-end').setAttribute('aria-label', '百首、達成'); $('rp-end-next').hidden = true; $('rp-end-ok').classList.remove('sub'); $('rp-end-ok').textContent = '都にもどる'; o.hidden = false; o.firstElementChild.scrollTop = 0; play('shou', .4, 8); return hold(null).then(() => { o.hidden = true; });
+}
 const here = () => G.solved.filter(id => PEOPLE.some(p => p.id === id));
 function endCard() {
   setMode('song'); const t = PEOPLE.reduce((n, p) => n + (G.stars[p.id] || 0), 0), o = $('rp-end'), left = DEEDS - helped(), next = REGION.exit && REGIONS[REGION.exit.to - 1];
-  $('rp-end-body').innerHTML = `<p class="ch">${REGION.chapter}　${REGION.name}</p><h2>${next ? 'おわり' : '旅のおわり'}</h2><blockquote>${REGION.quote}</blockquote><p class="msg">${REGION.msg}</p><ul class="res"><li><small>つないだ歌</small><b>${G.solved.length}</b>／100首</li><li><small>星</small><b>${t}</b>／15</li><li><small>幸福度</small><b>${happy()}</b>％</li></ul>${left ? `<p>${next ? '村' : '都'}には、まだ手伝えることが <b>${left}こ</b> 残っています。</p>` : '<p>お手伝いも、全部できました！</p>'}${sideLeft() ? `<p><b>百首の旅</b>：村には、まだ言えずにいる歌が <b>${sideLeft()}首</b> あります。</p>` : ''}${next ? '' : `<div class="fin"><b>五つの国の物語が、全部つながりました</b><ul>${MAIN.map(p => `<li><small>${SONGS[p.uta].n}</small>${SONGS[p.uta].up.split(/<br\s*\/?>/)[0]}</li>`).join('')}</ul><p>のこりの${100 - G.solved.length}首は、<a href="list.html" target="_blank" rel="noopener">百人一首の一覧</a>で会えます。</p></div>`}`; $('rp-end').setAttribute('aria-label', `${REGION.chapter}おわり`); $('rp-end-next').hidden = !next; if (next) $('rp-end-next').textContent = `${next.chapter}へ進む`; $('rp-end-ok').classList.toggle('sub', !!next); $('rp-end-ok').textContent = next ? '村にもどる' : '都にもどる'; $('rp-end-next').onclick = () => free(next.id);
+  $('rp-end-body').innerHTML = `<p class="ch">${REGION.chapter}　${REGION.name}</p><h2>${next ? 'おわり' : '旅のおわり'}</h2><blockquote>${REGION.quote}</blockquote><p class="msg">${REGION.msg}</p><ul class="res"><li><small>つないだ歌</small><b>${G.solved.length}</b>／100首</li><li><small>星</small><b>${t}</b>／15</li><li><small>幸福度</small><b>${happy()}</b>％</li></ul>${left ? `<p>${next ? '村' : '都'}には、まだ手伝えることが <b>${left}こ</b> 残っています。</p>` : '<p>お手伝いも、全部できました！</p>'}${sideLeft() ? `<p><b>百首の旅</b>：村には、まだ言えずにいる歌が <b>${sideLeft()}首</b> あります。</p>` : ''}${next ? '' : `<div class="fin"><b>五つの国の物語が、全部つながりました</b><ul>${MAIN.map(p => `<li><small>${SONGS[p.uta].n}</small>${SONGS[p.uta].up.split(/<br\s*\/?>/)[0]}</li>`).join('')}</ul><p>${all100() ? '百首の歌が、全部つながっています。' : `のこりの${100 - G.solved.length}首は、五つの国の「歌の木」のそばで、だれかの心の中にあります。`}</p></div>`}`; $('rp-end').setAttribute('aria-label', `${REGION.chapter}おわり`); $('rp-end-next').hidden = !next; if (next) $('rp-end-next').textContent = `${next.chapter}へ進む`; $('rp-end-ok').classList.toggle('sub', !!next); $('rp-end-ok').textContent = next ? '村にもどる' : '都にもどる'; $('rp-end-next').onclick = () => free(next.id);
   o.hidden = false; play('shou', .4, 8); return hold(null).then(v => { o.hidden = true; return v; });
 }
 
@@ -327,7 +351,7 @@ function page() {
     list.sort((x, y) => solved(x.id) - solved(y.id)).forEach(p => { const s = SONGS[p.uta]; b.append(el('section', solved(p.id) ? 'ok' : '', `<h3>${p.name}${solved(p.id) ? '<em>歌がそろった</em>' : `<em>手がかり ${heard(p.id).length}／${clues(p)}</em>`}</h3>${solved(p.id) ? `<p class="uta" lang="ja">${strip(s.up)}${strip(s.low)}<small>${s.name}</small></p>` : `${hidden(p)}<ul>${clueList(p)}</ul>`}`)); });
   }
   if (tab === 'zukan') {
-    b.innerHTML = `<p class="cnt">つないだ歌 <b>${G.solved.length}</b>／100首</p>`; if (G.solved.length) b.append(el('p', 'tip', '歌をえらぶと、解説が読めます。初めて読むと「教養」が上がります。'));
+    b.innerHTML = `<p class="cnt">つないだ歌 <b>${G.solved.length}</b>／100首</p>`; if (G.solved.length) b.append(el('p', 'tip', '歌をえらぶと、解説が読めます。初めて読むと「教養」が上がります。')); if (G.seen.includes('e100')) { const q = el('button', 'rp-mini', '「百の灯の夜」を、もう一度見る'); q.type = 'button'; q.addEventListener('click', () => { closeBook(); grand().catch(trap); }); b.append(q); }
     ALL.filter(p => solved(p.id)).forEach(p => { const s = SONGS[p.uta], d = el('details', '', `<summary><span class="no">${p.uta}</span><span lang="ja">${strip(s.up)}<br>${strip(s.low)}</span><i>${'★'.repeat(G.stars[p.id] || 1)}</i></summary><p class="poet">${s.nameR}</p><h4>歌の意味</h4><p>${s.modern}</p><h4>本当のお話</h4><p>${NOTES[p.uta]}</p><h4 class="tale">この物語で起きたこと（ゲームの中のお話）</h4><p>${p.happened}</p><p><button type="button" class="rp-mini">♪ 歌を聞く</button><a href="${p.uta}.html" target="_blank" rel="noopener">くわしい解説のページ</a></p>`); d.addEventListener('toggle', () => { if (d.open && !G.seen.includes(`z${p.uta}`)) { G.seen.push(`z${p.uta}`); toast(gain('learn')); save(); } }); d.querySelector('button').addEventListener('click', () => readWhole(p.uta)); b.append(d); });
     const g = el('div', 'dots'); for (let n = 1; n <= 100; n++) g.append(el('i', ALL.some(p => p.uta === n && solved(p.id)) ? 'on' : '', n)); b.append(g);
   }
@@ -425,9 +449,9 @@ function build() { if (X) X.dispose(); X = createScene(cv, { story: REGION, mobi
 const hideAll = () => ['rp-song', 'rp-end', 'rp-book', 'rp-pick'].forEach(k => { $(k).hidden = true; });
 const nap = ms => new Promise((ok, ng) => setTimeout(() => (playing ? ok() : ng(CANCEL)), ms));
 // 章をうつる：画面を暗くしている間に、次の村を作る
-async function travel(ch) {
-  const from = REGION.id, f = $('rp-fade'), first = !G.seen.includes(`p${ch}`) && ch > 1; setMode('cut'); stopVoice(); $('rp-toast').classList.remove('on'); const r = REGIONS[ch - 1]; f.innerHTML = `<p>${r.chapter}</p><h2>${r.name}</h2><small>${r.land}</small>`; f.hidden = false; void f.offsetWidth; f.classList.add('on'); play('shou', .3, 5); await nap(700 / FAST);
-  G.ch = ch; enter(ch); build(); layout(); X.setHero(G.hero); const back = ch < from && r.exit; X.restore(state(back ? back.in || { x: back.x, z: back.z + 2.6, ry: 0 } : r.start)); hud(); save(); await nap(900 / FAST); f.classList.remove('on'); setTimeout(() => { f.hidden = true; }, 700);
+async function travel(ch, o = null) {   // o … 百首の結び：{ title 幕の文字, dark 暗い間にすること }
+  const from = REGION.id, f = $('rp-fade'), first = !G.seen.includes(`p${ch}`) && ch > 1; setMode('cut'); stopVoice(); $('rp-toast').classList.remove('on'); const r = REGIONS[ch - 1]; f.innerHTML = o ? o.title : `<p>${r.chapter}</p><h2>${r.name}</h2><small>${r.land}</small>`; f.hidden = false; void f.offsetWidth; f.classList.add('on'); play('shou', .3, 5); await nap(700 / FAST);
+  G.ch = ch; enter(ch); build(); layout(); X.setHero(G.hero); const back = ch < from && r.exit; X.restore(state(back ? back.in || { x: back.x, z: back.z + 2.6, ry: 0 } : r.start)); hud(); save(); if (o && o.dark) o.dark(); await nap(900 / FAST); f.classList.remove('on'); setTimeout(() => { f.hidden = true; }, 700); if (o) return;
   if (first) { await arrive(); G.seen.push(`p${ch}`); } leave(); await openAsks();
 }
 async function arrive() {   // 第2章からのはじまり（南の入口から）
@@ -447,9 +471,9 @@ function stop() {
   if (mode !== 'pickhero' && G && mode === 'walk') save(); playing = false; stopVoice(); const w = wake; wake = null; X.cancel(); if (w) w.ng(CANCEL); closeTalk(); setMode('off'); ['rp-song', 'rp-end', 'rp-book', 'rp-pick', 'rp-fly', 'rp-act', 'rp-mark', 'rp-help', 'rp-asks', 'rp-fade'].forEach(k => { $(k).hidden = true; }); pick = null; $('rp-toast').classList.remove('on'); if (X.people.get('h0')) X.heroes(false); if (wind) wind.gain.value = 0;
   document.body.classList.remove('game-active'); sec.classList.add('hidden'); $('start-section').classList.remove('hidden'); title();
 }
-function title() { const s = loadSave(), c = $('rp-continue'); c.hidden = !s; if (s) $('rp-record').innerHTML = `前の旅：${s.hero === 'lion' ? 'ライオン' : 'パンダ'}　${REGIONS[s.ch - 1].chapter}　つないだ歌 <b>${s.solved.length}</b>首`; $('rp-record').hidden = !s; $('rp-new').textContent = s ? 'はじめから' : '旅に出る'; $('rp-new').classList.toggle('second', !!s); }
+function title() { const s = loadSave(), c = $('rp-continue'); c.hidden = !s; if (s) $('rp-record').innerHTML = `前の旅：${s.hero === 'lion' ? 'ライオン' : 'パンダ'}　${REGIONS[s.ch - 1].chapter}　つないだ歌 <b>${s.solved.length}</b>首${all100(s) ? '　<b>百首の旅人</b>' : ''}`; $('rp-record').hidden = !s; $('rp-new').textContent = s ? 'はじめから' : '旅に出る'; $('rp-new').classList.toggle('second', !!s); }
 $('rp-continue').addEventListener('click', () => start(true).catch(trap)); $('rp-new').addEventListener('click', () => { if (loadSave() && !$('rp-new').dataset.sure) { $('rp-new').dataset.sure = 1; $('rp-new').textContent = '前の旅を消して、はじめから'; setTimeout(() => { delete $('rp-new').dataset.sure; if (!playing) title(); }, 5000); return; } delete $('rp-new').dataset.sure; start(false).catch(trap); });
-let built = 0; const dbg = () => ({ get X() { return X; }, travel: n => travel(n).catch(trap), get G() { return G; }, get mode() { return mode; }, finale: () => finale().catch(trap), spots, get wake() { return !!wake; }, press: () => wake && wake.press && wake.press(), free, talk: id => talk(id).catch(trap), look: id => look(person(id)).catch(trap), help: id => help(REGION.deeds.find(d => d.id === id)).catch(trap), openBook, closeBook, marks, deedAt: id => REGION.deeds.find(d => d.id === id), asks, SIDE, get PEOPLE() { return PEOPLE; }, get REGION() { return REGION; }, SONGS, spots, sheet, load(g) { const w = wake; wake = null; X.cancel(); if (w) w.ng(CANCEL); $('rp-pick').hidden = true; if (X.people.get('h0')) X.heroes(false); closeTalk(); G = Object.assign(fresh(g.hero || 'panda'), g); enter(G.ch); if (X.id !== G.ch || g.solved && got() < built) { build(); layout(); } built = got(); X.setHero(G.hero); X.restore(state(G.pos)); setMode('walk'); hud(); } });
+let built = 0; const dbg = () => ({ get X() { return X; }, travel: n => travel(n).catch(trap), get G() { return G; }, get mode() { return mode; }, finale: () => finale().catch(trap), grand: () => grand().catch(trap), get ALL() { return ALL; }, spots, get wake() { return !!wake; }, press: () => wake && wake.press && wake.press(), free, talk: id => talk(id).catch(trap), look: id => look(person(id)).catch(trap), help: id => help(REGION.deeds.find(d => d.id === id)).catch(trap), openBook, closeBook, marks, deedAt: id => REGION.deeds.find(d => d.id === id), asks, SIDE, get PEOPLE() { return PEOPLE; }, get REGION() { return REGION; }, SONGS, spots, sheet, load(g) { const w = wake; wake = null; X.cancel(); if (w) w.ng(CANCEL); $('rp-pick').hidden = true; if (X.people.get('h0')) X.heroes(false); closeTalk(); G = Object.assign(fresh(g.hero || 'panda'), g); enter(G.ch); if (X.id !== G.ch || g.solved && got() < built) { build(); layout(); } built = got(); X.setHero(G.hero); X.restore(state(G.pos)); setMode('walk'); hud(); } });
 
 title();
 Promise.all([loadSongs(), document.fonts ? document.fonts.load('40px "Kaisei HarunoUmi"', '宿関征服王富八重葎ごはん').catch(() => {}) : null]).then(() => { $('rp-new').disabled = $('rp-continue').disabled = false; $('rp-load').textContent = ''; }).catch(() => { $('rp-load').textContent = '歌を読み込めませんでした。ページを開き直してください。'; });

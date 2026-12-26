@@ -3,8 +3,8 @@
    川は西から東へ流れ、真ん中は cz(x)、はばの半分は hw(x)。岩 ROCK で二つに分かれ、また一つになる（77番の歌の景色。流れの線は、円柱のまわりの流れの式）。
    橋がかかるまで、北の御殿へは行けない。uGrow … 川が一つになる所の光（0〜1）。 */
 import * as THREE from 'three';
-import { V, lerp, smooth, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT, makeParticles } from './karuta-rpg-kit.js?20261226-62';
-import { merge } from './karuta-rpg-figure.js?20261226-62';
+import { V, lerp, smooth, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT, makeParticles } from './karuta-rpg-kit.js?20261227-01';
+import { merge } from './karuta-rpg-figure.js?20261227-01';
 
 const PATHS = [
   [[[0, 30], [0, 12], [0, 5]], 2.0], [[[-3, 1.6], [-6, 1.6], [-10.6, .6], [-14.4, 1.7]], 1.5], [[[3, 2.8], [6.4, 2.7], [10.6, 2.0], [15.4, 2.4]], 1.5], [[[-2.6, 4.8], [-5.2, 6.8], [-9.8, 9.7], [-15, 10.4]], 1.5],
@@ -13,17 +13,18 @@ const PLAZA = { x: 0, z: 2.4, a: 4.1, b: 3.6 }, pathD = pathDist(PATHS, PLAZA), 
 const cz = x => -4.6 + Math.sin(x * .25 + .6) * .45, hw = x => 1.35 + .95 * Math.exp(-(((x - ROCK.x) / 2.4) ** 2));
 const HOUSES = [{ x: 16.8, z: 6.8, w: 3.0, d: 2.2 }, { x: 9.4, z: 10.6, w: 3.2, d: 2.2 }, { x: -17.2, z: 3.2, w: 2.6, d: 1.9 }, { x: -17.2, z: 11.8, w: 3.0, d: 2.0 }], PAL = { x: -1.2, z: -12.1, w: 8.6, d: 2.5 }, VAULT = { x: 15.4, z: -1.0, w: 3.8, d: 2.6 }, ARMORY = { x: -15.6, z: 7.4, w: 3.4, d: 2.2 }, TOWER = { x: -15.6, z: -1.0, w: 2.8, d: 2.6 }, BIG = [...HOUSES, PAL, VAULT, ARMORY, TOWER];
 const SEG = [[[-19.6, 5.6], [-5.2, 5.6]], [[-5.2, 8.4], [-5.2, 13.6]], [[5.6, 5.0], [5.6, 13.6]], [[5.6, -2.7], [5.6, .7]], [[-5.4, -2.0], [-5.4, .4]]], TINT = [['#7d4fa0', '#b5342e'], ['#b5342e', '#efe6d2'], ['#efe6d2', '#d9a12c'], ['#efe6d2', '#d9a12c'], ['#7d4fa0', '#efe6d2']];
+const TREE = { x: 2.9, z: 11.0 };   // 「歌の木」（百首の旅）
 const near = (o, x, z, a, b) => Math.abs(x - o.x) < o.w / 2 + a && Math.abs(z - o.z) < o.d / 2 + b;
 function hill(x, z) { const dx = Math.max(0, Math.abs(x) - 21.5), dn = Math.max(0, -16 - z), ds = Math.max(0, z - 15), n = Math.sin(x * .2 + 1) * Math.cos(z * .24) + Math.sin(x * .13 + z * .17) * .8, v = smooth(4.2, 1.6, Math.abs(z - cz(x))); return (dn * (.3 + n * .08) + dx * (.26 + n * .09) * (ds > 0 ? .5 : 1)) * (1 - v) + ds * .03 * (1 + n * .4); }
 
 export const land5 = {
-  paths: PATHS, plaza: PLAZA, hill, houses: HOUSES, moonY: 80, sky: { top: '#8b8792', low: '#cdbfb8', fog: '#b9aeac', sun: '#f3dccb', gnd: '#7d7268' },
+  paths: PATHS, plaza: PLAZA, hill, houses: HOUSES, moonY: 80, songTree: [TREE.x, TREE.z], sky: { top: '#8b8792', low: '#cdbfb8', fog: '#b9aeac', sun: '#f3dccb', gnd: '#7d7268' },
   ground: [{ base: '#978a78', spots: ['rgba(170,156,134,1)', 'rgba(122,110,94,1)', 'rgba(146,134,116,1)'], edge: '#85796a', road: '#bdb0a0', far: 'rgba(112,102,84,1)' }, { base: '#74a84c', spots: ['rgba(140,192,86,1)', 'rgba(86,146,62,1)', 'rgba(178,200,96,1)'], edge: '#a59a76', road: '#e2d2ae', far: 'rgba(72,128,62,1)' }],
   grass: [[.42, .39, .31], [.26, .54, .15]], flowers: ['#ffb7cf', '#ffd94f', '#c9a2f2', '#ff7a6a', '#ffffff'],
   broad: ['#f7bfd0', '#7cb04a', '#fbd3df', '#94bd55', '#f3a9c0'], cedar: ['#3f7a4a', '#4c8a4c', '#35703f'],
   noTree: (x, z) => z > 10 && Math.abs(x) < 26 || Math.abs(z - cz(x)) < 3.2, trees: [[-18.4, -9.6], [18.6, -9.4], [-12.4, -10.6], [12.6, -11.0], [8.6, -11.4], [-9.0, -11.6], [18.6, 11.0], [18.8, 3.6], [6.9, 11.8]],
   dent(x, z) { return smooth(hw(x) + .4, hw(x) - .5, Math.abs(z - cz(x))) * .5; },
-  free: (x, z, m = .15) => pathD(x, z) > m && Math.abs(z - cz(x)) > hw(x) + .35 && !BIG.some(h => near(h, x, z, .45, .55)),
+  free: (x, z, m = .15) => pathD(x, z) > m && Math.abs(z - cz(x)) > hw(x) + .35 && Math.hypot(x - TREE.x, z - TREE.z) > .6 && !BIG.some(h => near(h, x, z, .45, .55)),
   paint(g, k, X, Z, lush) {
     const band = (m, c) => { g.fillStyle = c; g.beginPath(); for (let x = -48; x <= 48; x += .5) g.lineTo(X(x), Z(cz(x) - hw(x) - m)); for (let x = 48; x >= -48; x -= .5) g.lineTo(X(x), Z(cz(x) + hw(x) + m)); g.fill(); };
     g.filter = `blur(${Math.max(1, .12 * k)}px)`; band(.35, lush ? '#b9ad84' : '#8f8272'); band(-.2, '#5f6a66'); g.filter = 'none';
@@ -106,6 +107,9 @@ export const land5 = {
     { const g = grp(world), f1 = std(0x5f8f3e, { side: THREE.DoubleSide }), f2 = std(0x7daa4c, { side: THREE.DoubleSide }); for (let i = 0; i < 34; i++) { const x = PAL.x - 4.0 + (i / 33) * 6.2 + (R() - .5) * .2, z = PAL.z + PAL.d / 2 + .62, up = false; const p = grp(g, x, 2.1 + (up ? .06 : 0), z - (up ? .2 : 0), (R() - .5) * .8); for (let k = 0; k < 6; k++) { const t = k / 5, q = add(p, new THREE.PlaneGeometry(.19 * (1 - t * .7), .045), k % 2 ? f1 : f2, Math.sin(i * 1.7) * t * .08, -k * .058 * (.7 + (i % 4) * .15), .05 + Math.sin(t * 2) * .1, .4, 0, Math.sin(i * 1.7) * .3); q.castShadow = false; } } merge(g); }
     { const x = -5.6, z = -9.9, g = grp(world, x, 0, z); const q = box(g, M.old, 1.35, .62, .08, 0, .36, 0, -.42, .12, .05); add(q, new THREE.PlaneGeometry(1.2, .48), std(0xffffff, { map: textTex(360, 144, (c, a, b) => { c.fillStyle = '#5a4632'; c.fillRect(0, 0, a, b); c.fillStyle = '#d9b45c'; c.font = `92px ${FONT}`; c.textAlign = 'center'; c.fillText('宮 百', a / 2, 106); }) }), 0, 0, .045); block(x, z, .5); }
     [[-7.2, -8.6], [4.4, -10.4]].forEach(([x, z]) => stoneLamp(world, x, z)); function stoneLamp(p, x, z) { cyl(p, M.stone2, .3, .26, .16, x, .08, z, 0, 0, 0, 6); cyl(p, M.stone, .11, .1, .7, x, .5, z); cyl(p, M.stone2, .16, .27, .14, x, .9, z, 0, 0, 0, 6); box(p, M.stone, .3, .28, .3, x, 1.1, z); add(p, new THREE.ConeGeometry(.4, .28, 6), M.stone2, x, 1.38, z); ball(p, M.stone, x, 1.55, z, .07); block(x, z, .32); }
+
+    // 歌の木の根もと：三つの色の、同じ大きさの石（三人の子のしるし）
+    [['#c0503f', -.5, .32], ['#d9a83a', 0, .52], ['#8a63aa', .5, .32]].forEach(([c, x, z]) => ball(world, std(c, { roughness: .8 }), TREE.x + x, .1, TREE.z + z, .17, .13, .15));
 
     /* 祭りのちょうちん（最後の夜だけ） */
     const lamps = grp(scene), lampL = []; [[-4.6, 1.0], [4.6, 1.0]].forEach(([x, z], s) => { cyl(lamps, M.beam, .05, .05, 2.9, x, 1.45, z); }); for (let i = 0; i < 9; i++) { const t = i / 8, l = lantern(scene, lerp(-4.5, 4.5, t), 2.75 - Math.sin(t * Math.PI) * .42, 1.0); l.visible = false; lampL.push(l); } { const pts = []; for (let i = 0; i <= 20; i++) { const t = i / 20; pts.push(V(lerp(-4.6, 4.6, t), 2.95 - Math.sin(t * Math.PI) * .42, 1.0)); } add(lamps, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .012, 5), M.rope); } lamps.visible = false;

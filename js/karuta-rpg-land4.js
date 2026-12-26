@@ -2,8 +2,8 @@
    はじめは切り株だらけ。緑が広がった所から、切り株の上に木がのびる（forest）。
    uGrow … 川の水（0 かれている → 1 下流まで流れている）。川の真ん中は cx(z)。 */
 import * as THREE from 'three';
-import { V, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261226-62';
-import { merge } from './karuta-rpg-figure.js?20261226-62';
+import { V, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-01';
+import { merge } from './karuta-rpg-figure.js?20261227-01';
 
 const PATHS = [
   [[[0, 30], [0, 12], [0, 5], [0, 2]], 2.0], [[[0, 11], [4.3, 10.9]], 1.3], [[[2.4, -1.4], [5.2, -3.8], [9.8, -4.1], [11.2, -6], [12, -7.8]], 1.5], [[[10.4, -4.4], [16.4, -3.4]], 1.2], [[[2.4, 1.8], [5.4, 4.3], [9.8, 4.6], [15.6, 5.4]], 1.5],
@@ -22,8 +22,9 @@ export const land4 = {
   grass: [[.42, .33, .2], [.2, .46, .12]], flowers: ['#ffffff', '#ffe27a', '#c9b2f4', '#ffb3c4', '#a9d4ff'],
   broad: ['#5f9a3e', '#78ad48', '#4b8a44', '#8fb852'], cedar: ['#3f7a4a', '#4c8a4c', '#35703f'],
   noTree: () => true, trees: [[-18.6, -12.4], [18.8, -12.6]],
+  songTree: [-9.0, 7.8],   // 「歌の木」（百首の旅）
   dent(x, z) { if (inLake(x, z, -.3)) return .3; if (z < -11.6) return 0; const f = smooth(1.75, .75, Math.abs(x - cx(z))); return f * (.46 + hill(x, z)); },
-  free: (x, z, m = .15) => pathD(x, z) > m && !river(x, z, 1.75) && !inLake(x, z, .3) && Math.hypot(x - STUMP.x, z - STUMP.z) > STUMP.r + .3 && !HOUSES.some(h => near(h, x, z, .5, .6)),
+  free: (x, z, m = .15) => pathD(x, z) > m && !river(x, z, 1.75) && !inLake(x, z, .3) && Math.hypot(x + 9, z - 7.8) > .6 && Math.hypot(x - STUMP.x, z - STUMP.z) > STUMP.r + .3 && !HOUSES.some(h => near(h, x, z, .5, .6)),
   paint(g, k, X, Z, lush) {
     const line = (w, c) => { g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); for (let z = -11.8; z < 48; z += .5) g.lineTo(X(cx(z)), Z(z)); g.stroke(); }, lake = (m, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(X(LAKE.x), Z(LAKE.z), (LAKE.a + m) * k, (LAKE.b + m) * k, 0, 0, 7); g.fill(); };
     g.filter = `blur(${Math.max(1, .12 * k)}px)`; line(3.3, lush ? '#b9ad84' : '#8c6f4e'); line(2.3, lush ? '#6f8576' : '#6e563c'); lake(.4, lush ? '#a99c74' : '#836646'); lake(0, '#5d5a48'); g.filter = 'none';

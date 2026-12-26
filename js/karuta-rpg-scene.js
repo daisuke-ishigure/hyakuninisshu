@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261226-62';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261226-62';
-import { land1 } from './karuta-rpg-land1.js?20261226-62';
-import { land2 } from './karuta-rpg-land2.js?20261226-62';
-import { land3 } from './karuta-rpg-land3.js?20261226-62';
-import { land4 } from './karuta-rpg-land4.js?20261226-62';
-import { land5 } from './karuta-rpg-land5.js?20261226-62';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261227-01';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-01';
+import { land1 } from './karuta-rpg-land1.js?20261227-01';
+import { land2 } from './karuta-rpg-land2.js?20261227-01';
+import { land3 } from './karuta-rpg-land3.js?20261227-01';
+import { land4 } from './karuta-rpg-land4.js?20261227-01';
+import { land5 } from './karuta-rpg-land5.js?20261227-01';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -123,7 +123,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   const SKY = { top: C('#8a8a90', '#3f97de'), low: C('#d9c19c', '#d6eef6'), fog: C('#cdbb9d', '#c4e2ea'), sun: C('#ffd9a8', '#fff1d6'), gnd: C('#8a7350', '#7f9a55') }, NIGHT = { top: new THREE.Color('#0b1638'), low: new THREE.Color('#33497e'), fog: new THREE.Color('#2a3a63'), sun: new THREE.Color('#a9c4ff') }, DUSK = { top: new THREE.Color('#6f78b8'), low: new THREE.Color('#ffae72'), fog: new THREE.Color('#e9a980'), sun: new THREE.Color('#ff9d5c') }, _c = new THREE.Color();
   Object.entries(land.sky || {}).forEach(([k, c]) => SKY[k][0].set(c));   // 歌がそろう前の空の色（村ごと）
   function setEnv() { const h = env.happy, n = env.night, mix = (k, t) => t.lerpColors(SKY[k][0], SKY[k][1], h).lerp(DUSK[k] || SKY[k][1], DUSK[k] ? env.dusk : 0).lerp(NIGHT[k] || SKY[k][1], NIGHT[k] ? n : 0); mix('top', skyU.a.value); mix('low', skyU.b.value); skyU.n.value = n; mix('fog', scene.fog.color); mix('sun', sun.color); sun.intensity = lerp(lerp(1.7, 2.35, h), .8 * (land.dark || 1), n); hemi.intensity = lerp(lerp(.5, .62, h), .34 * (land.dark || 1), n); hemi.color.copy(skyU.b.value).lerp(_c.set('#ffffff'), .5); mix('gnd', hemi.groundColor); renderer.toneMappingExposure = lerp(.9, .92, h); scene.fog.near = lerp(20, 34, h); scene.fog.far = lerp(66, 98, h);
-    const glow = .35 + n * 2.2; HOUSES.forEach(o => { o.shoji.emissiveIntensity = o.fix ? n * .9 + (o.inn && o.open ? .28 : 0) : 0; }); lanterns.forEach(m => { m.emissiveIntensity = glow; }); here.light(n); moon.visible = n > .02; moon.children.forEach((m, i) => { m.material.opacity = n; }); moon.position.y = lerp(4, land.moonY || 23, smooth(.1, 1, n)); }
+    const glow = .35 + n * 2.2; HOUSES.forEach(o => { o.shoji.emissiveIntensity = o.fix ? n * .9 + (o.inn && o.open ? .28 : 0) : 0; }); lanterns.forEach(m => { m.emissiveIntensity = glow; }); here.light(n); moon.visible = n > .02; moon.children.forEach((m, i) => { m.material.opacity = n; }); moon.position.y = lerp(4, env.moonY || land.moonY || 23, smooth(.1, 1, n)); }
   const L0 = land.base; U.uL.value.forEach(u => u.set(0, 0, 0)); U.uL.value[0].set(...L0); U.uGrow.value = U.uPlum.value = U.uGlow.value = 0;
   // 歌がそろった人の足もとから、緑が広がる
   function bloom(id, fast) { const [x, z, rad, k] = land.bloom[id], u = U.uL.value[k]; u.set(x, z, u.z); if (fast) { u.z = rad; return Promise.resolve(); } sun.shadow.needsUpdate = true; return tween(rad > 30 ? 4.6 : 3.4, t => { u.z = .1 + rad * t; U.uGlow.value = Math.sin(Math.PI * t) * 1.1; if (Math.random() < .8) { const a = rnd(0, 6.28), r = u.z * rnd(.75, 1); fx.add(V(x + Math.cos(a) * r, .2, z + Math.sin(a) * r), V(0, rnd(.6, 1.6), 0), { life: 1.2, size: .13, color: ['#ffe27a', '#ffffff', '#c8f08a'][Math.floor(Math.random() * 3)] }); } }).then(() => { U.uGlow.value = 0; }); }
@@ -201,6 +201,19 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     return { set, x: tx, z: tz };
   })();
 
+  /* 百首の灯（100首の結び）：歌の始まりの言葉を書いた100の灯が、広場から夜空へのぼり（rise）、橋の形にならぶ（arch）。1つの形にまとめて、1回で描く */
+  function lights(list, narrow) {
+    const N = list.length, A = 20, CW = 64, CH = 208, tex = textTex(A * CW, Math.ceil(N / A) * CH, g => { list.forEach((t, i) => { const x = (i % A) * CW, y = Math.floor(i / A) * CH, q = g.createLinearGradient(0, y, 0, y + CH); q.addColorStop(0, '#fff6d2'); q.addColorStop(.6, '#ffdc8a'); q.addColorStop(1, '#ff9f3e'); g.fillStyle = q; g.beginPath(); g.roundRect(x + 5, y + 5, CW - 10, CH - 10, 12); g.fill(); g.strokeStyle = '#c2571c'; g.lineWidth = 3; g.stroke(); const c = [...t], s = Math.min(38, (CH - 34) / c.length), y0 = y + (CH - s * c.length) / 2; g.fillStyle = '#3a2212'; g.textAlign = 'center'; g.font = `${s}px ${FONT}`; c.forEach((k, j) => g.fillText(k, x + CW / 2, y0 + s * (j + .86))); }); });
+    const P = new Float32Array(N * 12), uv = [], ix = [], rows = Math.ceil(N / A); list.forEach((_, i) => { const u = (i % A) / A, v = 1 - Math.floor(i / A) / rows; uv.push(u, v, u + 1 / A, v, u + 1 / A, v - 1 / rows, u, v - 1 / rows); ix.push(i * 4, i * 4 + 3, i * 4 + 1, i * 4 + 1, i * 4 + 3, i * 4 + 2); });
+    const G = new THREE.BufferGeometry(), at = new THREE.BufferAttribute(P, 3); G.setAttribute('position', at); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setIndex(ix); const mesh = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, toneMapped: false })); mesh.frustumCulled = false; mesh.renderOrder = 3; scene.add(mesh);
+    // 橋の形：横長の画面は20列×5段、縦長は10列×10段
+    const C = narrow ? 10 : 20, L = Math.ceil(N / C), S = narrow ? .98 : 1.36, q = Array.from({ length: N }, (_, i) => { const c = i % C, r = Math.floor(i / C), k = C > 1 ? c / (C - 1) * 2 - 1 : 0, a = i * 2.4, d = 1.5 + (i % 9) * .55; return { x0: Math.cos(a) * d, z0: 1 + Math.sin(a) * d * .7, xm: k * (narrow ? 5.4 : 15) + Math.sin(i * 7.1), ym: 5 + ((i * 37) % 100) / 100 * (narrow ? 17 : 11), x1: k * (narrow ? 5.0 : 15.4), y1: (L - 1 - r) * S * 1.72 + (narrow ? 6.2 : 7.6) - k * k * (narrow ? 3.4 : 7.4), z1: -21, d: ((i * 61) % 100) / 100 }; }); let up = 0, br = 0;
+    const draw = t => { q.forEach((o, i) => { const e = smooth(o.d * .55, o.d * .55 + .45, up), b = smooth(o.d * .3, .7 + o.d * .3, br), s = S * .5 * lerp(.12, 1, e) * (e > 0 ? 1 : 0), x = lerp(lerp(o.x0, o.xm, e), o.x1, b) + Math.sin(t * .7 + i) * .14 * (1 - b), y = lerp(lerp(.8, o.ym, e), o.y1, b) + Math.sin(t * .9 + i * 1.7) * .12, z = lerp(o.z0, o.z1, e), a = Math.sin(t * 1.1 + i * 2.1) * .07, ca = Math.cos(a), sa = Math.sin(a); [[-.5, 1.62], [.5, 1.62], [.5, -1.62], [-.5, -1.62]].forEach(([px, py], j) => { const X1 = px * s, Y1 = py * s; P[(i * 4 + j) * 3] = x + X1 * ca - Y1 * sa; P[(i * 4 + j) * 3 + 1] = y + X1 * sa + Y1 * ca; P[(i * 4 + j) * 3 + 2] = z; }); }); at.needsUpdate = true; };
+    live.push(draw); draw(0); return { rise: sec => tween(sec, t => { up = t; }), arch: sec => tween(sec, t => { br = t; }) };
+  }
+  // ほかの村から来た人（100首の結び）
+  function guest(p, x, z, ry = 0) { const q = person(p.id, animal(p.kind, p.look3d), x, z, ry); dim(q.h); return q; }
+
   /* 進みぐあいに合わせて、村をその姿にする（続きから・はじめから） */
   // 村の人がふえる（歌がそろうと、見えていない人が出てくる）
   const crowd = n => story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis && n >= c.at) { [p.x, p.z] = p.home; p.h.position.set(p.x, 0, p.z); show(p, true); puff(p.x, p.z, 8); } p.mood = n ? 'happy' : 'sad'; });
@@ -216,5 +229,5 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   setHero('panda'); restore({ solved: [], deeds: [], happy: 0, pos: null });
   function dispose() { cancel(); const geos = new Set(), mt = new Set(); scene.traverse(o => { if (o.geometry) geos.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => mt.add(m)); if (o.isInstancedMesh) o.dispose(); }); geos.forEach(q => q.dispose()); mt.forEach(m => { ['map', 'emissiveMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); [wet, noiseT, scene.environment].forEach(t => t.dispose()); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } renderer.renderLists.dispose(); }
   act.home = k => act.seat(k, ...land.home[k]); act.settle = k => here.settle(k);
-  return { id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
+  return { id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
 }

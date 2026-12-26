@@ -2,8 +2,8 @@
    はじめは、屋根も壁も木も草も金色。歌がそろうと、足もとから金がはがれて、本当の色になる（gild … 金をぬった材質）。
    uGrow … 滝の水（0 かれている → 1 流れている）。 */
 import * as THREE from 'three';
-import { V, lerp, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261226-62';
-import { merge } from './karuta-rpg-figure.js?20261226-62';
+import { V, lerp, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-01';
+import { merge } from './karuta-rpg-figure.js?20261227-01';
 
 const PATHS = [
   [[[0, 30], [0, 12], [0, 5], [0, 2]], 2.0], [[[-2, .6], [1.9, -3.4], [0, -6], [0, -9.8]], 1.8], [[[2, .6], [-1.9, -3.4], [0, -6]], 1.6], [[[-2.4, 1.4], [-6, 3], [-8.4, 3.2], [-10.4, 2.7]], 1.5], [[[-2.4, -1.4], [-6.4, -4.4], [-10.4, -5.0], [-15.8, -4.6], [-21, -4.4]], 1.3],

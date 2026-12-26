@@ -279,6 +279,9 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #rp-end .fin li { display: flex; align-items: flex-end; margin: 0; padding: 0; font-family: "Noto Serif JP", serif; font-size: 14px; line-height: 1.9; }
 #rp-end .fin li small { flex: none; width: 2em; color: #8a5a2e; font-size: 12px; }
 #rp-end .fin rt { font-size: 8px; }
+#rp-end .fin li a { color: #33291f; text-decoration: none; }
+#rp-end .fin li a:hover, #rp-end .fin li a:focus-visible { color: #b82343; text-decoration: underline; }
+#rp-end .ttl { color: #b82343; font-family: "Noto Serif JP", serif; font-size: 20px; }
 #rp-end .fin a { color: #b82343; text-decoration: underline; }
 #rp-end .soon { color: #75614b; font-size: 14px; }
 
