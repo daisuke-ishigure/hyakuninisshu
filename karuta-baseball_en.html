@@ -89,7 +89,8 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261226-40">
+  <link rel="stylesheet" href="css/hyakunin-baseball.css?20261226-42">
+  <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
   <!-- three.js（3D の球場・選手・ボール）。かるたボウリングと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -169,6 +170,15 @@
             </div>
           </div>
           <div class="diff-section">
+            <p class="diff-label">How questions appear</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">Card + voice</button>
+              <button type="button" class="mode-btn" data-v="ear">Voice only</button>
+              <button type="button" class="mode-btn" data-v="off">No sound</button>
+            </div>
+            <p class="ask-hint">Voice only: no question card, and larger answer cards. Listen and choose.<br>No sound: the upper verse appears letter by letter on a white strip.</p>
+          </div>
+          <div class="diff-section">
             <p class="diff-label">Sound</p>
             <div class="diff-row" data-opt="sound">
               <button type="button" class="mode-btn" data-v="on">On</button>
@@ -176,7 +186,7 @@
             </div>
           </div>
 
-          <p class="hb-device-note">On smartphones, the animation may be choppy.</p>
+          <p class="hb-device-note">On smartphones, the animation may be choppy.<br>※Reader: Noriko Makifuji</p>
           <p class="hb-record" id="hb-record"></p>
           <button id="hb-study-btn" class="hb-btn" type="button" disabled>Study the 20 poems first</button>
           <p class="hb-study-sub">↑︎ You can also switch the poems here.</p>
@@ -325,7 +335,7 @@
   <script src="js/fuda-face.js?20261226-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/hyakunin-baseball.js?20261226-40"></script>
+  <script type="module" src="js/hyakunin-baseball.js?20261226-42"></script>
 </body>
 
 </html>

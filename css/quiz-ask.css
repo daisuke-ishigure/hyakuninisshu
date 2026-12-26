@@ -1,0 +1,20 @@
+/* 3Dゲーム共通：出題のモード「音のみ」「音なし」（js/quiz-ask.js）。帯の見た目は karuta-taisen.html の #kami_no_ku_display と同じ */
+.ask-ear [id$="-question"], .ask-band [id$="-question"], .ask-ear #fg-qtext, .ask-band #fg-qtext { display: none !important; }
+.ask-line { display: none; }
+.ask-band [class$="-qbody"] { flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 6px !important; padding-top: 0 !important; }
+.ask-band .ask-line {
+  display: block; order: -1; flex: none; align-self: stretch; box-sizing: border-box; height: 38px; margin: 0; padding: 0 6px; overflow: hidden; border-radius: 4px;
+  background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .22); color: #333; font-family: "Noto Sans JP", sans-serif; font-size: 17px; font-weight: 600; line-height: 38px; letter-spacing: .08em; text-align: center; white-space: nowrap;
+}
+.ask-line b { color: #c8102e; font-weight: inherit; }
+.ask-band [id$="-question"].empty ~ .ask-line { visibility: hidden; }
+.ask-hint { margin: 6px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+.ask-band .fg-qbody { padding-top: 6px !important; }
+/* 横向きのスマホ：帯を細くして、札の高さをとる（js/quiz-ask.js の h と合わせる） */
+@media (orientation: landscape) and (max-height: 559px) {
+  .ask-band .ask-line { height: 28px; line-height: 28px; }
+  .ask-ear [class$="-qbody"] { align-items: center !important; padding-top: 0 !important; }
+  .ask-ear.low, .ask-band.low { overflow: hidden; }
+  .ask-ear.low > [id$="-msg"], .ask-band.low > [id$="-msg"] { position: absolute; z-index: 3; right: 10px; bottom: 3px; left: 10px; min-height: 0; margin: 0; border-radius: 4px; background: rgba(255, 253, 245, .94); }
+  .ask-ear.low > [id$="-msg"]:empty, .ask-band.low > [id$="-msg"]:empty { display: none; }
+}

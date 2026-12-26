@@ -88,7 +88,8 @@
   <!-- 選択肢の取り札：かるたクイズ（kimariji.html）と同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-bowling.css?20261226-40">
+  <link rel="stylesheet" href="css/karuta-bowling.css?20261226-42">
+  <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
   <!-- three.js（3D のレーン・ピン・ボール）。部屋の映り込み（RoomEnvironment）も使うので import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -153,6 +154,16 @@
               <button type="button" class="mode-btn" data-v="hard">Fast 1.5s</button>
             </div>
             <p class="kb-hint" id="kb-time-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">How questions appear</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">Card + voice</button>
+              <button type="button" class="mode-btn" data-v="ear">Voice only</button>
+              <button type="button" class="mode-btn" data-v="off">No sound</button>
+            </div>
+            <p class="ask-hint">Voice only: no question card, and larger answer cards. Listen and choose.<br>No sound: the question appears letter by letter on a white strip.</p>
+            <p class="kb-hint">※Reader: Noriko Makifuji</p>
           </div>
           <div class="diff-section">
             <p class="diff-label">Sound</p>
@@ -268,7 +279,7 @@
 
   <script src="js/fuda-face.js?20261226-01"></script>
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-bowling.js?20261226-40"></script>
+  <script type="module" src="js/karuta-bowling.js?20261226-42"></script>
 </body>
 
 </html>

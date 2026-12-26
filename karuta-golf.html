@@ -84,7 +84,8 @@
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
   <!-- スマホで表を横スクロールできることを知らせる（官職のページなどと同じ scroll-hint） -->
   <link rel="stylesheet" href="https://unpkg.com/scroll-hint@1.2.9/css/scroll-hint.css">
-  <link rel="stylesheet" href="css/karuta-golf.css?20261226-40">
+  <link rel="stylesheet" href="css/karuta-golf.css?20261226-42">
+  <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
   <!-- three.js（3D のゴルフ場・キャラクター・ボール）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -172,6 +173,15 @@
             </div>
           </div>
           <div class="diff-section">
+            <p class="diff-label">出題のモード</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">ふつう</button>
+              <button type="button" class="mode-btn" data-v="ear">音のみ</button>
+              <button type="button" class="mode-btn" data-v="off">音なし</button>
+            </div>
+            <p class="ask-hint">音のみ：問題の札を出さず、読み上げを聞いて答える。答えの札は大きくなる<br>音なし：上の句が白い帯に1文字ずつ出る</p>
+          </div>
+          <div class="diff-section">
             <p class="diff-label">音声</p>
             <div class="diff-row" data-opt="sound">
               <button type="button" class="mode-btn" data-v="on">あり</button>
@@ -179,7 +189,7 @@
             </div>
           </div>
 
-          <p class="kg-device-note">スマホでは動きがかくつくことがあります。</p>
+          <p class="kg-device-note">スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子</p>
           <p class="kg-record" id="kg-record"></p>
           <button id="kg-study-btn" class="kg-btn only-round" type="button" disabled>先に20首を見て覚える</button>
           <p class="kg-study-sub only-round">↑︎ここから、出題する札の入れ替えもできます</p>
@@ -351,7 +361,7 @@
   <script src="js/fuda-face.js?20261226-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-golf.js?20261226-40"></script>
+  <script type="module" src="js/karuta-golf.js?20261226-42"></script>
 </body>
 
 </html>

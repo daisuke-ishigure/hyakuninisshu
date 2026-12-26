@@ -283,6 +283,11 @@ export function outcome(g) {
 export function makeDeck(nums, rng = Math.random) {
   let pool = [], last = null;
   return {
+    // 次に next() で出る歌をのぞく（声の先読み用。出す順は変えない）。オンライン対戦（rng が共通の乱数）では、山が空のときは null
+    peek() {
+      if (!pool.length) { if (rng !== Math.random) return null; pool = shuffle([...nums], rng); if (pool.length > 1 && pool[pool.length - 1] === last) [pool[0], pool[pool.length - 1]] = [pool[pool.length - 1], pool[0]]; }
+      return pool[pool.length - 1];
+    },
     next() {
       if (!pool.length) {
         pool = shuffle(nums.slice(), rng);

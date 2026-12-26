@@ -253,6 +253,12 @@ export function makeDeck(nums, rng = Math.random) {
   const due = [];   // もう一度出す歌 { n, k（あと何問で出すか） }
   return {
     again(n, after = CONFIG.againAfter) { if (!due.some(d => d.n === n)) due.push({ n, k: after }); },
+    // 次に next() で出る歌をのぞく（声の先読み用。出す順は変えない）。オンライン対戦（rng が共通の乱数）では、山が空のときは null
+    peek() {
+      const d = due.find(x => x.k <= 1 && x.n !== last); if (d) return d.n;
+      if (!pool.length) { if (rng !== Math.random) return null; pool = shuffle([...nums], rng); if (pool.length > 1 && pool[pool.length - 1] === last) [pool[0], pool[pool.length - 1]] = [pool[pool.length - 1], pool[0]]; }
+      return pool[pool.length - 1];
+    },
     next() {
       due.forEach(d => { d.k--; });
       const i = due.findIndex(d => d.k <= 0 && d.n !== last);

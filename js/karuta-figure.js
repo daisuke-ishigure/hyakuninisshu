@@ -9,9 +9,11 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import * as C from './karuta-figure-core.js?20261224-01';
+import * as C from './karuta-figure-core.js?20261226-41';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-02';
+import { askMode } from './quiz-ask.js?20261226-01';
+import { gameVoice } from './game-voice.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -21,8 +23,8 @@ const MOBILE = window.matchMedia && window.matchMedia('(pointer: coarse)').match
 
 /* ── 設定（localStorage） ── */
 const OPT_KEY = 'karuta-figure-opt', REC_KEY = 'karuta-figure-record';
-const OPT_DEFAULT = { song: 'carmen', chara: 'panda', mode: 'free', prog: 'junior', dir: 'kami', kmr: 'off', sound: 'on' };   // dir：'kami'＝上の句を見て下の句の札を選ぶ（指示書の出し方）／'shimo'＝逆
-const OPT_VALUES = { song: C.SONG_KEYS, chara: ['panda', 'lion'], mode: ['free', 'vs'], prog: C.PROGRAM_KEYS, dir: ['kami', 'shimo'], kmr: ['on', 'off'], sound: ['on', 'off'] };
+const OPT_DEFAULT = { song: 'carmen', chara: 'panda', mode: 'free', prog: 'junior', dir: 'kami', kmr: 'off', sound: 'on', voice: 'on' };   // dir：'kami'＝上の句を見て下の句の札を選ぶ（指示書の出し方）／'shimo'＝逆
+const OPT_VALUES = { song: C.SONG_KEYS, chara: ['panda', 'lion'], mode: ['free', 'vs'], prog: C.PROGRAM_KEYS, dir: ['kami', 'shimo'], kmr: ['on', 'off'], sound: ['on', 'off'], voice: ['on', 'ear', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -297,7 +299,7 @@ function initAudio() {
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .15;
     master.connect(lim); lim.connect(ac.destination);
     sfx = ac.createGain(); sfx.gain.value = .55; sfx.connect(master);
-    musicGain = ac.createGain(); musicGain.gain.value = .9; musicGain.connect(master);
+    musicGain = ac.createGain(); musicGain.gain.value = .9; musicGain.connect(yomi.bed());
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     loadFiles();
@@ -305,6 +307,10 @@ function initAudio() {
   setMute();
   if (ac.state === 'suspended' && !document.hidden) ac.resume();
 }
+// 出題のモード：ふつう・音のみ・音なし（js/quiz-ask.js）
+const quizAsk = askMode({ quiz: 'fg-quiz', body: 'fg-qbody', opt, heard: () => !!ac && opt.sound !== 'off', now: () => performance.now(), layout: () => layout(), song: n => songOf(n), rev: () => REV(), slim: null });
+/* 歌の読み上げ（js/game-voice.js）。読んでいる間は曲を小さくする */
+const yomi = gameVoice({ ask: quizAsk, ctx: () => ac, out: () => master, on: () => ac && opt.sound === 'on' && opt.voice !== 'off' && !document.hidden, gain: .95, low: .5 });
 const setMute = () => { if (master) master.gain.value = opt.sound === 'on' ? 1 : 0; };
 async function decodeMusic() {   // いま選んでいる曲（C.SONG）を musicBuf に
   const k = C.SONG;
@@ -1665,9 +1671,9 @@ function layout() {
   const sec = $('game-section'), w = sec.clientWidth, h = sec.clientHeight;
   const H = h + gv.ext(); view.w = w; view.h = H;   // H … iPhone でホームバーの下まで広げたキャンバスの高さ
   // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする。EX：札のほか（見出し・時間の棒・ランプ・スピードボーナス・下の文）の高さ
-  const side = w / h > 1.12 && w >= 520, row = side && h < 560, top = $('fg-top').offsetHeight + 6, gap = side ? (row ? 4 : 8) : 3, EX = row ? 136 : 190;
+  const side = w / h > 1.12 && w >= 520, row = side && h < 560, top = $('fg-top').offsetHeight + 6, gap = side ? (row ? 4 : 8) : 3, EX = (row ? 136 : 190) + quizAsk.h;
   const pw = !side ? w : Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54)));
-  const qh = Math.floor(Math.max(80, Math.min((pw - (side ? 26 : 10) - 3 * gap - 4) / (.7 + 3 * 312 / 438), side ? h - top - 16 - EX : h * .56 - EX, 260)));
+  const qh = Math.floor(Math.max(80, Math.min((pw - (side ? 26 : 10) - 3 * gap - 4) / (quizAsk.card * .7 + 3 * 312 / 438), side ? h - top - 16 - EX : h * (quizAsk.card ? .56 : .62) - EX, quizAsk.cap(260))));
   $('fg-quiz').classList.toggle('side', side); $('fg-quiz').classList.toggle('row', row); view.side = side;
   [['--top', top], ['--pw', pw], ['--ph', qh + EX], ['--gap', gap], ['--qh', qh], ['--cw', Math.floor(qh * 312 / 438)]].forEach(([k, v]) => sec.style.setProperty(k, `${v}px`));
   if (window.FudaFace) window.FudaFace.fit($('fg-choices'));
@@ -1752,7 +1758,7 @@ function askNext() {
   const q = game.q; if (!q || q.done) return;
   const n = game.deck.next(), nums = C.choicesFor(n, my('set'), game.rng);
   q.cur = { n, nums, t0: mt() }; q.nextAt = null;
-  renderQuestion(n); renderChoices(nums); speedMeter(0, true);
+  renderQuestion(n); renderChoices(nums); speedMeter(0, true); yomi.read(n, REV(), () => game.deck && game.deck.peek());
 }
 function renderQuestion(n) {
   const el = $('fg-qtext');
@@ -1782,7 +1788,7 @@ function renderChoices(nums) {
 function pick(n) {
   const q = game.q; if (!q || !q.cur || q.done || q.cur.picked != null) return;
   const t = mt(), time = Math.round((t - q.cur.t0) * 1000) / 1000, ok = n === q.cur.n;   // ミリ秒まで（オンラインの相手の画面と同じ採点になるように）
-  q.cur.picked = n; sendNet(`a:${q.it.i}:${ok ? 1 : 0}:${Math.round(time * 1000)}`);
+  q.cur.picked = n; yomi.stop(); sendNet(`a:${q.it.i}:${ok ? 1 : 0}:${Math.round(time * 1000)}`);
   if (game.net && ac && ac.state !== 'running') ac.resume();
   game.answers.push({ n: q.cur.n, ok, time });
   const S = game.stats; S.q++; if (ok) { S.ok++; S.times.push(time); S.run++; S.best = Math.max(S.best, S.run); } else { S.run = 0; if (!S.missed.includes(q.cur.n)) S.missed.push(q.cur.n); }
@@ -1894,7 +1900,7 @@ function closeQuiz() {
     skaters[1].res[it.i] = rc; planElement(skaters[1], it, rc);
     if (game.peer) peerEl(it.i).res = rc;
   }
-  $('fg-quiz').classList.add('away'); $('fg-ans').classList.remove('on'); $('fg-choices').innerHTML = '';
+  yomi.stop(); $('fg-quiz').classList.add('away'); $('fg-ans').classList.remove('on'); $('fg-choices').innerHTML = '';
   layout(); renderHud();
   scheduleElement(it);
 }
@@ -2143,7 +2149,7 @@ function songItem(n) {
   return `<li><a href="${poemPage(n)}" target="_blank" rel="noopener"><img src="img/z${String(n).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${EN ? T.no(n, poetOf(s)) : `${n}：${s.name}`}</small><span class="uta" lang="ja">${kanaKamiHTML(n)}　${kanaShimo(n)}</span>${EN && s.modern_en ? `<span class="en">${s.modern_en}</span>` : ''}</span></a></li>`;
 }
 function quit() {
-  closeQuit();
+  closeQuit(); yomi.stop();
   if (game.net) { const n = game.net; game.net = null; n.leave(); C.setSong(opt.song); showNet(''); $('fg-again').hidden = false; $('fg-again').disabled = false; $('fg-again').textContent = againLabel; }
   game.peer = null;
   runId++; clearTimeout(introTimer); stopMusic(); clock.mode = 'none'; game.state = 'idle'; game.q = null; game.jobs = [];
@@ -2215,7 +2221,7 @@ function showStart() {
 }
 document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('.mode-btn'); if (!b) return;
-  opt[row.dataset.opt] = b.dataset.v; saveJSON(OPT_KEY, opt); C.setSong(opt.song); fetchMusic(opt.song); showStart();
+  opt[row.dataset.opt] = b.dataset.v; quizAsk.pick(row.dataset.opt); saveJSON(OPT_KEY, opt); C.setSong(opt.song); fetchMusic(opt.song); showStart();
   initAudio(); SND.select();
 }));
 $('fg-start').addEventListener('click', startGame);
@@ -2355,7 +2361,7 @@ $('fg-again').addEventListener('click', () => {
   if (game.net) { const n = game.net, b = $('fg-again'); if (n.again || !n.live) return; n.again = true; b.disabled = true; b.textContent = T.net.againWait; sendNet('r'); initAudio(); netRematch(); return; }
   $('fg-result').classList.add('hidden'); initAudio(); playGame(); });
 $('fg-back').addEventListener('click', quit);
-$('fg-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); setMute(); showSound(); SND.select(); });
+$('fg-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); setMute(); if (opt.sound !== 'on') { yomi.stop(); quizAsk.muted(); } showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('game-active') || e.altKey || e.ctrlKey || e.metaKey) return;
   const i = '123'.slice(0, C.CONFIG.choices).indexOf(e.key);

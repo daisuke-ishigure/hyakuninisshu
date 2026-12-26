@@ -84,6 +84,12 @@ export function makeDeck(set, left = [], rng = Math.random) {
   let pool = left.filter(n => set.includes(n)), last = null; const due = [];
   return {
     get left() { return pool; }, again(n) { if (!due.some(d => d.n === n)) due.push({ n, k: CONFIG.againAfter }); },
+    // 次に next() で出る歌をのぞく（声の先読み用。出す順は変えない）。オンライン対戦（rng が共通の乱数）では、山が空のときは null
+    peek() {
+      const d = due.find(x => x.k <= 1 && x.n !== last); if (d) return d.n;
+      if (!pool.length) { if (rng !== Math.random) return null; pool = shuffle([...set], rng); if (pool.length > 1 && pool[pool.length - 1] === last) [pool[0], pool[pool.length - 1]] = [pool[pool.length - 1], pool[0]]; }
+      return pool[pool.length - 1];
+    },
     next() {
       due.forEach(d => { d.k--; }); const i = due.findIndex(d => d.k <= 0 && d.n !== last); if (i >= 0) { last = due.splice(i, 1)[0].n; return last; }
       if (!pool.length) { pool = shuffle([...set], rng); if (pool.length > 1 && pool[pool.length - 1] === last) pool.unshift(pool.pop()); }

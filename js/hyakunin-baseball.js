@@ -7,9 +7,11 @@
    ?debug で window.HB（テスト用）、?debug&fast=8 で時間を8倍速にできる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as C from './hyakunin-baseball-core.js?20261220-06';
+import * as C from './hyakunin-baseball-core.js?20261226-41';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-02';
+import { askMode } from './quiz-ask.js?20261226-01';
+import { gameVoice } from './game-voice.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -20,8 +22,8 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'hyakunin-baseball-opt', REC_KEY = 'hyakunin-baseball-record';
-const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', dir: 'kami', kmr: 'off', chara: 'panda' };   // dir：出題 'kami'＝上の句を見て下の句の札を選ぶ／'shimo'＝下の句の札を見て上の句を選ぶ
-const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'], chara: ['panda', 'lion'] };   // chara：あなたのチーム（相手はもう片方）    // kmr：上の句の決まり字を赤くする
+const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', voice: 'on', dir: 'kami', kmr: 'off', chara: 'panda' };   // dir：出題 'kami'＝上の句を見て下の句の札を選ぶ／'shimo'＝下の句の札を見て上の句を選ぶ
+const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'], voice: ['on', 'ear', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'], chara: ['panda', 'lion'] };   // chara：あなたのチーム（相手はもう片方）    // kmr：上の句の決まり字を赤くする
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -226,6 +228,10 @@ function initAudio() {
   loadFiles();
 }
 const soundOn = () => ac && opt.sound === 'on' && !document.hidden;
+// 出題のモード：ふつう・音のみ・音なし（js/quiz-ask.js）
+const quizAsk = askMode({ quiz: 'hb-quiz', body: 'hb-qbody', opt, heard: () => !!ac && opt.sound !== 'off', now: () => gnow(), layout: () => layout(), song: n => songOf(n), rev: () => REV() });
+/* 歌の読み上げ（js/game-voice.js） */
+const yomi = gameVoice({ ask: quizAsk, ctx: () => ac, out: () => master, on: () => soundOn() && opt.voice !== 'off' });
 // 音のファイル：[ファイル名, 音量]。catch（球を受ける音）は大きめ（ユーザー指定）。音声なしのときは読み込まない（音声ありにしたときに読み込む）。読み込む前は作った音で代わりに鳴らす
 const FILE_SND = { catch: ['catch', 2.2], bat: ['bat', 1], point: ['point', 1], noPoint: ['no-point', 1], homerun: ['baseball-calvary-sting-long-sustain', 1], swing: ['swing', 1], hanabiRen: ['hanabi_renzoku', .8] };
 const fileBuf = {};
@@ -365,7 +371,7 @@ function cheerStart(team) {
   cheerStop(0);
   if (!soundOn()) return;
   const pat = CHEER[team] || CHEER[0], out = ac.createGain(), t0 = ac.currentTime;
-  out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(.55, t0 + .3); out.connect(master);
+  out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(.55, t0 + .3); out.connect(yomi.bed());
   const bed = ac.createBufferSource(), lp = ac.createBiquadFilter(), bg = ac.createGain();   // 観客のざわめき
   bed.buffer = noiseBuf; bed.loop = true; lp.type = 'lowpass'; lp.frequency.value = 650; bg.gain.value = .07;
   bed.connect(lp); lp.connect(bg); bg.connect(out); bed.start(t0);
@@ -1110,10 +1116,10 @@ function layout() {
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row);
   sec.style.setProperty('--hb-top', `${top}px`);
   // 問題の札は右・答えの札3枚は左に、横1列（かるたスノーボード・バスケットボールと同じ並び）。4枚が入るいちばん大きな札にする
-  const K = C.CONFIG.choices, gap = side ? (row ? 4 : 8) : 3, EX = row ? 118 : 150; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  const K = C.CONFIG.choices, gap = side ? (row ? 4 : 8) : 3, EX = quizAsk.h + (row ? 118 : 150); let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
   if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54))); if (view.watch) pw = Math.min(pw, Math.round(Math.max(340, w * PIT_VIEW.side))); sec.style.setProperty('--pw', `${pw}px`); }
   const innerW = pw - (side ? 26 : 10) - K * gap - 4;
-  const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
+  const qh = Math.floor(Math.max(80, Math.min(innerW / (quizAsk.card * .7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, quizAsk.cap(260)))), cw = Math.floor(qh * 312 / 438);
   if (quiz.classList.contains('tactic')) { if (!side) ph = Math.round(Math.max(Math.min(h * .58, 600, Math.max(h * .48, 360), h - top - 110), Math.min(h * .64, 640, h - top - 170))); }   // 作戦のボタンは高さがいる
   else if (!row) ph = Math.round(Math.min(qh + EX + (side ? 24 : 0), h - top - (side ? 16 : 100)));
   sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
@@ -1293,7 +1299,7 @@ function setMsg(html) { $('hb-msg').innerHTML = html; }
 function lamps() { $('hb-lamps').innerHTML = ''; }   // （2問だったころのランプ。いまは使わない）
 function showQuestion(n, tag, cpu = false) {
   const q = $('hb-question');
-  if (n == null) { q.classList.add('empty'); $('hb-kami').innerHTML = ''; q.querySelector('.tag')?.remove(); return; }
+  if (n == null) { yomi.stop(); q.classList.add('empty'); $('hb-kami').innerHTML = ''; q.querySelector('.tag')?.remove(); return; }
   q.classList.toggle('shimo', REV());
   if (REV()) {   // 下の句を見て上の句を選ぶ：問題は下の句の取り札（js/fuda-face.js）
     let f = q.querySelector('.hb-qfuda');
@@ -1308,6 +1314,7 @@ function showQuestion(n, tag, cpu = false) {
   let t = q.querySelector('.tag'); if (!t) { t = document.createElement('span'); t.className = 'tag'; q.appendChild(t); }
   t.textContent = tag;
   q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
+  yomi.read(n, REV(), () => game.deck && game.deck.peek());
 }
 function renderChoices(nums, { hidden = false, clickable = true } = {}) {
   const box = $('hb-choices'); box.innerHTML = ''; box.classList.toggle('wait', hidden); box.classList.toggle('cpu', !clickable);   // cpu＝相手が答える番（小さめ・青い枠・押せない）
@@ -1327,6 +1334,7 @@ function renderChoices(nums, { hidden = false, clickable = true } = {}) {
   });
 }
 function markChoices(correct, picked) {
+  yomi.stop();
   $('hb-choices').querySelectorAll('.hb-choice').forEach(b => {
     const n = Number(b.dataset.n); b.disabled = true;
     if (n === correct && picked === correct) { b.classList.add('ok'); b.insertAdjacentHTML('beforeend', `<span class="hb-stamp">${T.stamp}</span>`); }
@@ -2361,7 +2369,7 @@ function showTimeTable() {
 document.querySelectorAll('#hb-time-tabs .mode-btn').forEach(b => b.addEventListener('click', () => { timeTab = b.dataset.v; showTimeTable(); }));
 document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('.mode-btn'); if (!b) return;
-  opt[row.dataset.opt] = b.dataset.v; saveJSON(OPT_KEY, opt); showStart();
+  opt[row.dataset.opt] = b.dataset.v; quizAsk.pick(row.dataset.opt); saveJSON(OPT_KEY, opt); showStart();
   initAudio(); SND.select();
 }));
 
@@ -2384,7 +2392,7 @@ function startGame() {
   playGame();
 }
 function quit() {
-  closeQuit();
+  closeQuit(); yomi.stop();
   if (game.net) { const n = game.net; run++; game.net = null; game.rng = Math.random; n.leave(); } showNet('');
   closeTactic(); $('hb-cutin').className = '';
   run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); ins.on = false; $('hb-insert').className = ''; st.catcher = null; eye.mode = ''; eye.miss = false; if (eye.rig) eye.rig.visible = false;
@@ -2497,7 +2505,7 @@ $('hb-study').addEventListener('close', () => { document.documentElement.style.o
 wireQuit($('hb-quit'), { text: () => (NET() ? T.net.quitAsk : T.quitAsk), now: () => !$('hb-result').classList.contains('hidden'), pause: pauseGame, resume: resumeGame, onQuit: quit });
 $('hb-again').addEventListener('click', () => { ballSnd.stop(); if (game.net) { netAgain(); return; } for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } playGame(); });
 $('hb-back').addEventListener('click', quit);
-$('hb-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') { ballSnd.stop(); cheerStop(0); } showSound(); SND.select(); });
+$('hb-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') { yomi.stop(); quizAsk.muted(); ballSnd.stop(); cheerStop(0); } showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('game-active') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'f' || e.key === 'F') { useFocus(); return; }

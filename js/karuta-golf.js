@@ -9,10 +9,12 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as C from './karuta-golf-core.js?20261219-01';
-import * as X from './karuta-golf-dracon.js?20261226-02';
+import * as C from './karuta-golf-core.js?20261226-41';
+import * as X from './karuta-golf-dracon.js?20261226-41';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-02';
+import { askMode } from './quiz-ask.js?20261226-01';
+import { gameVoice } from './game-voice.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -23,8 +25,8 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'karuta-golf-opt', REC_KEY = 'karuta-golf-record';
-const OPT_DEFAULT = { mode: 'dracon', diff: 'normal', chara: 'panda', sound: 'on', dir: 'shimo', kmr: 'off' };   // dir：かるたラグビーと同じ（'shimo'＝下の句の札を見て上の句を選ぶ／'kami'＝上の句を見て下の句の札を選ぶ）
-const OPT_VALUES = { mode: ['dracon', 'round'], diff: Object.keys(C.CONFIG.difficulty), chara: ['panda', 'lion'], sound: ['on', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };
+const OPT_DEFAULT = { mode: 'dracon', diff: 'normal', chara: 'panda', sound: 'on', voice: 'on', dir: 'shimo', kmr: 'off' };   // dir：かるたラグビーと同じ（'shimo'＝下の句の札を見て上の句を選ぶ／'kami'＝上の句を見て下の句の札を選ぶ）
+const OPT_VALUES = { mode: ['dracon', 'round'], diff: Object.keys(C.CONFIG.difficulty), chara: ['panda', 'lion'], sound: ['on', 'off'], voice: ['on', 'ear', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -148,6 +150,10 @@ function initAudio() {
   loadFiles();
 }
 const soundOn = () => ac && opt.sound === 'on' && !document.hidden;
+// 出題のモード：ふつう・音のみ・音なし（js/quiz-ask.js）
+const quizAsk = askMode({ quiz: 'kg-quiz', body: 'kg-qbody', opt, heard: () => !!ac && opt.sound !== 'off', now: () => gnow(), layout: () => layout(), song: n => songOf(n), rev: () => REV() });
+/* 歌の読み上げ（js/game-voice.js） */
+const yomi = gameVoice({ ask: quizAsk, ctx: () => ac, out: () => master, on: () => soundOn() && opt.voice !== 'off' });
 // [ファイル名, 音量]
 const FILE_SND = { applause: ['applause', .8], clapM: ['middle-applause', 1.1], clapB: ['big-applause', .5], aww: ['crowd-disappointment', .85], swing: ['swing', .7], bird: ['uguisu', .35], bird2: ['mejiro', .35], charge: ['charge', .8], victory: ['victory', 1], wind: ['strong-wind', .3] };
 const fileBuf = {};
@@ -1084,11 +1090,11 @@ function layout() {
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row); shot.classList.toggle('side', side);
   sec.style.setProperty('--kg-top', `${top}px`);
   // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする
-  const K = C.CONFIG.choices, gap = side ? (row ? 4 : 8) : 3, EX = row ? 106 : 152; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  const K = C.CONFIG.choices, gap = side ? (row ? 4 : 8) : 3, EX = quizAsk.h + (row ? 106 : 152); let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
   if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
   const sw = side ? Math.round(Math.min(400, Math.max(300, w * .34))) : w; sec.style.setProperty('--sw', `${sw}px`);
   const innerW = pw - (side ? 26 : 10) - K * gap - 4;
-  const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
+  const qh = Math.floor(Math.max(80, Math.min(innerW / (quizAsk.card * .7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, quizAsk.cap(260)))), cw = Math.floor(qh * 312 / 438);
   if (!row) ph = Math.round(Math.min(Math.max(qh + EX + (side ? 24 : 0), 280), h - top - (side ? 16 : 90)));
   sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
@@ -1257,6 +1263,7 @@ function showQuestion(n, tag) {
   let t = q.querySelector('.tag'); if (!t) { t = document.createElement('span'); t.className = 'tag'; q.appendChild(t); }
   t.textContent = tag;
   q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
+  yomi.read(n, REV(), () => (DRA() ? game.asked[DR.me.length + 1] : game.deck && game.deck.peek()));
 }
 function renderChoices(nums) {
   const box = $('kg-choices'); box.innerHTML = '';
@@ -1274,6 +1281,7 @@ function renderChoices(nums) {
   });
 }
 function markChoices(correct, picked) {
+  yomi.stop();
   $('kg-choices').querySelectorAll('.kg-choice').forEach(b => {
     const n = Number(b.dataset.n); b.disabled = true;
     if (n === correct && picked === correct) { b.classList.add('ok'); b.insertAdjacentHTML('beforeend', `<span class="kg-stamp">${T.stamp}</span>`); }
@@ -2092,7 +2100,7 @@ function showStart() {
 }
 document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('.mode-btn'); if (!b) return;
-  opt[row.dataset.opt] = b.dataset.v; saveJSON(OPT_KEY, opt); showStart();
+  opt[row.dataset.opt] = b.dataset.v; quizAsk.pick(row.dataset.opt); saveJSON(OPT_KEY, opt); showStart();
   initAudio(); SND.select();
 }));
 
@@ -2115,6 +2123,7 @@ function startGame() {
 }
 const play = () => (DRA() ? playDracon() : playGame());
 function stopAll() {
+  yomi.stop();
   run++; DR.live = DR.hover = null; DR.phase = ''; course.wrap = null; $('kg-yard').hidden = true; trail.forEach(s => s.material.color.set(0xffffff)); asking = null; ui.timer = null; cancelAim(); tipClose(); skipping = true; skipHooks.forEach(f => f()); skipping = false; cardWait = null;
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
   fxList = []; lines = null; $('kg-skip').hidden = true; hideQuiz();
@@ -2171,7 +2180,7 @@ wireQuit($('kg-quit'), { text: () => (DRA() ? TD.quit : T.quitAsk), now: () => !
 $('kg-again').addEventListener('click', () => { stopAll(); play(); });
 $('kg-back').addEventListener('click', quit);
 $('kg-skip').addEventListener('click', () => { skipping = true; skipHooks.forEach(f => f()); $('kg-skip').hidden = true; SND.select(); });
-$('kg-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); showSound(); SND.select(); });
+$('kg-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') { yomi.stop(); quizAsk.muted(); } showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('game-active') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (cardWait && e.key === 'Enter') { e.preventDefault(); cardWait(); return; }

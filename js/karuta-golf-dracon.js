@@ -6,7 +6,7 @@
      3〜5問目＝ボールが 100・200・300 ヤードを通る所。正解するとさらに飛び、まちがえるとそこで失速して落ちる。
      1度もまちがえずに5問とも正解すると、400ヤード先の旗に当たる「旗包み」でホールインワン。
    数値は DRACON を変えれば調整できる。 */
-import * as C from './karuta-golf-core.js?20261219-01';
+import * as C from './karuta-golf-core.js?20261226-41';
 
 export const YARD = 0.9144;   // 1ヤード＝0.9144m（コースの座標はメートル）
 export const DRACON = {

@@ -9,6 +9,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as C from './karuta-bowling-core.js?20261216-01';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-02';
+import { askMode } from './quiz-ask.js?20261226-01';
+import { gameVoice } from './game-voice.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -58,12 +60,12 @@ const poemPage = n => `${n}${EN ? '_en' : ''}.html`;
 
 /* ── 設定（localStorage） ── */
 const OPT_KEY = 'karuta-bowling-opt', BEST_KEY = 'karuta-bowling-best';
-const OPT_DEFAULT = { mode: 'shimo', time: 'normal', sound: 'on' };
+const OPT_DEFAULT = { mode: 'shimo', time: 'normal', sound: 'on', voice: 'on' };
 const saved = readJSON(OPT_KEY, {});
 const opt = Object.assign({ ...OPT_DEFAULT }, saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {});
 delete opt.frames;   // フレーム数を選べたころの設定
 // 保存された値が選べるもの以外（古い設定・壊れた値）なら、既定に戻す。そのままだと C.TIME[opt.time] などが見つからず、スタート画面が止まる
-const OPT_VALUES = { mode: ['shimo', 'kimariji'], time: Object.keys(C.TIME), sound: ['on', 'off'] };
+const OPT_VALUES = { mode: ['shimo', 'kimariji'], time: Object.keys(C.TIME), sound: ['on', 'off'], voice: ['on', 'ear', 'off'] };
 Object.entries(OPT_VALUES).forEach(([k, vs]) => { if (!vs.includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
 // set … 出題する15首。「別の15首に入れ替える」まで、いつも同じ歌が出る（かるた麻雀と同じ。覚えてから遊べるように）
 const ALL = Array.from({ length: 100 }, (_, i) => i + 1);
@@ -130,7 +132,7 @@ function bgmStart() {
   if (!ac || !bgmBuf || bgmSrc) return;   // まだ読み込み中なら、読み込めたときに始める
   bgmGain = ac.createGain(); bgmGain.gain.setValueAtTime(0, ac.currentTime); bgmGain.gain.linearRampToValueAtTime(BGM_VOL, ac.currentTime + .6);
   bgmSrc = ac.createBufferSource(); bgmSrc.buffer = bgmBuf; bgmSrc.loop = true;
-  bgmSrc.connect(bgmGain).connect(master); bgmSrc.start();
+  bgmSrc.connect(bgmGain).connect(yomi.bed()); bgmSrc.start();
 }
 // 別のタブ・アプリに移ったら音を止め、もどったら再開（音楽が裏で鳴り続けないように）
 // 時計：確認の画面を出している間と、タブを離れている間は止まる
@@ -146,6 +148,10 @@ function bgmStop(fade = .4) {
   g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + .05);
 }
 const soundOn = () => ac && opt.sound === 'on';
+// 出題のモード：ふつう・音のみ・音なし（js/quiz-ask.js）
+const quizAsk = askMode({ quiz: 'kb-quiz', body: 'kb-qbody', opt, heard: () => !!ac && opt.sound !== 'off', now: () => pnow(), layout: () => layout(), song: n => songOf(n), rev: () => opt.mode === 'kimariji' });
+/* 歌の読み上げ（js/game-voice.js）。読んでいる間は音楽を小さくする */
+const yomi = gameVoice({ ask: quizAsk, ctx: () => ac, out: () => master, on: () => soundOn() && opt.voice !== 'off', gain: .9, low: .3 });
 function play(k) {
   if (!soundOn() || !sfxBuf[k]) return false;
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = sfxBuf[k]; g.gain.value = SFX[k][1]; s.connect(g).connect(master); s.start(0, SFX[k][2] || 0);
@@ -741,10 +747,10 @@ function layout() {
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row);
   sec.style.setProperty('--kb-top', `${top}px`);
   // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする
-  const K = 3, gap = side ? (row ? 4 : 8) : 3, EX = row ? 106 : 150; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  const K = 3, gap = side ? (row ? 4 : 8) : 3, EX = quizAsk.h + (row ? 106 : 150); let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
   if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
   const innerW = pw - (side ? 26 : 10) - K * gap - 4;
-  const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
+  const qh = Math.floor(Math.max(80, Math.min(innerW / (quizAsk.card * .7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, quizAsk.cap(260)))), cw = Math.floor(qh * 312 / 438);
   if (!row) ph = Math.round(Math.min(qh + EX + (side ? 24 : 0), h - top - (side ? 16 : 90)));
   sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
@@ -1039,6 +1045,7 @@ function ask(idx, answers, my, lim, carry = 0) {
       if (window.FudaFace) window.FudaFace.render(p, song.torihuda, { vcenter: true, big: true }); else p.innerHTML = song.torihuda;
       $('kb-kami').innerHTML = '';
     } else { const ls = song.yomihuda.split('<br>').slice(0, 3); $('kb-kami').style.setProperty('--n', Math.max(...ls.map(l => [...l.replace(/<[^>]+>/g, '')].length))); } if (!$('kb-question').classList.contains('tori')) $('kb-kami').innerHTML = song.yomihuda.split('<br>').slice(0, 3).map(l => `<span class="on">${l}</span>`).join('<br>');
+    yomi.read(song.number, tori, () => game.set[game.di % game.set.length]);
     // 選択肢
     const box = $('kb-choices'); box.innerHTML = '';
     const btns = choices.map((s, i) => {
@@ -1061,7 +1068,7 @@ function ask(idx, answers, my, lim, carry = 0) {
     if (carry >= .05) $('kb-msg').insertAdjacentHTML('beforeend', `<span class="kb-carry">${T.carry(carry)}</span>`);
     function pick(i) {   // i < 0 は時間切れ
       if (!q || q.stopped != null || run !== my) return;
-      if (q.t0 == null) q.t0 = pnow();
+      if (q.t0 == null) q.t0 = pnow(); yomi.stop();
       const t = i < 0 ? lim : Math.min(lim, (pnow() - q.t0) / 1000); q.stopped = t; tickTimer(pnow(), true);
       const ok = i >= 0 && choices[i].number === song.number, sp = C.speedOf(t, C.TIME[opt.time]);
       btns.forEach(b => { b.disabled = true; });
@@ -1226,7 +1233,7 @@ async function start() {
   playGame(++run);
 }
 function quit() {
-  closeQuit();
+  closeQuit(); yomi.stop();
   run++; q = null; roll = null; sweep = null; fx = []; stopFireworks(); bgmStop(); running = false; camHold = false;
   document.body.classList.remove('game-active');
   $('game-section').classList.add('hidden'); $('start-section').classList.remove('hidden'); $('kb-call').className = ''; $('kb-call').innerHTML = '';
@@ -1252,13 +1259,13 @@ function showStart() {
 }
 document.querySelectorAll('.diff-row[data-opt]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('.mode-btn'); if (!b) return;
-  opt[row.dataset.opt] = b.dataset.v; saveJSON(OPT_KEY, opt); showStart();
+  opt[row.dataset.opt] = b.dataset.v; quizAsk.pick(row.dataset.opt); saveJSON(OPT_KEY, opt); showStart();
 }));
 $('start-btn').addEventListener('click', start);
 wireQuit($('kb-quit'), { text: T.quitAsk, pause: pauseGame, resume: resumeGame, onQuit: quit });
 $('kb-sound').addEventListener('click', () => {
   opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); showSound(); showStart();
-  initAudio(); if (master) master.gain.value = opt.sound === 'on' ? 1 : 0; sndTap();
+  initAudio(); if (opt.sound !== 'on') { yomi.stop(); quizAsk.muted(); } if (master) master.gain.value = opt.sound === 'on' ? 1 : 0; sndTap();
 });
 $('kb-again').addEventListener('click', again);
 $('kb-back').addEventListener('click', quit);

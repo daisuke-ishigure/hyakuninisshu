@@ -87,7 +87,8 @@
   <!-- 選択肢の取り札：かるたボウリング・かるたクイズと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-basketball.css?20261226-40">
+  <link rel="stylesheet" href="css/karuta-basketball.css?20261226-42">
+  <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
   <!-- three.js（3D の体育館・選手・ボール）。かるたベースボールと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -167,6 +168,15 @@
             </div>
           </div>
           <div class="diff-section">
+            <p class="diff-label">How questions appear</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">Card + voice</button>
+              <button type="button" class="mode-btn" data-v="ear">Voice only</button>
+              <button type="button" class="mode-btn" data-v="off">No sound</button>
+            </div>
+            <p class="ask-hint">Voice only: no question card, and larger answer cards. Listen and choose.<br>No sound: the upper verse appears letter by letter on a white strip.</p>
+          </div>
+          <div class="diff-section">
             <p class="diff-label">Volume</p>
             <div class="diff-row" data-opt="vol">
               <button type="button" class="mode-btn" data-v="off">Off</button>
@@ -176,7 +186,7 @@
             </div>
           </div>
 
-          <p class="kb-device-note">On smartphones, the animation may be choppy.</p>
+          <p class="kb-device-note">On smartphones, the animation may be choppy.<br>※Reader: Noriko Makifuji</p>
           <p class="kb-record" id="kb-record"></p>
           <button id="kb-study-btn" class="kb-btn" type="button" disabled>Study the 20 poems first</button>
           <p class="kb-study-sub" id="kb-study-sub">↑︎ You can also switch the poems here.</p>
@@ -314,7 +324,7 @@
   <script src="js/fuda-face.js?20261226-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-basketball.js?20261226-40"></script>
+  <script type="module" src="js/karuta-basketball.js?20261226-42"></script>
 </body>
 
 </html>

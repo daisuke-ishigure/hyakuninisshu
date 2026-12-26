@@ -10,6 +10,7 @@ import { createInput } from './karuta-snowboard-input.js?20261225-11';
 import { createScene } from './karuta-snowboard-scene.js?20261225-23';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-02';
+import { askMode } from './quiz-ask.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), DEBUG = params.has('debug');
@@ -21,7 +22,7 @@ const COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').ma
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'karuta-snowboard-opt', REC_KEY = 'karuta-snowboard-record100';
 const OPT_DEFAULT = { event: 'hp', team: 'panda', mode: 'vs', diff: 'easy', dir: 'kami', kmr: 'off', ctrl: COARSE ? (typeof window.DeviceMotionEvent !== 'undefined' ? 'tilt' : 'touch') : 'key', sens: 'mid', voice: 'on', vol: 'mid' };
-const OPT_VALUES = { event: Object.keys(L.EVENTS), team: ['panda', 'lion', 'penguin', 'sheep', 'rabbit'], mode: ['solo', 'vs'], diff: Object.keys(C.CONFIG.difficulty), dir: ['kami', 'shimo'], kmr: ['on', 'off'], ctrl: ['tilt', 'touch', 'key'], sens: Object.keys(C.SENS), voice: ['on', 'off'], vol: ['off', 'low', 'mid', 'high'] };
+const OPT_VALUES = { event: Object.keys(L.EVENTS), team: ['panda', 'lion', 'penguin', 'sheep', 'rabbit'], mode: ['solo', 'vs'], diff: Object.keys(C.CONFIG.difficulty), dir: ['kami', 'shimo'], kmr: ['on', 'off'], ctrl: ['tilt', 'touch', 'key'], sens: Object.keys(C.SENS), voice: ['on', 'ear', 'off'], vol: ['off', 'low', 'mid', 'high'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -153,11 +154,11 @@ const waiting = new Map(), event = k => { const tok = run; return new Promise(re
 let scene = null; const view = { W: 1, H: 1, quiz: null, full: null, cur: null };
 function layout() {
   const sec = $('game-section'), W = sec.clientWidth || innerWidth, H = sec.clientHeight || innerHeight, top = $('sb-top').offsetHeight + 8, quiz = $('sb-quiz'), css = (k, v) => sec.style.setProperty(k, `${Math.round(v)}px`);
-  const side = W / H > 1.12 && W >= 520, stack = side && H >= 560, K = C.CONFIG.choices, GAP = W / H > 1.12 && W >= 520 ? (H < 560 ? 4 : 8) : 3, HEAD = 26 + 20 + 21 + 16 + 21 + 12;
+  const side = W / H > 1.12 && W >= 520, stack = side && H >= 560, K = C.CONFIG.choices, GAP = W / H > 1.12 && W >= 520 ? (H < 560 ? 4 : 8) : 3, HEAD = quizAsk.h + 26 + 20 + 21 + 16 + 21 + 12;
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', true); quiz.classList.toggle('low', side && !stack); let pw = W, ph = 0, qh, cw;
   if (stack) {   // パソコンなど：問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び・大きさ）
-    pw = Math.min(720, Math.max(400, W * .54)); const inW = pw - 26 - 4 - K * GAP; qh = Math.min(inW / (.7 + K * 312 / 438), H - top - 16 - HEAD - 38, 260); cw = qh * 312 / 438; ph = qh + HEAD + 38;
-  } else { if (side) pw = Math.min(640, Math.max(320, W * .6)); const inW = pw - (side ? 22 : 10) - 4 - K * GAP, inH = side ? H - top - 12 - 104 : Math.min(H * .36, 270); qh = Math.min(inW / (.7 + K * 312 / 438), inH, 270); cw = qh * 312 / 438; ph = qh + (side ? 104 : HEAD + 14); }
+    pw = Math.min(720, Math.max(400, W * .54)); const inW = pw - 26 - 4 - K * GAP; qh = Math.min(inW / (quizAsk.card * .7 + K * 312 / 438), H - top - 16 - HEAD - 38, quizAsk.cap(260)); cw = qh * 312 / 438; ph = qh + HEAD + 38;
+  } else { if (side) pw = Math.min(640, Math.max(320, W * .6)); const inW = pw - (side ? 22 : 10) - 4 - K * GAP, inH = side ? H - top - 12 - 104 - quizAsk.h : Math.min(H * .36, 270); qh = Math.min(inW / (quizAsk.card * .7 + K * 312 / 438), inH, 270); cw = qh * 312 / 438; ph = qh + (side ? 104 + quizAsk.h : HEAD + 14); }
   css('--pw', pw); css('--ph', ph); css('--qh', Math.floor(qh)); css('--cw', Math.floor(cw)); css('--gap', GAP); if (window.FudaFace) window.FudaFace.fit($('sb-choices'));
   view.W = W; view.H = H; view.CH = H + gv.ext(); view.full = { x: 0, y: 0, w: W, h: H }; view.quiz = side ? { x: 0, y: top, w: W - pw - 16, h: H - top } : { x: 0, y: top, w: W, h: Math.max(90, H - top - ph) }; if (!view.cur) view.cur = { ...view.full }; placeView(); if (scene) scene.size(W, view.CH);
 }
@@ -180,15 +181,17 @@ const again = (el, cls = 'pop') => { el.classList.remove(cls); void el.offsetWid
 /* 読み上げ（競技かるたの読手の声 sound/d_001〜100.mp3）。上の句の終わりと下の句の始まり（1/100 秒）は、ファイルの無音の部分を測った値。
    出題が上の句なら上の句だけ、下の句なら下の句だけを流す（答えのほうは流さない） */
 const KAMI_END = [662, 714, 684, 706, 690, 680, 658, 652, 694, 680, 638, 668, 662, 660, 608, 672, 656, 660, 666, 682, 664, 638, 690, 692, 630, 646, 638, 658, 676, 680, 586, 658, 664, 656, 688, 668, 694, 658, 658, 686, 662, 684, 664, 652, 662, 678, 674, 660, 648, 622, 660, 642, 640, 668, 652, 642, 692, 656, 658, 672, 676, 682, 652, 588, 618, 664, 682, 618, 636, 670, 664, 692, 648, 652, 684, 620, 660, 648, 628, 634, 652, 656, 636, 626, 658, 596, 656, 672, 654, 646, 640, 652, 650, 656, 652, 636, 638, 648, 674, 698], SHIMO_AT = [850, 866, 856, 892, 888, 914, 842, 810, 864, 872, 818, 872, 854, 876, 786, 868, 876, 854, 884, 856, 842, 834, 878, 898, 856, 822, 822, 836, 864, 826, 800, 860, 882, 830, 832, 808, 844, 810, 782, 902, 822, 826, 786, 818, 826, 808, 814, 888, 864, 842, 836, 824, 824, 850, 886, 804, 858, 864, 820, 834, 830, 852, 828, 778, 824, 840, 814, 818, 808, 858, 828, 860, 782, 838, 856, 812, 834, 866, 824, 822, 856, 856, 820, 810, 844, 804, 842, 878, 798, 800, 830, 828, 828, 824, 820, 812, 860, 832, 870, 904];
+// 出題のモード：ふつう・音のみ・音なし（js/quiz-ask.js）
+const quizAsk = askMode({ quiz: 'sb-quiz', body: 'sb-qbody', opt, heard: () => !!ac && opt.vol !== 'off', now: () => gnow(), layout: () => layout(), song: n => songOf(n), rev: () => REV(), slim: true });
 const vbuf = new Map(); let voice = null, voiceTok = 0;
 function loadVoice(n) {
   if (!ac || opt.voice === 'off' || opt.vol === 'off') return null; if (!vbuf.has(n)) { if (vbuf.size > 4) vbuf.delete(vbuf.keys().next().value); vbuf.set(n, fetch(`sound/d_${String(n).padStart(3, '0')}.mp3?v=20260527`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => ac.decodeAudioData(a)).catch(() => { vbuf.delete(n); return null; })); } return vbuf.get(n);
 }
 async function readSong(n) {
-  stopVoice(); const tok = ++voiceTok, b = await loadVoice(n); if (!b || tok !== voiceTok || !soundOn()) return; const s = ac.createBufferSource(), g = ac.createGain(), from = REV() ? SHIMO_AT[n - 1] / 100 - .08 : 0, len = REV() ? b.duration - from : KAMI_END[n - 1] / 100 + .15;
+  stopVoice(); quizAsk.show(n); const tok = ++voiceTok, b = await loadVoice(n); if (!b && tok === voiceTok) quizAsk.lost(n); if (!b || tok !== voiceTok || !soundOn()) return; const s = ac.createBufferSource(), g = ac.createGain(), from = REV() ? SHIMO_AT[n - 1] / 100 - .08 : 0, len = REV() ? b.duration - from : KAMI_END[n - 1] / 100 + .15;
   s.buffer = b; g.gain.value = 1.7; s.connect(g); g.connect(master); s.start(0, from, len); voice = { s, g }; s.onended = () => { if (voice && voice.s === s) voice = null; };
 }
-function stopVoice() { voiceTok++; if (!voice) return; const v = voice; voice = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, .04); v.s.stop(ac.currentTime + .2); } catch (e) { /* もう止まっている */ } }
+function stopVoice() { voiceTok++; quizAsk.full(); if (!voice) return; const v = voice; voice = null; try { v.g.gain.setTargetAtTime(0, ac.currentTime, .04); v.s.stop(ac.currentTime + .2); } catch (e) { /* もう止まっている */ } }
 const text = (id, s) => { const el = $(id); if (el.dataset.t !== s) { el.dataset.t = s; el.innerHTML = s; } }, show = (id, on) => { const e = $(id); if (e.hidden === on) e.hidden = !on; };
 
 /* ── 1回の競技のようす ── */
@@ -579,7 +582,7 @@ function showStart() {
   if (!race) $('sb-program').innerHTML = L.steps(opt.event, opt.diff, opt.event === 'ss' ? 1 : 0).map((t, i) => `<li><b>${E().ask && i === C.CONFIG.ask ? say(`${i}問以上正解`, `${i}+ right`) : say(`${i}問正解`, `${i} right`)}</b>${sizeTag(t.size)}${tn(t)}</li>`).join('') + `<li class="note">${opt.event === 'ss' ? say('ジャンプ台の技の例です。レールの技も、正解の数で決まります。', 'Examples for a jump. Rail tricks also depend on your right answers.') : E().jumps < 2 ? say('正解の数で決まる技です。', 'Your right answers decide the trick.') : say('1回目のジャンプの例です。技はジャンプごとに変わります。', 'These are for the first jump. Tricks change from jump to jump.')}</li>`; $('sb-ctrl-hint').textContent = T.ctrlHint[opt.ctrl]; $('sb-lead').innerHTML = `${T.lead[opt.dir]}<br>${race ? (GRAB() ? T.lead5 : T.lead3) : E().ask ? T.lead4 : T.lead6}`;
   const r = recNow(); $('sb-record').innerHTML = r ? recText(r) : say(`${recName()}：まだ記録がありません`, `${recName()}: no record yet`); input.set(opt.ctrl, opt.sens); tiltBox();
 }
-document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => { const b = e.target.closest('.mode-btn'); if (!b) return; opt[row.dataset.opt] = b.dataset.v; save(); if (row.dataset.opt === 'ctrl' && opt.ctrl === 'tilt') tryTilt(); showStart(); initAudio(); SND.select(); }));
+document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => { const b = e.target.closest('.mode-btn'); if (!b) return; opt[row.dataset.opt] = b.dataset.v; quizAsk.pick(row.dataset.opt); save(); if (row.dataset.opt === 'ctrl' && opt.ctrl === 'tilt') tryTilt(); showStart(); initAudio(); SND.select(); }));
 $('sb-tilt-try').addEventListener('click', () => { tryTilt(); });
 
 /* ── 開始・終了 ── */
@@ -603,7 +606,7 @@ wireQuit($('sb-quit'), {
   resume() { if (pausedAt != null) pausedTotal += performance.now() - pausedAt; pausedAt = null; lastG = 0; input.release(); if (ac && opt.vol !== 'off') ac.resume(); },
 });
 function showSound() { const on = opt.vol !== 'off'; $('sb-sound').textContent = on ? say('音あり', 'Sound on') : say('音なし', 'Sound off'); $('sb-sound').setAttribute('aria-pressed', String(on)); }
-$('sb-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol = opt.vol; opt.vol = 'off'; stopVoice(); } else opt.vol = lastVol; save(); initAudio(); showSound(); SND.select(); });
+$('sb-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol = opt.vol; opt.vol = 'off'; stopVoice(); quizAsk.muted(); } else opt.vol = lastVol; save(); initAudio(); showSound(); SND.select(); });
 // 押した瞬間に動かす。click は、キーボードでボタンを押したとき（detail が 0）だけ使う
 const press = (el, fn) => { el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); fn(); }); el.addEventListener('click', e => { if (!e.detail) fn(); }); el.addEventListener('contextmenu', e => e.preventDefault()); };
 input.button($('sb-left'), 1); input.button($('sb-right'), -1); press($('sb-power'), usePower); press($('sb-jump'), () => onJump('button')); press($('sb-ff'), () => { game.ff = !game.ff; $('sb-ff').classList.toggle('on', game.ff); });

@@ -9,9 +9,11 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as C from './karuta-rugby-core.js?20261217-06';
+import * as C from './karuta-rugby-core.js?20261226-41';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-02';
+import { askMode } from './quiz-ask.js?20261226-01';
+import { gameVoice } from './game-voice.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -22,8 +24,8 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'karuta-rugby-opt', REC_KEY = 'karuta-rugby-record';
-const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', dir: 'shimo', kmr: 'off' };   // dir：出題 'shimo'＝下の句の札を見て上の句を選ぶ（指示書の出し方）／'kami'＝上の句を見て下の句の札を選ぶ
-const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };
+const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', voice: 'on', dir: 'shimo', kmr: 'off' };   // dir：出題 'shimo'＝下の句の札を見て上の句を選ぶ（指示書の出し方）／'kami'＝上の句を見て下の句の札を選ぶ
+const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'], voice: ['on', 'ear', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -320,6 +322,10 @@ function initAudio() {
   loadFiles();
 }
 const soundOn = () => ac && opt.sound === 'on' && !document.hidden;
+// 出題のモード：ふつう・音のみ・音なし（js/quiz-ask.js）
+const quizAsk = askMode({ quiz: 'kr-quiz', body: 'kr-qbody', opt, heard: () => !!ac && opt.sound !== 'off', now: () => gnow(), layout: () => layout(), song: n => songOf(n), rev: () => REV() });
+/* 歌の読み上げ（js/game-voice.js） */
+const yomi = gameVoice({ ask: quizAsk, ctx: () => ac, out: () => master, on: () => soundOn() && opt.voice !== 'off' });
 const FILE_SND = { point: ['point', 1], noPoint: ['no-point', 1], hanabiRen: ['hanabi_renzoku', .8], applause: ['applause', .8], heart: ['heartbeat', 2.4] };   // heart：キックのときの心臓の鼓動（大きめ。くり返し流す）
 const fileBuf = {};
 let filesLoaded = false;
@@ -440,7 +446,7 @@ function cheerStart(team) {
   cheerStop(0);
   if (!soundOn()) return;
   const pat = CHEER[team] || CHEER[0], out = ac.createGain(), t0 = ac.currentTime;
-  out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(.5, t0 + .3); out.connect(master);
+  out.gain.setValueAtTime(0, t0); out.gain.linearRampToValueAtTime(.5, t0 + .3); out.connect(yomi.bed());
   const bed = ac.createBufferSource(), lp = ac.createBiquadFilter(), bg = ac.createGain();
   bed.buffer = noiseBuf; bed.loop = true; lp.type = 'lowpass'; lp.frequency.value = 650; bg.gain.value = .07;
   bed.connect(lp); lp.connect(bg); bg.connect(out); bed.start(t0);
@@ -1151,10 +1157,10 @@ function layout() {
   sec.classList.toggle('wide', side);
   // 問題の札は右・答えの札3枚は左に、横1列（かるたスノーボード・バスケットボールと同じ並び）。4枚が入るいちばん大きな札にする
   const K = C.CONFIG.choices, race = $('kr-race'), extra = race.classList.contains('on') ? race.offsetHeight + 8 : 0;
-  const gap = side ? (row ? 4 : 8) : 3, EX = (row ? 112 : 158) + extra; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・成功率・下の文）の高さ
+  const gap = side ? (row ? 4 : 8) : 3, EX = quizAsk.h + (row ? 112 : 158) + extra; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・成功率・下の文）の高さ
   if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .62)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
   const innerW = pw - (side ? 26 : 10) - K * gap - 4;
-  const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
+  const qh = Math.floor(Math.max(80, Math.min(innerW / (quizAsk.card * .7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, quizAsk.cap(260)))), cw = Math.floor(qh * 312 / 438);
   if (!row) ph = Math.round(Math.min(Math.max(qh + EX + (side ? 24 : 0), 290 + extra), h - top - (side ? 16 : 100)));
   sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
@@ -1339,7 +1345,7 @@ function lamps(need = 0, marks = [], now = -1) {
 }
 function showQuestion(n, tag, cpu = false) {
   const q = $('kr-question'); hidePoem();
-  if (n == null) { q.classList.add('empty'); $('kr-kami').innerHTML = ''; q.querySelector('.tag')?.remove(); return; }
+  if (n == null) { yomi.stop(); q.classList.add('empty'); $('kr-kami').innerHTML = ''; q.querySelector('.tag')?.remove(); return; }
   q.classList.toggle('shimo', REV());
   if (REV()) {
     let f = q.querySelector('.kr-qfuda');
@@ -1353,6 +1359,7 @@ function showQuestion(n, tag, cpu = false) {
   let t = q.querySelector('.tag'); if (!t) { t = document.createElement('span'); t.className = 'tag'; q.appendChild(t); }
   t.textContent = tag;
   q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop');
+  yomi.read(n, REV(), () => game.deck && game.deck.peek());
 }
 function renderChoices(nums, { hidden = false } = {}) {
   const box = $('kr-choices'); box.innerHTML = ''; box.classList.toggle('wait', hidden);
@@ -1370,6 +1377,7 @@ function renderChoices(nums, { hidden = false } = {}) {
   });
 }
 function markChoices(correct, picked) {
+  yomi.stop();
   $('kr-choices').querySelectorAll('.kr-choice').forEach(b => {
     const n = Number(b.dataset.n); b.disabled = true;
     if (n === correct && picked === correct) { b.classList.add('ok'); b.insertAdjacentHTML('beforeend', `<span class="kr-stamp">${T.stamp}</span>`); }
@@ -1762,7 +1770,7 @@ async function quiz(mode, lim, tag, { cpu = false, msg = '', keep = false, tu = 
   cheerStart(game.m.ball === 'me' ? 0 : 1);
   const nums = C.choicesFor(n, game.set); let r;
   if (share) tell(`q:${n}:${nums.join(',')}`);
-  try { r = await ask(nums, n, mode, lim); } finally { cheerStop(); }
+  try { r = await ask(nums, n, mode, lim); } finally { cheerStop(); yomi.stop(); }
   const ok = !r.timeout && r.pick === n, S = game.stats;
   r.time = Math.min(lim, Math.round(r.time * 1000) / 1000);   // ミリ秒まで（オンラインの相手の画面と同じ計算になるように）
   if (!r.aborted) { if (share) tell(`a:${ok ? 1 : 0}:${Math.round(r.time * 1000)}:${r.pick || 0}`); if (onAns) onAns(ok, r.time); }
@@ -2955,7 +2963,7 @@ function showStart() {
 }
 document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => {
   const b = e.target.closest('.mode-btn'); if (!b) return;
-  opt[row.dataset.opt] = b.dataset.v; saveJSON(OPT_KEY, opt); showStart();
+  opt[row.dataset.opt] = b.dataset.v; quizAsk.pick(row.dataset.opt); saveJSON(OPT_KEY, opt); showStart();
   initAudio(); SND.select();
 }));
 
@@ -2977,7 +2985,7 @@ function startGame() {
   playGame();
 }
 function quit() {
-  closeQuit();
+  closeQuit(); yomi.stop();
   if (game.net) { const n = game.net; run++; game.net = null; n.leave(); } showNet('');
   run++; asking = null; ui.timer = null; cheerStop(0); cancelTactic(); tipClose(); heartStop(); game.tac = null; tacChip(); game.wind = null; windChip();
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
@@ -3086,7 +3094,7 @@ wireQuit($('kr-quit'), { text: () => (NET() ? T.net.quitAsk : T.quitAsk), now: (
 const clearStage = () => { cheerStop(0); cancelTactic(); tipClose(); heartStop(); game.tac = null; tacChip(); game.wind = null; windChip(); for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } };
 $('kr-again').addEventListener('click', () => { if (game.net) { netAgain(); return; } clearStage(); playGame(); });
 $('kr-back').addEventListener('click', quit);
-$('kr-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') cheerStop(0); showSound(); SND.select(); });
+$('kr-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') { yomi.stop(); quizAsk.muted(); cheerStop(0); } showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('game-active') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (reviewWait) { if (e.key === 'Enter') { e.preventDefault(); closeReview(false); } return; }
