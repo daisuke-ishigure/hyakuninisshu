@@ -24,11 +24,13 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'karuta-rugby-opt', REC_KEY = 'karuta-rugby-record';
-const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', voice: 'on', dir: 'shimo', kmr: 'off' };   // dir：出題 'shimo'＝下の句の札を見て上の句を選ぶ（指示書の出し方）／'kami'＝上の句を見て下の句の札を選ぶ
+const OPT_DEFAULT = { diff: 'normal', first: 'first', sound: 'on', voice: 'on', dir: 'kami', kmr: 'off' };   // dir：出題 'shimo'＝下の句の札を見て上の句を選ぶ／'kami'＝上の句を見て下の句の札を選ぶ
 const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), first: ['first', 'second'], sound: ['on', 'off'], voice: ['on', 'ear', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
+// 出題の初期設定を「上の句 → 下の句」に変えた（2026-12-26）。前の初期設定が保存されている人も、1回だけ切りかえる
+if (!opt.kami1) { opt.kami1 = 1; opt.dir = 'kami'; }
 Object.entries(OPT_VALUES).forEach(([k, vs]) => { if (!vs.includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
 // オンライン対戦の間は、先に入った人の設定（game.net.my）で2人とも遊ぶ。opt は自分の設定のまま残す
 const my = k => (game.net ? game.net.my[k] : opt[k]);

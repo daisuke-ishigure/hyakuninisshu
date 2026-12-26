@@ -25,11 +25,13 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'karuta-golf-opt', REC_KEY = 'karuta-golf-record';
-const OPT_DEFAULT = { mode: 'dracon', diff: 'normal', chara: 'panda', sound: 'on', voice: 'on', dir: 'shimo', kmr: 'off' };   // dir：かるたラグビーと同じ（'shimo'＝下の句の札を見て上の句を選ぶ／'kami'＝上の句を見て下の句の札を選ぶ）
+const OPT_DEFAULT = { mode: 'dracon', diff: 'normal', chara: 'panda', sound: 'on', voice: 'on', dir: 'kami', kmr: 'off' };   // dir：かるたラグビーと同じ（'shimo'＝下の句の札を見て上の句を選ぶ／'kami'＝上の句を見て下の句の札を選ぶ）
 const OPT_VALUES = { mode: ['dracon', 'round'], diff: Object.keys(C.CONFIG.difficulty), chara: ['panda', 'lion'], sound: ['on', 'off'], voice: ['on', 'ear', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
+// 出題の初期設定を「上の句 → 下の句」に変えた（2026-12-26）。前の初期設定が保存されている人も、1回だけ切りかえる
+if (!opt.kami1) { opt.kami1 = 1; opt.dir = 'kami'; }
 Object.entries(OPT_VALUES).forEach(([k, vs]) => { if (!vs.includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
 const D = () => C.CONFIG.difficulty[opt.diff];
 const DL = k => T.diffLabel[k || opt.diff];

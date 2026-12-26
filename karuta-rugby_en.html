@@ -130,13 +130,13 @@
             </ol>
           </nav>
           <h1 class="game-title">Hyakunin Isshu Karuta Rugby</h1>
-          <p class="kr-lead" id="kr-lead">Look at the lower-verse card and choose its upper verse.</p>
+          <p class="kr-lead" id="kr-lead">Look at the upper verse and choose the card with its lower verse.</p>
 
           <div class="diff-section">
             <p class="diff-label">Questions</p>
             <div class="diff-row" data-opt="dir">
-              <button type="button" class="mode-btn" data-v="shimo">Lower → upper verse</button>
               <button type="button" class="mode-btn" data-v="kami">Upper → lower verse</button>
+              <button type="button" class="mode-btn" data-v="shimo">Lower → upper verse</button>
             </div>
           </div>
           <div class="diff-section">
@@ -198,7 +198,7 @@
           </div>
 
           <h2 class="kr-h2">How to Play</h2>
-          <p class="kr-you">You control the Pandas and play the Lions for 80 minutes (two halves of 40 minutes). Look at the lower-verse card and choose its upper verse from 3 cards. With “Upper → lower verse”, it works the other way round.</p>
+          <p class="kr-you">You control the Pandas and play the Lions for 80 minutes (two halves of 40 minutes). Look at the upper verse and choose its lower-verse card from 3 cards. With “Lower → upper verse”, it works the other way round.</p>
           <p class="kr-you">Before each play you choose a tactic. Every tactic is rock, paper or scissors, and the match-up with the Lions’ tactic decides who has the edge. Answer correctly to move forward, and score with tries (5 points) and goals. When you kick, the faster you answer, the better your chance of scoring.</p>
 
           <h2 class="kr-h2">Detailed Rules</h2>
@@ -305,7 +305,7 @@
     <dialog id="kr-study" aria-labelledby="kr-study-title">
       <h2 id="kr-study-title">Study the 20 poems that will come up</h2>
       <div id="kr-study-body" tabindex="0">
-        <p class="kr-study-note" id="kr-study-note">Look at the right card (lower verse) and choose the left card (upper verse).</p>
+        <p class="kr-study-note" id="kr-study-note">Look at the right card (upper verse) and choose the left card (lower verse).</p>
         <button id="kr-swap" class="kr-btn" type="button">Switch to 20 different poems</button>
         <p id="kr-swap-msg" class="kr-hint" role="status"></p>
         <div class="kr-study-grid" id="kr-study-list"></div>
@@ -348,7 +348,7 @@
   <script src="js/fuda-face.js?20261226-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-rugby.js?20261226-42"></script>
+  <script type="module" src="js/karuta-rugby.js?20261226-43"></script>
 </body>
 
 </html>
