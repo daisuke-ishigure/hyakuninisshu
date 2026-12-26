@@ -121,11 +121,11 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* ── 出題パネル（かるたボウリングの #kb-quiz と同じ見た目）。縦長の画面では下、横長の画面では右（.side） ── */
 #kr-quiz {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
-  display: flex; flex-direction: column; gap: 8px; height: var(--ph, 56%); padding: 8px 10px 10px;
+  display: flex; flex-direction: column; gap: 8px; height: var(--ph, 56%); box-sizing: border-box; padding: 8px 8px 10px;
   border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 0, 0, .45);
   transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
 }
-#kr-quiz.side { left: auto; top: calc(var(--kr-top) + 8px); right: 8px; bottom: 8px; width: var(--pw, 480px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+#kr-quiz.side { left: auto; top: calc((100% + var(--kr-top) - var(--ph, 400px)) / 2); right: 8px; bottom: auto; width: var(--pw, 480px); padding: 8px 14px 10px; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
 #kr-quiz.away { transform: translateY(105%); opacity: .6; pointer-events: none; }
 #kr-quiz.side.away { transform: translateX(110%); }
 .kr-qhead { display: flex; flex: none; align-items: center; gap: 8px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -154,8 +154,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #kr-bar.zone .z { display: block; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; white-space: nowrap; overflow: hidden; }
 #kr-bar.zone .needle { display: block; position: absolute; top: -3px; bottom: -3px; left: calc(var(--p, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px; background: #16130f; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .5); }
 #kr-bar.zone.stop .needle { background: #c8102e; }
-.kr-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
-#kr-quiz.row .kr-qbody { flex-direction: row; justify-content: center; gap: 12px; }
+.kr-qbody { display: flex; flex: 1; flex-direction: row-reverse; align-items: center; justify-content: center; gap: calc(var(--gap, 6px) * 2); min-height: 0; }   /* 問題の札は右・答えの札は左 */
 /* 問題の札（上の句。読み札のように縦書き） */
 #kr-question {
   position: relative; display: flex; align-items: center; justify-content: center; flex: none;
@@ -177,7 +176,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #kr-question.pop { animation: kr-qpop .3s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes kr-qpop { 0% { transform: scale(.7); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
 /* 選択肢：下の句の取り札（js/fuda-face.js） */
-#kr-choices { display: flex; flex: none; justify-content: center; gap: 8px; }
+#kr-choices { display: flex; flex: none; justify-content: center; gap: var(--gap, 6px); }
 #kr-choices.wait { visibility: hidden; }
 .kr-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
 .kr-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
@@ -655,3 +654,22 @@ html[lang="en"] body .kr-missed .uta,
 html[lang="en"] body .kr-missed .uta span {
   font-family: "Kaisei HarunoUmi", serif !important;
 }
+/* 横向きのスマホ：成功率は見出しの右に置いて、札の高さをとる */
+#kr-quiz.row #kr-qrate { position: absolute; top: 6px; right: 14px; width: 48%; box-sizing: border-box; margin: 0; padding: 2px 8px; gap: 6px; font-size: 12px; }
+#kr-quiz.row #kr-qrate .tr { height: 12px; } #kr-quiz.row #kr-qrate b { min-width: 2.9em; font-size: 15px; }
+#kr-quiz.row #kr-msg { min-height: 1.6em; }
+/* 横長の画面：作戦の表示が、出題パネルにかからないように */
+#game-section.wide #kr-quiz:not(.away) ~ #kr-tacinfo { max-width: calc(100% - var(--pw, 480px) - 26px); box-sizing: border-box; white-space: normal; border-radius: 14px; }
+#kr-question .tag { top: -18px; line-height: 16px; }   /* 札の1文字目にかからないように */
+.kr-qbody { padding-top: 10px; }
+/* 横向きのスマホ：答え合わせは、札の横に歌人名を置いて枠におさめる */
+#kr-quiz.row #kr-poem { flex-direction: row; gap: 16px; padding: 3px 10px; }
+#kr-quiz.row #kr-poem .kr-pset { --cw: 72px; }
+#kr-quiz.row #kr-race.on ~ #kr-poem .kr-pset { --cw: 58px; }
+#kr-quiz.row #kr-poem.ng { bottom: calc(3.6em + 12px); }
+@media (max-width: 760px) { #kr-quiz.row #kr-qrate { width: 39%; } html[lang="en"] #kr-quiz.row #kr-qrate { width: 33%; } html[lang="en"] #kr-quiz.row #kr-qrate .lb { display: none; } }
+@media (max-width: 760px) and (max-height: 480px) { #kr-tacinfo { font-size: 11.5px; } }
+/* 横向きのスマホ：見出しの行は「場面・連続正解・成功率・残り時間」の順。成功率が残り時間にかからないように */
+#kr-quiz.row #kr-lamps { flex: none; margin-left: 0; } #kr-quiz.row #kr-timer { margin-left: auto; }
+#kr-quiz.row #kr-qrate { right: 92px; width: 200px; }
+@media (max-width: 760px) { #kr-quiz.row #kr-qrate, html[lang="en"] #kr-quiz.row #kr-qrate { width: 112px; } #kr-quiz.row #kr-qrate .lb { display: none; } #kr-quiz.row #kr-poem .kr-pset { --cw: 58px; } #kr-quiz.row #kr-poem.ng { bottom: calc(4.9em + 10px); } }

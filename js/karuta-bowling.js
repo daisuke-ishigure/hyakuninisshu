@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as C from './karuta-bowling-core.js?20261216-01';
+import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -131,7 +132,12 @@ function bgmStart() {
   bgmSrc.connect(bgmGain).connect(master); bgmSrc.start();
 }
 // 別のタブ・アプリに移ったら音を止め、もどったら再開（音楽が裏で鳴り続けないように）
-document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+// 時計：確認の画面を出している間と、タブを離れている間は止まる
+let pausedAt = null, pausedTotal = 0;
+const pnow = () => (pausedAt ?? performance.now()) - pausedTotal;
+function pauseGame() { if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); }
+function resumeGame() { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac) ac.resume(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); else resumeGame(); });
 function bgmStop(fade = .4) {
   bgmWant = false;
   if (!bgmSrc) return;
@@ -552,7 +558,7 @@ const Z0 = .35, Z_SLOW = -L + 3.6;   // 問題の間に進むのは、ここま�
 const V0 = 1.6, BOOST = .75, DROP = .25;
 function startRoll(total) {
   const sx = Math.random() < .5 ? -1 : 1, k = 6 / total;
-  roll = { phase: 'slow', t0: performance.now(), total, k, sx, aimX: sx * .065, inGutter: false, snd: sndRoll(), t: 0, hitAt: null, after: 0, slow: 0, v: V0 * k, vt: V0 * k };
+  roll = { phase: 'slow', t0: pnow(), total, k, sx, aimX: sx * .065, inGutter: false, snd: sndRoll(), t: 0, hitAt: null, after: 0, slow: 0, v: V0 * k, vt: V0 * k };
   ball.position.x = -sx * .16; cam.zoom = 1;   // 少し反対側から曲がってくる（フック）
 }
 // 答えたとき：正解は勢いがつく（速くなる・光の輪・音・画面が少し広がる）、間違いは少し遅くなる
@@ -733,21 +739,14 @@ function layout() {
   const side = w / h > 1.12 && w >= 520, row = side && h < 560;   // row：横長で背の低い画面（スマホの横向き）は、問題の札と選択肢を横に並べる
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row);
   sec.style.setProperty('--kb-top', `${top}px`);
-  let pw, ph;
-  if (side) { pw = Math.round(row ? Math.min(640, Math.max(360, w * .58)) : Math.min(560, Math.max(340, w * .44))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
-  else { ph = Math.round(Math.min(h * .6, 620, Math.max(h * .5, 380), h - top - 90)); sec.style.setProperty('--ph', `${ph}px`); pw = w; }
-  // 札の大きさ：問題の札（高さ --qh）と、選択肢3枚（幅 --cw）
-  let cw, qh;
-  if (row) {
-    const innerH = ph - 16 - 26 - 46 - 16, innerW = pw - 20 - 36;
-    qh = Math.floor(Math.max(80, Math.min(innerH, innerW / (.7 + 3 * 312 / 438), 230))); cw = Math.floor(qh * 312 / 438);
-  } else {
-    const innerH = ph - 16 - 26 - 46 - 24, innerW = pw - 20 - 20;
-    const cwByW = Math.floor(innerW / 3), cwByH = Math.floor(innerH * .5 * 312 / 438);
-    cw = Math.max(60, Math.min(cwByW, cwByH, 170));
-    qh = Math.max(96, Math.min(innerH - cw * 438 / 312, side ? 240 : 210));
-  }
-  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`);
+  // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする
+  const K = 3, gap = side && !row ? 10 : 6, EX = row ? 134 : 164; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  if (side) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
+  const innerW = pw - (side ? 32 : 18) - (K + 1) * gap;
+  const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
+  if (!row) ph = Math.round(Math.min(qh + EX + (side ? 24 : 0), h - top - (side ? 16 : 90)));
+  sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
+  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) { window.FudaFace.fit($('kb-choices')); window.FudaFace.fit($('kb-question')); }
   view.w = w; view.h = h;
   view.side = side; view.full = { x: 0, y: top, w, h: h - top }; view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
@@ -768,7 +767,8 @@ function applyView() {
 
 /* ── 毎フレーム ── */
 let last = 0, running = false, camHold = false;   // camHold：投げたあと、結果を出している間はピンの前にいる
-function frame(now) {
+function frame() {
+  const now = pnow();
   if (!running) return;
   requestAnimationFrame(frame);
   const real = Math.min(.05, (now - (last || now)) / 1000); last = now;
@@ -1059,8 +1059,8 @@ function ask(idx, answers, my, lim, carry = 0) {
     if (carry >= .05) $('kb-msg').insertAdjacentHTML('beforeend', `<span class="kb-carry">${T.carry(carry)}</span>`);
     function pick(i) {   // i < 0 は時間切れ
       if (!q || q.stopped != null || run !== my) return;
-      if (q.t0 == null) q.t0 = performance.now();
-      const t = i < 0 ? lim : Math.min(lim, (performance.now() - q.t0) / 1000); q.stopped = t; tickTimer(performance.now(), true);
+      if (q.t0 == null) q.t0 = pnow();
+      const t = i < 0 ? lim : Math.min(lim, (pnow() - q.t0) / 1000); q.stopped = t; tickTimer(pnow(), true);
       const ok = i >= 0 && choices[i].number === song.number, sp = C.speedOf(t, C.TIME[opt.time]);
       btns.forEach(b => { b.disabled = true; });
       const right = btns[choices.indexOf(song)];
@@ -1224,6 +1224,7 @@ async function start() {
   playGame(++run);
 }
 function quit() {
+  closeQuit();
   run++; q = null; roll = null; sweep = null; fx = []; stopFireworks(); bgmStop(); running = false; camHold = false;
   document.body.classList.remove('game-active');
   $('game-section').classList.add('hidden'); $('start-section').classList.remove('hidden'); $('kb-call').className = ''; $('kb-call').innerHTML = '';
@@ -1250,7 +1251,7 @@ document.querySelectorAll('.diff-row[data-opt]').forEach(row => row.addEventList
   opt[row.dataset.opt] = b.dataset.v; saveJSON(OPT_KEY, opt); showStart();
 }));
 $('start-btn').addEventListener('click', start);
-$('kb-quit').addEventListener('click', () => { if (window.confirm(T.quitAsk)) quit(); });
+wireQuit($('kb-quit'), { text: T.quitAsk, pause: pauseGame, resume: resumeGame, onQuit: quit });
 $('kb-sound').addEventListener('click', () => {
   opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); showSound(); showStart();
   initAudio(); if (master) master.gain.value = opt.sound === 'on' ? 1 : 0; sndTap();

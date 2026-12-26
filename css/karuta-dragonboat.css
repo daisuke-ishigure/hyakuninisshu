@@ -234,7 +234,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; height: var(--ph, 240px); padding: 8px 10px 8px;
   border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 20, 50, .35); transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
 }
-#db-quiz.side { left: auto; top: calc(var(--vy) + 8px); right: 8px; bottom: 8px; width: var(--pw, 440px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
+#db-quiz.side { left: auto; top: calc((100% + var(--vy) - var(--ph, 240px)) / 2); right: 8px; bottom: auto; width: var(--pw, 440px); border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
 #db-quiz.away { transform: translateY(105%); opacity: .6; pointer-events: none; }
 #db-quiz.side.away { transform: translateX(110%); }
 .db-qhead { display: flex; flex: none; align-items: center; gap: 8px; height: 26px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -299,3 +299,14 @@ html[lang="en"] body .db-missed .uta,
 html[lang="en"] body .db-missed .uta span {
   font-family: "Kaisei HarunoUmi", serif !important;
 }
+/* やめる・音のボタンは、レースの前・ゴールの場面でも出しておく。小さいので、押せる広さを外側へ広げる */
+#game-section.final #db-top .db-tools, #game-section.intro #db-top .db-tools { visibility: visible; }
+.db-tools button { position: relative; touch-action: manipulation; }
+.db-tools button::after { content: ""; position: absolute; inset: -8px -10px -2px; }
+.db-tools #db-quit::after { inset: -2px -10px -14px; }
+/* 「レースをやめますか？」 */
+#db-ask { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 7, 18, .6); }
+#db-ask .in { width: min(340px, 100%); box-sizing: border-box; padding: 20px 16px 8px; border-radius: 14px; background: #fffaf0; color: #333; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); text-align: center; }
+#db-ask p { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+#db-ask .db-btn { min-width: 110px; min-height: 46px; }
+#db-ask .db-result-btns { border-top: 0; }

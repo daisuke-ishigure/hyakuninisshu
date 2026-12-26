@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as C from './karuta-rugby-core.js?20261217-06';
+import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -301,10 +302,9 @@ saveJSON(OPT_KEY, opt);
 /* ── 時計（タブを離れている間は止まる。?debug&fast で速くできる） ── */
 let pausedAt = null, pausedTotal = 0;
 const gnow = () => ((pausedAt ?? performance.now()) - pausedTotal) * SPEED;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (pausedAt == null && !game.net) pausedAt = performance.now(); if (ac) ac.suspend(); }
-  else { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.sound === 'on') ac.resume(); }
-});
+function pauseGame() { if (pausedAt == null && !game.net) pausedAt = performance.now(); if (ac && !game.net) ac.suspend(); }
+function resumeGame() { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.sound === 'on') ac.resume(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (ac) ac.suspend(); } else resumeGame(); });
 
 /* ── 音（ほとんどは Web Audio で作る。得点・花火は音のファイル sound/*.mp3） ── */
 let ac = null, master = null, noiseBuf = null;
@@ -1147,28 +1147,23 @@ function layout() {
   const side = w / h > 1.12 && w >= 520, row = side && h < 560;
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row);
   sec.style.setProperty('--kr-top', `${top}px`);
-  let pw, ph;
-  if (side) { pw = Math.round(row ? Math.min(720, Math.max(400, w * .62)) : Math.min(640, Math.max(380, w * .5))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
-  else { ph = Math.round(Math.min(h * .6, 620, Math.max(h * .5, 380), h - top - 100)); sec.style.setProperty('--ph', `${ph}px`); pw = w; }
-  // 札の大きさ：問題の札（高さ --qh）と、選択肢 K 枚（幅 --cw）
-  const gap = 6, K = C.CONFIG.choices, race = $('kr-race'), extra = race.classList.contains('on') ? race.offsetHeight + 8 : 0; let cw, qh;
-  if (row) {
-    const innerH = ph - 16 - 26 - 46 - 16 - extra, innerW = pw - 20 - 36;
-    qh = Math.floor(Math.max(80, Math.min(innerH, (innerW - K * gap) / (.7 + K * 312 / 438), 250))); cw = Math.floor(qh * 312 / 438);
-  } else {
-    const innerH = ph - 16 - 26 - 46 - 24 - extra, innerW = pw - 20 - 12;
-    const cwByW = Math.floor((innerW - (K - 1) * gap) / K), cwByH = Math.floor(innerH * .48 * 312 / 438);
-    cw = Math.max(52, Math.min(cwByW, cwByH, 150));
-    qh = Math.max(96, Math.min(innerH - cw * 438 / 312, side ? 270 : 230));
-  }
-  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`);
+  sec.classList.toggle('wide', side);
+  // 問題の札は右・答えの札3枚は左に、横1列（かるたスノーボード・バスケットボールと同じ並び）。4枚が入るいちばん大きな札にする
+  const K = C.CONFIG.choices, race = $('kr-race'), extra = race.classList.contains('on') ? race.offsetHeight + 8 : 0;
+  const gap = side && !row ? 10 : 6, EX = (row ? 146 : 190) + extra; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・成功率・下の文）の高さ
+  if (side) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
+  const innerW = pw - (side ? 32 : 18) - (K + 1) * gap;
+  const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
+  if (!row) ph = Math.round(Math.min(Math.max(qh + EX + (side ? 24 : 0), 330 + extra), h - top - (side ? 16 : 100)));
+  sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
+  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) window.FudaFace.fit($('kr-choices'));
-  const fx = $('kr-fx'); fx.width = w; fx.height = h;
+  const fx = $('kr-fx'); if (fx.width !== w || fx.height !== h) { fx.width = w; fx.height = h; }
   view.w = w; view.h = h;
   view.full = { x: 0, y: top, w, h: h - top };
   view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
   if (!view.cur) view.cur = { ...view.quiz };
-  if (renderer) renderer.setSize(w, h, false);
+  if (renderer && (view.rw !== w || view.rh !== h)) { view.rw = w; view.rh = h; renderer.setSize(w, h, false); }
 }
 function applyView() {
   const want = $('kr-quiz').classList.contains('away') || !$('kr-result').classList.contains('hidden') ? view.full : view.quiz;
@@ -2979,6 +2974,7 @@ function startGame() {
   playGame();
 }
 function quit() {
+  closeQuit();
   if (game.net) { const n = game.net; run++; game.net = null; n.leave(); } showNet('');
   run++; asking = null; ui.timer = null; cheerStop(0); cancelTactic(); tipClose(); heartStop(); game.tac = null; tacChip(); game.wind = null; windChip();
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
@@ -3083,7 +3079,7 @@ $('kr-study-close').addEventListener('click', () => $('kr-study').close());
 $('kr-study-start').addEventListener('click', () => { $('kr-study').close(); startGame(); });
 $('kr-study').addEventListener('click', e => { if (e.target === $('kr-study')) $('kr-study').close(); });
 $('kr-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
-$('kr-quit').addEventListener('click', () => { if (!$('kr-result').classList.contains('hidden') || confirm(NET() ? T.net.quitAsk : T.quitAsk)) quit(); });
+wireQuit($('kr-quit'), { text: () => (NET() ? T.net.quitAsk : T.quitAsk), now: () => !$('kr-result').classList.contains('hidden'), pause: pauseGame, resume: resumeGame, onQuit: quit });
 const clearStage = () => { cheerStop(0); cancelTactic(); tipClose(); heartStop(); game.tac = null; tacChip(); game.wind = null; windChip(); for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } };
 $('kr-again').addEventListener('click', () => { if (game.net) { netAgain(); return; } clearStage(); playGame(); });
 $('kr-back').addEventListener('click', quit);

@@ -1,7 +1,7 @@
 @charset "UTF-8";
 /* 百人一首 かるたフィギュアスケート（karuta-figure.html）。スタート画面・覚える一覧・結果のつくりは かるたラグビー（css/karuta-rugby.css）を写して、名前の頭を fg- にした
    （かるたラグビーのファイルは読まない・変えない）。ゲーム画面：3D のアイスリンクを画面いっぱいに描き、上に技の並びと得点、
-   出題のときは上に「技・連続正解・残り時間・上の句」、下に「下の句の札3枚」を重ねる。札の大きさ（--cw）は js/karuta-figure.js の layout() が決める。 */
+   出題のときは、縦長の画面では下・横長の画面では右に出題パネル（問題の札は右・答えの札3枚は左）を重ねる。大きさは js/karuta-figure.js の layout() が決める。 */
 
 :root { --vh100: 100dvh; --fg-red: #b82343; --fg-gold: #f2c14e; --fg-blue: #1d3f9e; }
 main { display: block; padding: 0; }
@@ -144,13 +144,16 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #fg-quiz { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 #fg-quiz > * { pointer-events: auto; }
 #fg-quiz.away > * { opacity: 0; pointer-events: none; }
-#fg-qtop { position: absolute; left: 50%; top: 52px; width: min(760px, calc(100% - 16px)); box-sizing: border-box; padding: 8px 12px 10px; border: 2px solid var(--fg-gold); border-radius: 14px; background: rgba(255, 253, 247, .95); box-shadow: 0 6px 24px rgba(0, 0, 0, .35); transform: translateX(-50%); transition: opacity .25s, transform .25s; }
-#fg-quiz.away #fg-qtop { transform: translate(-50%, -20px); }
+#fg-qtop { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; box-sizing: border-box; height: var(--ph, 300px); padding: 8px 8px 8px; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 0, 0, .45); transition: opacity .25s, transform .45s cubic-bezier(.3, .7, .2, 1); }
+#fg-quiz.side #fg-qtop { left: auto; right: 8px; top: calc((100% + var(--top, 50px) - var(--ph, 300px)) / 2); bottom: auto; width: var(--pw, 480px); padding: 8px 14px 8px; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+#fg-quiz.away #fg-qtop { transform: translateY(105%); }
+#fg-quiz.side.away #fg-qtop { transform: translateX(110%); }
+#fg-qtop > * { flex: none; }
 .fg-elrow { display: flex; align-items: center; gap: 8px; }
 #fg-elname { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 17px; }
 #fg-elname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #fg-need { flex: none; color: #8a5a00; font-size: 13px; font-weight: 700; }
-#fg-left { flex: none; margin-left: auto; color: #333; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+#fg-left { flex: none; margin-left: auto; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 2px #2e9d5b; color: #1f7a43; font-size: 14px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
 #fg-bar { position: relative; height: 10px; margin: 6px 0; overflow: hidden; border-radius: 5px; background: #e6e0d2; }
 #fg-bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 1) * 100%); border-radius: 5px; background: linear-gradient(90deg, #2fb36a, #9ad04a); }
 #fg-bar.hurry i { background: linear-gradient(90deg, #e3361a, #ff8a3a); }
@@ -182,38 +185,34 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #fg-clamps i { width: 14px; height: 14px; }
 #fg-clamps i.on { border-color: #b86a00; background: #ffb23a; }
 #fg-streak { color: #555; font-size: 12px; }
-#fg-qtext { margin: 6px 0 0; text-align: center; }
-#fg-qtext .lb { display: block; color: #8a7a5a; font-size: 11px; font-weight: 700; }
-#fg-qtext.kami p { margin: 2px 0 0; color: #16130f; font-family: "Kaisei HarunoUmi", serif !important; font-size: clamp(19px, 4.8vw, 30px); line-height: 1.45; letter-spacing: .04em; }
-#fg-qtext .ku { display: inline-block; margin: 0 .3em; white-space: nowrap; }
-.fg-ckami .ku { display: inline-block; margin: 0 .5em 0 0; white-space: nowrap; }
-#fg-qtext.shimo { display: flex; align-items: center; justify-content: center; gap: 12px; }
-#fg-qtext.shimo .lb { font-size: 13px; }
-#fg-qtext .fg-qfuda { width: calc(var(--cw, 80px) * .8); flex: none; cursor: default; }
+/* 問題の札は右・答えの札は左（ほかの3Dゲームと同じ並び・見た目） */
+.fg-qbody { display: flex; flex: 1; flex-direction: row-reverse; align-items: center; justify-content: center; gap: calc(var(--gap, 6px) * 2); min-height: 0; padding-top: 18px; }
+#fg-qtext { position: relative; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; height: var(--qh, 150px); aspect-ratio: .7; border: 3px solid #4e3052; border-radius: 4px; background: #fffdf5; box-shadow: 1px 3px 8px rgba(0, 0, 0, .25); }
+#fg-qtext:empty { visibility: hidden; }
+#fg-qtext .lb { position: absolute; z-index: 1; top: -18px; left: 50%; padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; transform: translateX(-50%); }
+#fg-qtext.kami p, .fg-ckami p { position: relative; width: 4.35em; height: calc(var(--n, 8) * 1em); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#fg-qtext.kami p { top: calc(var(--qh, 150px) * .012); font-size: min(calc((var(--qh, 150px) - 6px) * .88 / var(--n, 8)), calc(var(--qh, 150px) * .142)); }
+.fg-ckami p { top: calc(var(--cw, 80px) * .017); font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .88 / var(--n, 8)), calc(var(--cw, 80px) * .2)); }
+#fg-qtext.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
+#fg-qtext .fg-qfuda { position: absolute; inset: 0; cursor: default; }
 #fg-qtext.pop { animation: fg-pop .25s ease-out; }
 @keyframes fg-pop { from { transform: scale(.94); opacity: .3; } to { transform: none; opacity: 1; } }
-#fg-ans { display: none; margin: 6px 0 0; padding: 4px 8px; border-radius: 8px; background: #fde8ea; color: #8a1020; font-size: 13px; font-weight: 700; text-align: center; }
-#fg-ans.on { display: block; }
+#fg-ans { visibility: hidden; box-sizing: border-box; min-height: 28px; margin: 4px 0 0; padding: 4px 8px; border-radius: 8px; background: #fde8ea; color: #8a1020; font-size: 13px; font-weight: 700; text-align: center; }
+#fg-ans.on { visibility: visible; }
 #fg-ans span { font-family: "Kaisei HarunoUmi", serif !important; font-weight: 500; }
-#fg-ready { display: none; margin: 8px 0 0; padding: 8px; border-radius: 10px; background: linear-gradient(90deg, #fff3c4, #ffe08a, #fff3c4); color: #6b4a00; font-size: 17px; font-weight: 900; text-align: center; animation: fg-shine 1.2s ease-in-out infinite; }
+#fg-ready { position: absolute; left: 14px; right: 14px; bottom: calc(28px + var(--qh, 150px) / 2); display: none; margin: 0; padding: 8px; border-radius: 10px; background: linear-gradient(90deg, #fff3c4, #ffe08a, #fff3c4); color: #6b4a00; font-size: 17px; font-weight: 900; text-align: center; animation: fg-shine 1.2s ease-in-out infinite; }
 #fg-quiz.ready #fg-ready { display: block; }
-#fg-quiz.ready #fg-qtext, #fg-quiz.ready #fg-ans { display: none; }
-#fg-quiz.ready #fg-choices { opacity: 0; pointer-events: none; }
+#fg-quiz.ready .fg-qbody, #fg-quiz.ready #fg-ans { visibility: hidden; pointer-events: none; }
 @keyframes fg-shine { 50% { filter: brightness(1.12); } }
 
-/* 下の選択肢：取り札3枚（上の句 → 下の句）。下の句 → 上の句 のときは横書きの上の句3つ */
-#fg-choices { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; transform: translateX(-50%); transition: opacity .25s, transform .25s; }
-#fg-quiz.away #fg-choices { transform: translate(-50%, 30px); }
+/* 答えの札3枚（取り札。「下の句 → 上の句」のときは上の句の札） */
+#fg-choices { display: flex; flex: none; justify-content: center; gap: var(--gap, 6px); }
 .fg-choice { position: relative; flex: none; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .25s; -webkit-tap-highlight-color: transparent; }
-#fg-choices.tori .fg-choice { width: var(--cw, 80px); }
+.fg-choice { width: var(--cw, 80px); }
 .fg-choice.karuta_card.ff-card { box-shadow: 1px 4px 10px rgba(0, 0, 0, .5); }
 .fg-choice .k { position: absolute; left: 3px; top: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px; font-style: normal; font-weight: 700; }
-@media (pointer: coarse) { .fg-choice .k, .fg-ckami i { display: none !important; } }
-#fg-choices.kami { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: min(520px, calc(100% - 16px)); }
-@media (min-width: 900px) { #fg-choices.kami { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(960px, calc(100% - 16px)); } }
-.fg-ckami { min-height: 64px; padding: 8px 10px; border: 2px solid #4e3052; border-radius: 10px; background: #fffdf5; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); color: #16130f; text-align: left; }
-.fg-ckami p { margin: 0; font-family: "Kaisei HarunoUmi", serif !important; font-size: clamp(14px, 3.6vw, 17px); line-height: 1.5; }
-.fg-ckami i { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: #4e3052; color: #fff; font-size: 11px; font-style: normal; vertical-align: 2px; }
+@media (pointer: coarse) { .fg-choice .k { display: none !important; } }
+.fg-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
 @media (hover: hover) { .fg-choice:hover:not(:disabled) { transform: translateY(-5px); } }
 .fg-choice:disabled { cursor: default; }
 .fg-choice.ok { transform: translateY(-8px) scale(1.06); box-shadow: 0 0 0 4px #ffc61a, 0 0 24px 8px rgba(255, 198, 26, .8) !important; }
@@ -223,7 +222,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 @keyframes fg-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 /* 技の結果・演技の前の案内・回転数 */
-#fg-call { position: absolute; left: var(--fx, 50%); top: var(--fc, 27%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(94%, 820px); text-align: center; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+#fg-call { position: absolute; left: var(--fx, 50%); top: var(--fc, 27%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(94%, 820px, var(--fw, 820px)); text-align: center; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
 #fg-call.on { animation: fg-call 2.2s ease-out forwards; }
 #fg-call .big { padding: 6px 22px; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(255, 244, 214, .96)); color: #222; font-size: clamp(20px, 5.4vw, 38px); font-weight: 900; line-height: 1.3; box-shadow: 0 6px 26px rgba(0, 0, 0, .45); }
 #fg-call.ok .big { border: 3px solid var(--fg-gold); color: #b8102e; }
@@ -293,23 +292,14 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .lion-me #fg-call .cpu { color: #ff8da0; }
 .lion-me .fg-sum.me { border-color: #f5c27a; } .lion-me .fg-sum.me small { background: #d58a00; }
 .lion-me .fg-sum.cpu { border-color: #f0d9a0; } .lion-me .fg-sum.cpu small { background: var(--fg-red); }
-/* 横向きのスマホなど、高さが足りない画面：出題パネルを左、選択肢を右にならべる（上下に積むと重なるため）。
-   スケーターは右上のあいた所に映す（js/karuta-figure.js の applyView が SIDE のときカメラを横にもずらす） */
-@media (orientation: landscape) and (max-height: 520px) {
-  #fg-qtop { left: 8px; top: 48px; width: calc(56% - 12px); padding: 6px 10px 8px; transform: none; }
-  #fg-quiz.away #fg-qtop { transform: translateY(-20px); }
-  #fg-qtext.kami p { font-size: clamp(17px, 3.2vw, 24px); line-height: 1.4; }
-  #fg-choices { left: auto; right: 8px; transform: none; }
-  #fg-quiz.away #fg-choices { transform: translateY(30px); }
-  #fg-choices.kami { width: calc(44% - 12px); gap: 6px; }
-  .fg-ckami { min-height: 0; padding: 6px 8px; }
-  .fg-ckami p { font-size: 14px; line-height: 1.45; }
-}
+/* 横向きのスマホ：見出し・ランプをつめて、札の高さをとる */
+#fg-quiz.row #fg-qtop { padding-top: 5px; padding-bottom: 5px; }
+#fg-quiz.row #fg-bar { height: 6px; margin: 3px 0; } #fg-quiz.row #fg-spd { margin-top: 2px; } #fg-quiz.row #fg-lamps i { width: 15px; height: 15px; }
+#fg-quiz.row #fg-ans { min-height: 24px; margin-top: 2px; padding: 2px 6px; font-size: 12px; }
 /* 英語版（karuta-figure_en.html）：歌の英訳と、長くなる文字 */
 .fg-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
 #fg-study .fg-study-card p.fg-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
 html[lang="en"] #fg-call .big { font-size: clamp(18px, 4.8vw, 34px); }
-html[lang="en"] #fg-qtext.shimo .lb { max-width: 12em; }
 /* 横向きの低い画面：技の結果は小さめにして、スケーターと上の句にかからないようにする */
 @media (orientation: landscape) and (max-height: 520px) {
   #fg-call { gap: 3px; }

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as C from './hyakunin-baseball-core.js?20261220-06';
+import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -207,10 +208,9 @@ saveJSON(OPT_KEY, opt);
 /* ── 時計（タブを離れている間は止まる。オンライン対戦中は相手を待たせないよう止めない。?debug&fast で速くできる） ── */
 let pausedAt = null, pausedTotal = 0;
 const gnow = () => ((pausedAt ?? performance.now()) - pausedTotal) * SPEED;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (pausedAt == null && !game.net) pausedAt = performance.now(); if (ac) ac.suspend(); }
-  else { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.sound === 'on') ac.resume(); }
-});
+function pauseGame() { if (pausedAt == null && !game.net) pausedAt = performance.now(); if (ac && !game.net) ac.suspend(); }
+function resumeGame() { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.sound === 'on') ac.resume(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (ac) ac.suspend(); } else resumeGame(); });
 
 /* ── 音（ほとんどは Web Audio で作る。球を受ける・空振り・打球・得点・ホームラン・ホームランならず・花火は音のファイル sound/*.mp3。FILE_SND） ── */
 let ac = null, master = null, noiseBuf = null;
@@ -1108,33 +1108,23 @@ function layout() {
   const side = w / h > 1.12 && w >= 520, row = side && h < 560;
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row);
   sec.style.setProperty('--hb-top', `${top}px`);
-  let pw, ph;
-  if (side) { pw = Math.round(row ? Math.min(680, Math.max(380, w * .6)) : Math.min(600, Math.max(360, w * .46))); if (view.watch) pw = Math.min(pw, Math.round(Math.max(340, w * PIT_VIEW.side))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
-  else {   // 縦長：3D が見える高さ（170px）を残して、札をできるだけ大きく。背の低い画面はこれまでの大きさを下回らない
-    ph = Math.round(Math.max(Math.min(h * .58, 600, Math.max(h * .48, 360), h - top - 110), Math.min(h * .64, 640, h - top - 170)));
-    if (view.watch) ph = Math.min(ph, Math.round(Math.max(h * PIT_VIEW.panel, 300)));
-    sec.style.setProperty('--ph', `${ph}px`); pw = w;
-  }
-  // 札の大きさ：問題の札（高さ --qh）と、選択肢 K 枚（幅 --cw）
-  const gap = 8, K = C.CONFIG.choices; let cw, qh;
-  if (row) {
-    const innerH = ph - 16 - 26 - 46 - 22, innerW = pw - 20 - 36;
-    qh = Math.floor(Math.max(80, Math.min(innerH, (innerW - K * gap) / (.7 + K * 312 / 438), 260))); cw = Math.floor(qh * 312 / 438);
-  } else {
-    const innerH = ph - (side ? 136 : 152), innerW = pw - 20 - 16;
-    const cwByW = Math.floor((innerW - (K - 1) * gap) / K), cwByH = Math.floor(innerH * .46 * 312 / 438);   // .46：出題札（上の句）に少し多く高さを回す
-    cw = Math.max(56, Math.min(cwByW, cwByH, 160));
-    qh = Math.max(96, Math.min(innerH - cw * 438 / 312, side ? 280 : 240));   // 出題札はできるだけ大きく（文字も札に合わせて大きくなる）
-  }
-  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`);
+  // 問題の札は右・答えの札3枚は左に、横1列（かるたスノーボード・バスケットボールと同じ並び）。4枚が入るいちばん大きな札にする
+  const K = C.CONFIG.choices, gap = side && !row ? 10 : 6, EX = row ? 134 : 164; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  if (side) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); if (view.watch) pw = Math.min(pw, Math.round(Math.max(340, w * PIT_VIEW.side))); sec.style.setProperty('--pw', `${pw}px`); }
+  const innerW = pw - (side ? 32 : 18) - (K + 1) * gap;
+  const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
+  if (quiz.classList.contains('tactic')) { if (!side) ph = Math.round(Math.max(Math.min(h * .58, 600, Math.max(h * .48, 360), h - top - 110), Math.min(h * .64, 640, h - top - 170))); }   // 作戦のボタンは高さがいる
+  else if (!row) ph = Math.round(Math.min(qh + EX + (side ? 24 : 0), h - top - (side ? 16 : 100)));
+  sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
+  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) window.FudaFace.fit($('hb-choices'));
-  const fx = $('hb-fx'); fx.width = w; fx.height = h;
+  const fx = $('hb-fx'); if (fx.width !== w || fx.height !== h) { fx.width = w; fx.height = h; }
   view.w = w; view.h = h;
   view.full = { x: 0, y: top, w, h: h - top };
   view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
   sec.style.setProperty('--cut-w', `${view.quiz.w}px`); sec.style.setProperty('--cut-y', `${Math.round(view.quiz.y + view.quiz.h * .5)}px`);   // 「集中！」の帯は、札にかからないよう 3D の見える所に出す
   if (!view.cur) view.cur = { ...view.quiz };
-  if (renderer) renderer.setSize(w, h, false);
+  if (renderer && (view.rw !== w || view.rh !== h)) { view.rw = w; view.rh = h; renderer.setSize(w, h, false); }
 }
 function applyView() {
   const want = $('hb-quiz').classList.contains('away') || !$('hb-result').classList.contains('hidden') ? view.full : view.quiz;
@@ -1551,7 +1541,7 @@ function chooseTactic(kind) {
     b.addEventListener('click', () => pickTactic(k));
     box.appendChild(b);
   });
-  box.className = kind; $('hb-quiz').classList.add('tactic');
+  box.className = kind; $('hb-quiz').classList.add('tactic'); layout();
   setRole(T.pick[kind]); showPlan();
   if (NET()) ui.timer = { mode: 'pick', t0: gnow(), lim: PICK_SEC };
   setMsg(`<span class="hb-seen">${T.recent[kind]}${EN ? ': ' : '：'}${seen.length ? seen.map(k => `<i class="${k}">${nameOf(k)}</i>`).join('') : T.none}</span>`);
@@ -1563,7 +1553,7 @@ function pickTactic(k) {
   $('hb-tactic').querySelectorAll('.hb-tac').forEach(b => { b.disabled = true; b.classList.toggle('on', b.dataset.k === k); });
   SND.select(); c.res(k);
 }
-function closeTactic() { choosing = null; $('hb-quiz').classList.remove('tactic'); }
+function closeTactic() { choosing = null; if (!$('hb-quiz').classList.contains('tactic')) return; $('hb-quiz').classList.remove('tactic'); layout(); }
 // 選んだ作戦の表示（3D の画面の左上）。相手の作戦は、わかるまで見せない（open）
 function showPlan(open = false) {
   const el = $('hb-plan'), p = game.plan;
@@ -2397,6 +2387,7 @@ function startGame() {
   playGame();
 }
 function quit() {
+  closeQuit();
   if (game.net) { const n = game.net; run++; game.net = null; game.rng = Math.random; n.leave(); } showNet('');
   closeTactic(); $('hb-cutin').className = '';
   run++; asking = null; ui.timer = null; ballSnd.stop(); cheerStop(0); ins.on = false; $('hb-insert').className = ''; st.catcher = null; eye.mode = ''; eye.miss = false; if (eye.rig) eye.rig.visible = false;
@@ -2506,7 +2497,7 @@ $('hb-study-close').addEventListener('click', () => $('hb-study').close());
 $('hb-study-start').addEventListener('click', () => { $('hb-study').close(); startGame(); });
 $('hb-study').addEventListener('click', e => { if (e.target === $('hb-study')) $('hb-study').close(); });   // 外側をタップしたら閉じる
 $('hb-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
-$('hb-quit').addEventListener('click', () => { if (!$('hb-result').classList.contains('hidden') || confirm(NET() ? T.net.quitAsk : T.quitAsk)) quit(); });
+wireQuit($('hb-quit'), { text: () => (NET() ? T.net.quitAsk : T.quitAsk), now: () => !$('hb-result').classList.contains('hidden'), pause: pauseGame, resume: resumeGame, onQuit: quit });
 $('hb-again').addEventListener('click', () => { ballSnd.stop(); if (game.net) { netAgain(); return; } for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); } playGame(); });
 $('hb-back').addEventListener('click', quit);
 $('hb-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); if (opt.sound !== 'on') { ballSnd.stop(); cheerStop(0); } showSound(); SND.select(); });

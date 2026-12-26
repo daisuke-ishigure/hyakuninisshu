@@ -77,12 +77,12 @@
 #kb-quiz {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
   display: flex; flex-direction: column; gap: 8px;
-  height: var(--ph, 58%); padding: 8px 10px 10px;
+  height: var(--ph, 56%); box-sizing: border-box; padding: 8px 8px 10px;
   border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%);
   box-shadow: 0 -6px 24px rgba(0, 0, 0, .45);
   transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
 }
-#kb-quiz.side { left: auto; top: calc(var(--kb-top) + 8px); right: 8px; bottom: 8px; width: var(--pw, 480px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+#kb-quiz.side { left: auto; top: calc((100% + var(--kb-top) - var(--ph, 400px)) / 2); right: 8px; bottom: auto; width: var(--pw, 480px); padding: 8px 14px 10px; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
 #kb-quiz.away { transform: translateY(105%); opacity: .6; pointer-events: none; }
 #kb-quiz.side.away { transform: translateX(110%); }
 .kb-qhead { display: flex; flex: none; align-items: center; gap: 8px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -104,8 +104,7 @@
 #kb-bar { flex: none; height: 6px; margin: -2px 0 0; border-radius: 3px; background: #2e9d5b; transform-origin: left center; }
 #kb-bar.s1 { background: #e0a100; }
 #kb-bar.s2 { background: #c0392b; }
-.kb-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
-#kb-quiz.row .kb-qbody { flex-direction: row; justify-content: center; gap: 12px; }
+.kb-qbody { display: flex; flex: 1; flex-direction: row-reverse; align-items: center; justify-content: center; gap: calc(var(--gap, 6px) * 2); min-height: 0; }   /* 問題の札は右・答えの札は左 */
 /* 問題の札（上の句。読み札のように縦書き） */
 #kb-question {
   position: relative; display: flex; align-items: center; justify-content: center; flex: none;
@@ -119,7 +118,7 @@
 #kb-tori { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 4px; cursor: default; }
 #kb-kami span { opacity: 0; transition: opacity .12s; }
 #kb-kami span.on { opacity: 1; }
-#kb-choices { display: flex; flex: none; justify-content: center; gap: 10px; }
+#kb-choices { display: flex; flex: none; justify-content: center; gap: var(--gap, 6px); }
 /* 選択肢の札。下の句は取り札（js/fuda-face.js）、決まり字は同じ大きさの札に大きく書く */
 .kb-choice { position: relative; flex: none; width: var(--cw, 100px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
 .kb-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
@@ -293,3 +292,4 @@ html[lang="en"] body .kb-choice.kima span,
 html[lang="en"] body #kb-msg .ans {
   font-family: "Kaisei HarunoUmi", serif !important;
 }
+#kb-quiz.row #kb-msg { min-height: 1.6em; }   /* 横向きのスマホ：札の高さをとる */

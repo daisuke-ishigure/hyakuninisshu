@@ -1819,8 +1819,8 @@
     el.soundBtn = document.getElementById('sgr-sound-btn');
     el.viewBtn.addEventListener('click', () => { if (S3) updateViewBtn(S3.toggleView()); });
     el.soundBtn.addEventListener('click', () => { if (S3) el.soundBtn.textContent = S3.sound.toggle() ? '音あり' : '音なし'; });
-    document.getElementById('sgr-quit-btn').addEventListener('click', () => {
-      if (state.gameOver || window.confirm('ゲームをやめて、最初の画面にもどりますか？')) resetToStart();
+    import(new URL('js/game-quit-dialog.js?20261226-01', document.baseURI).href).then((m) => {
+      m.wireQuit(document.getElementById('sgr-quit-btn'), { text: 'ゲームをやめて、最初の画面にもどりますか？', now: () => state.gameOver, onQuit: resetToStart });
     });
   }
 

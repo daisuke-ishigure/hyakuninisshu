@@ -143,7 +143,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; height: var(--ph, 240px); padding: 8px 10px 8px;
   border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 20, 50, .35); transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
 }
-#sb-quiz.side { left: auto; top: calc(var(--vy) + 8px); right: 8px; bottom: 8px; width: var(--pw, 440px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
+#sb-quiz.side { left: auto; top: calc((100% + var(--vy) - var(--ph, 240px)) / 2); right: 8px; bottom: auto; width: var(--pw, 440px); border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
 #sb-quiz.away { transform: translateY(105%); opacity: .6; pointer-events: none; }
 #sb-quiz.side.away { transform: translateX(110%); }
 .sb-qhead { display: flex; flex: none; align-items: center; gap: 8px; height: 26px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -197,7 +197,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #sb-trick { position: absolute; left: 50%; bottom: 8px; width: min(330px, 92%); padding: 5px 12px 7px; border-radius: 10px; background: rgba(10, 32, 66, .82); color: #fff; font-weight: 700; line-height: 1.35; text-align: center; transform: translateX(-50%); }
 #sb-trick:empty { display: none; }
 #sb-trick .nm { display: block; font-size: 16px; font-weight: 900; white-space: nowrap; } #sb-trick .nm.up { animation: sb-lvup .6s ease-out; } @keyframes sb-lvup { 0% { transform: scale(.7); color: #ffd22e; } 45% { transform: scale(1.14); color: #ffd22e; } 100% { transform: none; } }
-.sb-next { font-size: 12.5px; color: #cfe3ff; white-space: nowrap; } .sb-next b { color: #ffe27a; }
+.sb-next { font-size: 12.5px; color: #cfe3ff; } .sb-next b { display: inline-block; color: #ffe27a; }   /* 長い技の名前は、次の行に送る */
 @media (prefers-reduced-motion: reduce) { #sb-trick .nm.up { animation: none; } }
 .sb-lamps { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 3px; font-size: 11px; }
 .sb-lamps i { width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, .75); border-radius: 50%; } .sb-lamps i.ex { border-style: dashed; border-color: #ffd84a; }
@@ -368,3 +368,6 @@ html[lang="en"] #sb-view:not(.wide):has(#sb-call > *) :is(#sb-acc, #sb-combo) { 
 @media (max-height: 480px) { #game-section.stopping #sb-view #sb-call { bottom: 2%; } #game-section.stopping #sb-call .big { font-size: 34px; } #game-section.stopping #sb-call .sub { margin-top: 2px; padding: 1px 12px; } }
 /* 横向きのスマホ：空中の問題のあいだ、合図が速さの表示に重ならないように */
 @media (max-height: 480px) { #game-section.air.mid #sb-view.wide #sb-pop span { padding: 3px 11px; font-size: 14px; } }
+/* 種目の紹介の間も、「やめる」「音」のボタンは出しておく */
+#game-section.intro #sb-top .sb-tools { visibility: visible; }
+#game-section.intro .sb-tools button { background: rgba(10, 32, 66, .75); }

@@ -10,6 +10,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import * as C from './karuta-figure-core.js?20261224-01';
+import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -108,7 +109,7 @@ const T = EN ? {
   short: { fall: 'Fall', fail: 'Failed', clean: 'Clean', ok: ' (clean)', lv: l => `Level ${l}`, rot: r => `Landed (${rotEn(r)})` },
   ready: 'Ready! Here comes the element', go: 'Here comes the element', left: s => `${s}s left`, sec: s => `${s}s`,
   streak: (n, need) => `${n} / ${need} in a row`,
-  qKami: 'Upper verse', qShimo: 'Which upper verse goes with this lower verse?',
+  qKami: 'Upper verse', qShimo: 'Lower verse',
   ans: 'Answer:', timeUp: 'Time’s up', spd: 'Speed bonus',
   spdLine: (x) => `${x.fast} × +1.0, ${x.good} × +0.5 (total +${x.bonus.toFixed(1)})`,
   get you() { return NAME[ME()]; }, get cpu() { return NAME[RIVAL()]; }, tes: 'Technical', pcs: 'Components', ded: 'Deductions', total: 'Total',
@@ -207,7 +208,7 @@ const T = EN ? {
   short: { fall: '転倒', fail: '失敗', clean: '成功', ok: '（成功）', lv: l => `レベル${l}`, rot: r => `成功（${T.rotN(r)}）` },
   ready: '準備OK！　技に入ります', go: '技に入ります', left: s => `あと${s}秒`, sec: s => `${s}秒`,
   streak: (n, need) => `連続正解 ${n} / ${need}`,
-  qKami: '上の句', qShimo: 'この下の句の上の句は？',
+  qKami: '上の句', qShimo: '下の句',
   ans: '正解は', timeUp: '時間切れ', spd: 'スピードボーナス',
   spdLine: (x) => `${x.fast}回 +1.0・${x.good}回 +0.5（合計 +${x.bonus.toFixed(1)}点）`,
   get you() { return NAME[ME()]; }, get cpu() { return NAME[RIVAL()]; }, tes: '技術点', pcs: '演技構成点', ded: '減点', total: '総合得点',
@@ -259,13 +260,8 @@ const kanaShimo = n => kanaLines(n).slice(3).join('　');
 const kamiLines = n => kanaLines(n).slice(0, 3);
 const longest = ls => Math.max(...ls.map(l => [...l].length));
 const kanaKamiHTML = n => { const cs = [...kanaKami(n)], k = [...(songOf(n).kimariji || '')].length; return `<span class="fg-kmr">${cs.slice(0, k).join('')}</span>${cs.slice(k).join('')}`; };
-// 問題・選択肢の上の句（設定「決まり字を赤くする」がオンのときだけ赤）
-function kamiText(n, red = opt.kmr === 'on') {   // 句ごとに <span>（句の途中で折り返さない）
+function kamiVertHTML(n, red = true) {   // 縦書きの上の句。決まり字は赤（問題・答えの札では、設定「決まり字を赤くする」がオンのときだけ）
   let k = red ? [...(songOf(n).kimariji || '')].length : 0;
-  return kamiLines(n).map(l => { const cs = [...l], m = Math.min(k, cs.length); k -= m; return `<span class="ku">${m ? `<span class="fg-kmr">${cs.slice(0, m).join('')}</span>` : ''}${cs.slice(m).join('')}</span>`; }).join('');
-}
-function kamiVertHTML(n) {   // 縦書きの上の句（覚える一覧の札）。決まり字は赤
-  let k = [...(songOf(n).kimariji || '')].length;
   return kamiLines(n).map(l => { const cs = [...l], m = Math.min(k, cs.length); k -= m; return m ? `<span class="fg-kmr">${cs.slice(0, m).join('')}</span>${cs.slice(m).join('')}` : l; }).join('<br>');
 }
 
@@ -414,7 +410,7 @@ function stopMusic() { if (musicSrc) { try { musicSrc.stop(); } catch (e) { /* �
 const clock = { mode: 'none', t0: 0, p0: 0, pausedAt: null, paused: 0 };
 function clockStart() {
   if (ac && musicBuf && startMusic()) { clock.mode = 'audio'; return; }
-  clock.mode = 'perf'; clock.p0 = performance.now(); clock.paused = 0; clock.pausedAt = document.hidden ? performance.now() : null;
+  clock.mode = 'perf'; clock.p0 = performance.now(); clock.paused = 0; clock.pausedAt = document.hidden || (quitOpen() && !game.net) ? performance.now() : null;
 }
 // ac.currentTime は端末によって 10〜40ms ずつ飛び飛びに進むので、そのまま使うと動きがカクつく。
 // performance.now() で前に進め、音楽の時刻へ少しずつ寄せる（大きくずれたときだけ合わせ直す）
@@ -431,10 +427,9 @@ function mt() {
   if (clock.mode === 'perf') return ((clock.pausedAt ?? performance.now()) - clock.p0 - clock.paused) / 1000;
   return -1;
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (ac) ac.suspend(); if (clock.mode === 'perf' && clock.pausedAt == null) clock.pausedAt = performance.now(); }
-  else { if (ac && document.body.classList.contains('game-active')) ac.resume(); if (clock.pausedAt != null) { clock.paused += performance.now() - clock.pausedAt; clock.pausedAt = null; } }
-});
+function pauseGame() { if (ac) ac.suspend(); if (clock.mode === 'perf' && clock.pausedAt == null) clock.pausedAt = performance.now(); }
+function resumeGame() { if (ac && document.body.classList.contains('game-active')) ac.resume(); if (clock.pausedAt != null) { clock.paused += performance.now() - clock.pausedAt; clock.pausedAt = null; } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); else resumeGame(); });
 
 /* ── 3D：屋内のアイスリンク ── */
 const RX = 15, RZ = 7.5, RC = 3.6;                 // リンクの半分の長さ・半分の幅・角の丸み（パンダの背の高さは約1.25）
@@ -1668,36 +1663,34 @@ const view = { w: 1, h: 1 };
 function layout() {
   const sec = $('game-section'), w = sec.clientWidth, h = sec.clientHeight;
   view.w = w; view.h = h;
-  // 選択肢の札の大きさ：3枚が横に並び、高さは画面の 26% まで
-  const cw = Math.max(52, Math.min(118, (w - 24 - 2 * 10) / 3, h * .26 / 1.404));
-  sec.style.setProperty('--cw', `${cw}px`);
+  // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする。EX：札のほか（見出し・時間の棒・ランプ・スピードボーナス・下の文）の高さ
+  const side = w / h > 1.12 && w >= 520, row = side && h < 560, top = $('fg-top').offsetHeight + 6, gap = side && !row ? 10 : 6, EX = row ? 164 : 202;
+  const pw = !side ? w : Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54)));
+  const qh = Math.floor(Math.max(80, Math.min((pw - (side ? 32 : 18) - 4 * gap) / (.7 + 3 * 312 / 438), side ? h - top - 16 - EX : h * .56 - EX, 260)));
+  $('fg-quiz').classList.toggle('side', side); $('fg-quiz').classList.toggle('row', row); view.side = side;
+  [['--top', top], ['--pw', pw], ['--ph', qh + EX], ['--gap', gap], ['--qh', qh], ['--cw', Math.floor(qh * 312 / 438)]].forEach(([k, v]) => sec.style.setProperty(k, `${v}px`));
+  if (window.FudaFace) window.FudaFace.fit($('fg-choices'));
   if (renderer) {
     renderer.setSize(w, h, false); camera.aspect = w / h; viewDirty = true; viewD = null; applyView();
     if (reflector) { const pr = renderer.getPixelRatio(), k = MOBILE ? .4 : .55; reflector.getRenderTarget().setSize(Math.round(w * pr * k), Math.round(h * pr * k)); }
   }
 }
 // パネルの位置を読むとレイアウトの計算が起きるので、毎フレームではなく、パネルの大きさや表示が変わったときだけ読む
-let viewDirty = true, viewFc = '', viewD = null, chH = 0;
+let viewDirty = true, viewFc = '', viewD = null;
 function watchView() {
-  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { viewDirty = true; }); ['fg-top', 'fg-qtop', 'fg-choices'].forEach(id => ro.observe($(id))); }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { viewDirty = true; }); ['fg-top', 'fg-qtop', 'fg-call'].forEach(id => ro.observe($(id))); }
   new MutationObserver(() => { viewDirty = true; }).observe($('fg-quiz'), { attributes: true, attributeFilter: ['class'] });
 }
-const SIDE = matchMedia('(orientation: landscape) and (max-height: 520px)');   // css の「横向きの低い画面」と同じ条件
 function applyView() {
   if (!viewDirty) return;
   viewDirty = false;
-  const w = view.w, h = view.h, top = $('fg-qtop'), bot = $('fg-choices'), open = !$('fg-quiz').classList.contains('away');
-  let a = $('fg-top').offsetHeight, b = 0, dx = 0;
-  if (open && SIDE.matches) {   // 横向きの低い画面：出題パネルは左、選択肢は右下。スケーターは右上のあいた所（パネルの右・選択肢の上）の真ん中へ
-    dx = Math.round((top.offsetLeft + top.offsetWidth + w) / 2 - w / 2);
-    b = h - bot.offsetTop + 6;
-  } else if (open) { a = top.offsetTop + top.offsetHeight; b = bot.offsetHeight + 10; }
-  const d = Math.round((a - b) / 2);
-  // 技の結果の文字の位置：真ん中にいるスケーターの顔にかからないように、出題中は選択肢のすぐ上（選択肢が出る前から、その高さをあけておく）。横向きの低い画面では下（出題中は出題パネルの下）
-  const side = SIDE.matches, half = Math.max(side ? 34 : 46, $('fg-call').offsetHeight / 2);
-  if (open && !side && bot.offsetHeight > 40) chH = bot.offsetHeight + 10;
-  const fc = side ? `${Math.round(h - half - 4)}px` : open ? `${Math.round(Math.max((a + h - Math.max(b, chH)) / 2, h - Math.max(b, chH) - half))}px` : '27%';
-  $('game-section').style.setProperty('--fx', side && open ? `${Math.round(top.offsetLeft + top.offsetWidth / 2)}px` : '50%');
+  const w = view.w, h = view.h, side = view.side, box = $('fg-qtop'), open = !$('fg-quiz').classList.contains('away');
+  // スケーターは、出題パネルのない所（縦長は上、横長は左）の真ん中に映す
+  const a = $('fg-top').offsetHeight, b = open && !side ? h - box.offsetTop : 0, fw = open && side ? box.offsetLeft : w;
+  const dx = Math.round((fw - w) / 2), d = Math.round((a - b) / 2);
+  // 技の結果の文字の位置：真ん中にいるスケーターの顔にかからないように、出題中はその下のほう
+  const half = Math.max(side ? 34 : 46, $('fg-call').offsetHeight / 2), fc = open || (side && h < 560) ? `${Math.round(h - b - half - 6)}px` : '27%';
+  $('game-section').style.setProperty('--fx', `${Math.round(fw / 2)}px`); $('game-section').style.setProperty('--fw', `${fw - 12}px`);
   if (fc !== viewFc) { $('game-section').style.setProperty('--fc', fc); viewFc = fc; }
   const key = `${dx},${d}`;
   if (key === viewD && camera.aspect === w / h) return;
@@ -1764,7 +1757,7 @@ function renderQuestion(n) {
     const p = el.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true }); else p.innerHTML = songOf(n).torihuda;
   } else {
     el.className = 'kami';
-    el.innerHTML = `<span class="lb">${T.qKami}</span><p lang="ja">${kamiText(n)}</p>`;
+    el.innerHTML = `<span class="lb">${T.qKami}</span><p lang="ja">${kamiVertHTML(n, opt.kmr === 'on')}</p>`; el.style.setProperty('--n', longest(kamiLines(n)));
   }
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
 }
@@ -1773,8 +1766,9 @@ function renderChoices(nums) {
   nums.forEach((n, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.innerHTML = '<p></p>';
     b.setAttribute('aria-label', `${i + 1}：${(REV() ? kanaKami(n) : kanaShimo(n)).replace(/\s+/g, ' ')}`);
-    if (REV()) { b.className = 'fg-choice fg-ckami'; b.querySelector('p').innerHTML = `<i>${i + 1}</i>${kamiText(n)}`; }
-    else { b.className = 'fg-choice karuta_card'; const p = b.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true }); else p.innerHTML = songOf(n).torihuda; b.insertAdjacentHTML('beforeend', `<i class="k">${i + 1}</i>`); }
+    if (REV()) { b.className = 'fg-choice fg-ckami'; b.style.setProperty('--n', longest(kamiLines(n))); b.querySelector('p').innerHTML = kamiVertHTML(n, opt.kmr === 'on'); }
+    else { b.className = 'fg-choice karuta_card'; const p = b.querySelector('p'); if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true }); else p.innerHTML = songOf(n).torihuda; }
+    b.insertAdjacentHTML('beforeend', `<i class="k">${i + 1}</i>`);
     b.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { e.preventDefault(); pick(n); } });
     b.addEventListener('click', () => pick(n));
     box.appendChild(b);
@@ -2144,6 +2138,7 @@ function songItem(n) {
   return `<li><a href="${poemPage(n)}" target="_blank" rel="noopener"><img src="img/z${String(n).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${EN ? T.no(n, poetOf(s)) : `${n}：${s.name}`}</small><span class="uta" lang="ja">${kanaKamiHTML(n)}　${kanaShimo(n)}</span>${EN && s.modern_en ? `<span class="en">${s.modern_en}</span>` : ''}</span></a></li>`;
 }
 function quit() {
+  closeQuit();
   if (game.net) { const n = game.net; game.net = null; n.leave(); C.setSong(opt.song); showNet(''); $('fg-again').hidden = false; $('fg-again').disabled = false; $('fg-again').textContent = againLabel; }
   game.peer = null;
   runId++; clearTimeout(introTimer); stopMusic(); clock.mode = 'none'; game.state = 'idle'; game.q = null; game.jobs = [];
@@ -2350,7 +2345,7 @@ $('fg-study').addEventListener('click', e => { if (e.target === $('fg-study')) $
 $('fg-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
 
 function showSound() { $('fg-sound').textContent = opt.sound === 'on' ? T.soundOn : T.soundOff; $('fg-sound').setAttribute('aria-pressed', String(opt.sound === 'on')); }
-$('fg-quit').addEventListener('click', () => { if (!$('fg-result').classList.contains('hidden') || game.state === 'idle' || confirm(game.net && game.net.live ? T.net.quitAsk : T.quitAsk)) quit(); });
+wireQuit($('fg-quit'), { text: () => (game.net && game.net.live ? T.net.quitAsk : T.quitAsk), now: () => !$('fg-result').classList.contains('hidden') || game.state === 'idle', pause: () => { if (!game.net) pauseGame(); }, resume: resumeGame, onQuit: quit });
 $('fg-again').addEventListener('click', () => {
   if (game.net) { const n = game.net, b = $('fg-again'); if (n.again || !n.live) return; n.again = true; b.disabled = true; b.textContent = T.net.againWait; sendNet('r'); initAudio(); netRematch(); return; }
   $('fg-result').classList.add('hidden'); initAudio(); playGame(); });

@@ -87,7 +87,7 @@
   <!-- 選択肢の取り札：かるたボウリング・かるたクイズと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-basketball.css?20261226-02">
+  <link rel="stylesheet" href="css/karuta-basketball.css?20261226-04">
   <!-- three.js（3D の体育館・選手・ボール）。かるたベースボールと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -185,7 +185,8 @@
 
           <h2 class="kb-h2">How to Play</h2>
           <p class="kb-you">The Pandas and the Lions take turns attacking. Before every play, on attack or defense, you choose a tactic. Your opponent chooses at the same time, and the matchup gives one side the advantage.</p>
-          <p class="kb-you">On attack, answer the first question to get past the defense and the second to take your shot. On defense, answer the first question to steal the ball and the second to block the shot. The faster you answer, the better your chance each time.</p>
+          <p class="kb-you">On attack, answer the first question to get past the defense and the second to take your shot. The faster you answer, the better your chance.</p>
+          <p class="kb-you">On defense, your opponent goes for the basket. Answer correctly while the bar is gold to cut the ball. You get two questions. If you are too late on both, they always score.</p>
 
           <h2 class="kb-h2">Tactic Matchups</h2>
           <table class="kb-match">
@@ -202,12 +203,12 @@
           <ul class="rules-list">
             <li>Each team attacks twice per period. If the score is tied at the end, there is overtime with one attack each. If it is still tied, the game is a draw.</li>
             <li>The game starts with a jump ball. The sheep referee tosses the ball, and the team that answers correctly first attacks first.</li>
-            <li>While you are answering, a bar shows your chance of success if you answer right now. It drops as time passes. Even a correct answer does not always succeed.</li>
+            <li>While you are answering on attack, a bar shows your chance of success if you answer right now. It drops as time passes. Even a correct answer does not always succeed.</li>
             <li>If you answer the first question correctly but do not get past the defense, you shoot with a defender on you, which is harder. If your tactic was at a disadvantage, you lose the ball instead. You also lose it with a wrong answer or when time runs out.</li>
-            <li>On defense, a correct answer to the second question makes the shot harder even if you do not block it.</li>
+            <li>On defense, a slow correct answer, a wrong answer or running out of time will not cut the ball. The gold part of the bar is longer when your tactic is strong and shorter when it is weak. If you got the first question right, it is a little longer for the second.</li>
             <li>A foul during a shot gives a free throw (1 point). Fouls are more common with Screen Play and with Block &amp; Pressure.</li>
             <li>Answer 5 in a row correctly and you are “on fire”: your next play gets the advantage, whatever the matchup. It lasts for that one play.</li>
-            <li>The difficulty changes the number of poems (Easy 20, Normal 50, Hard 100), your time to answer (8, 6 or 4 seconds), how well your opponent defends and shoots, and how much matchups matter. On Normal and Hard, your opponent learns which tactics you use often.</li>
+            <li>The difficulty changes the number of poems (Easy 20, Normal 50, Hard 100), your time to answer (8, 6 or 4 seconds), how well your opponent defends, how long you have to cut the ball, and how much matchups matter. On Normal and Hard, your opponent learns which tactics you use often.</li>
             <li>A poem does not come up again until all the others have appeared, and this carries over to your next game. Poems you miss come up again a little later. On Easy and Normal, you can press “Switch to 20 (50) different poems” to change the set. Your weak cards go in first, then poems you have not met yet.</li>
             <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards” (poems that came up 3 or more times that you got right less than half the time in the last 5). You can see them on the screen after the game. The record is kept only in the browser on your device (PC, tablet, smartphone, etc.). It is shared by these 15 games, so a card you miss in one of them also shows up as a weak card in the others: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/karuta-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>, <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a>, <a href="/karuta-figure_en.html">Hyakunin Isshu Karuta Figure Skating</a>, <a href="/karuta-dragonboat_en.html">Hyakunin Isshu Karuta Dragon Boat Race</a>, <a href="/karuta-snowboard_en.html">Hyakunin Isshu Karuta Snowboarding</a>, <a href="/karuta-tugofwar_en.html">Hyakunin Isshu Karuta Sea Tug-of-War</a> and Hyakunin Isshu Karuta Basketball.</li>
             <li>On a computer, you can choose cards and tactics with the number keys <kbd>1</kbd>–<kbd>3</kbd>, and confirm a tactic with <kbd>Enter</kbd>.</li>
@@ -313,7 +314,7 @@
   <script src="js/fuda-face.js?20261223-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。試合の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-basketball.js?20261226-16"></script>
+  <script type="module" src="js/karuta-basketball.js?20261226-19"></script>
 </body>
 
 </html>

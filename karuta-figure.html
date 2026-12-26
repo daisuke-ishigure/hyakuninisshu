@@ -86,8 +86,8 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <!-- 選択肢の取り札：かるたラグビーと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-02">
-  <link rel="stylesheet" href="css/karuta-figure.css?20261224-21">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-figure.css?20261226-02">
   <!-- three.js（3D のアイスリンク・スケーター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -251,11 +251,14 @@
             <span class="cpu"><span class="who">ライオン</span><span id="fg-clamps" aria-hidden="true"></span></span>
           </div>
           <div id="fg-spd" aria-hidden="true"><span class="lbl">スピードボーナス</span><span class="mt"><i class="z s">+0.5</i><i class="z g">+1.0</i><b class="used"></b></span><span id="fg-spdval" class="val g">+1.0</span></div>
-          <div id="fg-qtext"></div>
+          <!-- 問題の札は右・答えの札3枚は左（ほかの3Dゲームと同じ並び） -->
+          <div class="fg-qbody">
+            <div id="fg-qtext"></div>
+            <div id="fg-choices" role="group" aria-label="答えの札を選ぶ"></div>
+          </div>
           <p id="fg-ans" aria-live="polite"></p>
           <p id="fg-ready" aria-live="polite"><span id="fg-readytxt"></span></p>
         </div>
-        <div id="fg-choices" role="group" aria-label="答えの札を選ぶ"></div>
       </div>
       <div id="fg-call" aria-live="assertive"></div>
       <div id="fg-rot" aria-hidden="true"></div>
@@ -318,7 +321,7 @@
   <script src="js/fuda-face.js?20261223-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通。演技の終わりに記録し、結果に「あなたの苦手札」を出す。「別の20首に入れ替える」で苦手札を先に入れ、覚える一覧で印をつける） -->
   <script src="js/karuta-analysis.js?20261226-02"></script>
-  <script type="module" src="js/karuta-figure.js?20261224-05"></script>
+  <script type="module" src="js/karuta-figure.js?20261226-03"></script>
 </body>
 
 </html>

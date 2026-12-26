@@ -89,11 +89,11 @@ if (!Array.isArray(opt.set) || opt.set.length !== SET_N || new Set(opt.set).size
 save();
 
 /* ── 時計（タブを離れている間は止まる） ── */
-let pausedAt = null, pausedTotal = 0;
+let pausedAt = null, pausedTotal = 0, quitAsk = null;   // quitAsk：「やめますか？」を出している間
 const gnow = () => ((pausedAt ?? performance.now()) - pausedTotal) * SPEED;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); }
-  else { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.vol !== 'off') ac.resume(); }
+  else { if (pausedAt != null && !quitAsk) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.vol !== 'off') ac.resume(); }
 });
 
 /* ── 音（Web Audio で作る。拍手と竜の炎だけ音のファイル） ── */
@@ -187,11 +187,10 @@ const view = { W: 1, H: 1, quiz: null, full: null, cur: null };
 function layout() {
   const sec = $('game-section'), W = sec.clientWidth || innerWidth, H = sec.clientHeight || innerHeight, top = $('db-top').offsetHeight + 8, quiz = $('db-quiz'), css = (k, v) => sec.style.setProperty(k, `${Math.round(v)}px`);
   const side = W / H > 1.12 && W >= 520, stack = side && H >= 560, K = C.CONFIG.choices, GAP = 8, HEAD = 26 + 20 + 21 + 16 + 21 + 12;   // 見出し・帯・メッセージ・余白
-  quiz.classList.toggle('side', side); quiz.classList.toggle('row', !stack);
+  quiz.classList.toggle('side', side); quiz.classList.toggle('row', true);
   let pw = W, ph = 0, qh, cw;
-  if (stack) {
-    pw = Math.min(540, Math.max(340, W * .37)); const inH = H - top - 16 - HEAD - 12;
-    cw = Math.min((pw - 24 - (K - 1) * GAP) / K, inH * .46 * 312 / 438, 160); qh = Math.min(inH - cw * 438 / 312, 290);
+  if (stack) {   // パソコンなど：問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び・大きさ）
+    pw = Math.min(720, Math.max(400, W * .54)); const inW = pw - 28 - 12 - (K - 1) * GAP; qh = Math.min(inW / (.7 + K * 312 / 438), H - top - 16 - HEAD - 38, 260); cw = qh * 312 / 438; ph = qh + HEAD + 38;
   } else {   // 問題の札と答えの札3枚を、同じ高さで横に並べる
     if (side) pw = Math.min(520, Math.max(320, W * .52));
     const inW = pw - 24 - 12 - (K - 1) * GAP, inH = side ? H - top - 16 - HEAD - 14 : Math.min(H * .36, 270);
@@ -415,7 +414,7 @@ function frame(now) {
 }
 
 /* ── スタート画面の設定 ── */
-const input = createInput({ onKey: () => document.body.classList.contains('game-active') && $('db-result').classList.contains('hidden') });
+const input = createInput({ onKey: () => !quitAsk && document.body.classList.contains('game-active') && $('db-result').classList.contains('hidden') });
 let tiltState = 'idle', previewing = false;
 function tiltBox() {
   const box = $('db-tilt-test'); box.hidden = opt.ctrl !== 'tilt'; $('db-tilt-msg').textContent = T.tilt[tiltState]; $('db-tilt-try').textContent = tiltState === 'ok' ? say('今の持ち方をまっすぐにする', 'Set this position as straight') : say('傾きを試す', 'Try tilting'); $('db-tilt-try').hidden = tiltState === 'none';
@@ -445,13 +444,22 @@ async function startGame() {
   playRace();
 }
 function quit() {
+  closeAsk();
   run++; asking = null; timer = null; stepTweens(); looping = false; R = null; game.live = false; seaStep(false); fadeOut(fireSnd); input.release();
   document.body.classList.remove('game-active'); $('game-section').classList.add('hidden'); $('game-section').classList.remove('final', 'turbo', 'intro'); $('start-section').classList.remove('hidden'); $('db-result').classList.add('hidden'); $('db-call').className = ''; $('db-call').innerHTML = ''; window.scrollTo(0, 0); showStart();
 }
 $('db-start').addEventListener('click', startGame);
 $('db-again').addEventListener('click', () => { run++; stepTweens(); playRace(); });
 $('db-back').addEventListener('click', quit);
-$('db-quit').addEventListener('click', () => { if (!$('db-result').classList.contains('hidden')) { quit(); return; } const t = performance.now(); if (pausedAt == null) pausedAt = t; const ok = confirm(say('レースをやめますか？', 'Quit the race?')); pausedTotal += performance.now() - pausedAt; pausedAt = null; lastG = 0; if (ok) quit(); });
+/* やめる：確認は画面の中に出す（ブラウザの confirm は、小窓を止めている環境だと何も起きないため）。出している間、レースは止まる */
+function closeAsk() { if (!quitAsk) return; quitAsk.remove(); quitAsk = null; if (pausedAt != null && !document.hidden) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } lastG = 0; }
+function askQuit() {
+  if (quitAsk) return; if (!$('db-result').classList.contains('hidden')) { quit(); return; }
+  if (pausedAt == null) pausedAt = performance.now(); input.release();
+  const el = quitAsk = document.createElement('div'); el.id = 'db-ask'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'db-ask-t');
+  el.innerHTML = `<div class="in"><p id="db-ask-t">${say('レースをやめますか？', 'Quit the race?')}</p><div class="db-result-btns"><button type="button" class="db-btn main">${say('やめる', 'Quit')}</button><button type="button" class="db-btn">${say('つづける', 'Keep racing')}</button></div></div>`;
+  $('game-section').appendChild(el); const [yes, no] = el.querySelectorAll('button'); press(yes, quit); press(no, closeAsk); no.focus({ preventScroll: true });
+}
 let lastVol = opt.vol !== 'off' ? opt.vol : 'mid';
 function showSound() { const on = opt.vol !== 'off'; $('db-sound').textContent = on ? say('音あり', 'Sound on') : say('音なし', 'Sound off'); $('db-sound').setAttribute('aria-pressed', String(on)); }
 $('db-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol = opt.vol; opt.vol = 'off'; } else opt.vol = lastVol; save(); initAudio(); showSound(); SND.select(); });
@@ -462,11 +470,12 @@ $('db-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol
 });
 // 押した瞬間に動かす。click は、キーボードでボタンを押したとき（detail が 0）だけ使う
 const press = (el, fn) => { el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); fn(); }); el.addEventListener('click', e => { if (!e.detail) fn(); }); el.addEventListener('contextmenu', e => e.preventDefault()); };
-press($('db-fire'), fire); press($('db-neck-l'), () => turn(-1)); press($('db-neck-r'), () => turn(1)); document.querySelectorAll('#db-gear button').forEach(b => press(b, () => shift(Number(b.dataset.g))));
+press($('db-quit'), askQuit); press($('db-fire'), fire); press($('db-neck-l'), () => turn(-1)); press($('db-neck-r'), () => turn(1)); document.querySelectorAll('#db-gear button').forEach(b => press(b, () => shift(Number(b.dataset.g))));
 $('db-calib').addEventListener('click', () => { input.calibrate(); pop(say('まっすぐに合わせました', 'Straightened')); });
 // キーボードを選んでいても、画面にさわって遊び始めたら左右のボタンを出す
 $('game-section').addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && game.method === 'key' && !game.pads) { game.pads = true; showPads(); } });
 document.addEventListener('keydown', e => {
+  if (quitAsk) { if (e.key === 'Escape') { e.preventDefault(); closeAsk(); } return; }
   if (!document.body.classList.contains('game-active') || e.altKey || e.ctrlKey || e.metaKey) return; const i = '123456789'.slice(0, C.CONFIG.choices).indexOf(e.key);
   const act = R && game.live && !game.final ? { ' ': fire, ArrowUp: () => shift(R.me.gear + 1), w: () => shift(R.me.gear + 1), ArrowDown: () => shift(R.me.gear - 1), s: () => shift(R.me.gear - 1), q: () => turn(-1), e: () => turn(1) }[e.key.length === 1 ? e.key.toLowerCase() : e.key] : null;
   if (act) { e.preventDefault(); if (!e.repeat) act(); return; }

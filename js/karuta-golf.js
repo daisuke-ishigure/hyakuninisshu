@@ -4,11 +4,14 @@
    座標：コース（core）は x が左右・y が前。3D では X＝x、Z＝−y、高さ Y＝heightAt(x, y)。
    1打の流れ（shotTurn）：クラブと向きを決める（aimPhase）→ 問題（quiz）→ スイングとボールの飛び・転がり（animateShot）→ 結果の文字（shotCall）。
    あなたが1ホールを終えたら、相手（もう一方のキャラクター）が同じホールを回る（cpuHole。「とばす」で飛ばせる）→ スコアカード → 次のホール。
+   遊び方は2つ（opt.mode）：'dracon'＝ドラコンチャレンジ（5問で1打。playDracon。計算は js/karuta-golf-dracon.js）、'round'＝3ホールを回る（playGame）。
    ?debug で window.KG（テスト用）、?debug&fast=8 で時間を8倍速にできる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as C from './karuta-golf-core.js?20261219-01';
+import * as X from './karuta-golf-dracon.js?20261226-02';
+import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -19,15 +22,16 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 
 /* ── 設定と成績（この端末のブラウザだけに保存） ── */
 const OPT_KEY = 'karuta-golf-opt', REC_KEY = 'karuta-golf-record';
-const OPT_DEFAULT = { diff: 'normal', chara: 'panda', sound: 'on', dir: 'shimo', kmr: 'off' };   // dir：かるたラグビーと同じ（'shimo'＝下の句の札を見て上の句を選ぶ／'kami'＝上の句を見て下の句の札を選ぶ）
-const OPT_VALUES = { diff: Object.keys(C.CONFIG.difficulty), chara: ['panda', 'lion'], sound: ['on', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };
+const OPT_DEFAULT = { mode: 'dracon', diff: 'normal', chara: 'panda', sound: 'on', dir: 'shimo', kmr: 'off' };   // dir：かるたラグビーと同じ（'shimo'＝下の句の札を見て上の句を選ぶ／'kami'＝上の句を見て下の句の札を選ぶ）
+const OPT_VALUES = { mode: ['dracon', 'round'], diff: Object.keys(C.CONFIG.difficulty), chara: ['panda', 'lion'], sound: ['on', 'off'], dir: ['kami', 'shimo'], kmr: ['on', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
 Object.entries(OPT_VALUES).forEach(([k, vs]) => { if (!vs.includes(opt[k])) opt[k] = OPT_DEFAULT[k]; });
 const D = () => C.CONFIG.difficulty[opt.diff];
 const DL = k => T.diffLabel[k || opt.diff];
-const REV = () => opt.dir === 'shimo';
+const DRA = () => opt.mode === 'dracon';
+const REV = () => !DRA() && opt.dir === 'shimo';   // ドラコンは、いつも上の句 → 下の句
 const ME = () => opt.chara, RIVAL = () => (opt.chara === 'panda' ? 'lion' : 'panda');
 // 歌はすべてひらがな（読み札の表記）で見せる。上の句は頭から決まり字の字数を赤い文字に（かるたラグビーと同じ）
 const kanaLines = n => songOf(n).yomihuda.split('<br>');
@@ -112,6 +116,7 @@ async function loadData() {
 // 出題する20首（かるたラグビーと同じ。「別の20首に入れ替える」まで同じ歌が出る）
 const SET_N = C.CONFIG.setSize;
 if (!Array.isArray(opt.met)) opt.met = [];
+opt.dseen = Array.isArray(opt.dseen) ? [...new Set(opt.dseen.filter(n => ALL.includes(n)))] : [];   // ドラコンで最近出た歌（あと回しにする）
 opt.met = [...new Set(opt.met.filter(n => ALL.includes(n)))];
 const KA = () => window.KarutaAnalysis;
 const weakNums = () => { const ka = KA(); return ka && ka.weakList ? ka.weakList().map(x => Number(x.n)).filter(n => ALL.includes(n)) : []; };
@@ -125,10 +130,9 @@ saveJSON(OPT_KEY, opt);
 /* ── 時計（タブを離れている間は止まる。?debug&fast で速くできる） ── */
 let pausedAt = null, pausedTotal = 0;
 const gnow = () => ((pausedAt ?? performance.now()) - pausedTotal) * SPEED;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); }
-  else { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.sound === 'on') ac.resume(); }
-});
+function pauseGame() { if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); }
+function resumeGame() { if (pausedAt != null) { pausedTotal += performance.now() - pausedAt; pausedAt = null; } if (ac && opt.sound === 'on') ac.resume(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); if (ac) ac.suspend(); } else resumeGame(); });
 
 /* ── 音（打つ音などは Web Audio で作る。拍手・落胆の声・鳥の声・スイングの音はファイル sound/*.mp3） ── */
 let ac = null, master = null, noiseBuf = null;
@@ -144,7 +148,7 @@ function initAudio() {
 }
 const soundOn = () => ac && opt.sound === 'on' && !document.hidden;
 // [ファイル名, 音量]
-const FILE_SND = { applause: ['applause', .8], clapM: ['middle-applause', 1.1], clapB: ['big-applause', .5], aww: ['crowd-disappointment', .85], swing: ['swing', .7], bird: ['uguisu', .35], bird2: ['mejiro', .35] };
+const FILE_SND = { applause: ['applause', .8], clapM: ['middle-applause', 1.1], clapB: ['big-applause', .5], aww: ['crowd-disappointment', .85], swing: ['swing', .7], bird: ['uguisu', .35], bird2: ['mejiro', .35], charge: ['charge', .8], victory: ['victory', 1], wind: ['strong-wind', .3] };
 const fileBuf = {};
 let filesLoaded = false;
 function loadFiles() {
@@ -215,6 +219,12 @@ const SND = {
   down: () => notes([523, 415, 330], .1, { vol: .1, type: 'triangle' }),
   lose: () => notes([392, 370, 349, 330, 0, 262], .2, { vol: .1, type: 'triangle' }),
   win: () => { notes([523, 523, 523, 659, 0, 587, 659, 0, 784, 784, 1047], .12, { vol: .12 }); notes([262, 0, 262, 330, 0, 294, 330, 0, 392, 392, 523], .12, { vol: .07, type: 'triangle' }); },
+  // ドラコン：芯でとらえた低い響き・風を切って飛ぶ音・力をためる・旗がはためく・ホールインワン
+  boom: v => { noise(.4, { vol: .5 * v, freq: 130, to: 50, q: .5, type: 'lowpass' }); noise(.12, { vol: .3 * v, freq: 2600, to: 900, q: .5 }); },
+  fly: s => { noise(s, { vol: .1, freq: 1500, to: 420, q: .8, attack: .15 }); playFile('wind', { dur: s }); },
+  charge: () => playFile('charge'),
+  flap: s => { for (let i = 0; i < s * 9; i++) noise(.09, { vol: .22 * (1 - i / (s * 11)), freq: 480 + (i % 3) * 160, q: .6, at: i / 9, type: 'lowpass' }); },
+  victory: () => { if (!playFile('victory')) SND.win(); },
   fire: () => noise(.5, { vol: .18, freq: 400, to: 120, q: .7 }),
   gust: s => noise(1.6, { vol: Math.min(.12, .02 + s * .015), freq: 500, to: 900, q: .4, attack: .5 }),
 };
@@ -243,14 +253,14 @@ const BALL_R = .1;
 
 /* キャラクター（2頭身のマスコット。かるたラグビーの選手と同じ作り）。ポロシャツ（パンダは赤、ライオンは青）・白い襟・長ズボン・白いゴルフシューズ。
    腕は肩・ひじ・手首の2節。クラブを持つときは、先にクラブの位置を決めて、両手がグリップに届くように腕を曲げる（gripHands）。前は +z、打つ向きは +x（左手＝armR の側） */
-const HIP = .34, THIGH = .17, ARM = .36, HEAD_R = .37;
+const HIP = .41, THIGH = .18, SHIN = .18, ANKLE = HIP - THIGH - SHIN, ARM = .42, HEAD_R = .37;   // 足首の高さ ANKLE まで、ももとすねは同じ長さ
 const GEO = {};
 function geos() {
   if (GEO.thigh) return GEO;
   const R = HEAD_R;
   const tail = new THREE.CatmullRomCurve3([[0, 0, 0], [.04, -.06, -.1], [.12, -.04, -.22], [.2, .06, -.27], [.24, .16, -.26]].map(p => new THREE.Vector3(...p)));
   Object.assign(GEO, {
-    thigh: new THREE.CapsuleGeometry(.1, .06, 8, 16), shin: new THREE.CapsuleGeometry(.085, .07, 8, 16), joint: new THREE.SphereGeometry(.09, 16, 12),
+    thigh: new THREE.CapsuleGeometry(.095, .1, 8, 18), shin: new THREE.CapsuleGeometry(.078, .1, 8, 18), knee: new THREE.SphereGeometry(.09, 18, 12), joint: new THREE.SphereGeometry(.09, 16, 12),
     pelvis: new THREE.SphereGeometry(.2, 28, 16), round: new THREE.SphereGeometry(1, 24, 16), body: new THREE.CapsuleGeometry(.218, .06, 8, 32),
     sleeveRing: new THREE.TorusGeometry(.076, .02, 10, 26), collar: new THREE.TorusGeometry(.12, .032, 10, 28),
     head: new THREE.SphereGeometry(R, 40, 28),
@@ -269,7 +279,7 @@ function bake(group, { shadow = true } = {}) {
   [...group.children].forEach(c => group.remove(c));
   by.forEach((list, mat) => { const m = new THREE.Mesh(mergeGeometries(list, false), mat); m.castShadow = shadow && !mat.isMeshBasicMaterial; group.add(m); list.forEach(g => g.dispose()); });
 }
-const _Z = new THREE.Vector3(0, 0, 1);
+const _Z = new THREE.Vector3(0, 0, 1), _DN = new THREE.Vector3(0, -1, 0), _UP = new THREE.Vector3(0, 1, 0);
 function onFace(parent, dir, depth) { const n = new THREE.Vector3(...dir).normalize(), g = new THREE.Group(); g.position.copy(n).multiplyScalar(depth); g.quaternion.setFromUnitVectors(_Z, n); parent.add(g); return g; }
 function part(parent, geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m; }
 function eye(parent, dir, depth, s, whiteRatio = 1) {
@@ -356,14 +366,15 @@ function figure(sp) {
   const root = new THREE.Group(), hip = new THREE.Group(); hip.position.y = HIP; root.add(hip);
   const shirt = mats.shirt[sp], pants = mats.pants[sp], skin = P ? mats.pandaB : mats.lion;
   const leg = x => {
-    const thigh = new THREE.Group(); thigh.position.set(x, 0, 0); hip.add(thigh); add(thigh, G.thigh, pants, 0, -.07);
+    const thigh = new THREE.Group(); thigh.position.set(x, 0, 0); hip.add(thigh); add(thigh, G.thigh, pants, 0, -.08);
     const knee = new THREE.Group(); knee.position.y = -THIGH; thigh.add(knee);
-    add(knee, G.joint, pants); add(knee, G.shin, pants, 0, -.07);
-    add(knee, G.round, mats.shoe, 0, -(HIP - THIGH) + .045, .045).scale.set(.088, .056, .14);   // 白いゴルフシューズ
-    add(knee, G.round, mats.sole[sp], 0, -(HIP - THIGH) + .012, .045).scale.set(.083, .018, .135);
-    return [thigh, knee];
+    add(knee, G.knee, pants); add(knee, G.shin, pants, 0, -.08);
+    const foot = new THREE.Group(); foot.position.y = -SHIN; knee.add(foot);   // 足首：かかとを上げたり、足の裏を地面につけたままひざを曲げたりできる
+    add(foot, G.round, mats.shoe, 0, -ANKLE + .045, .045).scale.set(.088, .056, .14);   // 白いゴルフシューズ
+    add(foot, G.round, mats.sole[sp], 0, -ANKLE + .012, .045).scale.set(.083, .018, .135);
+    return [thigh, knee, foot];
   };
-  const [legL, kneeL] = leg(-.11), [legR, kneeR] = leg(.11);
+  const [legL, kneeL, footL] = leg(-.11), [legR, kneeR, footR] = leg(.11);
   const torso = new THREE.Group(); hip.add(torso);
   add(torso, G.body, shirt, 0, .22);
   add(hip, G.pelvis, pants, 0, -.01).scale.set(1, .56, .86);
@@ -423,7 +434,7 @@ function figure(sp) {
   const armL = limb(-.235), armR = limb(.235);
   const club = makeClub(); root.add(club);
   scene.add(root);
-  const f = { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, sw, club, grip: { H: v3(0, 0, 0), D: v3(0, -1, 0), L: .6 }, brows, t: Math.random() * 10, sp, yaw: 0 };
+  const f = { root, hip, torso, head, legL, legR, kneeL, kneeR, footL, footR, armL, armR, sw, club, grip: { H: v3(0, 0, 0), D: v3(0, -1, 0), L: .6 }, brows, t: Math.random() * 10, sp, yaw: 0 };
   setClub(f, 'driver');
   return f;
 }
@@ -431,7 +442,8 @@ function figure(sp) {
 function armLen(arm, h) {
   const u = arm.userData; u.len = h; u.el.position.y = -h; u.hand.position.y = -h;
 }
-// 肩 → ひじ → 手首を、ひじの角が立たないなめらかな曲線（2次ベジェ）でつなぎ、腕の形をその曲線に沿わせる
+// 肩 → ひじ → 手首を1本の曲線（3次ベジェ。制御点は、どちらもひじの近く）でつなぎ、腕の形をその曲線に沿わせる。ひじで曲がって見えて、継ぎ目は出ない
+const ELBOW = .8;   // 1に近いほど、ひじで急に曲がる
 const ARM_R = [.07, .07, PALM.r - .001];   // 太さ：肩・ひじ・手首
 const _b1 = new THREE.Vector3(), _b2 = new THREE.Vector3(), _bt = new THREE.Vector3(), _bu = new THREE.Vector3(), _bw = new THREE.Vector3();
 function bendArm(arm) {
@@ -440,9 +452,11 @@ function bendArm(arm) {
   _hw.copy(_b1).sub(_b2).applyQuaternion(_hq.copy(el.quaternion).multiply(hand.quaternion).invert()); shapeHand(mit, Math.atan2(_hw.x, _hw.y), side);
   for (let r = 0; r <= rows; r++) {
     const t = r / rows, k = 1 - t, R = k * k * ARM_R[0] + 2 * k * t * ARM_R[1] + t * t * ARM_R[2];
-    _bt.copy(_b1).multiplyScalar(k - t).addScaledVector(_b2, t).normalize();   // 曲線の向き
+    const b1 = 3 * k * k * t * ELBOW + 3 * k * t * t * ELBOW, b2 = 3 * k * t * t * (1 - ELBOW) + t * t * t;
+    const d1 = 3 * k * k * ELBOW - 3 * t * t * ELBOW, d2 = 6 * k * t * (1 - ELBOW) + 3 * t * t * ELBOW;
+    _bt.copy(_b1).multiplyScalar(d1).addScaledVector(_b2, d2).normalize();   // 曲線の向き
     _bu.set(1, 0, 0).addScaledVector(_bt, -_bt.x).normalize(); _bw.crossVectors(_bt, _bu);
-    const cx = 2 * k * t * _b1.x + t * t * _b2.x, cy = 2 * k * t * _b1.y + t * t * _b2.y, cz = 2 * k * t * _b1.z + t * t * _b2.z;
+    const cx = b1 * _b1.x + b2 * _b2.x, cy = b1 * _b1.y + b2 * _b2.y, cz = b1 * _b1.z + b2 * _b2.z;
     for (let i = 0; i <= seg; i++) {
       const a = -i / seg * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), n = r * (seg + 1) + i, nx = _bu.x * c + _bw.x * q, ny = _bu.y * c + _bw.y * q, nz = _bu.z * c + _bw.z * q;
       N.setXYZ(n, nx, ny, nz); P.setXYZ(n, cx + nx * R, cy + ny * R, cz + nz * R);
@@ -458,10 +472,27 @@ function poseReset(f) {
   f.hip.position.y = HIP; f.hip.rotation.set(0, 0, 0); f.torso.rotation.set(0, 0, 0); f.sw.rotation.set(0, 0, 0);
   [f.legL, f.legR, f.armL, f.armR].forEach(l => { l.rotation.order = 'XYZ'; l.rotation.set(0, 0, 0); });
   [f.armL, f.armR].forEach(a => { const u = a.userData; armLen(a, ARM / 2); u.el.quaternion.identity(); u.hand.rotation.set(0, -Math.PI / 2, 0); });   // 手をおろすと親指は前
-  f.kneeL.rotation.set(0, 0, 0); f.kneeR.rotation.set(0, 0, 0); f.root.position.y = f.ground || 0;
+  [f.kneeL, f.kneeR, f.footL, f.footR].forEach(l => l.rotation.set(0, 0, 0)); f.hip.position.x = f.hip.position.z = 0; f.root.position.y = f.ground || 0;
   f.head.rotation.set(0, 0, 0); f.sw.position.y = .34;
   browSad(f, 0);
 }
+/* 足の裏を地面につけたまま、腰の位置に合わせてひざを曲げる。x・z：足の位置（体から見て）、yaw：つま先の向き、heel：かかとの上がり（ラジアン。つま先が支点）、lift：足ごと持ち上げる高さ */
+const _la = new THREE.Vector3(), _lb = new THREE.Vector3(), _lq = new THREE.Quaternion(), _lh = new THREE.Quaternion(), _lf = new THREE.Quaternion(), _le = new THREE.Euler(0, 0, 0, 'YXZ'), TOE = .13;
+function plantLeg(f, side, { x = .13, z = 0, yaw = .25, heel = 0, lift = 0 } = {}) {
+  const [thigh, knee, foot] = side > 0 ? [f.legR, f.kneeR, f.footR] : [f.legL, f.kneeL, f.footL];
+  _lf.setFromEuler(_le.set(heel, side * yaw, 0));
+  // 足首の位置：つま先を地面に置いて、かかとを上げた分だけ動く
+  _la.set(0, ANKLE, -TOE).applyQuaternion(_lf); _lb.set(0, 0, TOE).applyAxisAngle(_UP, side * yaw);
+  _la.add(_lb); _la.x += side * x; _la.z += z; _la.y += lift;
+  _lh.copy(f.hip.quaternion).invert(); _la.sub(f.hip.position).applyQuaternion(_lh).sub(thigh.position);
+  const d = Math.min(_la.length(), THIGH + SHIN - .001), n = _la.normalize(), bend = Math.sqrt(Math.max(0, THIGH * THIGH - d * d / 4));
+  const pole = _lb.set(side * .35, .1, 1).applyQuaternion(_lh); pole.addScaledVector(n, -pole.dot(n)).normalize();
+  const K = pole.multiplyScalar(bend).addScaledVector(n, d / 2), A = n.multiplyScalar(d).sub(K).normalize();   // ひざの位置・すねの向き
+  thigh.quaternion.setFromUnitVectors(_DN, K.normalize());
+  knee.quaternion.setFromUnitVectors(_DN, A.applyQuaternion(_lq.copy(thigh.quaternion).invert()));
+  foot.quaternion.copy(_lq.copy(f.hip.quaternion).multiply(thigh.quaternion).multiply(knee.quaternion).invert()).multiply(_lf);
+}
+const plant = (f, o) => { plantLeg(f, -1, o); plantLeg(f, 1, o); };
 /* スイングの動き。p（時間 0〜1）ごとの姿：
    [p, 両手のまん中 x, y, z, クラブの向き x, y, z, 上体のひねり, 腰のひねり, 前かがみ, 顔の左右, 顔の上下, 右足のかかと, クラブの長さの倍率（フィニッシュで背中側からヘッドがのぞくように少しのばす）]
    .55＝トップ、.66＝インパクト、1＝フィニッシュ。間はなめらかにつなぐ（はじめ・トップ・おわりで止まる） */
@@ -480,6 +511,13 @@ const SWING = [
   [.89, .47, .78, .32, .0, .35, -.9, .52, .38, .12, -.75, 0, .9, 1.12],
   [1, .41, .82, .27, -.53, -.22, -.81, .55, .42, .08, -.9, -.02, 1, 1.62],
 ];
+// 体重の移動：[p, 腰の左右（＋が打つ向き）, 腰の沈み, 左足のかかとの浮き]
+const WEIGHT = [[0, 0, .075, 0], [.34, -.05, .07, .15], [.55, -.075, .075, .5], [.615, .0, .105, 0], [.66, .05, .06, 0], [.8, .1, .03, 0], [1, .125, .025, 0]];
+function weightAt(p) {
+  let i = 1; while (i < WEIGHT.length - 1 && WEIGHT[i][0] < p) i++;
+  const a = WEIGHT[i - 1], b = WEIGHT[i], t = easeIO(clamp01((p - a[0]) / (b[0] - a[0])));
+  return [1, 2, 3].map(j => lerp(a[j], b[j], t));
+}
 const STOPS = new Set([0, .55, 1]);
 const SLOPE = SWING.map((k, i) => k.map((v, j) => (j === 0 || STOPS.has(k[0]) ? 0 : (SWING[i + 1][j] - SWING[i - 1][j]) / (SWING[i + 1][0] - SWING[i - 1][0]))));
 function swingAt(p) {
@@ -488,12 +526,16 @@ function swingAt(p) {
   return a.map((v, j) => (2 * t3 - 3 * t2 + 1) * v + (t3 - 2 * t2 + t) * h * SLOPE[i - 1][j] + (3 * t2 - 2 * t3) * b[j] + (t3 - t2) * h * SLOPE[i][j]);
 }
 function setSwing(f, k) {
-  f.hip.position.y = HIP - .025 * (1 - k[12]); f.hip.rotation.y = k[8];
+  // 腰：構えでひざを曲げて落とし、トップで右足（奥）に乗り、切り返しでさらに沈んで、打つときに伸び上がりながら左足へ乗りきる
+  const [sx, dip, kick] = weightAt(k[0]);
+  f.hip.position.set(sx, HIP - dip, -.03 * (1 - k[12])); f.hip.rotation.y = k[8];
   f.torso.rotation.set(k[9], k[7], 0); f.head.rotation.set(k[11], k[10], 0);
-  f.legL.rotation.set(-.12 + k[12] * .3, 0, -.13); f.legR.rotation.set(-.12, 0, .13);
-  f.kneeL.rotation.x = .26 + k[12] * .5; f.kneeR.rotation.x = .26 * (1 - k[12] * .6);
-  f.grip.H.set(k[1], k[2], k[3]); f.grip.D.set(k[4], k[5], k[6]).normalize(); f.grip.L = CLUB_L * k[13]; f.grip.bend = .06 * k[12];
+  plantLeg(f, 1, { x: .15, yaw: .35, heel: kick * .5 });
+  plantLeg(f, -1, { x: .15 - k[12] * .02, yaw: .2 - k[12] * 1.1, heel: k[12] * 1.15 });
+  f.grip.H.set(k[1], k[2], k[3]); f.grip.D.set(k[4], k[5], k[6]).normalize(); f.grip.L = CLUB_L * k[13]; f.grip.bend = .1 * k[12];
+  f.grip.fold = .12 * smoothBump(k[0], .12, .55, .66) + .05 * k[12];   // 奥の腕（右腕）は、トップでひじをたたむ
 }
+const smoothBump = (p, a, m, b) => (p <= a || p >= b ? 0 : easeIO(p < m ? (p - a) / (m - a) : (b - p) / (b - m)));
 // 構え：ひざを軽く曲げ、上体を前に倒して、両手でクラブをにぎる。waggle で少しクラブを揺らす
 function poseAddress(f, now, waggle = true, putt = false) {
   if (putt) { posePutt(f, waggle ? Math.sin(now / 340 + f.t) * .015 : 0); return; }
@@ -510,6 +552,15 @@ function posePutt(f, a) {
 }
 // スイング：p 0〜1。putt はパターの小さな振り子
 const IMPACT = { full: .66, putt: .56 };
+// 旗包みのスイング：トップで長くため、左足を高く上げて、ふみこんで一気に振りぬく。hit：打つ瞬間（時間の割合）
+const SUPER = { top: .3, step: .66, hit: .78 };
+function poseSuper(f, t) {
+  const { top, step, hit } = SUPER, p = t < top ? .55 * easeIO(t / top) : t < step ? .55 : t < hit ? lerp(.55, IMPACT.full, ((t - step) / (hit - step)) ** 1.6) : lerp(IMPACT.full, 1, ease((t - hit) / (1 - hit)));
+  poseReset(f); setSwing(f, swingAt(p));
+  const up = t < step ? easeIO(clamp01((t - top) / .2)) : 1 - easeIO(clamp01((t - step) / (hit - step) * 1.5)), tr = t > top && t < step ? Math.sin(t * 260) * .006 : 0;
+  f.hip.position.x -= .05 * up; f.hip.position.y += .02 * up; f.torso.rotation.y -= .12 * up; f.grip.H.x += tr; f.grip.H.y += tr;
+  if (up > 0) { plantLeg(f, -1, { x: .1, yaw: .1 }); plantLeg(f, 1, { x: .16 - .02 * up, z: .06 * up, yaw: .35, lift: .2 * up, heel: .35 * up }); }
+}
 function poseSwing(f, p, putt = false, power = 1) {
   if (putt) {
     const amp = .1 + .2 * Math.min(1, power * 1.6);
@@ -521,13 +572,13 @@ function poseSwing(f, p, putt = false, power = 1) {
 function poseStand(f, now) {   // 立って見る：クラブは持たない
   poseReset(f); const b = Math.sin(now / 520 + f.t) * .01;
   f.hip.position.y = HIP + b; f.armL.rotation.set(-.08, 0, -.12); f.armR.rotation.set(-.08, 0, .12);
-  f.legL.rotation.z = -.05; f.legR.rotation.z = .05;
+  f.hip.position.y -= .02; plant(f, { x: .12 });
 }
 // 拍手：両手を胸の前で打ち合わせる
 function poseClap(f, now) {
   poseReset(f); const s = Math.max(0, Math.sin(now / 85 + f.t));
   f.armL.rotation.set(-1.15, 0, .42 + .32 * s); f.armR.rotation.set(-1.15, 0, -(.42 + .32 * s));
-  f.head.rotation.x = -.05;
+  f.head.rotation.x = -.05; f.hip.position.y = HIP - .03 - .012 * s; plant(f, { x: .13 });
 }
 // 万歳（ライオンは手がたてがみに隠れないよう、腕を外・前へ出す。かるたフィギュアの maneArm と同じ）
 const MANE_X = .55, MANE_Z = .4;
@@ -542,21 +593,21 @@ function maneArm(a, s) {
 function setArm(f, arm, r, s) { if (f.sp === 'lion') arm.rotation.set(...maneArm(r, s)); else arm.rotation.set(...r); }
 function poseCheer(f, now) {
   poseReset(f); const j = Math.abs(Math.sin(now / 180 + f.t));
-  f.root.position.y = (f.ground || 0) + j * .34; f.kneeL.rotation.x = f.kneeR.rotation.x = (1 - j) * .8; f.legL.rotation.x = f.legR.rotation.x = -(1 - j) * .4;
+  f.root.position.y = (f.ground || 0) + j * .34; f.kneeL.rotation.x = f.kneeR.rotation.x = (1 - j) * .8; f.legL.rotation.x = f.legR.rotation.x = -(1 - j) * .4; f.footL.rotation.x = f.footR.rotation.x = -(1 - j) * .4 + j * .5;
   setArm(f, f.armL, [-2.95, 0, -.35 - j * .2], -1); setArm(f, f.armR, [-2.95, 0, .35 + j * .2], 1);
 }
 // ガッツポーズ：片手のこぶしを引く
 function poseFist(f, now, t) {
   poseReset(f); const q = ease(Math.min(1, t * 3)), w = Math.sin(now / 120) * .05 * q;
-  f.torso.rotation.x = .12 * q; f.hip.position.y = HIP - .04 * q; f.kneeL.rotation.x = f.kneeR.rotation.x = .35 * q; f.legL.rotation.x = f.legR.rotation.x = -.2 * q;
-  f.armR.rotation.set(-1.6 * q + w, 0, .15); f.armL.rotation.set(-.2, 0, -.2);
+  f.torso.rotation.x = .12 * q; f.hip.position.y = HIP - .02 - .07 * q; plant(f, { x: .12 + .05 * q });
+  f.armR.rotation.set(-.95 * q + w, 0, .25); f.armR.userData.el.rotation.x = -1.7 * q; f.armL.rotation.set(-.2, 0, -.3); f.armL.userData.el.rotation.x = -1.1 * q;
 }
 // 肩を落とす：うなだれて、まゆは八の字
 function poseSlump(f, now, t) {
   poseReset(f);
   const q = easeIO(Math.min(1, Math.max(0, t))), br = Math.sin(now / 560 + f.t) * .035 * q;
   browSad(f, q);
-  f.hip.position.y = HIP - .04 * q; f.torso.rotation.x = .45 * q + br; f.head.rotation.x = .3 * q;
+  f.hip.position.y = HIP - .015 - .06 * q; f.torso.rotation.x = .45 * q + br; f.head.rotation.x = .3 * q; plant(f, { x: .12 });
   f.sw.position.y = .34 - .1 * q + br * .4;
   f.armL.rotation.set(-.12 * q, 0, .1 * q); f.armR.rotation.set(-.12 * q, 0, -.1 * q);
 }
@@ -569,7 +620,7 @@ function poseWalk(f, ph) {
 }
 
 // 両手でにぎる：クラブを f.grip の位置に置き、左手（armR）をグリップの端の側、右手（armL）をそのすぐ先に。ひじは下・外へ曲がる
-const _DN = new THREE.Vector3(0, -1, 0), _NS = new THREE.Vector3(0, .8, .6), _gx = v3(0, 0, 0), _gy = v3(0, 0, 0), _gz = v3(0, 0, 0), _gm = new THREE.Matrix4(), _gq = new THREE.Quaternion();
+const _NS = new THREE.Vector3(0, .8, .6), _gx = v3(0, 0, 0), _gy = v3(0, 0, 0), _gz = v3(0, 0, 0), _gm = new THREE.Matrix4(), _gq = new THREE.Quaternion();
 function gripHands(f) {
   const { H, D, L } = f.grip;
   if (f.sp === 'lion') { const q = clamp01((H.y - .42) / .3); H.x *= 1 + .1 * q; H.z += .07 * q; }   // たてがみに手がかくれないように
@@ -578,7 +629,7 @@ function gripHands(f) {
   f.club.quaternion.setFromRotationMatrix(_gm.makeBasis(_gx, _gy, _gz));
   f.root.updateMatrixWorld(true);
   [[f.armR, HANDS - .057], [f.armL, HANDS + .057]].forEach(([arm, k]) => {
-    const u = arm.userData, T = f.sw.worldToLocal(f.club.localToWorld(v3(0, -k, 0))).sub(arm.position), d = T.length(), h = Math.max(.2, d * (.508 + (arm === f.armR ? f.grip.bend || 0 : 0))), n = T.clone().normalize();
+    const u = arm.userData, T = f.sw.worldToLocal(f.club.localToWorld(v3(0, -k, 0))).sub(arm.position), d = T.length(), h = Math.max(ARM / 2, d * (.504 + (arm === f.armR ? f.grip.bend || 0 : f.grip.fold || 0))), n = T.clone().normalize();
     const pole = v3(u.side * .6, -1, -.25); pole.addScaledVector(n, -pole.dot(n)).normalize();
     const E = n.multiplyScalar(d / 2).addScaledVector(pole, Math.sqrt(h * h - d * d / 4));
     armLen(arm, h);
@@ -603,7 +654,7 @@ function stepFigures(now) {
     if (a.look) faceTo(f, a.look.x, a.look.z); else f.root.rotation.set(0, f.yaw || 0, 0);
     switch (a.kind) {
       case 'address': poseAddress(f, now, true, a.putt); gripHands(f); break;
-      case 'swing': poseSwing(f, t, a.putt, a.power); gripHands(f); break;
+      case 'swing': if (a.p != null) { poseSwing(f, a.p); if (a.hold) { const q = Math.sin(now / 90) * .004; f.grip.H.x += q; f.grip.H.y += Math.sin(now / 420) * .012; } } else if (a.super) poseSuper(f, t); else poseSwing(f, t, a.putt, a.power); gripHands(f); break;
       case 'finish': poseSwing(f, 1, a.putt, a.power); gripHands(f); break;
       case 'clap': poseClap(f, now); break;
       case 'cheer': poseCheer(f, now); break;
@@ -774,8 +825,8 @@ function paintHole(H, R) {
   return cv;
 }
 function disposeGroup(gp) { gp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } }); scene.remove(gp); }
-function buildHole(hi) {
-  const H = C.HOLES[hi]; HOLE = H;
+function buildHole(hi, H = C.HOLES[hi]) {
+  HOLE = H; DR.tag = null; DR.crowd = [];
   if (course.group) disposeGroup(course.group);
   const gp = new THREE.Group(); scene.add(gp); course.group = gp;
   const R = holeRect(H); course.rect = R;
@@ -831,17 +882,17 @@ function buildHole(hi) {
   const poleTex = canvasTex(8, 64, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#d42a3c'; g.fillRect(0, i * h / 8, w, h / 8); } });
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, 2.6, 8), new THREE.MeshStandardMaterial({ map: poleTex, roughness: .5 }));
   pole.position.set(cx, ch + 1.3, -cy); pole.castShadow = true; gp.add(pole);
-  const flagTex = canvasTex(128, 84, (g, w, h) => { g.fillStyle = '#e8303f'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '900 60px "Arial Black", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(hi + 1), w / 2, h / 2 + 3); });
-  const fgeo = new THREE.PlaneGeometry(.95, .62, 12, 4); fgeo.translate(.475, 0, 0);
+  const flagTex = canvasTex(128, 84, (g, w, h) => { g.fillStyle = '#e8303f'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '900 60px "Arial Black", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(H.dracon ? '百' : String(hi + 1), w / 2, h / 2 + 3); });
+  const fgeo = new THREE.PlaneGeometry(.95, .62, ...(H.dracon ? [30, 20] : [12, 4])); fgeo.translate(.475, 0, 0);
   const flag = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: .7 }));
   const fg = new THREE.Group(); fg.position.set(cx, ch + 2.25, -cy); fg.add(flag); flag.castShadow = true; gp.add(fg);
   course.flag = { g: fg, m: flag, base: fgeo.attributes.position.array.slice() };
   // ティーマーカー（2つ）と看板
-  [-2.6, 2.6].forEach(dx => { const m = new THREE.Mesh(new THREE.SphereGeometry(.16, 16, 12), new THREE.MeshPhysicalMaterial({ color: 0x2f6fd8, roughness: .3, clearcoat: .7 })); m.position.copy(W3(H.tee[0] + dx, H.tee[1] + 1.2, .1)); m.castShadow = true; gp.add(m); });
+  (H.dracon ? [-5.2, 5.2] : [-2.6, 2.6]).forEach(dx => { const m = new THREE.Mesh(new THREE.SphereGeometry(.16, 16, 12), new THREE.MeshPhysicalMaterial({ color: 0x2f6fd8, roughness: .3, clearcoat: .7 })); m.position.copy(W3(H.tee[0] + dx, H.tee[1] + 1.2, .1)); m.castShadow = true; gp.add(m); });
   const sign = canvasTex(512, 300, (g, w, h) => {
     g.fillStyle = '#1f5a34'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f3e3b0'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
-    g.fillStyle = '#f3e3b0'; g.textAlign = 'center'; g.font = '900 96px "Noto Sans JP", sans-serif'; g.fillText(`${hi + 1}番`, w / 2, 112);
-    g.font = '900 62px "Noto Sans JP", sans-serif'; g.fillText(`パー${H.par}　${C.holeLength(H)}m`, w / 2, 200); g.font = '700 38px "Noto Sans JP", sans-serif'; g.fillText(H.name, w / 2, 262);
+    g.fillStyle = '#f3e3b0'; g.textAlign = 'center'; g.font = '900 96px "Noto Sans JP", sans-serif'; g.fillText(H.dracon ? 'ドラコン' : `${hi + 1}番`, w / 2, 112);
+    g.font = '900 62px "Noto Sans JP", sans-serif'; g.fillText(H.dracon ? `${X.DRACON.goal}ヤード` : `パー${H.par}　${C.holeLength(H)}m`, w / 2, 200); g.font = '700 38px "Noto Sans JP", sans-serif'; g.fillText(H.dracon ? '時雨の百人一首' : H.name, w / 2, 262);
   });
   const sb = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshStandardMaterial({ map: sign, roughness: .7 }));
   const sp = W3(H.tee[0] - 7, H.tee[1] - 3); sb.position.set(sp.x, sp.y + 1.5, sp.z); sb.rotation.y = .5; gp.add(sb);
@@ -854,6 +905,7 @@ function buildHole(hi) {
   const arrows = new THREE.InstancedMesh(ag, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false }), pts.length);
   pts.forEach(([x, y], i) => { const [gx, gy] = C.gradAt(H, x, y), a = Math.atan2(-gx, -gy), s = .45 + Math.min(.8, Math.hypot(gx, gy) * 28); M.compose(v3(x, hAt(x, y) + .03, -y), q.setFromAxisAngle(v3(0, 1, 0), Math.PI + a), v3(s, 1, s)); arrows.setMatrixAt(i, M); });
   arrows.visible = false; gp.add(arrows); course.arrows = arrows;
+  if (H.dracon) draconDecor(gp, H);
   drawMapBase();
 }
 // 旗：風下へなびく（風が強いほど大きく）
@@ -876,7 +928,12 @@ function stepFlag(now) {
   const w = game.wind || { a: 0, s: 1 }, k = Math.min(1, .25 + w.s / 6);
   fl.g.rotation.y = Math.atan2(Math.cos(w.a), Math.sin(w.a));
   const p = fl.m.geometry.attributes.position, b = fl.base;
-  for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.setZ(i, Math.sin(x * 6 - now / (140 - k * 60)) * .08 * x * (.4 + k)); p.setY(i, b[i * 3 + 1] - x * (1 - k) * .5); }
+  if (course.wrap) {   // 旗包み：旗の中央がボールに押されてへこみ、まわりがボールを包む（X.flagPoint）
+    fl.g.rotation.y = 0; fl.bent = true;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, ...X.flagPoint(b[i * 3], b[i * 3 + 1], course.wrap, BALL_R * 1.35));
+    p.needsUpdate = true; fl.m.geometry.computeVertexNormals(); return;
+  }
+  for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.setX(i, x); p.setZ(i, Math.sin(x * 6 - now / (140 - k * 60)) * .08 * x * (.4 + k)); p.setY(i, b[i * 3 + 1] - x * (1 - k) * .5); }
   p.needsUpdate = true;
 }
 
@@ -917,12 +974,12 @@ function initParts() {
   parts.pts.frustumCulled = false; scene.add(parts.pts);
 }
 function burst(p, kind, n = 40) {
-  const cols = { water: [0xdff3ff, 0x9ad4f5, 0xffffff], sand: [0xe8d4a0, 0xd6bd80, 0xf5e8c4], turf: [0x5aa83c, 0x6b4a2e, 0x7fc456], spark: [0xffffff, 0xfff2b0, 0xffe070], tree: [0x3f7a2e, 0x5a9a3a, 0x6b4a2e] }[kind];
-  const up = { water: 6, sand: 3.4, turf: 2.6, spark: 2, tree: 2 }[kind], sp = { water: 2.2, sand: 1.8, turf: 1.6, spark: 3.5, tree: 2.4 }[kind];
+  const cols = { water: [0xdff3ff, 0x9ad4f5, 0xffffff], sand: [0xe8d4a0, 0xd6bd80, 0xf5e8c4], turf: [0x5aa83c, 0x6b4a2e, 0x7fc456], spark: [0xffffff, 0xfff2b0, 0xffe070], gold: [0xffe27a, 0xffb800, 0xffffff], tree: [0x3f7a2e, 0x5a9a3a, 0x6b4a2e] }[kind];
+  const up = { water: 6, sand: 3.4, turf: 2.6, spark: 2, gold: 2.6, tree: 2 }[kind], sp = { water: 2.2, sand: 1.8, turf: 1.6, spark: 3.5, gold: 2.4, tree: 2.4 }[kind];
   for (let i = 0; i < n; i++) {
     if (parts.list.length >= parts.MAX) break;
     const a = Math.random() * Math.PI * 2, r = Math.random() * sp, c = new THREE.Color(cols[i % cols.length]);
-    parts.list.push({ x: p.x, y: p.y, z: p.z, vx: Math.cos(a) * r, vy: up * (.5 + Math.random() * .7), vz: Math.sin(a) * r, r: c.r, g: c.g, b: c.b, life: 1, decay: .8 + Math.random() * .6 });
+    parts.list.push({ x: p.x, y: p.y, z: p.z, vx: Math.cos(a) * r, vy: up * (.5 + Math.random() * .7), vz: Math.sin(a) * r, r: c.r, g: c.g, b: c.b, lit: kind === 'gold', life: 1, decay: .8 + Math.random() * .6 });
   }
 }
 function ripple(p) {
@@ -932,7 +989,7 @@ function ripple(p) {
 function stepParts(dt) {
   parts.list = parts.list.filter(p => { p.life -= p.decay * dt; if (p.life <= 0) return false; p.vy -= 9.8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; return true; });
   const P = parts.pos, Cc = parts.col, n = parts.list.length;
-  for (let i = 0; i < n; i++) { const p = parts.list[i], a = Math.min(1, p.life * 1.6); P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; Cc[i * 3] = p.r * a; Cc[i * 3 + 1] = p.g * a; Cc[i * 3 + 2] = p.b * a; }
+  for (let i = 0; i < n; i++) { const p = parts.list[i], a = p.lit ? 1 : Math.min(1, p.life * 1.6); P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; Cc[i * 3] = p.r * a; Cc[i * 3 + 1] = p.g * a; Cc[i * 3 + 2] = p.b * a; }
   for (let i = n; i < (parts.used || 0); i++) P[i * 3 + 1] = -999;
   parts.used = n; parts.pts.geometry.attributes.position.needsUpdate = true; parts.pts.geometry.attributes.color.needsUpdate = true;
   parts.ripples = parts.ripples.filter(r => { r.t += dt; const s = .3 + r.t * 3.2; r.m.scale.set(s, s, 1); r.m.material.opacity = Math.max(0, .8 - r.t * .7); if (r.t > 1.2) { scene.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); return false; } return true; });
@@ -958,7 +1015,8 @@ function shotPos(b, t) {
   const a = Rr[i - 1], c = Rr[Math.min(i, Rr.length - 1)], k = clamp01((t - a[2]) / Math.max(1e-6, c[2] - a[2]));
   const x = lerp(a[0], c[0], k), y = lerp(a[1], c[1], k), since = t - r.T;
   let bounce = 0;
-  if (r.club !== 'putter' && since < .9) { const e = 1 - since / .9; bounce = Math.abs(Math.sin(since * Math.PI / .3)) * .55 * e * e * Math.min(1, r.carry / 60); }
+  if (r.hops) bounce = X.hopAt(r.hops, since);
+  else if (r.club !== 'putter' && since < .9) { const e = 1 - since / .9; bounce = Math.abs(Math.sin(since * Math.PI / .3)) * .55 * e * e * Math.min(1, r.carry / 60); }
   const done = t >= r.T + r.rollT;
   let h = hAt(x, y) + BALL_R + bounce;
   if (done && r.result === 'cup') h -= Math.min(.2, (t - r.T - r.rollT) * 1.5);   // カップに落ちる
@@ -969,11 +1027,12 @@ function stepBall() {
   let x, y, h, fly = false;
   if (b.mode === 'shot') {
     const t = (now - b.t0) / 1000 * (b.fast || 1), p = shotPos(b, t); x = p.x; y = p.y; h = p.h; fly = p.fly; b.cur = p;
-  } else { x = b.x; y = b.y; h = HOLE ? hAt(x, y) + BALL_R + (b.tee ? .07 : 0) : BALL_R; }
+  } else if (b.mode === 'free') { x = b.x; y = b.y; h = b.h; fly = b.fly; }
+  else { x = b.x; y = b.y; h = HOLE ? hAt(x, y) + BALL_R + (b.tee ? .07 : 0) : BALL_R; }
   ball.visible = b.mode !== 'hidden'; ball.position.set(x, h, -y);
   if (teePeg) { teePeg.visible = b.mode !== 'hidden' && !!b.tee; if (HOLE) teePeg.position.set(b.x, hAt(b.x, b.y) + .04, -b.y); }
   const far = Math.max(1, camera.position.distanceTo(ball.position) / 14);
-  ball.scale.setScalar(Math.min(3.2, far));
+  ball.scale.setScalar(Math.min(DR.phase ? 9 : 3.2, far));
   const gh = HOLE ? hAt(x, y) : 0;
   ballShadow.visible = ball.visible; ballShadow.position.set(x, gh + .02, -y); ballShadow.scale.setScalar(Math.min(3, far) * (1 + Math.min(2, (h - gh) / 15)));
   ballShadow.material.opacity = Math.max(.12, 1 - (h - gh) / 30);
@@ -998,10 +1057,12 @@ function stepCamera(real) {
     case 'putt': { const L = Math.min(c.len || 5, 12); c.tPos.copy(A).addScaledVector(d, -3.2 - L * .2).addScaledVector(rt, .9).add(v3(0, 1.9 + L * .1, 0)); c.tLook.copy(A).addScaledVector(d, Math.max(2.5, L * .75)); break; }
     case 'chase': { c.tPos.copy(B).addScaledVector(d, -9).add(v3(0, 3.2, 0)); c.tLook.copy(B).addScaledVector(d, 6); break; }
     case 'land': c.tPos.copy(c.fix); c.tLook.copy(B); break;
+    // ドラコンの出題中：2人をななめ前から
+    case 'duel': c.tPos.copy(A).addScaledVector(d, 1.5).addScaledVector(rt, 4.4).add(v3(0, 1.55, 0)); c.tLook.copy(A).addScaledVector(d, -1.15).addScaledVector(rt, -.6).add(v3(0, .6, 0)); break;
     case 'hero': { const f = c.hero.root.position, yaw = c.hero.yaw + (c.heroSide || 0); c.tPos.set(f.x + Math.sin(yaw) * 3.8, f.y + 1.3, f.z + Math.cos(yaw) * 3.8); c.tLook.set(f.x, f.y + .65, f.z); break; }
     case 'free': default: break;
   }
-  const rate = c.mode === 'chase' ? 7 : c.mode === 'land' ? 5 : c.mode === 'hero' ? 3 : 2.8;
+  const rate = c.mode === 'chase' ? (DR.phase ? 34 : 7) : c.mode === 'land' ? (DR.phase ? 14 : 5) : c.mode === 'hero' ? 3 : 2.8;
   const k = c.snap ? 1 : 1 - Math.exp(-real * rate); c.snap = false;
   c.pos.lerp(c.tPos, k); c.look.lerp(c.tLook, k);
   // 地面にもぐらない
@@ -1021,26 +1082,21 @@ function layout() {
   const side = w / h > 1.12 && w >= 520, row = side && h < 560;
   quiz.classList.toggle('side', side); quiz.classList.toggle('row', row); shot.classList.toggle('side', side);
   sec.style.setProperty('--kg-top', `${top}px`);
-  let pw, ph;
-  if (side) { pw = Math.round(row ? Math.min(720, Math.max(400, w * .62)) : Math.min(640, Math.max(380, w * .5))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
-  else { ph = Math.round(Math.min(h * .6, 620, Math.max(h * .5, 380), h - top - 100)); sec.style.setProperty('--ph', `${ph}px`); pw = w; }
+  // 問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び）。4枚が入るいちばん大きな札にする
+  const K = C.CONFIG.choices, gap = side && !row ? 10 : 6, EX = row ? 134 : 164; let pw = w, ph = h - top - 16;   // EX：札のほか（見出し・時間の棒・下の文）の高さ
+  if (side) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); }
   const sw = side ? Math.round(Math.min(400, Math.max(300, w * .34))) : w; sec.style.setProperty('--sw', `${sw}px`);
-  const gap = 6, K = C.CONFIG.choices; let cw, qh;
-  if (row) {
-    const innerH = ph - 16 - 26 - 46 - 16, innerW = pw - 20 - 36;
-    qh = Math.floor(Math.max(80, Math.min(innerH, (innerW - K * gap) / (.7 + K * 312 / 438), 250))); cw = Math.floor(qh * 312 / 438);
-  } else {
-    const innerH = ph - 16 - 26 - 46 - 24, innerW = pw - 20 - 12;
-    const cwByW = Math.floor((innerW - (K - 1) * gap) / K), cwByH = Math.floor(innerH * .48 * 312 / 438);
-    cw = Math.max(52, Math.min(cwByW, cwByH, 150));
-    qh = Math.max(96, Math.min(innerH - cw * 438 / 312, side ? 270 : 230));
-  }
-  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`);
+  const innerW = pw - (side ? 32 : 18) - (K + 1) * gap;
+  const qh = Math.floor(Math.max(80, Math.min(innerW / (.7 + K * 312 / 438), side ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438);
+  if (!row) ph = Math.round(Math.min(Math.max(qh + EX + (side ? 24 : 0), 330), h - top - (side ? 16 : 90)));
+  sec.style.setProperty('--gap', `${gap}px`); sec.style.setProperty('--ph', `${ph}px`);
+  sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${qh}px`);
   if (window.FudaFace) window.FudaFace.fit($('kg-choices'));
   const fx = $('kg-fx'); fx.width = w; fx.height = h;
   view.w = w; view.h = h;
   view.full = { x: 0, y: top, w, h: h - top };
   view.quiz = side ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) };
+  if (DRA()) { const yh = Math.min(64, view.quiz.h * .3); view.quiz.y += yh; view.quiz.h -= yh; }   // ドラコン：飛距離の表示の下に2人を見せる
   const sh = shot.offsetHeight || 200;
   view.shot = side ? { x: 0, y: top, w: w - sw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(120, h - top - sh) };
   if (!view.cur) view.cur = { ...view.full };
@@ -1250,14 +1306,14 @@ function timeUp() {
   a.res({ pick: null, time: a.lim, timeout: true });
 }
 let lastTick = 0;
-const BAR_HTML = `<i class="z big">${T.bar[0]}</i><i class="z ok">${T.bar[1]}</i><b class="needle"></b>`;
+const barHTML = b => `<i class="z big">${b[0]}</i><i class="z ok">${b[1]}</i><b class="needle"></b>`;
 // 時間の棒：針が「ナイスショット（はじめの 1/3）・ショット」の帯の上を進む（かるたラグビーの攻撃と同じ）
 function updateTimer() {
   const el = $('kg-timer'), bar = $('kg-bar'), t = ui.timer;
-  if (!bar.firstChild) bar.innerHTML = BAR_HTML;
+  if (bar.dataset.mode !== opt.mode) { bar.dataset.mode = opt.mode; bar.innerHTML = barHTML(DRA() ? TD.bar : T.bar); }
   if (!t) { el.textContent = ''; el.className = ''; bar.className = ''; bar.style.setProperty('--p', 0); return; }
   const e = t.stop != null ? t.stop : (gnow() - t.t0) / 1000, r = Math.min(1, e / t.lim), left = t.lim - e;
-  el.textContent = t.stop != null ? T.sec(t.stop.toFixed(2)) : T.of(e.toFixed(1), t.lim);
+  el.textContent = t.stop != null ? T.sec(t.stop.toFixed(DRA() ? 3 : 2)) : T.of(e.toFixed(1), t.lim);
   el.className = `${r <= C.CONFIG.fastWithin ? '' : 's1'}${t.stop != null ? ' stop' : ''}`;
   bar.className = `zone${t.stop != null ? ' stop' : ''}`; bar.style.setProperty('--p', r);
   if (t.stop == null) {
@@ -1536,14 +1592,14 @@ async function shotCall(r, o) {
 }
 
 /* ── ホール ── */
-async function holeIntro(hi) {
-  const H = C.HOLES[hi];
+async function holeIntro(hi, title, sub) {
+  const H = HOLE;
   // 上空から、グリーン → ティーへ（ホールの全体を見せる）
   const G = W3(H.green.x, H.green.y), Tt = W3(H.tee[0], H.tee[1]);
   camTo('free'); st.cam.pos.set(G.x + 30, G.y + 60, G.z - 40); st.cam.look.copy(G); st.cam.tPos.copy(st.cam.pos); st.cam.tLook.copy(G);
   st.ball = { mode: 'rest', x: H.tee[0], y: H.tee[1], tee: true };
   SND.bird();
-  const callP = call(T.holeCall(hi + 1), 'hole', 2600, T.holeSub(H.par, C.holeLength(H), H.name));
+  const callP = call(title || T.holeCall(hi + 1), 'hole', 2600, sub || T.holeSub(H.par, C.holeLength(H), H.name)); callP.catch(() => {});   // 途中でやめたとき
   await tween(3000, p => {
     const e = easeIO(p), pos = new THREE.Vector3().lerpVectors(v3(G.x + 30, G.y + 60, G.z - 40), v3(Tt.x - 4, Tt.y + 26, Tt.z + 34), e);
     const look = new THREE.Vector3().lerpVectors(G, W3(H.tee[0], H.tee[1] + 90), e);
@@ -1643,7 +1699,7 @@ let cardWait = null;
 
 /* ── ラウンド ── */
 async function playGame() {
-  const tok = ++run;
+  const tok = ++run; DR.phase = ''; $('kg-yard').hidden = true;
   game.set = [...opt.set]; game.deck = C.makeDeck(game.set); game.asked = []; game.answers = []; game.me = []; game.cpu = []; game.hole = 0;
   game.stats = { q: 0, ok: 0, times: [], streak: 0, best: 0, missed: [], nice: 0, putts: 0, birdies: 0 };
   game.again = new Set(); game.aimView = null;
@@ -1699,8 +1755,305 @@ function showResult(res, r) {
     <h3 class="kg-sub">${missed ? T.missed : T.noMiss}</h3>${missed ? `<ul class="kg-missed">${missed}</ul>` : ''}`;
   const ka = KA(), box = document.createElement('div'); $('kg-result-body').appendChild(box);
   if (ka && ka.weakBox) ka.weakBox(box, { lang: LANG, cards: (ns, el) => { el.innerHTML = `<ul class="kg-missed">${ns.filter(n => songOf(n)).map(songItem).join('')}</ul>`; } });
+  $('kg-result-title').textContent = 'ホールアウト'; $('kg-again').textContent = 'もう1ラウンド';
   $('kg-result').classList.remove('hidden'); $('kg-result-body').scrollTop = 0;
   $('kg-again').focus({ preventScroll: true });
+}
+
+/* ── ドラコンチャレンジ。ルールの判定・飛距離・弾道・旗包みの形は js/karuta-golf-dracon.js ──
+   流れ：コースの紹介 → 相手の1打 → あなたの1打 → 結果
+   1打：1問目 → 振り上げる → 2問目 → 振り下ろす（当たる・空振り）→ 100・200・300ヤードで1問ずつ → 旗包み・落ちる */
+const DREC_KEY = 'karuta-golf-dracon-record';
+const DR = { me: [], cpu: [], cpuAll: [], gate: 0, hover: null, phase: '', live: null, tag: null, crowd: [], cheer: false };
+const yd = v => v.toFixed(1), sec3 = ms => (ms / 1000).toFixed(3);
+const TD = {
+  no: (i, n) => `${i}/${n}問`, goal: g => `${g}ヤード`, sec: ms => `${sec3(ms)}秒`,
+  bar: ['速い', 'ふつう'], tag: '上の句', intro: 'ドラコン対決', introSub: g => `${g}ヤード先の旗をねらえ！`,
+  gates: ['振り上げる前', '振り下ろす前', '100ヤード', '200ヤード', '300ヤード'], whiff: '空振り！', redo: 'もう1回だけ打てます', noRedo: '記録は0ヤード',
+  okIn: ms => `${sec3(ms)}秒で正解！`, rival: (sp, a) => `${sp === 'panda' ? '🐼' : '🦁'} <b class="${a.ok ? 'ok' : 'ng'}">${a.ok ? '○' : '×'}</b> ${sec3(a.ms)}秒`,
+  fly: '飛距離', left: v => `ゴールまで あと ${yd(v)}ヤード`, reach: 'ピンにとどく！', unit: 'ヤード',
+  shot: nm => `${nm}のショット`, wrap: '旗包み', wrapSub: '全問正解！', hio: 'HOLE IN ONE!', hioSub: 'ホールインワン',
+  yards: v => `${yd(v)}ヤード`, big: 'ビッグドライブ！', best: '自己ベスト！',
+  title: '結果', again: 'もう一度', head: ['正解', '合計時間', '飛距離'], q: n => `${n}問`, ace: 'ホールインワン',
+  res: { win: 'あなたの勝ち！', lose: nm => `${nm}の勝ち`, draw: '引き分け' }, byTime: '2人ともホールインワンなので、合計時間の短いほうが勝ち',
+  stats: ['平均の時間', 'いちばん速い', '自己ベスト', '旗包み'], times: n => `${n}回`, songs: '出題された歌（タップで歌のページへ）',
+  rec: (l, r) => `${l}の成績：${r.w}勝 ${r.l}敗 ${r.d}分`, recStart: (l, r) => `${l}の成績：<b>${r.w}</b>勝 <b>${r.l}</b>敗 <b>${r.d}</b>分　自己ベスト <b>${yd(r.best)}</b>ヤード${r.hio ? `　旗包み <b>${r.hio}</b>回` : ''}`,
+  noRec: l => `${l}は、まだ記録がありません。`, quit: 'ドラコンをやめますか？',
+  diffHint: { easy: '1問8秒。相手はゆっくりです。', normal: '1問6秒です。', hard: '1問4秒。相手も速く答えます。' },
+};
+// 上の表示：何問目か・ゴールまでの距離、2人の○×と合計時間
+function draconHud() {
+  const n = X.DRACON.questions, lim = D().limit;
+  $('kg-holeno').textContent = TD.no(Math.min(n, DR.gate + 1), n); $('kg-holeinfo').textContent = TD.goal(X.DRACON.goal);
+  const row = (sp, a, you, done) => {
+    const t = X.playOf(a, lim), ls = a.map(x => (x.ok ? '<i class="ok">○</i>' : '<i class="ng">×</i>')).join('') + (t.done ? '' : '<i>・</i>'.repeat(n - t.passed));
+    return `<tr class="${sp}${you ? ' me' : ''}"><td class="tm"><i></i>${T.name[sp]}</td><td class="ox">${ls}</td><td class="run">${done != null ? `${yd(done)}<small>yd</small>` : a.length ? `${sec3(t.ms)}<small>秒</small>` : '—'}</td></tr>`;
+  };
+  $('kg-score').querySelector('tbody').innerHTML = row(ME(), DR.me, true, DR.doneMe) + row(RIVAL(), DR.cpu, false, DR.doneCpu);
+}
+// 飛距離の表示：飛んでいる間、ボールの位置から毎フレーム
+function showYards(v, label, sub) {
+  const el = $('kg-yard'), g = X.DRACON.goal; el.hidden = false;
+  el.classList.toggle('full', v >= g);
+  $('kg-yard-l').textContent = label; $('kg-yard-n').textContent = yd(v); $('kg-yard-s').textContent = sub ?? (v >= g ? TD.reach : TD.left(g - v));
+  el.style.setProperty('--y', Math.min(1, v / g));
+}
+const putBall = q => { const [x, y, h] = X.flight(q); st.ball = { mode: 'free', x, y, h, fly: true, tee: q < .02 }; };
+// 出題中のボール：ほとんど止まって見えるくらい、ゆっくり進む
+const hoverQ = () => DR.hover.q + .01 * (1 - Math.exp(-(gnow() - DR.hover.t0) / 2500));
+function stepDracon() {
+  if (DR.hover) putBall(hoverQ());
+  if (!DR.live) return;
+  const b = ball.position, v = Math.min(DR.live.max, Math.hypot(b.x, b.z) / X.YARD);
+  DR.live.v = Math.max(DR.live.v, v); showYards(DR.live.v, TD.fly);
+}
+// コースの飾り：100・200・300ヤードの線と数字、ピンの上の「400」、観客
+function draconDecor(gp, H) {
+  const flat = (w, l, seg, y0, mat) => {
+    const g = new THREE.PlaneGeometry(w, l, seg, 4), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, C.heightAt(H, p.getX(i), y0 + p.getY(i)) + .06);
+    g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.set(0, 0, -y0); m.receiveShadow = true; gp.add(m);
+  };
+  [100, 200, 300].forEach(v => {
+    const y = v * X.YARD, line = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8, depthWrite: false });
+    flat(C.fairwayAt(H, y).w, .5, 24, y, line);
+    flat(17, 11, 8, y + 7.5, new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, depthWrite: false, map: canvasTex(512, 330, (g, w, h) => { g.fillStyle = '#fff'; g.font = '900 250px "Arial Black", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v), w / 2, h / 2 + 12, w - 20); }) }));
+  });
+  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true, sizeAttenuation: false, fog: false, map: canvasTex(256, 160, (g, w) => {
+    g.fillStyle = '#c8102e'; g.beginPath(); g.roundRect(8, 8, w - 16, 104, 24); g.fill(); g.beginPath(); g.moveTo(w / 2 - 22, 110); g.lineTo(w / 2 + 22, 110); g.lineTo(w / 2, 154); g.fill();
+    g.fillStyle = '#fff'; g.font = '900 78px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(X.DRACON.goal), w / 2, 64); }) }));
+  tag.center.set(.5, 0); tag.scale.set(.075, .047, 1); tag.position.set(H.cup[0], hAt(...H.cup) + 3, -H.cup[1]); tag.renderOrder = 9; gp.add(tag); DR.tag = tag;
+  // 観客：グリーンのまわり（ティーの側はあけておく）と、ティーの両わき
+  const spots = [], rng = (() => { let s = 77; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
+  for (let ring = 0; ring < 3; ring++) for (let a = -2.2; a <= 2.2; a += .085) spots.push([H.green.x + Math.sin(a) * (20 + ring * 1.5) * 1.1, H.green.y + Math.cos(a) * (19 + ring * 1.5), rng()]);
+  [-1, 1].forEach(s => { for (let r = 0; r < 2; r++) for (let y = -9; y < 14; y += 1.1) spots.push([s * (12 + r * 1.4 + rng() * .3), y, rng()]); });
+  const mk = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.castShadow = true; return m; };
+  DR.crowd = [0, 1].map(k => {
+    const list = spots.filter((_, i) => i % 2 === k), n = list.length, g = new THREE.Group(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), one = v3(1, 1, 1);
+    const std = c => new THREE.MeshStandardMaterial({ color: c, roughness: .8 });
+    const body = mk(new THREE.CapsuleGeometry(.2, .32, 4, 10).translate(0, .4, 0), std(k ? 0x2a5cc8 : 0xd42a3c), n), head = mk(new THREE.SphereGeometry(.31, 16, 12).translate(0, .95, 0), std(k ? 0xf7b23a : 0xfbfbf8), n);
+    const extra = k ? new THREE.TorusGeometry(.31, .11, 8, 14).translate(0, .95, -.06) : mergeGeometries([-1, 1].map(s => new THREE.SphereGeometry(.11, 10, 8).translate(s * .22, 1.2, 0)));
+    const face = mergeGeometries([-1, 1].map(s => new THREE.SphereGeometry(.05, 8, 6).translate(s * .11, .97, .28)).concat(new THREE.SphereGeometry(.035, 8, 6).translate(0, .88, .3)));
+    const ex = mk(extra, std(k ? 0xc2531d : 0x202027), n), fc = mk(face, std(0x1a1410), n);
+    list.forEach(([x, y, r], i) => { const near = y < 60, tx = near ? 0 : H.cup[0], ty = near ? y : H.cup[1]; M.compose(v3(x, C.heightAt(H, x, y) - .02, -y), q.setFromAxisAngle(_UP, Math.atan2(tx - x, -(ty - y)) + (r - .5) * .3), one.setScalar(1 + r * .25)); [body, head, ex, fc].forEach(m => m.setMatrixAt(i, M)); });
+    [body, head, ex, fc].forEach(m => g.add(m)); gp.add(g); return g;
+  });
+}
+function stepCrowd(now) {
+  DR.crowd.forEach((g, k) => { g.position.y = DR.cheer ? Math.abs(Math.sin(now / 170 + k * 1.6)) * .28 : 0; });
+  if (DR.tag) { const d = camera.position.distanceTo(DR.tag.position); DR.tag.visible = d > 60 && !course.wrap; }
+}
+// 2人の立つ所：打つ人はボールの前、もう1人はそのうしろで素振り
+function draconStand(p, other, practice = false) {
+  placeGolfer(p, 0, 0, 0); setClub(p.f, 'driver'); act(p, 'address');
+  if (practice) { placeGolfer(other, -.5, -2.3, 0); setClub(other.f, 'driver'); act(other, 'address'); } else placeWatcher(other, 0, 0, 0);
+  st.ball = { mode: 'rest', x: 0, y: 0, tee: true };
+}
+// 動き（相手のショットのときは「とばす」で終わりにできる）
+async function draconTween(ms, fn, cpu) {
+  if (!cpu) return tween(ms, fn);
+  let live = !skipping; if (live) tween(ms, p => { if (live) fn(p); }).catch(() => {});
+  await swait(ms); live = false; fn(1);
+}
+/* 出題（k：0〜4 の何問目か）。答えの時間はミリ秒 */
+async function draconQuiz(k) {
+  const n = game.asked[DR.me.length], lim = D().limit;
+  setRole(TD.gates[k]); draconLamps(); showQuestion(n, TD.tag); setMsg('');
+  $('kg-quiz').classList.remove('away'); layout();
+  const r = await ask(C.choicesFor(n, ALL), n, lim);
+  const ok = !r.timeout && r.pick === n, a = { n, ok, ms: Math.min(lim * 1000, X.toMs(r.time)) };
+  markChoices(n, r.pick); DR.me.push(a); draconLamps(ok); draconHud();
+  ui.timer = { ...ui.timer, stop: a.ms / 1000 };
+  if (ok) { SND.ok(); burst(ball.position.clone(), 'spark', 24); } else SND.ng();
+  setMsg(`<span>${ok ? `<b class="ok">○</b>${TD.okIn(a.ms)}` : `<b class="ng">×</b>${r.timeout ? T.timeUp : T.wrong}（正解は上の札）`}</span>`);
+  showPoem(n, ok);
+  await wait(ok ? 1000 : 2300);
+  hideQuiz(); return a;
+}
+// 1問答える（相手は、先に決めてある答えを見せるだけ）。戻り値は答えたあとの進み方（X.playOf）
+async function draconAsk(p, k, cpu) {
+  DR.gate = k; draconHud(); const lim = D().limit;
+  if (!cpu) { await draconQuiz(k); return X.playOf(DR.me, lim); }
+  await swait(450); const a = DR.cpuAll[DR.cpu.length]; DR.cpu.push(a); draconHud();
+  if (!skipping) { if (a.ok) SND.ok(); else SND.ng(); await call(TD.rival(p.sp, a), 'gate', 800, TD.gates[k], swait); }
+  return X.playOf(DR.cpu, lim);
+}
+function draconLamps(ok) { $('kg-lamps').innerHTML = Array.from({ length: X.DRACON.questions }, (_, i) => `<i class="${i < DR.gate ? 'ok' : i === DR.gate ? (ok == null ? 'now' : ok ? 'ok' : 'ng') : ''}"></i>`).join(''); }
+/* スイング：1問目 → 振り上げる → 2問目 → 振り下ろす。戻り値：当たったか */
+const TOP = .55;   // 振り上げきった所（SWING の表）
+async function draconSwing(p, cpu) {
+  const W = cpu ? swait : wait, TW = (ms, fn) => draconTween(ms, fn, cpu), off = () => cpu && skipping;
+  const pose = (q, hold) => { p.act = { kind: 'swing', p: q, hold, t0: gnow(), dur: 0 }; };
+  st.ball = { mode: 'rest', x: 0, y: 0, tee: true }; act(p, 'address'); cutTo('duel', { at: [0, 0], dir: 0 });
+  let from = 0, s = await draconAsk(p, 0, cpu);
+  if (s.passed === 1) {
+    await TW(800, q => pose(TOP * easeIO(q))); pose(TOP, true); from = TOP;
+    s = await draconAsk(p, 1, cpu);
+  }
+  cutTo('swing', { at: [0, 0], dir: 0 });
+  if (!s.hit) {   // 空振り：ボールの上を通りすぎて、勢いあまってくるり
+    if (!from) await TW(550, q => pose(TOP * easeIO(q)));
+    if (!off()) SND.swing();
+    await TW(430, q => pose(lerp(TOP, 1, ease(q))));
+    const yaw = p.f.yaw; await TW(600, q => { p.f.yaw = yaw + Math.PI * 2 * easeIO(q); }); p.f.yaw = yaw;
+    act(p, 'slump', { dur: 500 });
+    if (!off()) { SND.aww(); await call(TD.whiff, 'miss low', 1900, s.done ? TD.noRedo : TD.redo, W); }
+    return false;
+  }
+  // 当たる：足を上げてためて、振りぬく
+  const dur = 2300, t0 = SUPER.top, cam0 = st.cam.pos.clone(); act(p, 'swing', { super: true, dur }); p.act.t0 -= dur * t0; SND.charge();
+  let swung = false;
+  await TW(dur * (SUPER.hit - t0), q => {
+    if (off()) return;
+    st.cam.mode = 'free'; const f = p.f.root.position; st.cam.tPos.set(cam0.x - .3 * q, cam0.y - .4 * q, cam0.z + .1 * q); st.cam.tLook.set(f.x + .15, f.y + .68, f.z);
+    if (q > .1 && q < .75 && Math.random() < .5) { const c = p.f.club; c.updateWorldMatrix(true, false); burst(c.localToWorld(v3(0, -p.f.grip.L, 0)), 'gold', 2); }
+    if (q > .72 && !swung) { swung = true; SND.swing(); }
+  });
+  if (!off()) { const B0 = W3(0, 0, .05); SND.hit('driver'); SND.boom(1.2); flash(.6); burst(B0, 'turf', 55); burst(B0.clone().add(v3(0, .12, 0)), 'spark', 36); ripple(B0.clone().add(v3(0, .05, 0))); st.cam.shake = .4; speedLines(600); }
+  return true;
+}
+/* 飛んでいる間：100・200・300ヤードで1問ずつ。戻り値：最後の { s（進み方）, q（ボールの所） } */
+async function draconFly(p, cpu, s) {
+  const W = cpu ? swait : wait, TW = (ms, fn) => draconTween(ms, fn, cpu), off = () => cpu && skipping, seg = X.flyTime() * 1000 / 4;
+  st.hist = []; DR.live = { v: 0, max: X.DRACON.goal }; SND.fly(1.4);
+  let q0 = 0, cut = false;
+  for (let k = 1; k <= 3; k++) {
+    const q1 = X.gateAt(k), from = q0;
+    await TW(seg / (.8 + .5 * s.speed), q => { putBall(lerp(from, q1, q)); if (!cut && (q > .32 || q === 1) && !off()) { cut = true; cutTo('chase', { dir: 0 }); } });
+    if (k === 1) act(p, 'finish');
+    DR.hover = { q: q1, t0: gnow() };
+    s = await draconAsk(p, k + 1, cpu);
+    q0 = hoverQ(); DR.hover = null;
+    if (s.done && !s.hio) break;
+    if (!off()) { SND.boom(.7); SND.fly(1.2); speedLines(700); burst(ball.position.clone(), 'gold', 50); st.cam.shake = .2; }   // 正解：もうひとのび
+  }
+  return { s, q: q0 };
+}
+/* 旗に届かないとき：失速して落ちて、はねて、止まる */
+async function draconFall(s, q, cpu) {
+  const W = cpu ? swait : wait, r = X.buildFall(q, s.yards, s.passed < X.DRACON.questions);
+  DR.live = { v: DR.live.v, max: s.yards }; st.ball = { mode: 'shot', r, t0: gnow(), fast: 1, tee: false, x: 0, y: 0 };
+  if (cpu && skipping) return r;
+  if (s.passed < X.DRACON.questions) SND.down();
+  await W(r.T * 450);
+  cutTo('land', { fix: W3(...r.land).add(v3(-9, 4.5, -10)) });
+  await W(r.T * 550);
+  if (!(cpu && skipping)) { landFx(r); burst(W3(...r.land), 'turf', 40); st.cam.shake = .08; }
+  await W(r.rollT * 1000); return r;
+}
+/* 旗包み：旗の中央にめりこむ → 0.5秒、旗がボールを包む → ストンとカップイン */
+async function draconWrap(p, cpu, q0) {
+  const TW = (ms, fn) => draconTween(ms, fn, cpu), off = () => cpu && skipping, W = cpu ? swait : wait;
+  const gold = on => trail.forEach(s => s.material.color.set(on ? 0xffd040 : 0xffffff));
+  const cup = W3(...HOLE.cup), M = X.WRAP.ms, Q = X.WRAP.near, near = Math.min(1, Math.max(.75, view.w / view.h)), H0 = hAt(...HOLE.cup);
+  game.wind = { a: Math.PI / 2, s: 5 };   // 旗を右へ、いっぱいに開かせておく
+  gold(true); call(TD.wrap, 'gold', 1500, TD.wrapSub, W).catch(() => {});
+  await TW(X.flyTime() * 1000 * (Q - q0) * .9, q => putBall(lerp(q0, Q, q)));
+  // 旗のうしろから、向かってくるボールを見せて、当たる直前に旗のアップへ
+  const look = (x, y, z, lx, ly, lz) => { st.cam.tPos.set(cup.x + x, cup.y + y, cup.z + z); st.cam.tLook.set(cup.x + lx, cup.y + ly, cup.z + lz); };
+  const snap = () => { camTo('free'); st.cam.pos.copy(st.cam.tPos); st.cam.look.copy(st.cam.tLook); };
+  look(2.6 * near, 1.75, -4.4, .5, 2.15, 2); snap();
+  await TW(M.near, q => putBall(lerp(Q, X.WRAP.close, q)));
+  const cl = view.w < view.h ? .52 : 1;   // 縦長の画面では、もっと近くから
+  look(1.75 * cl, 2.5, 1.7 * cl, .3, 2.16, 0); snap();
+  await TW(M.hit, q => putBall(lerp(X.WRAP.close, 1, q)));
+  const at = s => { st.ball = { mode: 'free', x: HOLE.cup[0] + s.x, y: HOLE.cup[1] + s.z, h: H0 + s.y, fly: false }; };
+  if (!off()) { SND.land(); SND.flap(M.wrap / 1000); st.cam.shake = .1; }
+  await TW(M.wrap, t => { const s = X.wrapCatch(t); at(s); course.wrap = s; });
+  // 旗からこぼれて、まっすぐカップへ。旗は風にもどる
+  const e = X.wrapCatch(1), T1 = Math.max(M.drop, M.open);
+  await TW(T1, t => {
+    const ms = t * T1, u = Math.min(1, ms / M.drop), o = Math.min(1, ms / M.open);
+    st.ball = { mode: 'free', x: HOLE.cup[0] + e.x, y: HOLE.cup[1] + e.z * (1 - u), h: H0 + lerp(e.y, -.12, u * u), fly: false };
+    course.wrap = o < 1 ? { ...e, q: e.q * (1 - easeIO(o)), z: e.z * (1 - o) } : null;
+    const c = lerp(cl, 1.25, u); look(1.75 * c, 2.5 - .9 * u, 1.7 * c, .3 - .2 * u, 2.16 - 1.75 * u * u, 0);
+  });
+  st.ball = { mode: 'hidden', x: HOLE.cup[0], y: HOLE.cup[1] }; course.wrap = null; gold(false);
+  DR.live = null; showYards(X.DRACON.goal, TD.fly, TD.hioSub);
+  if (!off()) { SND.cup(); burst(cup.clone().add(v3(0, .15, 0)), 'gold', 160); ripple(cup.clone().add(v3(0, .06, 0))); st.cam.shake = .2; await W(500); if (!off()) flash(.6); }
+}
+/* 1人分の1打 */
+async function draconTurn(p, other, cpu) {
+  const W = cpu ? swait : wait, lim = D().limit, all = () => (cpu ? DR.cpu : DR.me);
+  const done = v => { if (cpu) { DR.cpu = DR.cpuAll.slice(); DR.doneCpu = v; } else DR.doneMe = v; draconHud(); };
+  DR.phase = game.state = cpu ? 'cpu' : 'me'; DR.gate = 0; DR.live = DR.hover = null; DR.cheer = false; course.wrap = null; draconHud(); $('kg-map').hidden = false; drawMap(); $('kg-yard').hidden = true;
+  draconStand(p, other); cutTo('address', { at: [0, 0], dir: 0, len: 300 }); SND.gust(3);
+  await call(TD.shot(T.name[p.sp]), cpu ? 'event cpu' : 'event', 1300, '', W);
+  let hit = false; while (!hit && !X.playOf(all(), lim).done) hit = await draconSwing(p, cpu);
+  if (!hit) { done(0); return; }
+  const f = await draconFly(p, cpu, X.playOf(all(), lim)), res = f.s;
+  if (res.hio) {
+    await draconWrap(p, cpu, f.q); done(res.yards); if (cpu && skipping) return;
+    DR.cheer = true; SND.victory(); SND.clap(2); confetti(cpu ? 90 : 220);
+    [[.3, .25, 0], [.7, .22, 350], [.5, .15, 700], [.2, .35, 1100], [.8, .33, 1500]].slice(0, cpu ? 2 : 5).forEach(([x, y, t]) => setTimeout(() => { if (DR.phase) firework(x, y); }, t / SPEED));
+    const cp = call(TD.hio, 'gold hio', 3400, TD.hioSub, W); cp.catch(() => {});
+    await W(1300);
+    // グリーンで喜ぶ（ピンのとなり）
+    const gx = HOLE.cup[0] - 1.1, gy = HOLE.cup[1] - .4;
+    p.f.ground = hAt(gx, gy); p.f.root.position.copy(W3(gx, gy)); faceYaw(p.f, .35); act(p, 'cheer'); cutTo('hero', { hero: p.f, heroSide: .1 });
+    await cp; return;
+  }
+  const r = await draconFall(res, f.q, cpu);
+  DR.live = null; showYards(res.yards, TD.fly); done(res.yards);
+  st.ball = { mode: 'rest', x: r.end[0], y: r.end[1] };
+  if (cpu) draconMark(r.end, p.sp); if (cpu && skipping) return;
+  const good = res.yards >= 300, ok = res.yards >= 200;
+  if (good) { SND.clap(2); DR.cheer = true; } else if (ok) SND.clap(1); else SND.aww();
+  await call(TD.yards(res.yards), good ? 'good' : ok ? 'event' : 'miss', cpu ? 1700 : 2000, good ? TD.big : TD.left(X.DRACON.goal - res.yards), W);
+}
+// 相手の落ちた所に立てる印（あなたが打つときの目標になる）
+function draconMark(end, sp) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true, sizeAttenuation: false, fog: false, map: canvasTex(160, 200, (g, w) => { g.fillStyle = sp === 'panda' ? '#d42a3c' : '#2a5cc8'; g.beginPath(); g.arc(w / 2, 76, 70, 0, 7); g.fill(); g.beginPath(); g.moveTo(w / 2 - 34, 130); g.lineTo(w / 2 + 34, 130); g.lineTo(w / 2, 194); g.fill(); g.font = '92px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sp === 'panda' ? '🐼' : '🦁', w / 2, 82); }) }));
+  s.center.set(.5, 0); s.scale.set(.04, .05, 1); s.position.copy(W3(end[0], end[1], .2)); s.renderOrder = 9; course.group.add(s);
+}
+async function playDracon() {
+  const tok = ++run, lim = D().limit;
+  Object.assign(DR, { me: [], cpu: [], gate: 0, hover: null, live: null, phase: 'intro', doneMe: null, doneCpu: null, cheer: false });
+  DR.cpuAll = X.cpuPlay(opt.diff, lim);
+  game.asked = X.pickSongs(ALL, opt.dseen, Math.random, X.DRACON.questions + X.DRACON.swing * (X.DRACON.tries - 1)); game.stats = null; game.aimView = null; game.hole = 0; game.wind = { a: Math.PI / 2, s: 2.5 };
+  ['kg-result', 'kg-card'].forEach(id => $(id).classList.add('hidden')); $('kg-call').className = ''; $('kg-call').innerHTML = ''; $('kg-yard').hidden = true; course.wrap = null;
+  try {
+    game.state = 'intro'; buildHole(0, X.HOLE); draconHud(); $('kg-map').hidden = true;
+    const me = figs[ME()], rv = figs[RIVAL()]; draconStand(me, rv, true);
+    await holeIntro(0, TD.intro, TD.introSub(X.DRACON.goal)); if (tok !== run) return;
+    // 相手 → あなた
+    skipping = false; $('kg-skip').hidden = false;
+    await draconTurn(rv, me, true);
+    $('kg-skip').hidden = true; skipping = false; $('kg-call').className = ''; $('kg-call').innerHTML = '';
+    await draconTurn(me, rv, false);
+    game.asked = DR.me.map(a => a.n);
+    draconEnd(X.playOf(DR.me, lim), X.playOf(DR.cpu, lim));
+  } catch (e) { if (e === CANCEL) return; throw e; }
+}
+function draconEnd(mine, his) {
+  DR.phase = game.state = 'end'; $('kg-yard').hidden = true; $('kg-map').hidden = true;
+  const out = X.judge(mine, his), me = figs[ME()], rv = figs[RIVAL()];
+  opt.dseen = [...opt.dseen.filter(n => !game.asked.includes(n)), ...game.asked]; if (opt.dseen.length >= 100) opt.dseen = opt.dseen.slice(-X.DRACON.questions);
+  game.asked.forEach(n => { if (!opt.met.includes(n)) opt.met.push(n); }); saveJSON(OPT_KEY, opt);
+  const ka = KA(); if (ka && ka.record) ka.record({ took: DR.me.filter(a => a.ok).map(a => a.n), lost: DR.me.filter(a => !a.ok).map(a => a.n) });
+  const all = readJSON(DREC_KEY, {}), r = Object.assign({ w: 0, l: 0, d: 0, best: 0, hio: 0 }, all[opt.diff]), isBest = mine.yards > r.best;
+  r[out === 'win' ? 'w' : out === 'lose' ? 'l' : 'd']++; r.best = Math.max(r.best, mine.yards); if (mine.hio) r.hio++; all[opt.diff] = r; saveJSON(DREC_KEY, all);
+  // ティーの上で、2人ならんで
+  draconStand(me, rv, true); st.ball = { mode: 'hidden', x: 0, y: 0 }; faceYaw(me.f, Math.PI / 2); faceYaw(rv.f, Math.PI / 2);
+  act(me, out === 'win' ? 'cheer' : out === 'lose' ? 'slump' : 'fist', { dur: 1000 }); act(rv, out === 'lose' ? 'cheer' : out === 'win' ? 'clap' : 'fist', { dur: 1000 }); cutTo('duel', { at: [0, 0], dir: 0 });
+  if (out === 'lose') SND.lose(); else { SND.win(); if (out === 'win') { SND.clap(1); confetti(140); firework(.3, .25); } }
+  draconResult(mine, his, out, r, isBest);
+}
+function draconResult(mine, his, out, r, isBest) {
+  const row = (sp, x, you) => `<tr class="${sp}"><th><i></i>${T.name[sp]}${you ? T.you : ''}</th><td>${TD.q(x.ok)}</td><td>${TD.sec(x.ms)}</td><td class="tot">${yd(x.yards)}${x.hio ? `<small class="ace">${TD.ace}</small>` : `<small>${TD.unit}</small>`}</td></tr>`;
+  const oks = DR.me.filter(a => a.ok).map(a => a.ms), avg = DR.me.reduce((s, a) => s + a.ms, 0) / DR.me.length;
+  const songs = DR.me.map(a => songItem(a.n).replace('<small>', `<small><b class="${a.ok ? 'ok' : 'ng'}">${a.ok ? '○' : '×'}</b> ${TD.sec(a.ms)}　`)).join('');
+  $('kg-result-title').textContent = TD.title; $('kg-again').textContent = TD.again;
+  $('kg-result-body').innerHTML = `
+    <p class="kg-outcome ${out}">${out === 'lose' ? TD.res.lose(T.name[RIVAL()]) : TD.res[out]}<small>${mine.hio ? TD.hio : TD.yards(mine.yards)}${isBest && mine.yards > 0 ? `　<span class="kg-best">${TD.best}</span>` : ''}</small></p>
+    <table class="kg-sc kg-dsc"><thead><tr><th></th>${TD.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${row(ME(), mine, true)}${row(RIVAL(), his, false)}</tbody></table>
+    ${mine.hio && his.hio && out !== 'draw' ? `<p class="kg-rec">${TD.byTime}</p>` : ''}
+    <div class="kg-stats">${[TD.sec(Math.round(avg)), oks.length ? TD.sec(Math.min(...oks)) : '—', TD.yards(r.best), TD.times(r.hio)].map((v, i) => `<div><small>${TD.stats[i]}</small><b>${v}</b></div>`).join('')}</div>
+    <p class="kg-rec">${TD.rec(DL(), r)}</p>
+    <h3 class="kg-sub">${TD.songs}</h3><ul class="kg-missed kg-dsongs">${songs}</ul>`;
+  const ka = KA(), box = document.createElement('div'); $('kg-result-body').appendChild(box);
+  if (ka && ka.weakBox) ka.weakBox(box, { lang: LANG, cards: (ns, el) => { el.innerHTML = `<ul class="kg-missed">${ns.filter(n => songOf(n)).map(songItem).join('')}</ul>`; } });
+  $('kg-result').classList.remove('hidden'); $('kg-result-body').scrollTop = 0; $('kg-again').focus({ preventScroll: true });
 }
 
 /* ── 毎フレーム ── */
@@ -1712,9 +2065,10 @@ function frame(now) {
   const real = Math.min(.05, (now - (lastReal || now)) / 1000); lastReal = now;
   const gn = gnow(), dt = Math.max(0, Math.min(100 * SPEED, gn - (lastG || gn))); lastG = gn;
   stepTweens(); stepFigures(gn); stepBall(); stepFlag(gn); stepParts(dt / 1000); stepCamera(Math.min(.05 * SPEED, dt / 1000));
+  if (DR.phase) { stepDracon(); stepCrowd(gn); }
   if (st.sun) { const F = st.cam.look; st.sun.position.set(F.x - 40, F.y + 80, F.z + 30); st.sun.target.position.copy(F); }
   if (aimMarks.ring && aimMarks.ring.visible) aimMarks.ring.material.opacity = .75 + Math.sin(gn / 260) * .2;   // 輪は少し明滅
-  if (st.ball.mode === 'shot' && gn - mapT > 100) { mapT = gn; drawMap(); }
+  if (st.ball.mode !== 'rest' && gn - mapT > 100) { mapT = gn; drawMap(); }
   applyView(); renderer.render(scene, camera);
   updateTimer(); fxStep(real * 1000);
 }
@@ -1725,9 +2079,11 @@ function showStart() {
     const k = row.dataset.opt;
     row.querySelectorAll('.mode-btn').forEach(b => { const on = String(opt[k]) === b.dataset.v; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); });
   });
-  $('kg-diff-hint').textContent = T.diffHint[opt.diff];
+  document.body.classList.toggle('kg-dracon', DRA());
+  $('kg-diff-hint').textContent = (DRA() ? TD : T).diffHint[opt.diff];
   $('kg-chara-hint').textContent = T.charaHint[opt.chara];
-  $('kg-lead').innerHTML = T.lead[opt.dir];
+  $('kg-lead').innerHTML = T.lead[DRA() ? 'kami' : opt.dir];
+  if (DRA()) { const q = readJSON(DREC_KEY, {})[opt.diff]; $('kg-record').innerHTML = q ? TD.recStart(DL(), q) : TD.noRec(DL()); return; }
   const r = readJSON(REC_KEY, {})[opt.diff];
   $('kg-record').innerHTML = r ? T.recStart(DL(), r) : T.noRec(DL());
 }
@@ -1752,14 +2108,16 @@ function startGame() {
   $('game-section').dataset.me = ME();
   view.cur = null; layout();
   if (!looping) { looping = true; lastReal = 0; lastG = 0; requestAnimationFrame(frame); }
-  playGame();
+  play();
 }
+const play = () => (DRA() ? playDracon() : playGame());
 function stopAll() {
-  run++; asking = null; ui.timer = null; cancelAim(); tipClose(); skipping = true; skipHooks.forEach(f => f()); skipping = false; cardWait = null;
+  run++; DR.live = DR.hover = null; DR.phase = ''; course.wrap = null; $('kg-yard').hidden = true; trail.forEach(s => s.material.color.set(0xffffff)); asking = null; ui.timer = null; cancelAim(); tipClose(); skipping = true; skipHooks.forEach(f => f()); skipping = false; cardWait = null;
   for (const tw of [...tweens]) { tweens.delete(tw); tw.res(); }
   fxList = []; lines = null; $('kg-skip').hidden = true; hideQuiz();
 }
 function quit() {
+  closeQuit();
   stopAll(); looping = false;
   document.body.classList.remove('game-active');
   $('game-section').classList.add('hidden'); $('start-section').classList.remove('hidden'); $('kg-result').classList.add('hidden'); $('kg-card').classList.add('hidden');
@@ -1806,8 +2164,8 @@ $('kg-study-close').addEventListener('click', () => $('kg-study').close());
 $('kg-study-start').addEventListener('click', () => { $('kg-study').close(); startGame(); });
 $('kg-study').addEventListener('click', e => { if (e.target === $('kg-study')) $('kg-study').close(); });
 $('kg-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; });
-$('kg-quit').addEventListener('click', () => { if (!$('kg-result').classList.contains('hidden') || confirm(T.quitAsk)) quit(); });
-$('kg-again').addEventListener('click', () => { stopAll(); playGame(); });
+wireQuit($('kg-quit'), { text: () => (DRA() ? TD.quit : T.quitAsk), now: () => !$('kg-result').classList.contains('hidden'), pause: pauseGame, resume: resumeGame, onQuit: quit });
+$('kg-again').addEventListener('click', () => { stopAll(); play(); });
 $('kg-back').addEventListener('click', quit);
 $('kg-skip').addEventListener('click', () => { skipping = true; skipHooks.forEach(f => f()); $('kg-skip').hidden = true; SND.select(); });
 $('kg-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); showSound(); SND.select(); });
@@ -1839,6 +2197,6 @@ if (DEBUG) {
     answer(right) { if (!asking) return false; const nums = [...$('kg-choices').querySelectorAll('.kg-choice')].map(b => Number(b.dataset.n)); pick(right ? asking.correct : nums.find(x => x !== asking.correct)); return true; },
     go() { if (!aimWait) return false; aimWait.go(); return true; }, nudge(k) { if (aimWait) aimWait.nudge(k); }, club(k) { if (aimWait) aimWait.club(k); }, aim: () => aimWait && aimWait.s,
     next() { if (!cardWait) return false; cardWait(); return true; }, skip() { $('kg-skip').click(); },
-    start: startGame, quit, act, cutTo, camTo, buildHole, placeGolfer,
+    DR, X, start: startGame, quit, act, cutTo, camTo, buildHole, placeGolfer,
   };
 }

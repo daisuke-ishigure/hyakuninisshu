@@ -88,11 +88,11 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* ── 出題パネル（かるたボウリングの #kb-quiz と同じ見た目）。縦長の画面では下、横長の画面では右（.side） ── */
 #kg-quiz {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
-  display: flex; flex-direction: column; gap: 8px; height: var(--ph, 56%); padding: 8px 10px 10px;
+  display: flex; flex-direction: column; gap: 8px; height: var(--ph, 56%); box-sizing: border-box; padding: 8px 8px 10px;
   border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 0, 0, .45);
   transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
 }
-#kg-quiz.side { left: auto; top: calc(var(--kg-top) + 8px); right: 8px; bottom: 8px; width: var(--pw, 480px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+#kg-quiz.side { left: auto; top: calc((100% + var(--kg-top) - var(--ph, 400px)) / 2); right: 8px; bottom: auto; width: var(--pw, 480px); padding: 8px 14px 10px; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
 #kg-quiz.away { transform: translateY(105%); opacity: .6; pointer-events: none; }
 #kg-quiz.side.away { transform: translateX(110%); }
 .kg-qhead { display: flex; flex: none; align-items: center; gap: 8px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -121,8 +121,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #kg-bar.zone .z { display: block; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 18px; text-align: center; white-space: nowrap; overflow: hidden; }
 #kg-bar.zone .needle { display: block; position: absolute; top: -3px; bottom: -3px; left: calc(var(--p, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px; background: #16130f; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .5); }
 #kg-bar.zone.stop .needle { background: #c8102e; }
-.kg-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
-#kg-quiz.row .kg-qbody { flex-direction: row; justify-content: center; gap: 12px; }
+.kg-qbody { display: flex; flex: 1; flex-direction: row-reverse; align-items: center; justify-content: center; gap: calc(var(--gap, 6px) * 2); min-height: 0; }   /* 問題の札は右・答えの札は左 */
 /* 問題の札（上の句。読み札のように縦書き） */
 #kg-question {
   position: relative; display: flex; align-items: center; justify-content: center; flex: none;
@@ -143,7 +142,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #kg-question.pop { animation: kg-qpop .3s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes kg-qpop { 0% { transform: scale(.7); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
 /* 選択肢：下の句の取り札（js/fuda-face.js） */
-#kg-choices { display: flex; flex: none; justify-content: center; gap: 8px; }
+#kg-choices { display: flex; flex: none; justify-content: center; gap: var(--gap, 6px); }
 #kg-choices.wait { visibility: hidden; }
 .kg-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
 .kg-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
@@ -435,3 +434,53 @@ html[lang="en"] #kg-call.gold .big { font-size: clamp(46px, 13vw, 120px); }
 .kg-sc-note .sc.birdie { border: 2px solid #c8102e; border-radius: 50%; }
 .kg-sc-note .sc.bogey { border: 2px solid #1f4aa6; }
 #kg-result .kg-sc { margin-bottom: 12px; }
+
+/* ── ドラコンチャレンジ（body.kg-dracon）。.only-dracon・.only-round は、選んだ遊び方のときだけ見せる ── */
+body.kg-dracon .only-round, body:not(.kg-dracon) .only-dracon { display: none !important; }
+#kg-score td.ox { padding: 0 2px; letter-spacing: 0; }
+#kg-score td.ox i { display: inline-block; width: 1.05em; color: rgba(255, 255, 255, .45); font-style: normal; font-weight: 900; text-align: center; }
+#kg-score td.ox i.ok { color: #ffd84a; } #kg-score td.ox i.ng { color: #9fb4ff; }
+#kg-score td.run small { margin-left: 1px; font-size: 11px; font-weight: 700; }
+.kg-dracon #kg-score td.run { min-width: 4.6em; font-size: 16px; }
+/* 飛距離（上のまん中）：数字・ゴールまで・400ヤードの旗までの棒 */
+#kg-yard { position: absolute; left: 50%; top: calc(var(--kg-top) + 8px); z-index: 4; width: min(300px, calc(100% - 200px)); padding: 5px 12px 8px; transform: translateX(-50%); border-radius: 12px; background: rgba(8, 10, 24, .72); color: #fff; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
+#kg-yard[hidden] { display: none; }
+#kg-yard .n { display: flex; align-items: baseline; justify-content: center; gap: 6px; line-height: 1.1; white-space: nowrap; }
+#kg-yard .n span { font-size: 12px; font-weight: 700; } #kg-yard .n b { color: #ffd84a; font-size: clamp(26px, 6vw, 40px); font-weight: 900; }
+#kg-yard p { margin: 1px 0 0; font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+#kg-yard .bar { position: relative; height: 8px; margin: 5px 14px 0 0; border-radius: 4px; background: rgba(255, 255, 255, .25); }
+#kg-yard .bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--y, 0) * 100%); border-radius: 4px; background: linear-gradient(90deg, #5fd08a, #ffd34a); }
+#kg-yard .bar::after { content: "⛳"; position: absolute; right: -15px; bottom: -3px; font-size: 17px; line-height: 1; }
+#kg-yard.full .bar::before { background: linear-gradient(90deg, #ffd34a, #ff5a3c); } #kg-yard.full p { color: #ffd84a; }
+#kg-quiz.side:not(.away) ~ #kg-yard { left: 8px; width: min(300px, calc(100% - var(--pw) - 40px)); transform: none; }
+#kg-quiz:not(.side):not(.away) ~ #kg-yard { width: min(320px, calc(100% - 24px)); }
+.kg-rv { color: #555; font-size: 13px; font-weight: 700; }
+#kg-call.hio .big { font-size: clamp(40px, 11vw, 120px); }
+.kg-dsc td { font-weight: 700; } .kg-dsc td.tot { font-size: 18px; } .kg-dsc small.ace { color: #c8102e !important; }
+.kg-best { color: #b82343; }
+.kg-dsongs b.ok { color: #c8102e; } .kg-dsongs b.ng { color: #2b4c9b; }
+@media (max-width: 400px) { .kg-dracon #kg-score td.run { font-size: 14px; } .kg-dracon .kg-hole { gap: 1px; } .kg-dsc { font-size: 14px; } }
+/* 横向きのスマホ：飛距離は見取り図のとなり、金色の大きな文字は下（顔・旗・飛距離にかからないように） */
+@media (max-height: 500px) and (orientation: landscape) {
+  #kg-quiz.away ~ #kg-yard { left: 100px; width: 230px; transform: none; }
+  .kg-dracon #kg-call.gold { justify-content: flex-end; padding-bottom: 8px; }
+  .kg-dracon #kg-call.gold .big { font-size: 54px; } .kg-dracon #kg-call.gold .sub { margin-top: 4px; font-size: 14px; }
+}
+.kg-dracon #kg-poem.ng { bottom: calc(2.8em + 16px); }   /* まちがいの文も1行 */
+.kg-dsc td, .kg-dsc thead th, .kg-dsc small { white-space: nowrap; }
+@media (max-width: 400px) { .kg-dsc { font-size: 13px; } .kg-dsc th, .kg-dsc td { padding: 7px 3px; } .kg-dsc tbody th { font-size: 12px; } .kg-dsc td.tot { font-size: 16px; } #kg-msg { font-size: 13px; } .kg-rv { font-size: 12px; } }
+/* 相手の答え（○×と時間）：上に小さく */
+#kg-call.gate { justify-content: flex-start; padding-top: calc(var(--kg-top) + 90px); }
+#kg-call.gate .big { padding: 4px 18px; border-radius: 999px; background: rgba(8, 10, 24, .8); color: #fff; font-size: 24px; font-style: normal; transform: none; text-shadow: none; -webkit-text-stroke: 0; animation: none; }
+#kg-call.gate .big .ok { color: #ffd84a; } #kg-call.gate .big .ng { color: #9fb4ff; }
+.kg-dracon #kg-score td.ox { white-space: nowrap; }
+#kg-call.miss.low { justify-content: flex-end; padding-bottom: 22%; }   /* 空振り：顔にかからないように下 */
+@media (max-height: 500px) { #kg-call.miss.low { padding-bottom: 10px; } }
+@media (max-width: 480px) { #kg-quiz.away ~ #kg-yard { left: 100px; right: 8px; width: auto; transform: none; } #kg-yard p { font-size: 11px; } }
+@media (max-width: 400px) { .kg-dracon #kg-score td.ox { font-size: 11px; letter-spacing: -.08em; } }
+#kg-quiz.row #kg-msg { min-height: 1.6em; }   /* 横向きのスマホ：札の高さをとる */
+#kg-question .tag { top: -18px; line-height: 16px; }   /* 札の1文字目にかからないように */
+.kg-qbody { padding-top: 10px; }
+/* 横向きのスマホ：答え合わせは、札の横に歌人名を置いて枠におさめる */
+#kg-quiz.row #kg-poem { flex-direction: row; gap: 16px; padding: 3px 10px; }
+#kg-quiz.row #kg-poem .kg-pset { --cw: 72px; }

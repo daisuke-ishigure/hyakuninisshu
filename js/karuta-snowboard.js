@@ -8,6 +8,7 @@ import * as C from './karuta-snowboard-core.js?20261225-11';
 import * as L from './karuta-snowboard-slope.js?20261225-09';
 import { createInput } from './karuta-snowboard-input.js?20261225-11';
 import { createScene } from './karuta-snowboard-scene.js?20261225-23';
+import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search), DEBUG = params.has('debug');
@@ -152,9 +153,10 @@ let scene = null; const view = { W: 1, H: 1, quiz: null, full: null, cur: null }
 function layout() {
   const sec = $('game-section'), W = sec.clientWidth || innerWidth, H = sec.clientHeight || innerHeight, top = $('sb-top').offsetHeight + 8, quiz = $('sb-quiz'), css = (k, v) => sec.style.setProperty(k, `${Math.round(v)}px`);
   const side = W / H > 1.12 && W >= 520, stack = side && H >= 560, K = C.CONFIG.choices, GAP = 8, HEAD = 26 + 20 + 21 + 16 + 21 + 12;
-  quiz.classList.toggle('side', side); quiz.classList.toggle('row', !stack); let pw = W, ph = 0, qh, cw;
-  if (stack) { pw = Math.min(540, Math.max(340, W * .37)); const inH = H - top - 16 - HEAD - 12; cw = Math.min((pw - 24 - (K - 1) * GAP) / K, inH * .46 * 312 / 438, 160); qh = Math.min(inH - cw * 438 / 312, 290); }
-  else { if (side) pw = Math.min(520, Math.max(320, W * .52)); const inW = pw - 24 - 12 - (K - 1) * GAP, inH = side ? H - top - 16 - HEAD - 14 : Math.min(H * .36, 270); qh = Math.min(inW / (.7 + K * 312 / 438), inH, 270); cw = qh * 312 / 438; ph = qh + HEAD + 14; }
+  quiz.classList.toggle('side', side); quiz.classList.toggle('row', true); let pw = W, ph = 0, qh, cw;
+  if (stack) {   // パソコンなど：問題の札は右・答えの札3枚は左に、横1列（ほかの3Dゲームと同じ並び・大きさ）
+    pw = Math.min(720, Math.max(400, W * .54)); const inW = pw - 28 - 12 - (K - 1) * GAP; qh = Math.min(inW / (.7 + K * 312 / 438), H - top - 16 - HEAD - 38, 260); cw = qh * 312 / 438; ph = qh + HEAD + 38;
+  } else { if (side) pw = Math.min(520, Math.max(320, W * .52)); const inW = pw - 24 - 12 - (K - 1) * GAP, inH = side ? H - top - 16 - HEAD - 14 : Math.min(H * .36, 270); qh = Math.min(inW / (.7 + K * 312 / 438), inH, 270); cw = qh * 312 / 438; ph = qh + HEAD + 14; }
   css('--pw', pw); css('--ph', ph); css('--qh', Math.floor(qh)); css('--cw', Math.floor(cw)); if (window.FudaFace) window.FudaFace.fit($('sb-choices'));
   view.W = W; view.H = H; view.full = { x: 0, y: 0, w: W, h: H }; view.quiz = side ? { x: 0, y: top, w: W - pw - 16, h: H - top } : { x: 0, y: top, w: W, h: Math.max(90, H - top - ph) }; if (!view.cur) view.cur = { ...view.full }; placeView(); if (scene) scene.size(W, H);
 }
@@ -587,12 +589,17 @@ async function startGame() {
   game.side = [blank(), blank()]; view.cur = null; hudTop(); layout(); if (!looping) { looping = true; lastReal = lastG = 0; requestAnimationFrame(frame); } playGame();
 }
 function quit() {
+  closeQuit();
   run++; asking = null; timer = null; game.grab = null; game.hang = ''; stopVoice(); stopFanfare(); [...waiting.values()].forEach(f => f()); waiting.clear(); stepTweens(); looping = false; R = null; game.live = game.racing = game.coast = game.askOn = false; bedStep(false); input.release(); game.boostT = game.rushT = 0; phase(''); pausedAt = null;
   document.body.classList.remove('game-active'); $('game-section').classList.add('hidden'); $('game-section').classList.remove('boost', 'cpu', 'intro'); $('start-section').classList.remove('hidden'); $('sb-result').classList.add('hidden'); $('sb-call').className = ''; $('sb-call').innerHTML = ''; window.scrollTo(0, 0); showStart();
 }
 $('sb-start').addEventListener('click', startGame); $('sb-back').addEventListener('click', quit);
 $('sb-again').addEventListener('click', () => { run++; stepTweens(); playGame(); });
-$('sb-quit').addEventListener('click', () => { if (!$('sb-result').classList.contains('hidden')) { quit(); return; } if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); const ok = confirm(say('競技をやめますか？', 'Quit this run?')); if (pausedAt != null) pausedTotal += performance.now() - pausedAt; pausedAt = null; lastG = 0; input.release(); if (ac && opt.vol !== 'off') ac.resume(); if (ok) quit(); });
+wireQuit($('sb-quit'), {
+  text: say('競技をやめますか？', 'Quit this run?'), now: () => !$('sb-result').classList.contains('hidden'), onQuit: quit,
+  pause() { if (pausedAt == null) pausedAt = performance.now(); if (ac) ac.suspend(); input.release(); },
+  resume() { if (pausedAt != null) pausedTotal += performance.now() - pausedAt; pausedAt = null; lastG = 0; input.release(); if (ac && opt.vol !== 'off') ac.resume(); },
+});
 function showSound() { const on = opt.vol !== 'off'; $('sb-sound').textContent = on ? say('音あり', 'Sound on') : say('音なし', 'Sound off'); $('sb-sound').setAttribute('aria-pressed', String(on)); }
 $('sb-sound').addEventListener('click', () => { if (opt.vol !== 'off') { lastVol = opt.vol; opt.vol = 'off'; stopVoice(); } else opt.vol = lastVol; save(); initAudio(); showSound(); SND.select(); });
 // 押した瞬間に動かす。click は、キーボードでボタンを押したとき（detail が 0）だけ使う

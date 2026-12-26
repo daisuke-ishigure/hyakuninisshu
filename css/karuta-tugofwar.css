@@ -158,7 +158,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
   position: absolute; left: 0; right: 0; bottom: var(--foot, 90px); z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; height: var(--ph, 240px); padding: 8px 10px 8px;
   border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 20, 50, .35); transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s;
 }
-#tg-quiz.side { left: auto; top: calc(var(--vy) + 8px); right: 8px; bottom: calc(var(--foot, 90px) + 4px); width: var(--pw, 440px); height: auto; border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
+#tg-quiz.side { left: auto; top: calc((100% - var(--foot, 90px) + var(--vy) - var(--ph, 240px)) / 2); right: 8px; bottom: auto; width: var(--pw, 440px); border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
 #tg-quiz.away { transform: translateY(110%); opacity: 0; pointer-events: none; }
 #tg-quiz.side.away { transform: translateX(110%); }
 .tg-qhead { display: flex; flex: none; align-items: center; gap: 8px; height: 26px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }

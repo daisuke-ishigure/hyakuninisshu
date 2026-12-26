@@ -3,8 +3,9 @@
    画面の作り（作戦カード・VS・出題パネル・絶好調・前半のおさらい・結果・先に見て覚える・苦手札）は、かるたラグビー（js/karuta-rugby.js）から写したもの。ラグビーのファイルは使わない・変えない。
    流れ：startGame → playGame（ジャンプボール → 1回の攻撃 play() をくり返す → 終わり）。
    ?debug で window.KB（テスト用）、?debug&fast=3 で時間を3倍速にできる。英語の文も say(日本語, 英語) で用意してある（英語版のページは <html lang="en">）。 */
-import * as C from './karuta-basketball-core.js?20261226-01';
+import * as C from './karuta-basketball-core.js?20261226-02';
 import { createScene, CANCEL } from './karuta-basketball-scene.js?20261226-15';
+import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search), DEBUG = params.has('debug'), SPEED = DEBUG ? Math.max(.1, Number(params.get('fast')) || 1) : 1;
 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -155,22 +156,22 @@ function renderChoices(nums) {
 const pick = n => { if (!asking || pausedAt != null) return; const a = asking; asking = null; timer.stop = Math.min(a.lim, (gnow() - a.t0) / 1000); SND.select(); a.res({ pick: n, time: timer.stop }); };
 function updateTimer() {
   const el = $('kb-timer'), bar = $('kb-bar'), t = timer; if (!t) { el.textContent = ''; bar.className = ''; return; }
-  if (!bar.firstChild) bar.innerHTML = `<i class="z big">${say('速い', 'Fast')}</i><i class="z ok">${say('ふつう', 'Normal')}</i><b class="needle"></b>`;
+  const bk = t.cut ? `c${t.cut.toFixed(3)}` : 'n'; if (bar.dataset.k !== bk) { bar.dataset.k = bk; bar.innerHTML = `<i class="z big">${t.cut ? say('カット！', 'Cut!') : say('速い', 'Fast')}</i><i class="z ok${t.cut ? ' lose' : ''}">${t.cut ? say('間に合わない', 'Too late') : say('ふつう', 'Normal')}</i><b class="needle"></b>`; bar.style.setProperty('--z', `${t.cut ? t.cut * 100 : 33.333}%`); }   // 守り（cut）は、金色の帯のうちに正解すればカット
   const e = t.stop ?? Math.min(t.lim, (gnow() - t.t0) / 1000), left = t.lim - e; el.textContent = `⏱ ${secs((t.stop ?? left).toFixed(1))}`; el.className = `${left < 2 ? 's2' : left < t.lim * .5 ? 's1' : ''}${t.stop != null ? ' stop' : ''}`; bar.className = `zone${t.stop != null ? ' stop' : ''}`; bar.style.setProperty('--p', e / t.lim);
   if (t.rate) { const v = Math.round(t.rate(C.speedOf(e, t.lim)) * 100), r = $('kb-qrate'); if (r.dataset.v !== String(v)) { r.dataset.v = v; r.querySelector('.now').style.width = `${v}%`; r.querySelector('b').textContent = `${v}%`; r.dataset.lv = v >= 60 ? 'hi' : v >= 35 ? 'mid' : 'lo'; } }
   if (t.stop == null && asking) { const s = Math.ceil(left); if (left > 0 && s <= 3 && s !== lastTick) { lastTick = s; SND.tick(); } if (e >= t.lim) { const a = asking; asking = null; t.stop = t.lim; a.res({ pick: null, time: t.lim }); } }
 }
-/* 1問。rate(速さ0〜1) … 今答えたときの成功率。戻り値 { ok, sp（速さ）, time } */
-async function quiz({ role, kind, label, rate, msg, fast }) {
+/* 1問。rate(速さ0〜1) … 今答えたときの成功率。cut … 守りで、カットできる時間の割合。戻り値 { ok, sp（速さ）, time, cut（カットできたか） } */
+async function quiz({ role, kind, label, rate, cut = 0, msg, fast }) {
   const n = game.deck.next(), nums = C.choicesFor(n, game.set, D().near, headOf), S = game.stats, lim = D().limit, tok = runNo; game.asked.push(n); $('kb-role').textContent = role; $('kb-role').className = kind;
   showQuestion(n, REV() ? say('下の句', 'Lower verse') : say('上の句', 'Upper verse')); renderChoices(nums); text('kb-msg', `${game.again.delete(n) ? `<b class="y">${say('🔁 さっきの歌！', '🔁 Again!')}</b>${sp}` : ''}<span>${msg}</span>`); const q = $('kb-qrate'); q.hidden = !rate; if (rate) { q.dataset.v = ''; q.querySelector('.lb').textContent = label; q.querySelector('.mx').style.width = `${Math.round(rate(1) * 100)}%`; }
   $('kb-quiz').classList.remove('away'); layout(); cheerStart(kind === 'cpu' ? 1 : 0); await wait(fast ? 60 : 220);
-  const r = await new Promise(res => { $('kb-choices').querySelectorAll('.kb-choice').forEach(b => { b.disabled = false; }); lastTick = 0; asking = { res, t0: gnow(), lim, correct: n }; timer = { t0: asking.t0, lim, rate, stop: null }; }); cheerStop(); if (tok !== runNo || r == null) throw CANCEL;
-  const ok = r.pick === n; $('kb-choices').querySelectorAll('.kb-choice').forEach(b => { const x = Number(b.dataset.n); b.disabled = true; if (x === n && ok) { b.classList.add('ok'); b.insertAdjacentHTML('beforeend', `<span class="kb-stamp">${say('正解', 'Correct')}</span>`); } else b.classList.add(x === n ? 'answer' : x === r.pick ? 'ng' : 'dim'); });
+  const r = await new Promise(res => { $('kb-choices').querySelectorAll('.kb-choice').forEach(b => { b.disabled = false; }); lastTick = 0; asking = { res, t0: gnow(), lim, correct: n }; timer = { t0: asking.t0, lim, rate, cut, stop: null }; }); cheerStop(); if (tok !== runNo || r == null) throw CANCEL;
+  const ok = r.pick === n, inTime = !!cut && ok && r.time <= lim * cut; $('kb-choices').querySelectorAll('.kb-choice').forEach(b => { const x = Number(b.dataset.n); b.disabled = true; if (x === n && ok) { b.classList.add('ok'); b.insertAdjacentHTML('beforeend', `<span class="kb-stamp">${say('正解', 'Correct')}</span>`); } else b.classList.add(x === n ? 'answer' : x === r.pick ? 'ng' : 'dim'); });
   S.q++; game.answers.push({ n, ok }); if (ok) { S.ok++; S.times.push(r.time); S.streak++; S.best = Math.max(S.best, S.streak); SND.ok(); } else { S.streak = 0; SND.ng(); buzz(90); if (!S.missed.includes(n)) S.missed.push(n); game.deck.again(n); game.again.add(n); if (!game.reviewed && !game.half.includes(n)) game.half.push(n); }
-  text('kb-msg', ok ? `<span><b class="ok">○</b>${say(`${r.time.toFixed(1)}秒で正解！`, `Correct in ${r.time.toFixed(1)}s!`)}</span>` : `<span><b class="ng">×</b>${r.pick == null ? say('時間切れ', 'Time’s up') : say('ちがいます', 'Not that one')}${sp}${say('正解は', 'Answer: ')}<span class="ans" lang="ja">${ansOf(n)}</span></span>`);
+  text('kb-msg', ok ? `<span><b class="ok">○</b>${say(`${r.time.toFixed(1)}秒で正解！`, `Correct in ${r.time.toFixed(1)}s!`)}${cut && !inTime ? say(' でも間に合わない', ' But too late') : ''}</span>` : `<span><b class="ng">×</b>${r.pick == null ? say('時間切れ', 'Time’s up') : say('ちがいます', 'Not that one')}${sp}${say('正解は', 'Answer: ')}<span class="ans" lang="ja">${ansOf(n)}</span></span>`);
   const pm = $('kb-poem'); if (!ok) { pm.className = 'ng'; pm.innerHTML = poemHTML(n); pm.hidden = false; fillTori(pm); }   // まちがえたときは、上の句と取り札をセットで見せて覚えられるように
-  if (ok && S.streak % C.CONFIG.zoneStreak === 0 && !game.fever) zoneOn(S.streak); await wait(ok ? 620 : 2100); return { ok, sp: ok ? C.speedOf(r.time, lim) : 0, time: r.time };
+  if (ok && S.streak % C.CONFIG.zoneStreak === 0 && !game.fever) zoneOn(S.streak); await wait(ok ? 620 : 2100); return { ok, sp: ok ? C.speedOf(r.time, lim) : 0, time: r.time, cut: inTime };
 }
 /* 絶好調：続けて正解すると、次のプレーは作戦の相性に関係なく有利 */
 function zoneOn(k) { game.fever = true; SND.zone(); $('game-section').classList.add('fever-ready'); const b = $('kb-feverpop'); b.innerHTML = `<b>${say('絶好調！', 'ON FIRE!')}</b><small>${say(`${k}問連続正解！ 次のプレーは有利`, `${k} in a row! Next play gets the advantage`)}</small>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
@@ -192,7 +193,7 @@ async function call(big, cls, ms, sub = '') {
 }
 const later = p => p.catch(e => { if (e !== CANCEL) console.error(e); });
 /* はじめての場面のヒント（この端末で1回ずつ） */
-const TIPS = { atk1: say(['攻撃：1問目', '正解すると守りをぬける。バーの数字が、いま答えたときの突破率。速く答えるほど高い。'], ['Attack: question 1', 'Get it right to beat the defense. The bar shows your chance if you answer now: faster is better.']), atk2: say(['攻撃：2問目', '空中で止まっている間に答えて、シュート！ 速く正解するほど入りやすい。'], ['Attack: question 2', 'Answer while time slows down to take the shot. Faster answers go in more often.']), def1: say(['守り：1問目', '正解すると、相手のボールをうばえる。バーは、いま答えたときに止められる率。'], ['Defense: question 1', 'Get it right to steal the ball. The bar shows your chance of stopping them now.']), def2: say(['守り：2問目', '正解すると、相手のシュートをブロックできる。届かなくても、相手のシュートは入りにくくなる。'], ['Defense: question 2', 'Get it right to block the shot. Even if you miss the ball, their shot gets harder.']) };
+const TIPS = { atk1: say(['攻撃：1問目', '正解すると守りをぬける。バーの数字が、いま答えたときの突破率。速く答えるほど高い。'], ['Attack: question 1', 'Get it right to beat the defense. The bar shows your chance if you answer now: faster is better.']), atk2: say(['攻撃：2問目', '空中で止まっている間に答えて、シュート！ 速く正解するほど入りやすい。'], ['Attack: question 2', 'Answer while time slows down to take the shot. Faster answers go in more often.']), cut1: say(['守り：1問目', 'バーの金色のうちに正解すると、ボールをカットできる。おそいと、相手はゴールへ向かう。'], ['Defense: question 1', 'Answer correctly while the bar is gold to cut the ball. Any later and they go for the basket.']), cut2: say(['守り：2問目', '最後のチャンス。金色のうちに正解すると、シュートをカット！ 間に合わないと、必ず決められる。'], ['Defense: question 2', 'Your last chance. Answer correctly while the bar is gold to cut the shot. If not, they always score.']) };
 let tipEnd = null; async function tip(k) { const seen = readJSON(TIP_KEY, {}), t = TIPS[k]; if (seen[k]) return; seen[k] = 1; saveJSON(TIP_KEY, seen); const el = $('kb-tip'); el.innerHTML = `<div class="in"><span class="lb">${say('はじめての場面', 'New scene')}</span><b>${t[0]}</b><p>${t[1]}</p><button type="button">${say('わかった', 'Got it')}</button></div>`; el.hidden = false; const b = el.querySelector('button'); await Promise.race([new Promise(res => { tipEnd = res; b.addEventListener('click', res); }), wait(9000)]).finally(() => { tipEnd = null; el.hidden = true; el.innerHTML = ''; }); }
 
 /* ── 作戦を選ぶ・見せ合う ── */
@@ -251,16 +252,16 @@ async function play() {
     else { if (!b.ok) scene.S.b.hot = 0; later(wait(700).then(() => { playFile('ah'); return call(say('外れた…', 'Missed…'), 'miss', 1300, fouled ? '' : b.ok ? say('おしい！', 'So close!') : ''); })); await scene.miss(t.atk); await wait(250); }
     if (fouled) await foul(0);
   } else {
-    await tip('def1'); const a = await quiz({ role: say('1 止めろ！', '1 Stop them!'), kind: 'cpu', label: say('止める率', 'Stop chance'), rate: s => C.stopRate(t.edge, s, f), msg: say(`${foe().name}の${atkName}`, `${foe().name}: ${atkName}`) }); panel(false); zoneClearIf(t);
-    if (a.ok && roll(C.stopRate(t.edge, a.sp, f))) { game.stats.steals++; later(wait(500).then(() => { playFile('applause'); SND.fan(); return call(t.atk === 'pass' ? say('パスカット！', 'Intercepted!') : say('スティール！', 'Steal!'), 'good', 1300, say('ボールをうばった！', 'You took the ball!')); })); await scene.steal(t.atk); await wait(350); return; }
-    level = a.ok ? 'tight' : 'open'; later(call(a.ok ? say('ついていけ！', 'Stay with them!') : say('ぬかれた…', 'They got past…'), 'miss', 1000)); await scene.advance(t.atk, level); await scene.hang(t.atk, level); const slow = scene.S.slow; if (!readJSON(TIP_KEY, {}).def2) { scene.S.slow = 0; await tip('def2'); scene.S.slow = slow; }
-    const b = await quiz({ role: say('2 ブロック！', '2 Block it!'), kind: 'cpu', label: say('ブロック率', 'Block chance'), rate: s => C.blockRate(level, s, f), msg: say('正解して、シュートを止めろ', 'Get it right to stop the shot'), fast: true }); panel(false); const fouled = roll2(C.foulRate(t.atk, t.def));
-    if (b.ok && roll(C.blockRate(level, b.sp, f))) { game.stats.blocks++; later(wait(200).then(() => { playFile('big'); SND.fan(); return call(say('ブロック！', 'Blocked!'), 'good', 1300); })); await scene.blocked(); await wait(350); return; }
-    if (roll3(C.cpuShotRate(t.atk, level, b.ok, f))) { await shotAnim(shot === 'layup' && level === 'open' ? 'dunk' : shot); const c = later(scene.celebrate()); await scored(1, C.CONFIG.pts[t.atk], say('決められた…', 'They score…')); await c; } else { later(wait(700).then(() => { playFile('applause'); return call(say('外れた！', 'They missed!'), 'good', 1200); })); await scene.miss(t.atk); await wait(250); }
+    await tip('cut1'); const a = await quiz({ role: say('1 止めろ！', '1 Stop them!'), kind: 'cpu', cut: C.cutZone(t.edge, f), msg: say(`${foe().name}の${atkName}`, `${foe().name}: ${atkName}`) }); panel(false); zoneClearIf(t);
+    if (a.cut) { game.stats.steals++; later(wait(500).then(() => { playFile('applause'); SND.fan(); return call(t.atk === 'pass' ? say('パスカット！', 'Intercepted!') : say('カット！', 'Cut!'), 'good', 1300, say('ボールをうばった！', 'You took the ball!')); })); await scene.steal(t.atk); await wait(350); return; }
+    level = a.ok ? 'tight' : 'open'; later(call(a.ok ? say('ついていけ！', 'Stay with them!') : say('ぬかれた…', 'They got past…'), 'miss', 1000, a.ok ? say('もう少し速く！', 'A little faster!') : '')); await scene.advance(t.atk, level); await scene.hang(t.atk, level); const slow = scene.S.slow; if (!readJSON(TIP_KEY, {}).cut2) { scene.S.slow = 0; await tip('cut2'); scene.S.slow = slow; }
+    const b = await quiz({ role: say('2 シュートをカット！', '2 Cut the shot!'), kind: 'cpu', cut: C.chaseZone(level, f), msg: say('速く正解して、シュートを止めろ', 'Answer fast to stop the shot'), fast: true }); panel(false); const fouled = roll2(C.foulRate(t.atk, t.def));
+    if (b.cut) { game.stats.blocks++; later(wait(200).then(() => { playFile('big'); SND.fan(); return call(say('シュートカット！', 'Shot cut!'), 'good', 1300); })); await scene.blocked(); await wait(350); return; }
+    await shotAnim(shot === 'layup' && level === 'open' ? 'dunk' : shot); const c = later(scene.celebrate()); await scored(1, C.CONFIG.pts[t.atk], say('決められた…', 'They score…')); await c;   // 間に合わなければ、必ず決められる
     if (fouled) await foul(1);
   }
 }
-const roll2 = p => (game.forceFoul != null ? game.forceFoul : Math.random() < p), roll3 = p => (game.forceCpu != null ? game.forceCpu : Math.random() < p), zoneClearIf = t => { if (t.fever) $('game-section').classList.remove('fever'); };
+const roll2 = p => (game.forceFoul != null ? game.forceFoul : Math.random() < p), zoneClearIf = t => { if (t.fever) $('game-section').classList.remove('fever'); };
 async function foul(t) { SND.whistle2(); await call(say('ファウル！', 'Foul!'), t ? 'event cpu' : 'event', 1300, say(`${teamOf(t).name}のフリースロー（1点）`, `Free throw for the ${teamOf(t).name} (1 point)`)); await foulShot(t); }
 
 /* ── 試合 ── */
@@ -291,7 +292,7 @@ const recText = r => say(`${LABEL[opt.diff]}：<b>${r.w}</b>勝 <b>${r.l}</b>敗
 const songItem = n => `<li><a href="${poemPage(n)}" target="_blank" rel="noopener"><img src="img/z${String(n).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${say(`${n}：${poetOf(n)}`, noOf(n))}</small><span class="uta" lang="ja">${kanaKamiHTML(n)}　${kanaShimo(n)}</span>${EN && songOf(n).modern_en ? `<span class="en">${songOf(n).modern_en}</span>` : ''}</span></a></li>`;
 function showResult(res, r, nb) {
   const m = game.m, S = game.stats, avg = S.times.length ? secs((S.times.reduce((a, b) => a + b, 0) / S.times.length).toFixed(1)) : '—', missed = S.missed.map(songItem).join(''), cols = Array.from({ length: m.extra ? m.periods + 1 : m.periods }, (_, i) => i);
-  const cells = [[say('正解', 'Correct'), `${S.ok}/${S.q}`], [say('平均の速さ', 'Average time'), avg], [say('最高連続正解', 'Best streak'), S.best], [say('シュート成功', 'Shots made'), `${S.made}/${S.shots}`], [say('3点シュート', '3-pointers'), S.three], [say('スティール・ブロック', 'Steals & blocks'), S.steals + S.blocks]];
+  const cells = [[say('正解', 'Correct'), `${S.ok}/${S.q}`], [say('平均の速さ', 'Average time'), avg], [say('最高連続正解', 'Best streak'), S.best], [say('シュート成功', 'Shots made'), `${S.made}/${S.shots}`], [say('3点シュート', '3-pointers'), S.three], [say('カット', 'Cuts'), S.steals + S.blocks]];
   $('kb-result-body').innerHTML = `<p class="kb-outcome ${res}">${res === 'win' ? say('あなたの勝ち！', 'You win!') : res === 'lose' ? say('あなたの負け…', 'You lose…') : say('引き分け', 'Draw')}<small>${my().name} ${m.score[0]} − ${m.score[1]} ${foe().name}</small></p>
     <table class="kb-periods"><thead><tr><th></th>${cols.map(i => `<th>${i < m.periods ? i + 1 : say('延', 'OT')}</th>`).join('')}<th>${say('計', 'Total')}</th></tr></thead><tbody>${[0, 1].map(t => `<tr><th>${teamOf(t).icon} ${teamOf(t).name}</th>${cols.map(i => `<td>${m.byPeriod[t][i] || 0}</td>`).join('')}<td><b>${m.score[t]}</b></td></tr>`).join('')}</tbody></table>
     <div class="kb-stats">${cells.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div><p class="kb-rec">${nb ? `${say('最高得点を更新しました。', 'New best score!')}<br>` : ''}${recText(r)}</p><h3 class="kb-sub">${missed ? say('まちがえた歌・時間切れの歌', 'Poems you missed or ran out of time on') : say('まちがえた歌はありません', 'No missed poems')}</h3>${missed ? `<ul class="kb-missed">${missed}</ul>` : ''}`;
@@ -301,9 +302,12 @@ function showResult(res, r, nb) {
 /* ── 画面の大きさ：縦長は下に、横長は右に出題パネル ── */
 const view = { cur: null, full: null, quiz: null };
 function layout() {
-  const sec = $('game-section'), w = sec.clientWidth || innerWidth, h = sec.clientHeight || innerHeight, q = $('kb-quiz'), low = h < 480; sec.classList.toggle('low', low); const top = $('kb-top').offsetHeight + 6, sideP = w / h > 1.12 && w >= 520, row = sideP && h < 560; q.classList.toggle('side', sideP); q.classList.toggle('row', row); sec.classList.toggle('wide', sideP); sec.style.setProperty('--kb-top', `${top}px`); let pw = w, ph;
-  if (sideP) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .53)) : Math.min(560, Math.max(380, w * .42))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; } else { ph = Math.round(Math.min(h * .56, 560, Math.max(h * .47, 350), h - top - 100)); sec.style.setProperty('--ph', `${ph}px`); }
-  const gap = 6, K = C.CONFIG.choices, extra = 62; let cw, qh; if (row) { const ih = ph - 16 - 26 - 40 - 16 - 44, iw = pw - 56; qh = Math.floor(Math.max(80, Math.min(ih, (iw - K * gap) / (.7 + K * 312 / 438), 250))); cw = Math.floor(qh * 312 / 438); } else { const ih = ph - 16 - 26 - 46 - 24 - extra, iw = pw - 32; cw = Math.max(52, Math.min(Math.floor((iw - (K - 1) * gap) / K), Math.floor(ih * .48 * 312 / 438), 150)); qh = Math.max(92, Math.min(ih - cw * 438 / 312, sideP ? 270 : 220)); }
+  const sec = $('game-section'), w = sec.clientWidth || innerWidth, h = sec.clientHeight || innerHeight, q = $('kb-quiz'), low = h < 480; sec.classList.toggle('low', low); const top = $('kb-top').offsetHeight + 6, sideP = w / h > 1.12 && w >= 520, row = sideP && h < 560; q.classList.toggle('side', sideP); q.classList.toggle('short', row); sec.classList.toggle('wide', sideP); sec.style.setProperty('--kb-top', `${top}px`); let pw = w, ph;
+  // 問題の札は右・答えの札3枚は左に、横1列（かるたスノーボードと同じ並び）。4枚が入るいちばん大きな札にする
+  if (sideP) { pw = Math.round(row ? Math.min(600, Math.max(370, w * .57)) : Math.min(720, Math.max(400, w * .54))); sec.style.setProperty('--pw', `${pw}px`); ph = h - top - 16; }
+  const gap = sideP && !row ? 10 : 6, K = C.CONFIG.choices, EX = row ? 142 : 182, iw = pw - (sideP ? 32 : 18) - (K + 1) * gap;
+  const qh = Math.floor(Math.max(80, Math.min(iw / (.7 + K * 312 / 438), sideP ? ph - EX : h * .56 - EX, 260))), cw = Math.floor(qh * 312 / 438); sec.style.setProperty('--gap', `${gap}px`);
+  ph = Math.round(row ? ph : Math.min(Math.max(qh + EX + (sideP ? 24 : 0), 330), h - top - (sideP ? 16 : 100))); sec.style.setProperty('--ph', `${ph}px`);
   sec.style.setProperty('--cw', `${cw}px`); sec.style.setProperty('--qh', `${Math.floor(qh)}px`); if (window.FudaFace) window.FudaFace.fit($('kb-choices')); view.full = { x: 0, y: top, w, h: h - top }; view.quiz = sideP ? { x: 0, y: top, w: w - pw - 16, h: h - top } : { x: 0, y: top, w, h: Math.max(80, h - top - ph) }; if (!view.cur) view.cur = { ...view.quiz }; view.W = w; view.H = h; if (scene) scene.resize(w, h);
 }
 let looping = false, last = 0;
@@ -319,9 +323,9 @@ function startGame() {
   if (!SONGS) return; initAudio(); $('start-section').classList.add('hidden'); $('game-section').classList.remove('hidden'); document.body.classList.add('game-active'); window.scrollTo(0, 0); vh(); showSound();
   if (!scene) { try { scene = createScene($('kb-canvas'), { EN, reduced: REDUCED, sound: (k, v = 1, pan = 0) => FX[k] && FX[k](v, pan), cards: WALL.map(songOf) }); } catch (e) { console.error(e); quit(); $('kb-load').textContent = say('この端末では3Dの画面を表示できません。', 'This device cannot show the 3D screen.'); return; } } view.cur = null; layout(); if (!looping) { looping = true; last = 0; requestAnimationFrame(frame); } later(playGame());
 }
-function quit() { clearStage(); ambStop(); game.live = false; if (scene) scene.reset([my().k, foe().k]); looping = false; document.body.classList.remove('game-active'); $('game-section').classList.add('hidden'); $('start-section').classList.remove('hidden'); $('kb-result').classList.add('hidden'); window.scrollTo(0, 0); showStart(); }
+function quit() { closeQuit(); clearStage(); ambStop(); game.live = false; if (scene) scene.reset([my().k, foe().k]); looping = false; document.body.classList.remove('game-active'); $('game-section').classList.add('hidden'); $('start-section').classList.remove('hidden'); $('kb-result').classList.add('hidden'); window.scrollTo(0, 0); showStart(); }
 $('kb-start').addEventListener('click', startGame); $('kb-again').addEventListener('click', () => { SND.select(); later(playGame()); }); $('kb-back').addEventListener('click', quit);
-$('kb-quit').addEventListener('click', () => { if (!$('kb-result').classList.contains('hidden')) { quit(); return; } pause(true); const ok = confirm(say('試合をやめますか？', 'Quit this game?')); pause(false); if (ok) quit(); });
+wireQuit($('kb-quit'), { text: say('試合をやめますか？', 'Quit this game?'), now: () => !$('kb-result').classList.contains('hidden'), pause: () => pause(true), resume: () => pause(false), onQuit: quit });
 function showSound() { const on = opt.vol !== 'off'; $('kb-sound').textContent = on ? say('音あり', 'Sound on') : say('音なし', 'Sound off'); $('kb-sound').setAttribute('aria-pressed', String(on)); }
 $('kb-sound').addEventListener('click', () => { if (opt.vol === 'off') opt.vol = opt.lastVol || 'mid'; else { opt.lastVol = opt.vol; opt.vol = 'off'; cheerStop(0); } save(); initAudio(); showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
