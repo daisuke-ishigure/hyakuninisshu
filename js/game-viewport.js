@@ -7,6 +7,8 @@
    ・ツールバーの裏：いまの Safari はツールバーがページに重なって浮く。position: fixed のものはその裏に描かれず、地の色だけが見えて余白になる
      （iPhone 17・iOS 27.2 で確認）。そこでゲーム中は body の固定をやめてふつうの流れに置き、縦向きでは 3D の絵とパネルを --ext ぶん下まで伸ばす。
      それでも裏に地の色が出る機種のために、html の地の色を、下に出ているパネルの色に合わせる（上は細い帯 #gv-top で bg の色のまま）。
+   ・ブラウザのバー：バーの大きさは、始めた瞬間のままゲーム中も変わらず、ページからは隠せない（iPhone の Chrome で確認）。
+     そこでスタート画面でバーが出ているあいだだけ、スタートボタンの下に案内 .gv-tip を出す（縦向きだけ。消えても場所は残し、ボタンの位置は動かさない）。
    const gv = gameViewport({ relayout, bg, canvas, panels, fills, css, on, tint })
      tint … panels のほかに、下に出ているあいだ地の色を合わせるもの（{ セレクタ: 色 }）
      relayout … 高さや余白が変わったときに呼ぶ、bg … 横向きの左右などに見える地の色、canvas … 下まで広げる 3D のキャンバス
@@ -64,6 +66,22 @@ ${css}`;
     if (now && bg) paint();
     if (now) [0, 60, 180, 350].forEach(t => setTimeout(() => { check(); if (bg && on()) paint(); }, t));   // cover に変えたあとの余白は、少しおくれて届く
   };
+  barTip(height);
   const mo = new MutationObserver(turn); [document.body, root].forEach(e => mo.observe(e, { attributes: true, attributeFilter: ['class'] })); turn();
   return { sync, ext };
+}
+
+function barTip(height) {
+  const btn = document.querySelector('#rp-new') || document.querySelector('#start-section .action-btn, #sgr-start-btn'); if (!btn || navigator.standalone) return;
+  const probe = h => { const e = document.createElement('div'); e.style.cssText = `position:fixed;top:0;left:0;width:0;height:${h};visibility:hidden;pointer-events:none`; document.body.append(e); return e; };
+  const big = probe('100lvh'), small = probe('100svh');   // バーが縮んだとき・出ているときの高さ
+  const tip = document.createElement('p'); tip.className = 'gv-tip';
+  tip.style.cssText = 'max-width:23em;margin:10px auto 14px;padding:8px 12px;border-radius:8px;background:#fff3cd;color:#4a3a10;font-size:14px;line-height:1.7;text-align:center;text-align-last:center;text-wrap:balance';
+  tip.textContent = document.documentElement.lang === 'en' ? 'For a bigger game screen, scroll down until the browser bar shrinks, then start.' : 'ページを下へ動かして、ブラウザのバーが小さくなってから始めると、広い画面で遊べます。';
+  btn.after(tip);
+  const show = () => {
+    const L = big.offsetHeight, bar = L - small.offsetHeight < 24 || L - height() > 24;   // 高さの差が分からないブラウザでは、いつも出す
+    tip.style.display = innerHeight > innerWidth ? '' : 'none'; tip.style.visibility = bar ? '' : 'hidden';
+  };
+  show(); ['scroll', 'resize'].forEach(t => window.addEventListener(t, show, { passive: true })); if (window.visualViewport) window.visualViewport.addEventListener('resize', show); setInterval(() => btn.offsetParent && show(), 500);
 }

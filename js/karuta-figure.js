@@ -11,9 +11,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import * as C from './karuta-figure-core.js?20261226-41';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
-import { gameViewport } from './game-viewport.js?20261226-02';
+import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
-import { gameVoice } from './game-voice.js?20261226-01';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -24,7 +23,7 @@ const MOBILE = window.matchMedia && window.matchMedia('(pointer: coarse)').match
 /* ── 設定（localStorage） ── */
 const OPT_KEY = 'karuta-figure-opt', REC_KEY = 'karuta-figure-record';
 const OPT_DEFAULT = { song: 'carmen', chara: 'panda', mode: 'free', prog: 'junior', dir: 'kami', kmr: 'off', sound: 'on', voice: 'on' };   // dir：'kami'＝上の句を見て下の句の札を選ぶ（指示書の出し方）／'shimo'＝逆
-const OPT_VALUES = { song: C.SONG_KEYS, chara: ['panda', 'lion'], mode: ['free', 'vs'], prog: C.PROGRAM_KEYS, dir: ['kami', 'shimo'], kmr: ['on', 'off'], sound: ['on', 'off'], voice: ['on', 'ear', 'off'] };
+const OPT_VALUES = { song: C.SONG_KEYS, chara: ['panda', 'lion'], mode: ['free', 'vs'], prog: C.PROGRAM_KEYS, dir: ['kami', 'shimo'], kmr: ['on', 'off'], sound: ['on', 'off'], voice: ['on', 'off'] };
 function readJSON(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } }
 const opt = Object.assign({ ...OPT_DEFAULT }, (() => { const v = readJSON(OPT_KEY, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })());
@@ -299,7 +298,7 @@ function initAudio() {
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .15;
     master.connect(lim); lim.connect(ac.destination);
     sfx = ac.createGain(); sfx.gain.value = .55; sfx.connect(master);
-    musicGain = ac.createGain(); musicGain.gain.value = .9; musicGain.connect(yomi.bed());
+    musicGain = ac.createGain(); musicGain.gain.value = .9; musicGain.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     loadFiles();
@@ -307,10 +306,9 @@ function initAudio() {
   setMute();
   if (ac.state === 'suspended' && !document.hidden) ac.resume();
 }
-// 出題のモード：ふつう・音のみ・音なし（js/quiz-ask.js）
+// 出題のモード：ふつう・音なし（js/quiz-ask.js）
 const quizAsk = askMode({ quiz: 'fg-quiz', body: 'fg-qbody', opt, heard: () => !!ac && opt.sound !== 'off', now: () => performance.now(), layout: () => layout(), song: n => songOf(n), rev: () => REV(), slim: null });
-/* 歌の読み上げ（js/game-voice.js）。読んでいる間は曲を小さくする */
-const yomi = gameVoice({ ask: quizAsk, ctx: () => ac, out: () => master, on: () => ac && opt.sound === 'on' && opt.voice !== 'off' && !document.hidden, gain: .95, low: .5 });
+// 曲が聞こえなくなるので、このゲームだけ歌は読み上げない（音のみのモードもない）
 const setMute = () => { if (master) master.gain.value = opt.sound === 'on' ? 1 : 0; };
 async function decodeMusic() {   // いま選んでいる曲（C.SONG）を musicBuf に
   const k = C.SONG;
@@ -1758,7 +1756,7 @@ function askNext() {
   const q = game.q; if (!q || q.done) return;
   const n = game.deck.next(), nums = C.choicesFor(n, my('set'), game.rng);
   q.cur = { n, nums, t0: mt() }; q.nextAt = null;
-  renderQuestion(n); renderChoices(nums); speedMeter(0, true); yomi.read(n, REV(), () => game.deck && game.deck.peek());
+  renderQuestion(n); renderChoices(nums); speedMeter(0, true); quizAsk.show(n);
 }
 function renderQuestion(n) {
   const el = $('fg-qtext');
@@ -1788,7 +1786,7 @@ function renderChoices(nums) {
 function pick(n) {
   const q = game.q; if (!q || !q.cur || q.done || q.cur.picked != null) return;
   const t = mt(), time = Math.round((t - q.cur.t0) * 1000) / 1000, ok = n === q.cur.n;   // ミリ秒まで（オンラインの相手の画面と同じ採点になるように）
-  q.cur.picked = n; yomi.stop(); sendNet(`a:${q.it.i}:${ok ? 1 : 0}:${Math.round(time * 1000)}`);
+  q.cur.picked = n; quizAsk.full(); sendNet(`a:${q.it.i}:${ok ? 1 : 0}:${Math.round(time * 1000)}`);
   if (game.net && ac && ac.state !== 'running') ac.resume();
   game.answers.push({ n: q.cur.n, ok, time });
   const S = game.stats; S.q++; if (ok) { S.ok++; S.times.push(time); S.run++; S.best = Math.max(S.best, S.run); } else { S.run = 0; if (!S.missed.includes(q.cur.n)) S.missed.push(q.cur.n); }
@@ -1900,7 +1898,7 @@ function closeQuiz() {
     skaters[1].res[it.i] = rc; planElement(skaters[1], it, rc);
     if (game.peer) peerEl(it.i).res = rc;
   }
-  yomi.stop(); $('fg-quiz').classList.add('away'); $('fg-ans').classList.remove('on'); $('fg-choices').innerHTML = '';
+  quizAsk.full(); $('fg-quiz').classList.add('away'); $('fg-ans').classList.remove('on'); $('fg-choices').innerHTML = '';
   layout(); renderHud();
   scheduleElement(it);
 }
@@ -2149,7 +2147,7 @@ function songItem(n) {
   return `<li><a href="${poemPage(n)}" target="_blank" rel="noopener"><img src="img/z${String(n).padStart(2, '0')}.webp" alt="" width="36" height="36" loading="lazy"><span><small>${EN ? T.no(n, poetOf(s)) : `${n}：${s.name}`}</small><span class="uta" lang="ja">${kanaKamiHTML(n)}　${kanaShimo(n)}</span>${EN && s.modern_en ? `<span class="en">${s.modern_en}</span>` : ''}</span></a></li>`;
 }
 function quit() {
-  closeQuit(); yomi.stop();
+  closeQuit(); quizAsk.full();
   if (game.net) { const n = game.net; game.net = null; n.leave(); C.setSong(opt.song); showNet(''); $('fg-again').hidden = false; $('fg-again').disabled = false; $('fg-again').textContent = againLabel; }
   game.peer = null;
   runId++; clearTimeout(introTimer); stopMusic(); clock.mode = 'none'; game.state = 'idle'; game.q = null; game.jobs = [];
@@ -2361,7 +2359,7 @@ $('fg-again').addEventListener('click', () => {
   if (game.net) { const n = game.net, b = $('fg-again'); if (n.again || !n.live) return; n.again = true; b.disabled = true; b.textContent = T.net.againWait; sendNet('r'); initAudio(); netRematch(); return; }
   $('fg-result').classList.add('hidden'); initAudio(); playGame(); });
 $('fg-back').addEventListener('click', quit);
-$('fg-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); setMute(); if (opt.sound !== 'on') { yomi.stop(); quizAsk.muted(); } showSound(); SND.select(); });
+$('fg-sound').addEventListener('click', () => { opt.sound = opt.sound === 'on' ? 'off' : 'on'; saveJSON(OPT_KEY, opt); initAudio(); setMute(); if (opt.sound !== 'on') quizAsk.muted(); showSound(); SND.select(); });
 document.addEventListener('keydown', e => {
   if (!document.body.classList.contains('game-active') || e.altKey || e.ctrlKey || e.metaKey) return;
   const i = '123'.slice(0, C.CONFIG.choices).indexOf(e.key);

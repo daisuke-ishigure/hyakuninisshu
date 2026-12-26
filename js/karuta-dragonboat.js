@@ -7,7 +7,7 @@
 import * as C from './karuta-dragonboat-core.js?20261223-11';
 import { createInput } from './karuta-dragonboat-input.js?20261223-11';
 import { createScene } from './karuta-dragonboat-scene.js?20261223-11';
-import { gameViewport } from './game-viewport.js?20261226-02';
+import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
 
 const $ = id => document.getElementById(id);

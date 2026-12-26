@@ -259,7 +259,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #rp-song-info .st i { color: #ddd0b6; font-style: normal; }
 #rp-song-info .st small { margin-left: 8px; color: #b82343; font-size: 14px; font-weight: 700; }
 #rp-song-info p > small { color: #75614b; }
-#rp-song-next, #rp-end-ok { position: relative; flex: none; padding: 11px 52px; border: 3px solid #fff; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; }
+#rp-song-next, #rp-end-ok, #rp-end-next { position: relative; flex: none; padding: 11px 52px; border: 3px solid #fff; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; }
 #game-section[data-mode="song"] .rp-tools, #game-section[data-mode="book"] .rp-tools { visibility: hidden; }
 
 /* 章のおわり */
@@ -273,6 +273,13 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #rp-end .res li { margin: 0; padding: 8px 2px; border-radius: 8px; background: #f7ecd6; font-size: 13px; }
 #rp-end .res small { display: block; }
 #rp-end .res b { color: #b82343; font-size: 24px; }
+#rp-end .fin { margin: 0 0 12px; padding: 10px 10px 4px; border-radius: 10px; background: #f7ecd6; }
+#rp-end .fin > b { color: #b82343; font-size: 15px; }
+#rp-end .fin ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 2px 8px; margin: 8px 0; padding: 0; list-style: none; text-align: left; }
+#rp-end .fin li { display: flex; align-items: flex-end; margin: 0; padding: 0; font-family: "Noto Serif JP", serif; font-size: 14px; line-height: 1.9; }
+#rp-end .fin li small { flex: none; width: 2em; color: #8a5a2e; font-size: 12px; }
+#rp-end .fin rt { font-size: 8px; }
+#rp-end .fin a { color: #b82343; text-decoration: underline; }
 #rp-end .soon { color: #75614b; font-size: 14px; }
 
 @media (max-width: 640px) and (orientation: portrait) {
@@ -317,3 +324,25 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
   .rp-grid { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { #rp-mark b, #rp-next { animation: none; } }
+
+/* 章をうつるときの幕 */
+#rp-end .in button { margin: 4px 5px; }
+#rp-end-ok.sub { padding: 11px 24px; border-color: #cfa94e; background: #fff; color: #5a3a20; }
+#rp-fade { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1d1620; color: #fff6e0; text-align: center; opacity: 0; transition: opacity .6s; }
+#rp-fade.on { opacity: 1; }
+#rp-fade[hidden] { display: none; }
+#rp-fade p { margin: 0 0 6px; color: #f0c65c; font-size: 18px; font-weight: 700; }
+#rp-fade h2 { margin: 0 0 8px; padding: 0; border: 0; background: none; color: #fff; font-family: "Noto Serif JP", serif; font-size: 36px; font-weight: 900; }
+#rp-fade small { font-size: 15px; }
+#rp-page .wl .rp-mini { display: block; margin: 6px 0 2px; }
+
+/* 札の数：100枚ぜんぶ／この村の5枚だけ */
+#rp-set { display: flex; margin: 0 0 8px; border: 2px solid #b82343; border-radius: 10px; overflow: hidden; }
+#rp-set button { flex: 1 1 0; padding: 9px 4px; border: 0; background: #fff; color: #b82343; font-size: 14px; font-weight: 700; line-height: 1.3; }
+#rp-set button i { display: inline-block; font-style: normal; }
+#rp-set button + button { border-left: 2px solid #b82343; }
+#rp-set button.on { background: #b82343; color: #fff; }
+#rp-find.few #rp-set { margin: 0; }
+#rp-find.few #rp-q, #rp-find.few #rp-chips { display: none; }
+.rp-grid.few { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; margin: 0 auto; }
+@media (min-width: 900px) { .rp-grid.few { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 900px; } }

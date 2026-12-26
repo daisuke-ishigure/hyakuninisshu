@@ -7,7 +7,7 @@ import * as C from './karuta-tugofwar-core.js?20261225-14';
 import { createInput } from './karuta-tugofwar-input.js?20261225-14';
 import { createScene } from './karuta-tugofwar-scene.js?20261225-14';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
-import { gameViewport } from './game-viewport.js?20261226-02';
+import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
 
 const $ = id => document.getElementById(id);

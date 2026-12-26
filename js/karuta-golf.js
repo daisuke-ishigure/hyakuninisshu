@@ -12,7 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as C from './karuta-golf-core.js?20261226-41';
 import * as X from './karuta-golf-dracon.js?20261226-41';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
-import { gameViewport } from './game-viewport.js?20261226-02';
+import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
 import { gameVoice } from './game-voice.js?20261226-01';
 

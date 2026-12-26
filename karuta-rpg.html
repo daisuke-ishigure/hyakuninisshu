@@ -58,7 +58,7 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-rpg.css?20261226-02">
+  <link rel="stylesheet" href="css/karuta-rpg.css?20261226-60">
   <!-- three.js（3D の村・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -102,7 +102,7 @@
           <button id="rp-continue" class="action-btn" type="button" disabled hidden>続きから</button>
           <button id="rp-new" class="action-btn" type="button" disabled>旅に出る</button>
           <p class="rp-hint" id="rp-load" role="status">読み込み中…</p>
-          <p class="rp-device-note">試作版です。第一章「国境の村」（5首）を遊べます。<br>スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子</p>
+          <p class="rp-device-note">試作版です。最終章まで、全五章（25首）遊べます。<br>スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子<br>※こおろぎの声：効果音ラボ<br>※ニワトリ・ほととぎすの声：NHKクリエイティブ・ライブラリー</p>
 
           <h2 class="rp-h2">遊び方</h2>
           <ol class="rp-steps">
@@ -128,6 +128,7 @@
             <li>札を贈れる回数には限りがあります。なくなったら、新しい手がかりを見つけると、また贈れます。</li>
             <li>似ている歌を贈ると、どこがちがうかを話してくれます。それも手がかりになります。</li>
             <li>札は、下の句の言葉や歌人の名前でさがせます。「知恵で札をしぼる」を使うと、候補が12枚になります。</li>
+            <li>100枚からさがすのが大変なときは、「（村の名前）の札だけ」をえらぶと、今いる村で使う5枚だけになります。いつでも切りかえられます。</li>
             <li>しぼらずに1回で当てると、星が3つつきます。</li>
             <li>オレンジの「！」は次に会う人、緑の「手」はいちばん近いお手伝いの場所です。画面の外にあるときは、矢印が方向をさします。</li>
             <li>がれきをどけたり、花に水をやったりすると、主人公の力と村の幸福度が上がります。力が上がると、できることがふえます。</li>
@@ -176,7 +177,7 @@
           <div class="rp-book-h"><h2 id="rp-book-t">旅の手帳</h2><button type="button" id="rp-close">とじる</button></div>
           <div id="rp-tabs" role="tablist"></div>
           <div id="rp-pickinfo" hidden></div>
-          <div id="rp-find" hidden><input type="search" id="rp-q" placeholder="下の句や歌人の名前でさがす" aria-label="札をさがす" autocomplete="off" enterkeyhint="search"><div id="rp-chips"></div></div>
+          <div id="rp-find" hidden><div id="rp-set" role="group" aria-label="札の数"></div><input type="search" id="rp-q" placeholder="下の句や歌人の名前でさがす" aria-label="札をさがす" autocomplete="off" enterkeyhint="search"><div id="rp-chips"></div></div>
           <div id="rp-page" tabindex="0"></div>
           <div id="rp-sheet" hidden></div>
         </div>
@@ -190,7 +191,8 @@
       </div>
 
       <!-- 章のおわり -->
-      <div id="rp-end" hidden role="dialog" aria-modal="true" aria-label="第一章おわり"><div class="in"><div id="rp-end-body"></div><button type="button" id="rp-end-ok">村にもどる</button></div></div>
+      <div id="rp-end" hidden role="dialog" aria-modal="true" aria-label="おわり"><div class="in"><div id="rp-end-body"></div><button type="button" id="rp-end-next" hidden></button><button type="button" id="rp-end-ok">村にもどる</button></div></div>
+      <div id="rp-fade" hidden aria-live="polite"></div>
     </section>
 
   </main>
@@ -211,7 +213,7 @@
   </footer>
 
   <script src="js/fuda-face.js?20261226-01"></script>
-  <script type="module" src="js/karuta-rpg.js?20261226-02"></script>
+  <script type="module" src="js/karuta-rpg.js?20261226-60"></script>
 </body>
 
 </html>

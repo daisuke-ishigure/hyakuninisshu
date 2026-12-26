@@ -1821,7 +1821,7 @@
     el.viewBtn.addEventListener('click', () => { if (S3) updateViewBtn(S3.toggleView()); });
     el.soundBtn.addEventListener('click', () => { if (S3) el.soundBtn.textContent = S3.sound.toggle() ? '音あり' : '音なし'; });
     // iPhone：position: fixed のままだとツールバーの裏に描かれないので、ゲーム中は固定をやめて、3Dの盤を画面のいちばん下まで伸ばす（css/mubeyama-sugoroku-3d.css は env(safe-area-inset-*) でボタンをよけてある）
-    import(new URL('js/game-viewport.js?20261226-02', document.baseURI).href).then((m) => m.gameViewport({ relayout: () => window.dispatchEvent(new Event('resize')), css: `
+    import(new URL('js/game-viewport.js?20261226-03', document.baseURI).href).then((m) => m.gameViewport({ relayout: () => window.dispatchEvent(new Event('resize')), css: `
 html.gv, html.gv body { background: #6d6338 !important; }
 html.gv body { height: 100%; }
 html.gv body > header, html.gv body > footer, html.gv .sp-appbar, html.gv .back-to-top { display: none !important; }
