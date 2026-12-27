@@ -327,7 +327,7 @@ function limbPose(a, e, side, x, z, b, i, plus) {
   BQ.setFromUnitVectors(d0, dU).multiply(AQ); a.quaternion.copy(BQ); dF.applyQuaternion(BQ.invert()); e.quaternion.setFromUnitVectors(DOWN, dF);
 }
 
-/* ── 動き。act … idle・walk・talk・cheer・bow・sit・work・dance・wave・look・give・float。mood … sad・happy・oops・angry・talk ── */
+/* ── 動き。act … idle・walk・talk・cheer・bow・sit・work・clap・wave・look・give・float。mood … sad・happy・oops・angry・talk ── */
 const KEYS = ['y', 'hx', 'tx', 'ty', 'tz', 'dx', 'dy', 'dz', 'lL', 'lR', 'kL', 'kR', 'aLx', 'aLz', 'aRx', 'aRz', 'bL', 'bR', 'iL', 'iR', 'sad', 'up'], P = {};
 export function pose(f, act, mood, t, dt, o = {}) {
   const w = t + f.t; KEYS.forEach(k => { P[k] = 0; }); P.aLz = -.16; P.aRz = .16; P.bL = P.bR = .32; P.sad = .55; let sp = 11; const br = Math.sin(w * 1.9);
@@ -339,7 +339,7 @@ export function pose(f, act, mood, t, dt, o = {}) {
   if (act === 'sit') { P.y = -.2; P.lL = P.lR = -1.45; P.kL = P.kR = .35; P.lL -= .05; P.tx = .1 + br * .012; P.aLx = P.aRx = -.5; P.bL = P.bR = .6; P.iL = P.iR = .45; }
   if (act === 'work') { const k = Math.sin(w * 6.5); sp = 20; P.tx = .3; P.aRx = -1.25 + k * .65; P.bR = .55 - k * .25; P.aLx = -.6; P.bL = .8; P.iL = .4; P.dx = -.1; P.lL = -.15; P.lR = .2; }
   if (act === 'dig') { const k = Math.sin(w * 2.4); P.tx = .62 + k * .07; P.aLx = -1.0 + k * .25; P.aRx = -1.0 - k * .25; P.dx = -.25; P.kL = P.kR = .45; P.lL = P.lR = -.55; P.y = -.02; }
-  if (act === 'dance') { const b = w * 4.4, k = Math.sin(b), j = Math.abs(Math.cos(b)); sp = 20; P.up = j * .06; P.tz = k * .12; P.dz = -k * .16; P.ty = k * .3; P.aLx = -1.7 - k * .9; P.aRx = -1.7 + k * .9; P.aLz = -.35; P.aRz = .35; P.bL = P.bR = .45; P.lL = Math.max(0, k) * -.5; P.kL = Math.max(0, k) * .8; P.lR = Math.max(0, -k) * -.5; P.kR = Math.max(0, -k) * .8; }
+  if (act === 'clap') { const k = Math.max(0, Math.sin(w * 8.5)); sp = 26; P.aLx = P.aRx = -1.5; P.bL = P.bR = .4; P.iL = P.iR = .15 + k * .5; P.aLz = -.2 + k * .75; P.aRz = .2 - k * .75; P.dx = -.04 + k * .03; P.dz = Math.sin(w * 1.3) * .05; }   // 拍手
   if (act === 'wave') { sp = 18; P.aRx = -2.7; P.aRz = .3 + Math.sin(w * 9) * .32; P.dz = -.08; P.dx = -.08; }
   if (act === 'look') { P.dx = -.42; P.tx = -.06; P.aLz = -.1; P.aRz = .1; }   // 空を見上げる
   if (act === 'give') { P.aLx = P.aRx = -.85; P.bL = P.bR = .6; P.iL = P.iR = .35; P.tx = .08; }
@@ -354,8 +354,8 @@ export function pose(f, act, mood, t, dt, o = {}) {
   f.legL.rotation.x = n.lL; f.legR.rotation.x = n.lR; f.kneeL.rotation.x = n.kL; f.kneeR.rotation.x = n.kR; const thick = f.armor && f.armor.visible ? .018 : 0; limbPose(f.armL, f.foreL, -1, n.aLx, n.aLz, n.bL, n.iL, thick); limbPose(f.armR, f.foreR, 1, n.aRx, n.aRz, n.bR, n.iR, thick); if (f.staff) f.staff.quaternion.copy(f.torso.quaternion).multiply(f.armR.quaternion).multiply(f.foreR.quaternion).invert();   // つえは、いつもまっすぐ
   f.up = n.up * f.size;
   browSad(f, n.sad);
-  const joy = (mood === 'happy' && Math.sin(w * .9) > -.55) || act === 'cheer' || act === 'dance'; f.joy.visible = joy; if (joy) f.eyes.visible = f.lids.visible = false; else if (!f.blinkEnd) f.eyes.visible = true; if (!joy) blinkStep(f, t * 1000);
+  const joy = (mood === 'happy' && Math.sin(w * .9) > -.55) || act === 'cheer'; f.joy.visible = joy; if (joy) f.eyes.visible = f.lids.visible = false; else if (!f.blinkEnd) f.eyes.visible = true; if (!joy) blinkStep(f, t * 1000);
   if (f.mouth) { const on = o.talking, q = on ? .35 + .65 * Math.abs(Math.sin(w * 13) * Math.sin(w * 5.3 + 1)) : 0; f.mouth.visible = on; f.mouth.scale.y = .004 + .026 * q; if (f.smile) f.smile.visible = !on || mood !== 'sad'; }
   if (f.ears && f.ears.length) f.ears.forEach((x, i) => { x.rotation.x = Math.max(0, n.sad) * (f.kind === 'rabbit' ? -.75 : -.3) + (Math.sin(w * 1.3 + i * 2) > .96 ? .22 : 0); });
-  if (f.tail && ['fox', 'cat', 'dog', 'monkey', 'mouse', 'tanuki', 'squirrel', 'wolf', 'tiger', 'elephant'].includes(f.kind)) f.tail.rotation.y = Math.sin(w * (mood === 'happy' || act === 'cheer' || act === 'dance' ? 9 : 1.8)) * (mood === 'sad' ? .05 : .32);
+  if (f.tail && ['fox', 'cat', 'dog', 'monkey', 'mouse', 'tanuki', 'squirrel', 'wolf', 'tiger', 'elephant'].includes(f.kind)) f.tail.rotation.y = Math.sin(w * (mood === 'happy' || act === 'cheer' ? 9 : 1.8)) * (mood === 'sad' ? .05 : .32);
 }

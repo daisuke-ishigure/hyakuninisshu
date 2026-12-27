@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261227-03';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-03';
-import { land1 } from './karuta-rpg-land1.js?20261227-03';
-import { land2 } from './karuta-rpg-land2.js?20261227-03';
-import { land3 } from './karuta-rpg-land3.js?20261227-03';
-import { land4 } from './karuta-rpg-land4.js?20261227-03';
-import { land5 } from './karuta-rpg-land5.js?20261227-03';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261227-04';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-04';
+import { land1 } from './karuta-rpg-land1.js?20261227-04';
+import { land2 } from './karuta-rpg-land2.js?20261227-04';
+import { land3 } from './karuta-rpg-land3.js?20261227-04';
+import { land4 } from './karuta-rpg-land4.js?20261227-04';
+import { land5 } from './karuta-rpg-land5.js?20261227-04';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -87,7 +87,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     let lamps = null;
     if (inn) {   // 宿の看板・のれん・ちょうちん
       const sign = textTex(128, 256, (g, a, b) => { g.fillStyle = '#5a3a20'; g.fillRect(0, 0, a, b); g.fillStyle = '#ffe9b8'; g.font = `108px ${FONT}`; g.textAlign = 'center'; g.fillText('お', a / 2, 112); g.fillText('宿', a / 2, 224); }); box(good, M.beam, .5, .95, .05, w * .47, 1.45, d / 2 + .5); add(good, new THREE.PlaneGeometry(.42, .86), std(0xffffff, { map: sign }), w * .47, 1.45, d / 2 + .53);
-      const nt = textTex(384, 128, (g, a, b) => { g.fillStyle = '#2f5d8c'; g.fillRect(0, 0, a, b); g.fillStyle = '#fff'; [['や', 64], ['す', 192], ['む', 320]].forEach(([c, q]) => { g.font = `84px ${FONT}`; g.textAlign = 'center'; g.fillText(c, q, 92); }); g.clearRect(126, 40, 4, 90); g.clearRect(254, 40, 4, 90); }); const no = o.noren = add(scene, new THREE.PlaneGeometry(1.5, .5, 12, 4), std(0xffffff, { map: nt, side: THREE.DoubleSide, transparent: true }), x + .25, h - .28, z + d / 2 + .08); no.visible = false; const p0 = no.geometry.attributes.position.array.slice(); live.push(t => { const p = no.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(t * 2 + p0[i * 3] * 3) * .05 * (.25 - p0[i * 3 + 1])); p.needsUpdate = true; });
+      const nt = textTex(384, 128, (g, a, b) => { g.fillStyle = '#2f5d8c'; g.fillRect(0, 0, a, b); g.fillStyle = '#fff'; [['お', 64], ['や', 192], ['ど', 320]].forEach(([c, q]) => { g.font = `84px ${FONT}`; g.textAlign = 'center'; g.fillText(c, q, 92); }); g.clearRect(126, 40, 4, 90); g.clearRect(254, 40, 4, 90); }); const no = o.noren = add(scene, new THREE.PlaneGeometry(1.5, .5, 12, 4), std(0xffffff, { map: nt, side: THREE.DoubleSide, transparent: true }), x + .25, h - .28, z + d / 2 + .08); no.visible = false; const p0 = no.geometry.attributes.position.array.slice(); live.push(t => { const p = no.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(t * 2 + p0[i * 3] * 3) * .05 * (.25 - p0[i * 3 + 1])); p.needsUpdate = true; });
       lamps = [-1, 1].map(s => { const l = lantern(good, s * (w / 2 + .15), h - .22, d / 2 + .45); return l; });
     }
     merge(good);
@@ -164,7 +164,11 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     const n = V(p.x, y, p.z).project(probe), inside = Math.abs(n.x) < .86 && n.y < .9 && n.y > -1 + 2 * cam.pad / H + .12 && n.z < 1; let a = Math.atan2(cam.tp.x - p.x, cam.tp.z - p.z);
     if (!inside || seen(p, cam.tp, ms) < 2) {
       const d = tall ? 5.6 : 3.9, ty = .8 * Math.max(1, p.f.size * .95); let best = null, top = -1;
-      for (const k of [1, .7]) { for (const da of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI]) { const [x, z] = spin(0, d * k, a + da), at = V(p.x + x, ty + d * k * .2, p.z + z), c = seen(p, at, ms); if (c > top) { top = c; best = [at, a + da]; } if (c === 3) break; } if (top === 3) break; }
+      // 手前の人が大きくかぶる所は、後まわし。低い所からで無理なら、上から見る
+      const crowd = at => { let c = 0; people.forEach(q => { if (q !== p && q.vis && Math.hypot(q.x - at.x, headY(q) - at.y, q.z - at.z) < 2.3 * (q.f.size || 1)) c++; }); return c; };
+      // みんなで並んでいる場（party）：正面の側から。前の人にかくれるなら、少しずつ高くする
+      if (p.rest === 'party') for (const [k, up] of [[1, .2], [1, .4], [.85, .6], [.85, .85]]) { for (const da of [0, .35, -.35, .7, -.7, 1.05, -1.05]) { const [x, z] = spin(0, d * k, da), at = V(p.x + x, ty + d * k * up, p.z + z), c = seen(p, at, ms) - Math.min(2, crowd(at) * .8); if (c > top) { top = c; best = [at, da]; } if (c === 3) break; } if (top === 3) break; }
+      if (top < 2) for (const [k, up] of [[1, .2], [.7, .2], [1, .5], [.8, .6]]) { for (const da of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI]) { const [x, z] = spin(0, d * k, a + da), at = V(p.x + x, ty + d * k * up, p.z + z), c = seen(p, at, ms) - Math.min(2, crowd(at) * .8); if (c > top) { top = c; best = [at, a + da]; } if (c === 3) break; } if (top === 3) break; }
       const far = cam.tp.distanceTo(best[0]) > 5; cam.mode = 'shot'; cam.tp.copy(best[0]); cam.tl.set(p.x, ty, p.z); cam.k = 4; a = best[1]; if (far) { cam.p.copy(cam.tp); cam.l.copy(cam.tl); }
     }
     const off = wrap(a - p.face); if (Math.abs(off) > 1) { const from = p.face; p.face = a - Math.sign(off) * .6; turned = { p, from, to: p.face }; }
@@ -190,6 +194,14 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   const DECK = .01;
   function collide(p) { for (let k = 0; k < 2; k++) { for (const c of colliders) { if (c.off) continue; if (c.ea) { const dx = p.x - c.x, dz = p.z - c.z, q = Math.hypot(dx / (c.ea + p.r), dz / (c.eb + p.r)); if (q < 1 && q > 0) { p.x = c.x + dx / q; p.z = c.z + dz / q; } } else if (c.r) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + p.r; if (d < m) { const q = d || 1; p.x = c.x + dx / q * m; p.z = c.z + dz / q * m; } } else { const dx = p.x - c.x, dz = p.z - c.z, ox = c.w + p.r - Math.abs(dx), oz = c.d + p.r - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) p.x += Math.sign(dx || 1) * ox; else p.z += Math.sign(dz || 1) * oz; } } } if (p === me) for (const q of solids()) { const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz), m = q.r + p.r; if (d < m && d > 0) { p.x = q.x + dx / d * m; p.z = q.z + dz / d * m; } } } p.x = clamp(p.x, BOUND.x0, BOUND.x1); p.z = clamp(p.z, BOUND.z0, BOUND.z1); }
   let quick = 1;   // 主人公の足の速さ（勇気が上がると速くなる）
+  /* お祝いの場（rest が 'party'）：みんなで同じ動きをせず、一人ずつ、となりの人と話す・拍手する・手をふる・にこにこ見ている */
+  function party(p, dt) {
+    const q = p.pt || (p.pt = { t: rnd(.3, 2.5), act: 'idle', look: 0 }); if ((q.t -= dt) > 0) return q.act;
+    let near = null, best = 2.1; people.forEach(o => { const d = Math.hypot(o.x - p.x, o.z - p.z); if (o !== p && o.vis && d < best) { best = d; near = o; } });
+    const r = Math.random(), to = () => { let a = Math.atan2(near.x - p.x, near.z - p.z) - p.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); return clamp(a, -.6, .6); };
+    if (near && r < .34) Object.assign(q, { act: 'talk', t: rnd(2, 3.6), look: to() }); else if (r < .56) Object.assign(q, { act: 'clap', t: rnd(1.4, 2.6), look: 0 }); else if (r < .64) Object.assign(q, { act: 'wave', t: rnd(1.1, 1.7), look: 0 }); else Object.assign(q, { act: 'idle', t: rnd(1.8, 4), look: near && r < .86 ? to() : 0 });
+    return q.act;
+  }
   function step(dt, input = null) {
     clock += dt; U.uT.value = clock; if (moon.visible) moonTex.offset.x = clock % 1.7 < 1.15 ? 0 : .5; const done = []; jobs = jobs.filter(j => { let e = false; try { e = j.step(dt); } catch (x) { e = true; } if (e) done.push(j); return !e; });
     people.forEach(p => {
@@ -199,11 +211,11 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
       const v = Math.hypot(vx, vz); p.speed += (v - p.speed) * (1 - Math.exp(-dt * 14));
       if (v > .05) { const free = p === me && !(p.to && p.to.through); p.x += vx * dt; p.z += vz * dt; if (free) collide(p); p.face = Math.atan2(vx, vz); const a = p.phase; p.phase += dt * (5.4 + v * 1.75) / Math.sqrt(p.f.size); if (p === me && Math.floor(a / Math.PI) !== Math.floor(p.phase / Math.PI)) { onStep(); if (v > 3) fx.add(V(p.x, .05, p.z), V(rnd(-.2, .2), .25, rnd(-.2, .2)), { life: .5, size: .1, grow: .22, color: '#d8c8a2', a: .3 }); } }
       let da = p.face - p.ry0; if (p.ry0 === undefined) { p.ry0 = p.ry; da = 0; } da = Math.atan2(Math.sin(da), Math.cos(da)); p.ry0 += da * (1 - Math.exp(-dt * 12)); p.h.rotation.y = p.ry0; p.h.position.set(p.x, p.x > 20 ? hill(p.x, p.z) : 0, p.z); p.f.root.position.y = (p.f.up || 0);
-      const mv = p.speed > .25; let ac = mv ? 'walk' : p.act !== 'idle' ? p.act : cam.mode === 'talk' && cam.who === p && p.rest !== 'sit' ? 'idle' : p.rest || 'idle'; let look = p.look; if (!mv && p !== me && cam.mode === 'follow' && me) { const dx = me.x - p.x, dz = me.z - p.z; if (Math.hypot(dx, dz) < 3.2 && !p.rest) { const a = Math.atan2(dx, dz) - p.ry0; look = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9); } }
+      const mv = p.speed > .25; let ac = mv ? 'walk' : p.act !== 'idle' ? p.act : cam.mode === 'talk' && cam.who === p && p.rest !== 'sit' ? 'idle' : p.rest === 'party' ? (p.talking ? 'talk' : party(p, dt)) : p.rest || 'idle'; let look = p.rest === 'party' && !mv && p.act === 'idle' && !p.talking && p.pt ? p.pt.look : p.look; if (!mv && p !== me && cam.mode === 'follow' && me) { const dx = me.x - p.x, dz = me.z - p.z; if (Math.hypot(dx, dz) < 3.2 && !p.rest) { const a = Math.atan2(dx, dz) - p.ry0; look = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9); } }
       pose(p.f, ac, p.mood, clock, dt, { speed: clamp(p.speed / 4.3, .35, 1.1), phase: p.phase, talking: p.talking, look, since: p.since, wait: p.id === 'cat' });
     });
     // 村の人：ときどき、少し歩く
-    if (cam.mode === 'follow') story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis || p.to || env.fest && p.rest === 'dance') return; p.idle = (p.idle ?? rnd(2, 7)) - dt; if (p.idle < 0 && me && Math.hypot(me.x - p.x, me.z - p.z) > 2) { p.idle = rnd(4, 9); const x = p.home[0] + rnd(-1.2, 1.2), z = p.home[1] + rnd(-.9, .9); if (![.25, .5, .75, 1].some(t => stuck(lerp(p.x, x, t), lerp(p.z, z, t), .5))) p.to = { x, z, speed: 1.1 }; } });
+    if (cam.mode === 'follow') story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis || p.to || env.fest && p.rest === 'party') return; p.idle = (p.idle ?? rnd(2, 7)) - dt; if (p.idle < 0 && me && Math.hypot(me.x - p.x, me.z - p.z) > 2) { p.idle = rnd(4, 9); const x = p.home[0] + rnd(-1.2, 1.2), z = p.home[1] + rnd(-.9, .9); if (![.25, .5, .75, 1].some(t => stuck(lerp(p.x, x, t), lerp(p.z, z, t), .5))) p.to = { x, z, speed: 1.1 }; } });
     done.forEach(j => j.ok());
     env.happy += (env.to - env.happy) * (1 - Math.exp(-dt * .9)); env.night += clamp(env.nightTo - env.night, -dt * .55, dt * .55); env.dusk += clamp(env.duskTo - env.dusk, -dt * .5, dt * .5); setEnv(); live.forEach(f => f(clock, dt));
     here.tick(dt, reduced);

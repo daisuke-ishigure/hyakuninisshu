@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>百人一首 3D RPG「100の歌、世界をつなぐ旅」 — 下の句を贈って村を救う無料ゲーム | 時雨の百人一首</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="百人一首の上の句と下の句をつなぐ、無料の3Dロールプレイングゲーム。パンダかライオンになって村を歩き、動物たちの話から上の句を推理して、100首の中から正しい下の句の札を贈ります。歌がそろうと、荒れた村に緑と笑顔がもどります。スマホ・パソコン対応、登録不要。">
+  <meta name="description" content="百人一首の上の句と下の句をつなぐ、無料の3Dロールプレイングゲーム。パンダかライオンになって村を歩き、動物たちの話から上の句を推理して、村の20枚の札の中から、正しい下の句を贈ります。歌がそろうと、荒れた村に緑と笑顔がもどります。スマホ・パソコン対応、登録不要。">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
   <script>
@@ -36,7 +36,7 @@
   "operatingSystem": "Web Browser",
   "applicationCategory": "GameApplication",
   "applicationSubCategory": "Educational Game",
-  "description": "百人一首の上の句と下の句をつなぐ、無料の3Dロールプレイングゲーム。パンダかライオンになって村を歩き、動物たちの話から上の句を推理して、100首の中から正しい下の句の札を贈ります。歌がそろうと、荒れた村に緑と笑顔がもどります。スマホ・パソコン対応、登録不要。",
+  "description": "百人一首の上の句と下の句をつなぐ、無料の3Dロールプレイングゲーム。パンダかライオンになって村を歩き、動物たちの話から上の句を推理して、村の20枚の札の中から、正しい下の句を贈ります。歌がそろうと、荒れた村に緑と笑顔がもどります。スマホ・パソコン対応、登録不要。",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
   "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
   "url": "https://hyakuninisshu.com/karuta-rpg.html",
@@ -47,7 +47,7 @@
   <meta property="og:locale" content="ja">
   <meta property="og:type" content="website">
   <meta property="og:title" content="百人一首 3D RPG「100の歌、世界をつなぐ旅」 — 下の句を贈って村を救う無料ゲーム">
-  <meta property="og:description" content="百人一首の上の句と下の句をつなぐ、無料の3Dロールプレイングゲーム。パンダかライオンになって村を歩き、動物たちの話から上の句を推理して、100首の中から正しい下の句の札を贈ります。歌がそろうと、荒れた村に緑と笑顔がもどります。スマホ・パソコン対応、登録不要。">
+  <meta property="og:description" content="百人一首の上の句と下の句をつなぐ、無料の3Dロールプレイングゲーム。パンダかライオンになって村を歩き、動物たちの話から上の句を推理して、村の20枚の札の中から、正しい下の句を贈ります。歌がそろうと、荒れた村に緑と笑顔がもどります。スマホ・パソコン対応、登録不要。">
   <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_rpg.webp">
   <meta property="og:url" content="https://hyakuninisshu.com/karuta-rpg.html">
   <meta property="og:site_name" content="時雨の百人一首">
@@ -60,7 +60,7 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-rpg.css?20261227-03">
+  <link rel="stylesheet" href="css/karuta-rpg.css?20261227-04">
   <!-- three.js（3D の村・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -129,8 +129,8 @@
             <li>下の句の札は、はじめから100枚全部を持っています。まちがえても、なくなりません。</li>
             <li>札を贈れる回数には限りがあります。なくなったら、新しい手がかりを見つけると、また贈れます。</li>
             <li>似ている歌を贈ると、どこがちがうかを話してくれます。それも手がかりになります。</li>
-            <li>札は、下の句の言葉や歌人の名前でさがせます。「知恵で札をしぼる」を使うと、候補が12枚になります。</li>
-            <li>100枚からさがすのが大変なときは、「（村の名前）の札だけ」をえらぶと、今いる村で使う札だけになります（物語では5枚、「百首の旅」では15枚）。いつでも切りかえられます。</li>
+            <li>札をえらぶときは、今いる村の歌の札（20枚）だけがならびます。「知恵で札をしぼる」を使うと、10枚、5枚とへっていきます。</li>
+            <li>手帳の「下の句」では、100枚全部を見られます。下の句の言葉や歌人の名前でさがせます。</li>
             <li>どの村でも、村の5首がそろうと、「百首の旅」が始まります。青い「歌」の印の動物が、短い相談をしてきます。歌を贈るたびに、「歌の木」に花がさきます。先に次の章へ進んでも、地図からいつでももどれます。百首すべてそろえると、特別な結びの場面が見られます。</li>
             <li>しぼらずに1回で当てると、星が3つつきます。</li>
             <li>オレンジの「！」は次に会う人、緑の「手」はいちばん近いお手伝いの場所です。画面の外にあるときは、矢印が方向をさします。</li>
@@ -218,7 +218,7 @@
   </footer>
 
   <script src="js/fuda-face.js?20261226-01"></script>
-  <script type="module" src="js/karuta-rpg.js?20261227-03" onerror="document.getElementById('rp-load').textContent='読み込めませんでした。ページを開き直してください。'"></script>
+  <script type="module" src="js/karuta-rpg.js?20261227-04" onerror="document.getElementById('rp-load').textContent='読み込めませんでした。ページを開き直してください。'"></script>
 </body>
 
 </html>

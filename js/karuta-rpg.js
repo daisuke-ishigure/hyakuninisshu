@@ -4,17 +4,17 @@
    章：REGION がいまいる章（enter で切りかえ）。人やお手伝いの id は、章がちがっても重ならないようにする。
    記録 G：ch いまいる章、solved そろった歌の人（全部の章）、clues 人ごとに見つけた手がかり、tries 贈れる回数など、deeds 手伝ったこと、stats 主人公の力。1つ進むたびに保存する。
    ?debug で window.RP（テスト用） */
-import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261227-03';
-import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-03';
-import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-03';
-import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-03';
-import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20261227-03';
-import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261227-03';
-import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-03';
-import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-03';
-import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-03';
-import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-03';
-import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261227-03';
+import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261227-04';
+import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-04';
+import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-04';
+import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-04';
+import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20261227-04';
+import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261227-04';
+import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-04';
+import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-04';
+import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-04';
+import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-04';
+import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261227-04';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';
@@ -174,7 +174,7 @@ async function askDone(p, a) {
   X.camera.shot(...treeShot()); if (up || byTree(a) || Math.hypot(a.x - X.songs.x, a.z - X.songs.z) > 6) X.camera.cut(); await X.wait(.9 / FAST); play('kozutsumi', .3, 1.2); await X.songs.set(true, songList(), true); await X.wait(.7 / FAST);
   if (sideLeft()) { if (up) { X.act.seat('me', X.songs.x + .9, X.songs.z + 1.7, Math.PI); X.me.rest = null; } leave(); toast(`<b>歌の木に、花がさいた</b>${n}／${sides().length}首`, 3); return; }
   const near = ASKS[REGION.id].row.filter(([k]) => X.people.get(k)), K = near.map(([k]) => { const q = X.people.get(k); return [k, q.x, q.z, q.ry]; }), S = sage(), e = X.people.get(S); K.push([S, e.x, e.z, e.ry]);   // この村の全部の歌がそろった
-  near.forEach(([k, x, z]) => { X.act.seat(k, X.songs.x + x, X.songs.z + z, -x * .2, 'dance'); X.people.get(k).mood = 'happy'; }); X.act.seat(S, X.songs.x + .7, X.songs.z + 1.5, -.1); X.act.seat('me', X.songs.x - .3, X.songs.z + 2.4, 0, 'dance'); X.me.mood = 'happy'; X.camera.shot([X.songs.x, 3.1, X.songs.z + (T ? 11.5 : 8.6)], [X.songs.x, 1.5, X.songs.z], 2); play('wadaiko', .4, 4); play('applause', .3, 6); for (let i = 0; i < 4; i++) { X.glitter(X.songs.x, X.songs.z + .6, 30, 2.4, ['#ffb3c8', '#ffe27a', '#ffffff']); await X.wait(.6 / FAST); }
+  near.forEach(([k, x, z]) => { X.act.seat(k, X.songs.x + x, X.songs.z + z, -x * .2, 'party'); X.people.get(k).mood = 'happy'; }); X.act.seat(S, X.songs.x + .7, X.songs.z + 1.5, -.1); X.act.seat('me', X.songs.x - .3, X.songs.z + 2.4, 0, 'party'); X.me.mood = 'happy'; X.camera.shot([X.songs.x, 3.1, X.songs.z + (T ? 11.5 : 8.6)], [X.songs.x, 1.5, X.songs.z], 2); play('wadaiko', .4, 4); play('applause', .3, 6); for (let i = 0; i < 4; i++) { X.glitter(X.songs.x, X.songs.z + .6, 30, 2.4, ['#ffb3c8', '#ffe27a', '#ffffff']); await X.wait(.6 / FAST); }
   await say(ASKS[REGION.id].end); closeTalk(); X.me.rest = null; K.forEach(([k, x, z, r]) => { X.act.seat(k, x, z, r); X.people.get(k).rest = null; }); X.act.seat('me', X.songs.x + .9, X.songs.z + 2.2, 0); X.me.rest = null; leave(); toast(`<b>${REGION.name}の${5 + n}首が、全部つながった</b>`, 4); if (all100()) { setMode('cut'); await X.wait(2.4 / FAST); await grand(); }
 }
 const treeShot = () => { const { x, z } = X.songs; return tallView() ? [[x + .2, 2.9, z + 5.4], [x, 1.8, z], 3] : [[x + .3, 2.6, z + 5.2], [x, 1.75, z], 3]; };
@@ -274,17 +274,17 @@ Object.assign(SCENES, {   /* 最終章 */
 const tallView = () => sec.clientHeight > sec.clientWidth;
 /* 5首がそろった：村の祭り */
 async function finale() {
-  setMode('cut'); hud(); X.setHappy(1); X.act.festival(true); X.act.night({ 2: .8, 3: .92, 4: 0, 5: .95 }[REGION.id] ?? .62); if (REGION.id === 2) { X.act.pot(true, true); X.act.potAt(-.1, 7.5); X.act.snow(true); } else if (REGION.id === 3) X.act.supper(true); else if (REGION.id === 4) { X.act.dusk(.85); X.act.plant(true); } else X.act.butterflies(7); const row = (ks, xs, z) => ks.forEach((k, i) => { const p = X.people.get(k); X.act.seat(k, xs[i], z, -xs[i] * .07, 'dance'); X.show(p, true); p.mood = 'happy'; });
-  row(...REGION.rows[0], 3.5); row(...REGION.rows[1], 5); X.act.seat('me', 0, 5.4, 0); X.me.mood = 'happy'; X.me.rest = 'dance';
+  setMode('cut'); hud(); X.setHappy(1); X.act.festival(true); X.act.night({ 2: .8, 3: .92, 4: 0, 5: .95 }[REGION.id] ?? .62); if (REGION.id === 2) { X.act.pot(true, true); X.act.potAt(-.1, 7.5); X.act.snow(true); } else if (REGION.id === 3) X.act.supper(true); else if (REGION.id === 4) { X.act.dusk(.85); X.act.plant(true); } else X.act.butterflies(7); const row = (ks, xs, z) => ks.forEach((k, i) => { const p = X.people.get(k); X.act.seat(k, xs[i], z + (i * 7 % 5 - 2) * .1, -xs[i] * .07, 'party'); X.show(p, true); p.mood = 'happy'; });
+  row(...REGION.rows[0], 3.5); row(...REGION.rows[1], 5); X.act.seat('me', 0, 5.4, 0); X.me.mood = 'happy'; X.me.rest = 'party';
   if (REGION.id === 5) await sky(); X.camera.shot([0, 7.4, 16], [0, .6, 3.6], 1.6); play('wadaiko', .4, 4); play('applause', .3, 6); await X.wait(4.2 / FAST); X.camera.shot(...(sec.clientHeight > sec.clientWidth ? [[0, 4.6, 17.4], [0, .9, 4.4]] : [[0, 3.7, 14.4], [0, .95, 4.4]]), 1.4); if (REGION.id === 5) await underSky(REGION.ending); else await say(REGION.ending); closeTalk(); G.ended = true; save(); const go = await endCard(); X.me.rest = null; X.people.forEach(p => { p.rest = null; }); if (go) { await travel(go); return; } X.act.night(0); X.restore(state({ x: .2, z: 4.4, ry: 0 })); leave(); await openAsks();
 }
 // 最終章の夜：花火をみんなで見上げる
 async function sky() {
-  const T = tallView(), bang = () => play('hanabi', .32, 3); X.people.forEach(p => { if (p.vis) { p.rest = null; p.act = 'look'; p.face = Math.PI + p.x * .05; } }); X.camera.shot(...(T ? [[0, 1.5, 11.4], [0, 3.6, 0]] : [[0, 1.3, 9.6], [0, 3.0, 0]]), 1.4); await X.wait(1.6 / FAST); play('hanabi_renzoku', .5, 8); X.act.finale(); await X.wait(2.2 / FAST); X.act.fireworks(true, () => {}); await X.wait(3 / FAST); X.act.fireworks(true, bang); X.people.forEach(p => { if (p.vis) { p.act = 'idle'; p.rest = 'dance'; p.face = -p.x * .07; } });
+  const T = tallView(), bang = () => play('hanabi', .32, 3); X.people.forEach(p => { if (p.vis) { p.rest = null; p.act = 'look'; p.face = Math.PI + p.x * .05; } }); X.camera.shot(...(T ? [[0, 1.5, 11.4], [0, 3.6, 0]] : [[0, 1.3, 9.6], [0, 3.0, 0]]), 1.4); await X.wait(1.6 / FAST); play('hanabi_renzoku', .5, 8); X.act.finale(); await X.wait(2.2 / FAST); X.act.fireworks(true, () => {}); await X.wait(3 / FAST); X.act.fireworks(true, bang); X.people.forEach(p => { if (p.vis) { p.act = 'idle'; p.rest = 'party'; p.face = -p.x * .07; } });
 }
 // 花火の話をするときは、みんなで見上げる。話が終わったら、こちらを向く
 async function underSky(E) {
-  const T = tallView(), all = up => { X.people.forEach(p => { if (p.vis) { p.rest = up ? 'look' : 'dance'; p.face = up ? Math.PI + p.x * .05 : -p.x * .07; } }); if (up) X.camera.shot(...(T ? [[0, 1.5, 11.4], [0, 3.6, 0]] : [[0, 1.3, 9.6], [0, 3.0, 0]]), 1.6); else X.camera.shot(...(T ? [[0, 4.6, 17.4], [0, .9, 4.4]] : [[0, 3.7, 14.4], [0, .95, 4.4]]), 1.6); };
+  const T = tallView(), all = up => { X.people.forEach(p => { if (p.vis) { p.rest = up ? 'look' : 'party'; p.face = up ? Math.PI + p.x * .05 : -p.x * .07; } }); if (up) X.camera.shot(...(T ? [[0, 1.5, 11.4], [0, 3.6, 0]] : [[0, 1.3, 9.6], [0, 3.0, 0]]), 1.6); else X.camera.shot(...(T ? [[0, 4.6, 17.4], [0, .9, 4.4]] : [[0, 3.7, 14.4], [0, .95, 4.4]]), 1.6); };
   await say(E.slice(0, 1)); all(true); await say(E.slice(1, 4)); all(false); await say(E.slice(4, 7)); all(true); await say(E.slice(7)); closeTalk(); await happyEnd();
 }
 // 物語の終わり：花火の連発を見上げながら、縦書きの大きな「めでたし！」
@@ -301,10 +301,10 @@ async function grand() {
   } });
   const all = (f, r) => X.people.forEach(p => { if (p.vis) { p.act = 'idle'; f(p); p.rest = r; } }), front = r => all(p => { p.face = -p.x * .05; }, r), sky2 = () => all(p => { p.face = Math.PI + p.x * .04; }, 'look'), wide = s => X.camera.shot(...(T ? [[0, 5.6, 25], [0, 1.0, 3.6]] : [[0, 3.9, 16.4], [0, 1.0, 3.6]]), s), look = s => X.camera.shot(...(T ? [[0, 1.5, 11.4], [0, 4.7, 0]] : [[0, 1.3, 10.6], [0, 3.6, 0]]), s);
   wide(.8); play('wadaiko', .35, 4); await say(GRAND.open.slice(3)); closeTalk(); play('applause', .25, 5); await X.wait(.6 / FAST);
-  for (const [x, ...L] of GRAND.parts) { const cx = x < -4 ? x + (T ? 1.9 : 1.1) : T && x > 4 ? x - 1.3 : T && x > 2 ? x + 1.6 : x; X.camera.shot(...(T ? [[cx, 2.0, 12.4], [x, 1.0, 3.8]] : [[cx, 1.8, x ? 9.2 : 10], [x, 1.0, 3.6]]), 3); if (!x) { X.act.seat('me', -2.6, 6.6, .4); X.act.seat('oldking', 2.6, 6.6, -.4); } X.people.forEach(p => { p.rest = Math.abs(p.x - x) < 1.3 && p !== X.me && p.z < 5.5 ? 'dance' : null; }); play('kozutsumi', .3, 1.2); await say(L); }
+  for (const [x, ...L] of GRAND.parts) { const cx = x < -4 ? x + (T ? 1.9 : 1.1) : T && x > 4 ? x - 1.3 : T && x > 2 ? x + 1.6 : x; X.camera.shot(...(T ? [[cx, 2.0, 12.4], [x, 1.0, 3.8]] : [[cx, 1.8, x ? 9.2 : 10], [x, 1.0, 3.6]]), 3); if (!x) { X.act.seat('me', -2.6, 6.6, .4); X.act.seat('oldking', 2.6, 6.6, -.4); } X.people.forEach(p => { p.rest = Math.abs(p.x - x) < 1.3 && p !== X.me && p.z < 5.5 ? 'party' : null; }); play('kozutsumi', .3, 1.2); await say(L); }
   X.people.forEach(p => { p.rest = null; }); X.act.seat('oldking', .62, 6.0, -.5); X.act.seat('me', -.55, 6.1, .5); X.camera.shot(...(T ? [[0, 1.6, 11.6], [0, .95, 6]] : [[0, 1.6, 10.8], [0, .95, 6]]), 2.6); await say(GRAND.scroll.slice(0, 1)); X.me.act = 'give'; play('shou', .5, 9); for (let i = 0; i < 3; i++) { X.glitter(-.3, 6.4, 30, .8); await X.wait(.4 / FAST); } X.me.act = 'idle'; await say(GRAND.scroll.slice(1)); closeTalk();
   sky2(); look(1.2); const S = X.lights(Array.from({ length: 100 }, (_, i) => strip(SONGS[i + 1].up.split(/<br\s*\/?>/)[0])), T); play('kozutsumi', .35, 1.2); play('shou', .4, 12); await S.rise(9 / FAST); await say(GRAND.sky.slice(0, 2)); closeTalk(); play('hyoushigi', .2, .6); await S.arch(4.5 / FAST); for (let i = 0; i < 4; i++) X.glitter(-2.4 + i * 1.6, 5.6, 14, 1.4); await say(GRAND.sky.slice(2)); closeTalk();
-  const bang = () => play('hanabi', .3, 3); play('hanabi_renzoku', .5, 8); X.act.finale(); await X.wait(2.2 / FAST); X.act.fireworks(true, () => {}); await X.wait(3 / FAST); X.act.fireworks(true, bang); front('dance'); wide(1.6); play('applause', .3, 6); play('wadaiko', .4, 4); await X.wait(1.4 / FAST); X.camera.shot(...(T ? [[0, 2.6, 15], [0, 1.3, 5]] : [[0, 2.3, 12.4], [0, 1.25, 5]]), 1.6); await say(GRAND.last.slice(0, 2)); closeTalk(); sky2(); look(1.4); await say(GRAND.last.slice(2)); closeTalk(); await S.fade(1.2 / FAST); await happyEnd();
+  const bang = () => play('hanabi', .3, 3); play('hanabi_renzoku', .5, 8); X.act.finale(); await X.wait(2.2 / FAST); X.act.fireworks(true, () => {}); await X.wait(3 / FAST); X.act.fireworks(true, bang); front('party'); wide(1.6); play('applause', .3, 6); play('wadaiko', .4, 4); await X.wait(1.4 / FAST); X.camera.shot(...(T ? [[0, 2.6, 15], [0, 1.3, 5]] : [[0, 2.3, 12.4], [0, 1.25, 5]]), 1.6); await say(GRAND.last.slice(0, 2)); closeTalk(); sky2(); look(1.4); await say(GRAND.last.slice(2)); closeTalk(); await S.fade(1.2 / FAST); await happyEnd();
   if (!G.seen.includes('e100')) G.seen.push('e100'); save(); await grandCard(); await travel(5, { title: '<p>三人の王の都</p><h2>三色の都</h2>' }); leave();
 }
 function grandCard() {
@@ -377,19 +377,21 @@ function mapPage(b) {
 }
 // 札の一覧。えらぶときは、手がかりを上に出したままにする
 function cards() {
-  const b = $('rp-page'), q = hira($('rp-q').value.trim()), t = pick && tri(pick.id), left = pick ? 1 + rank('wise') - t.narrow : 0, isDone = n => ALL.some(p => p.uta === n && solved(p.id));
-  const vil = opt.set === 'village', set = pick ? (pick.who ? sides() : PEOPLE) : [...PEOPLE, ...(done(REGION) ? sides() : [])]; $('rp-set').innerHTML = ''; [['all', '100枚ぜんぶ'], ['village', `${REGION.name}の札だけ<i>（${set.length}枚）</i>`]].forEach(([k, n]) => { const c = el('button', (opt.set === 'village' ? 'village' : 'all') === k ? 'on' : '', n); c.type = 'button'; c.setAttribute('aria-pressed', c.className === 'on'); c.addEventListener('click', () => { opt.set = k; volume(); play('tap', .15); b.scrollTop = 0; cards(); }); $('rp-set').append(c); }); $('rp-find').classList.toggle('few', vil);
-  if (pick) { $('rp-pickinfo').innerHTML = `${hidden(pick)}<ul>${clueList(pick)}</ul>`; if (!vil) { const nb = el('button', 'rp-mini', left > 0 ? `知恵で札をしぼる（あと${left}回）` : 'もうしぼれない'); nb.type = 'button'; nb.disabled = left < 1; nb.addEventListener('click', () => { narrow(pick); cards(); play('kozutsumi', .25, 1); }); $('rp-pickinfo').append(nb); } }
+  const b = $('rp-page'), q = hira($('rp-q').value.trim()), t = pick && tri(pick.id), left = pick ? Math.min(1 + rank('wise'), CUT.length) - t.narrow : 0, isDone = n => ALL.some(p => p.uta === n && solved(p.id));
+  const vil = !!pick || opt.set === 'village', set = [...PEOPLE, ...sides()]; $('rp-find').hidden = !!pick; $('rp-set').innerHTML = '';   // 札をえらぶときは、今いる村の20首だけ。手帳で見るときは、100枚にも切りかえられる
+  [['all', '100枚ぜんぶ'], ['village', `${REGION.name}の札だけ<i>（${set.length}枚）</i>`]].forEach(([k, n]) => { const c = el('button', (opt.set === 'village' ? 'village' : 'all') === k ? 'on' : '', n); c.type = 'button'; c.setAttribute('aria-pressed', c.className === 'on'); c.addEventListener('click', () => { opt.set = k; volume(); play('tap', .15); b.scrollTop = 0; cards(); }); $('rp-set').append(c); }); $('rp-find').classList.toggle('few', vil);
+  if (pick) { $('rp-pickinfo').innerHTML = `${hidden(pick)}<ul>${clueList(pick)}</ul>`; { const nb = el('button', 'rp-mini', left > 0 ? `知恵で札をしぼる（あと${left}回）` : 'もうしぼれない'); nb.type = 'button'; nb.disabled = left < 1; nb.addEventListener('click', () => { narrow(pick); cards(); play('kozutsumi', .25, 1); }); $('rp-pickinfo').append(nb); } }
   const chips = $('rp-chips'); chips.innerHTML = ''; const chip = (n, on, f) => { const c = el('button', on ? 'on' : '', n); c.type = 'button'; c.addEventListener('click', () => { f(); cards(); }); chips.append(c); };
   [['all', '全部'], ['todo', 'まだの歌'], ['done', 'そろった歌']].forEach(([k, n]) => chip(n, flt === k, () => { flt = k; })); if (perk('learn')) Object.entries(THEME).forEach(([k, n]) => chip(n, thm === k, () => { thm = thm === k ? '' : k; }));
-  const list = Array.from({ length: 100 }, (_, i) => i + 1).filter(n => vil ? set.some(p => p.uta === n) : (flt === 'all' || (flt === 'done') === isDone(n)) && (!q || SONGS[n].key.includes(q)) && (!thm || !perk('learn') || SONGS[n].theme === thm) && (!(t && t.set) || t.set.includes(n)));
-  b.innerHTML = `<p class="cnt">${vil ? (pick ? 'この中に、答えの札があります' : `「${REGION.name}」で使う札`) : `${list.length}枚${t && t.set ? '（しぼった札の中から）' : ''}`}</p>`; const g = el('div', `rp-grid${vil ? ' few' : ''}`); list.forEach(n => { const c = el('button', `rp-card${isDone(n) ? ' ok' : ''}`, `<div class="karuta_card ff-card">${face(n)}</div><span>${SONGS[n].name}</span>${perk('learn') ? `<i>${THEME[SONGS[n].theme] || ''}</i>` : ''}`); c.type = 'button'; c.dataset.n = n; c.addEventListener('click', () => sheet(n)); g.append(c); }); if (!list.length) g.append(el('p', 'none', '合う札がありません。さがす言葉を変えてみよう。')); b.append(g); window.FudaFace.fit(g); $('rp-sheet').hidden = true;
+  const list = Array.from({ length: 100 }, (_, i) => i + 1).filter(n => vil ? set.some(p => p.uta === n) && (!(t && t.set) || t.set.includes(n)) : (flt === 'all' || (flt === 'done') === isDone(n)) && (!q || SONGS[n].key.includes(q)) && (!thm || !perk('learn') || SONGS[n].theme === thm) && (!(t && t.set) || t.set.includes(n)));
+  b.innerHTML = `<p class="cnt">${vil ? (pick ? (t.set ? `${list.length}枚にしぼった札` : `「${REGION.name}」の札 ${list.length}枚`) : `「${REGION.name}」で使う札`) : `${list.length}枚${t && t.set ? '（しぼった札の中から）' : ''}`}</p>`; const g = el('div', `rp-grid${vil ? ' few' : ''}`); list.forEach(n => { const c = el('button', `rp-card${isDone(n) ? ' ok' : ''}`, `<div class="karuta_card ff-card">${face(n)}</div><span>${SONGS[n].name}</span>${perk('learn') ? `<i>${THEME[SONGS[n].theme] || ''}</i>` : ''}`); c.type = 'button'; c.dataset.n = n; c.addEventListener('click', () => sheet(n)); g.append(c); }); if (!list.length) g.append(el('p', 'none', '合う札がありません。さがす言葉を変えてみよう。')); b.append(g); window.FudaFace.fit(g); $('rp-sheet').hidden = true;
 }
 function sheet(n) {
   sel = n; const s = SONGS[n], o = $('rp-sheet'), dn = ALL.some(p => p.uta === n && solved(p.id)); o.hidden = false; o.innerHTML = `<div class="in"><div class="karuta_card ff-card">${face(n)}</div><div class="tx"><p class="low" lang="ja">${s.low}</p><p class="nm">${s.nameR}</p>${dn ? '<p class="dn">そろった歌</p>' : ''}<div class="bt"><button type="button" class="rp-mini" data-a="hear">♪ 聞く</button>${pick ? '<button type="button" class="rp-give" data-a="give">この札を贈る</button>' : ''}<button type="button" class="rp-mini" data-a="back">もどる</button></div></div></div>`;
   window.FudaFace.fit(o); play('tap', .2); o.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const a = b.dataset.a; if (a === 'hear') { stopVoice(); voice.read(n, true); } if (a === 'back') { o.hidden = true; voice.stop(); } if (a === 'give') closeBook(n); }));
 }
-function narrow(p) { const t = tri(p.id), k = t.narrow++ ? 5 : 12, pool = (t.set || [...Object.keys(p.near).map(Number), ...Array.from({ length: 100 }, (_, i) => i + 1)]).filter(n => n !== p.uta && !ALL.some(z => solved(z.id) && z.uta === n)), near2 = pool.filter(n => p.near[n]).sort(() => Math.random() - .5).slice(0, k > 5 ? 5 : 2), rest = [...new Set(pool)].filter(n => !near2.includes(n)).sort(() => Math.random() - .5); t.set = [p.uta, ...new Set([...near2, ...rest])].slice(0, k).sort((a, b) => a - b); save(); }
+const CUT = [10, 5, 3];   // しぼったあとの枚数
+function narrow(p) { const t = tri(p.id), vill = [...PEOPLE, ...sides()].map(z => z.uta), k = CUT[Math.min(t.narrow++, CUT.length - 1)], pool = (t.set ? t.set.filter(n => vill.includes(n)) : vill).filter(n => n !== p.uta && !ALL.some(z => solved(z.id) && z.uta === n)), near2 = pool.filter(n => p.near[n]).sort(() => Math.random() - .5).slice(0, k > 5 ? 5 : 2), rest = [...new Set(pool)].filter(n => !near2.includes(n)).sort(() => Math.random() - .5); t.set = [p.uta, ...new Set([...near2, ...rest])].slice(0, k).sort((a, b) => a - b); save(); }
 
 /* ── 操作 ── */
 const cv = $('rp-canvas');
