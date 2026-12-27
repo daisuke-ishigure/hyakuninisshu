@@ -1553,9 +1553,9 @@ async function shotTurn(pl) {
   }
   cutTo(surf === 'green' ? 'putt' : 'aim', { at: pl.pos, dir: dir0, len: C.dist(pl.pos, H.cup) });
   if (pl.firstShotOfRound) { pl.firstShotOfRound = false; await tip('aim'); }
-  if (surf === 'green' && !pl.puttTip) { pl.puttTip = true; tip('putt'); }
+  if (surf === 'green' && !pl.puttTip) { pl.puttTip = true; tip('putt').catch(() => {}); }
   const wk = C.windKind(game.wind, dir0);
-  if ((wk === 'left' || wk === 'right') && game.wind.s >= 3 && surf !== 'green') tip('wind');
+  if ((wk === 'left' || wk === 'right') && game.wind.s >= 3 && surf !== 'green') tip('wind').catch(() => {});
   if (game.wind.s >= 3 && surf !== 'green') SND.gust(game.wind.s);
   const a = await aimPhase({ H, pos: pl.pos, surf, lie, first: pl.first });
   tipClose();
