@@ -4,17 +4,17 @@
    章：REGION がいまいる章（enter で切りかえ）。人やお手伝いの id は、章がちがっても重ならないようにする。
    記録 G：ch いまいる章、solved そろった歌の人（全部の章）、clues 人ごとに見つけた手がかり、tries 贈れる回数など、deeds 手伝ったこと、stats 主人公の力。1つ進むたびに保存する。
    ?debug で window.RP（テスト用） */
-import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261227-04';
-import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-04';
-import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-04';
-import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-04';
-import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20261227-04';
-import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261227-04';
-import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-04';
-import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-04';
-import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-04';
-import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-04';
-import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261227-04';
+import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261227-05';
+import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-05';
+import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-05';
+import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-05';
+import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20261227-05';
+import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261227-05';
+import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-05';
+import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-05';
+import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-05';
+import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-05';
+import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261227-05';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';
@@ -40,16 +40,23 @@ const solved = id => G.solved.includes(id), open = p => !p.need || solved(p.need
 const sides = (r = REGION) => SIDE.filter(p => p.ch === r.id), sideLeft = (r = REGION) => sides(r).filter(p => !solved(p.id)).length, asks = () => (done(REGION) ? sides().filter(p => !solved(p.id)).slice(0, 3) : []), askBy = id => asks().find(p => p.who === id), who = p => p.who || p.id, clues = p => (p.who ? 3 : 5);
 const all100 = (g = G) => g.solved.length === ALL.length, sage = () => (REGION.id === 5 ? 'oldking' : 'elder');   // all100 … 100首すべてそろった。sage … 歌の木を案内する老人
 const kings = () => ['tiger', 'elephant', 'peacock'].filter(solved), KING = { 征服王: 'tiger', 富の王: 'elephant', 虚栄の王: 'peacock' };   // 心を改めた王
-const songList = () => G.solved.filter(id => sides().some(p => p.id === id)).map(id => strip(SONGS[person(id).uta].up.split(/<br\s*\/?>/)[0])), state = pos => ({ solved: here(), deeds: G.deeds, happy: happy() / 100, pos, songs: songList(), kings: kings() });
+const songList = () => G.solved.filter(id => sides().some(p => p.id === id)).map(id => strip(SONGS[person(id).uta].up.split(/<br\s*\/?>/)[0])), state = pos => ({ solved: here(), deeds: G.deeds, happy: happy() / 100, pos, songs: songList(), kings: kings(), gift: carrying() });
+const carrying = () => PEOPLE.some(p => p.gift && solved(p.need) && !solved(p.id) && !G.hello.includes(p.id));   // 物をあずかって、とどけるまで
 const DEEDS = 3, DEED = 30 / DEEDS;   // お手伝い1つで上がる幸福度
 const happy = () => Math.min(100, got() * 14 + helped() * DEED);
 const tri = id => G.tries[id] || (G.tries[id] = { left: 2 + rank('kind'), miss: 0, narrow: 0, letters: 0, set: null });
 
 /* ── 歌 ── */
+/* 歌の意味のうち、このゲームだけ言い方を変えるもの（js/hyakunin.json はほかのゲームと共通なので変えない） */
+const MODERN = {
+  25: '逢坂山の「さねかずら」。その名前どおりであるならば、さねかずらのつるにあなたを絡ませて手繰り寄せ、人に知られずに会えたらいいのにと思う。',
+  65: 'うらむ元気もなくなり、涙でかわくひまもない袖がいたむのさえ惜しい。まして、この恋のうわさで私の評判まで落ちてしまうのは、とてもくやしいことです。',
+  86: '嘆けと言って月が私に物思いをさせるのだろうか。そうではない。月のせいだという顔をして、こぼれ落ちる私の涙だよ。',
+};
 let SONGS = null; const strip = h => String(h || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '').trim(), kana = h => String(h || '').replace(/<ruby>[^<]*(?:<rb>.*?<\/rb>)?<rt>(.*?)<\/rt><\/ruby>/g, '$1').replace(/<[^>]+>/g, '').trim(), hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[\s　]/g, '');
 async function loadSongs() {
   const r = await fetch('js/hyakunin.json?20261212-01'); if (!r.ok) throw new Error(r.status); const d = await r.json(); SONGS = [null];
-  for (let n = 1; n <= 100; n++) { const s = d[String(n)], ls = s.yomihuda.split(/<br\s*\/?>/).map(strip); SONGS.push({ n, up: s.first, low: s.second, name: strip(s.name), nameR: s.name, fuda: s.torihuda, modern: s.modern, theme: s.theme, kami: ls.slice(0, 3), key: hira([strip(s.second), kana(s.second), ls.slice(3).join(''), String(s.yomi || '').split('　')[1] || '', strip(s.name), kana(s.name)].join('|')) }); }
+  for (let n = 1; n <= 100; n++) { const s = d[String(n)], ls = s.yomihuda.split(/<br\s*\/?>/).map(strip); SONGS.push({ n, up: s.first, low: s.second, name: strip(s.name), nameR: s.name, fuda: s.torihuda, modern: MODERN[n] || s.modern, theme: s.theme, kami: ls.slice(0, 3), key: hira([strip(s.second), kana(s.second), ls.slice(3).join(''), String(s.yomi || '').split('　')[1] || '', strip(s.name), kana(s.name)].join('|')) }); }
 }
 const face = n => window.FudaFace.html(SONGS[n].fuda, { vcenter: true, big: true });
 
@@ -87,7 +94,7 @@ function gain(id, n = 1) { const s = STATS.find(q => q.id === id), a = rank(id);
 let wake = null;   // 送る・選ぶを待っているとき { ok, ng, press }
 const hold = press => new Promise((ok, ng) => { wake = { ok, ng, press }; });
 const free = v => { const w = wake; wake = null; if (w) w.ok(v); };
-const talkBox = $('rp-talk'), openTalk = () => { talkBox.classList.remove('away'); layout(); }, closeTalk = () => { talkBox.classList.add('away'); X.camera.pad(0); X.speak(null); };
+const talkBox = $('rp-talk'), openTalk = () => { talkBox.classList.remove('away'); layout(); }, hush = () => { $('rp-say').hidden = true; talkBox.classList.add('away'); }, closeTalk = () => { talkBox.classList.add('away'); X.camera.pad(0); X.speak(null); };
 function moods(who, mood, talking) { X.people.forEach((p, id) => { p.talking = talking && id === who; if (id === who) { if (mood === 'talk') p.mood = p.mood === 'sad' ? '' : p.mood; else if (mood) { if (p.mood !== mood) p.since = 0; p.mood = mood; } if (talking && !['cheer', 'give', 'look'].includes(p.act)) p.act = mood === 'oops' || mood === 'angry' ? 'idle' : 'talk'; } else if (p.act === 'talk') p.act = 'idle'; }); }
 async function say(lines) {
   openTalk(); $('rp-menu').hidden = true; $('rp-say').hidden = false;
@@ -123,9 +130,18 @@ async function talk(id) { $('rp-toast').classList.remove('on');
     const q = PEOPLE.find(z => z.friend.from === id && open(z) && !solved(z.id));
     if (q && !heard(q.id).includes(4)) { await say(q.friend.lines); addClue(q, 4); } else { const I = typeof p.idle === 'function' ? p.idle(ALL.length - G.solved.length) : p.idle; await say([[id, I[(a.n = (a.n ?? -1) + 1) % I.length], 'happy']]); }
   } else if (!open(p)) await say(p.lock);
-  else { if (!G.hello.includes(id)) { if (p.gift) { X.me.act = 'give'; setTimeout(() => { if (X.me.act === 'give') X.me.act = 'idle'; }, 1600); } await say(p.hello); G.hello.push(id); save(); } if (await hub(p)) return; }
+  else { if (!G.hello.includes(id)) { await (p.gift ? deliver(p) : say(p.hello)); G.hello.push(id); save(); } if (await hub(p)) return; }
   leave();
 }
+// 物をとどける：さし出す → 手わたす →（若菜汁・おにぎりは、食べて、そばに置く。ふきんは、持ったまま話す）
+async function deliver(p) {
+  const a = X.people.get(p.id), H = p.hello, eat = async () => { hush(); a.mood = 'happy'; await X.gift.sip(p.id); }, down = async () => { hush(); X.gift.put(a.x + .62, a.z + .1); await X.wait(.75 / FAST); };
+  if (X.gift.who !== 'me') X.gift.hold('me'); await say(H.slice(0, 1)); hush(); await X.gift.pass('me', p.id); play('kozutsumi', .25, 1);
+  if (p.gift === 'soup') { await eat(); await say(H.slice(1, 2)); await down(); } else { await say(H.slice(1, 2)); if (p.gift === 'onigiri') { await eat(); await down(); } }
+  await say(H.slice(2));
+}
+// 物をあずかる：n 番目のせりふから手に持って話し、最後に手わたす
+async function entrust(p, a, n) { await say(p.after.slice(0, n)); hush(); X.gift.full(true); X.gift.hold(p.id); X.glitter(a.x, a.z + .3, 14, .5); play('kozutsumi', .25, 1); await X.wait(.5 / FAST); await say(p.after.slice(n)); hush(); await X.gift.pass(p.id, 'me'); }
 function leave() { closeTalk(); X.speak(null); X.people.forEach(p => { p.act = 'idle'; p.talking = false; if (p.id === 'me') p.mood = ''; }); X.part(); X.crowd(got()); setMode('walk'); hud(); save(); }
 
 /* 話題をえらぶ・歌を贈る。歌がそろったら true */
@@ -147,7 +163,7 @@ async function offer(p, n) {
   X.me.act = 'idle'; t.miss++; t.left--; a.act = 'idle'; const near2 = p.near[n]; await say([[who(p), near2 || p.wrong[(t.miss - 1) % p.wrong.length], near2 ? 'oops' : 'sad']]);
   if (near2) toast('<b>おしい！</b>似ているけれど、ちがう歌', 2.4);
   if (t.left < 1) {
-    if (heard(p.id).length < clues(p)) await say([['me', `あわてて贈っても、心にはとどかないんだ。もっと手がかりをさがそう。${p.who || heard(p.id).filter(i => i < 3).length < 3 ? '' : '近くの物や、仲間に聞くのもよさそうだ。'}`, 'talk']]);
+    if (heard(p.id).length < clues(p)) await say([['me', `もう少し、手がかりをさがしてみよう。${p.who || heard(p.id).filter(i => i < 3).length < 3 ? '' : '近くの物や、仲間に聞くのもよさそうだ。'}`, 'talk']]);
     else { t.letters = Math.min(17, t.letters + 3); t.left = 1; await say([[who(p), '待って……。あなたと話していたら、歌の始まりが、少しうかんできた。', 'happy']]); toast('<b>上の句の文字が見えてきた</b>', 2.4); }
   }
   a.mood = a.mood === 'oops' ? 'sad' : a.mood; save(); return false;
@@ -186,8 +202,9 @@ async function openAsks() {
 async function tree() { setMode('talk'); X.turn(X.me, X.songs.x, X.songs.z); const n = sides().length, k = n - sideLeft(); X.camera.shot(...treeShot()); await say([['', k ? `歌の木に、短ざくが${k}枚下がっている。${k < n ? `あと${n - k}枚だ。` : 'この村の歌が、全部そろっている。'}` : '歌の木は、まだ、つぼみもない。村の歌がそろうのを待っている。'], ...(k < n ? [['me', `今、相談があるのは、${asks().map(p => p.name).join('・')}だね。`, 'talk']] : [])]); leave(); X.camera.follow(); }
 const cheer = (...ids) => ids.forEach(id => { const p = X.people.get(id); p.act = 'cheer'; p.mood = 'happy'; });
 const SCENES = {
-  async rabbit(p, a) { X.camera.shot([-11.5, 6.2, 15.5], [-12.4, .2, 5.6], 2.6); a.rest = null; cheer('rabbit'); play('applause', .12, 3); await Promise.all([X.bloom('rabbit'), X.act.grow()]); a.act = 'idle'; X.camera.talk('rabbit'); await say(p.after); },
+  async rabbit(p, a) { X.camera.shot([-11.5, 6.2, 15.5], [-12.4, .2, 5.6], 2.6); a.rest = null; cheer('rabbit'); play('applause', .12, 3); await Promise.all([X.bloom('rabbit'), X.act.grow()]); a.act = 'idle'; X.camera.talk('rabbit'); await entrust(p, a, 3); },
   async cat(p, a) {
+    X.gift.hold(null);
     const k = X.people.get('kitten'); X.act.seat('kitten', 20.6, 7.6, -1.6); X.show(k, true); k.mood = 'happy'; X.camera.shot([15.4, 3.4, 14.2], [16.6, .7, 6.4], 2.6); const b = X.bloom('cat'); await X.wait(.6); X.turn(a, k.x, k.z); a.mood = 'oops'; await X.walk('kitten', 15.4, 6.5, 3.6); a.mood = 'happy'; X.turn(k, a.x, a.z); X.glitter(15, 6.2, 26, .7, ['#ff9fb8', '#ffe27a', '#ffffff']); cheer('cat', 'kitten'); play('applause', .14, 3.5); await b; a.act = k.act = 'idle';
     X.act.butterflies(4); X.camera.shot([14.2, 1.9, 11.2], [14.4, .7, 6], 3); a.face = .6; k.face = -.7; await say(p.after); await X.walk('kitten', 13.3, 6.9, 2); k.ry = .3;
   },
@@ -204,8 +221,9 @@ const SCENES = {
     X.camera.shot([2, 14, 17], [0, 0, -1], 1.5); await X.bloom('owl');
   },
   /* 第2章 */
-  async boar(p, a) { X.camera.shot([-9.6, 6.4, 16.5], [-12, .2, 4.8], 2.6); a.rest = null; cheer('boar'); play('applause', .12, 3); await Promise.all([X.bloom('boar'), X.act.rice()]); await X.wait(.8); a.act = 'idle'; X.camera.talk('boar'); await say(p.after); },
+  async boar(p, a) { X.camera.shot([-9.6, 6.4, 16.5], [-12, .2, 4.8], 2.6); a.rest = null; cheer('boar'); play('applause', .12, 3); await Promise.all([X.bloom('boar'), X.act.rice()]); await X.wait(.8); a.act = 'idle'; X.camera.talk('boar'); await entrust(p, a, 2); },
   async squirrel(p, a) {
+    X.gift.hold(null);
     X.camera.shot([9.6, 4.2, 4.4], [11, 1.1, -7.4], 2.4); cheer('squirrel'); await Promise.all([X.bloom('squirrel'), X.act.vines()]); play('applause', .14, 3); await X.wait(1.4); a.act = 'idle'; X.camera.talk('squirrel'); await say(p.after.slice(0, 2)); closeTalk(); X.camera.shot([.6, 2.6, 6], [1.7, .6, .2], 2.4); await X.wait(.7); X.act.pot(true); rustle(.25, 900, .6); X.puff(1.9, .2, 10); await X.wait(1.4); X.camera.talk('squirrel'); await say(p.after.slice(2));
   },
   async mouse(p, a) {
@@ -222,8 +240,8 @@ const SCENES = {
   },
 };
 Object.assign(SCENES, {   /* 第3章 */
-  async pig(p, a) { a.rest = null; X.camera.shot([-9.4, 5.4, 14.6], [-11.6, .7, 4.8], 2.6); cheer('pig'); play('applause', .12, 3); await Promise.all([X.bloom('pig'), X.act.feast()]); await X.wait(.8); a.act = 'idle'; X.camera.talk('pig'); await say(p.after); },
-  async raccoon(p, a) { X.camera.shot([11.4, 3.2, 12.6], [12.2, 1.1, 3.4], 2.4); cheer('raccoon'); play('applause', .14, 3); rustle(.2, 700, 2.4); await Promise.all([X.bloom('raccoon'), X.act.robes()]); X.act.butterflies(5); await X.wait(1.4); a.act = 'idle'; X.camera.talk('raccoon'); await say(p.after); },
+  async pig(p, a) { a.rest = null; X.camera.shot([-9.4, 5.4, 14.6], [-11.6, .7, 4.8], 2.6); cheer('pig'); play('applause', .12, 3); await Promise.all([X.bloom('pig'), X.act.feast()]); await X.wait(.8); a.act = 'idle'; X.camera.talk('pig'); await entrust(p, a, 4); },
+  async raccoon(p, a) { X.gift.hold(null); X.camera.shot([11.4, 3.2, 12.6], [12.2, 1.1, 3.4], 2.4); cheer('raccoon'); play('applause', .14, 3); rustle(.2, 700, 2.4); await Promise.all([X.bloom('raccoon'), X.act.robes()]); X.act.butterflies(5); await X.wait(1.4); a.act = 'idle'; X.camera.talk('raccoon'); await say(p.after); },
   async rooster(p, a) {
     X.camera.shot([9.4, 1.3, 2.6], [10.4, 3, -7], 1.8); a.act = X.me.act = 'look'; a.face = X.me.face = Math.PI; X.act.lamps(false); play('low-bell', .35, 7); X.act.night(1); await X.wait(3.4 / FAST); await X.bloom('rooster'); X.camera.talk('rooster'); a.act = X.me.act = 'idle'; a.face = X.yaw - .62; X.me.face = X.yaw + .92; await say(p.after.slice(0, 2)); closeTalk(); X.camera.shot([2, 13, 17], [0, 0, -1], 1.2); play('koorogi', .3, 6); await say(p.after.slice(2, 3)); closeTalk(); X.act.night(0); await X.wait(1.6 / FAST); play('niwatori.m4a', .7, 6); cheer('rooster'); X.camera.shot([9.2, 2.2, .4], [10.4, 1.7, -6.4], 2.6); await say(p.after.slice(3, 4)); a.act = 'idle'; X.camera.talk('rooster'); await say(p.after.slice(4));
   },
@@ -458,7 +476,7 @@ function marks() {
 }
 
 /* ── はじめる・やめる・次の章へ ── */
-function build() { if (X) X.dispose(); X = createScene(cv, { story: REGION, mobile: matchMedia('(pointer: coarse)').matches, reduced: REDUCED, onStep: () => rustle(.05, 900 + Math.random() * 500, .07) }); if (DEBUG) window.RP = dbg(); }
+function build() { if (X) X.dispose(); X = createScene(cv, { story: REGION, mobile: matchMedia('(pointer: coarse)').matches, reduced: REDUCED, onStep: () => rustle(.05, 900 + Math.random() * 500, .07) }); X.gift.fast(FAST); if (DEBUG) window.RP = dbg(); }
 const hideAll = () => ['rp-song', 'rp-end', 'rp-book', 'rp-pick'].forEach(k => { $(k).hidden = true; });
 const nap = ms => new Promise((ok, ng) => setTimeout(() => (playing ? ok() : ng(CANCEL)), ms));
 // 章をうつる：画面を暗くしている間に、次の村を作る

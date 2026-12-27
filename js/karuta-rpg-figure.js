@@ -310,6 +310,42 @@ function finish(f, kind, [ex, ey], es) {
   f.now = {}; KEYS.forEach(k => { f.now[k] = 0; });
 }
 
+/* ── とどける物：soup 若菜汁のお椀、onigiri 竹の皮にのせたおにぎり、cloth よごれたふきん。原点は底。食べる物は 'food' という名前にまとめる ── */
+export function makeGift(kind) {
+  const g = kind === 'onigiri' ? onigiri() : kind === 'cloth' ? fukin() : bowl(); g.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) m.material.envMapIntensity = .45; }); return g;
+}
+function onigiri() {
+  const g = new THREE.Group(), leaf = cloth('#c9b06a'), rib = cloth('#a88c48'), food = group(g); food.name = 'food';
+  const L = new THREE.PlaneGeometry(.36, .2, 16, 6), a = L.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i) / .18, y = a.getY(i); a.setY(i, y * Math.sqrt(1 - Math.min(1, Math.abs(x)) ** 3.2 * .92)); a.setZ(i, x * x * .035 + (y / .1) ** 2 * .012); } L.computeVertexNormals();
+  put(g, L, leaf, 0, .004).rotation.x = -Math.PI / 2; [-.045, 0, .045].forEach(z => tube(g, rib, [[-.13, .026, z * .8], [0, .008 + (z / .1) ** 2 * .012, z], [.13, .026, z * .8]], .0022, 10));
+  const tri = (w, h, r) => { const s = new THREE.Shape(), P = [[-w, 0], [w, 0], [0, h]]; P.forEach((p, i) => { const q = P[(i + 2) % 3], n = P[(i + 1) % 3], d = (u, v) => Math.hypot(v[0] - u[0], v[1] - u[1]), A = [p[0] + (q[0] - p[0]) * r / d(p, q), p[1] + (q[1] - p[1]) * r / d(p, q)], B = [p[0] + (n[0] - p[0]) * r / d(p, n), p[1] + (n[1] - p[1]) * r / d(p, n)]; if (i) s.lineTo(...A); else s.moveTo(...A); s.quadraticCurveTo(p[0], p[1], ...B); }); return s; };
+  const R = new THREE.ExtrudeGeometry(tri(.098, .165, .05), { depth: .05, bevelEnabled: true, bevelThickness: .022, bevelSize: .016, bevelSegments: 5, curveSegments: 8 }), rice = put(food, R, cloth('#fbf9f0'), 0, .024, -.025);
+  put(food, new THREE.BoxGeometry(.075, .085, .103), cloth('#1f2a22'), 0, .049, 0);   // のり
+  const rnd = i => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); }; for (let i = 0; i < 26; i++) { const y = .1 + rnd(i) * .06, w = (.175 - y) * .5, b = ball(food, rice.material, (rnd(i + 40) - .5) * 2 * w, y + .012, (i % 2 ? 1 : -1) * .047, .011, .005, .004); b.rotation.z = rnd(i + 80) * 3; }
+  return g;
+}
+function fukin() {   // 青い格子のふきん。両手の上にふわりとかけて、はしがたれている。しみつき
+  const g = new THREE.Group(), t = canvasTex(256, 256, (c, w) => {
+    c.fillStyle = '#efe6d0'; c.fillRect(0, 0, w, w); c.fillStyle = '#4a7db3'; c.globalAlpha = .5; for (let i = 0; i < 6; i++) { c.fillRect(i * 43 + 10, 0, 21, w); c.fillRect(0, i * 43 + 10, w, 21); }
+    [[92, 120, 40, '#7a4a20'], [168, 100, 30, '#97491f'], [150, 176, 34, '#6f5a26'], [62, 196, 22, '#7a4a20'], [212, 170, 20, '#5d3f20'], [120, 60, 18, '#97491f']].forEach(([x, y, q, k]) => { c.fillStyle = k; for (let i = 0; i < 3; i++) { c.globalAlpha = .3; c.beginPath(); c.ellipse(x + i * 3, y - i * 2, q * (1 - i * .2), q * (.8 - i * .12), i, 0, TAU); c.fill(); } }); c.globalAlpha = 1;
+  });
+  const m = new THREE.MeshStandardMaterial({ map: t, roughness: .95, side: THREE.DoubleSide }), soft = v => (v < 0 ? 0 : v * v / (v + .03));
+  [[.4, .34, 0, 0], [.27, .22, .016, .5]].forEach(([w, d, up, k]) => {   // 下の1まいがたれて、上にもう1まい、たたんだ分が重なる
+    const G = new THREE.PlaneGeometry(w, d, 34, 28), a = G.attributes.position;
+    for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), ex = soft(Math.abs(x) - .1), ey = soft(Math.abs(y) - .07), q = Math.atan2(y, x), e = Math.hypot(ex, ey), f = Math.sin(q * 9 + k) * Math.min(.014, e * .3); a.setXYZ(i, x - Math.sign(x) * ex * .72 + Math.cos(q) * f, y - Math.sign(y) * ey * .72 + Math.sin(q) * f, .012 + up - e * .95 + Math.sin(x * 38 + k * 5) * .003 + Math.cos(y * 44 + x * 12) * .003); }
+    G.computeVertexNormals(); put(g, G, m).rotation.set(-Math.PI / 2, 0, k * .2);
+  }); return g;
+}
+function bowl() {   // 若菜汁のお椀
+  const g = new THREE.Group(), red = gloss('#a62a1f'), black = cloth('#2b1a16'), leaf = cloth('#4f9a3a');
+  lathe(g, red, [[.05, 0], [.054, .012], [.05, .024], [.088, .04], [.118, .072], [.128, .115]]); lathe(g, black, [[.124, .115], [.112, .076], [.08, .05], [.001, .042]]);
+  put(g, new THREE.TorusGeometry(.126, .0055, 8, 32), red, 0, .115).rotation.x = Math.PI / 2;
+  const soup = group(g); const s = put(soup, new THREE.CircleGeometry(.119, 28), new THREE.MeshStandardMaterial({ color: '#dfe3a8', roughness: .25 }), 0, .098); s.rotation.x = -Math.PI / 2;
+  [[.03, .03, .4], [-.045, .02, 1.7], [.01, -.05, 2.8], [-.03, -.03, .9], [.065, -.02, 2.2], [-.005, .07, 0]].forEach(([x, z, a]) => { ball(soup, leaf, x, .1, z, .03, .007, .014).rotation.y = a; });
+  soup.name = 'food'; return g;
+}
+export const palm = (f, s, v) => (s < 0 ? f.foreL : f.foreR).localToWorld(v.set(0, -FORE - .012, 0));   // 手のひらの位置（世界の座標）
+
 /* ── 腕の動き：肩の角度（x 前後・z 左右）、b ひじの曲げ、i 前腕を内がわへ向ける角度。
    ひじと手が、胴や頭に入ってしまうときは、外へ押し出してから向きを決める（どの動きの途中でも、めりこまない） ── */
 const SHY = .34, HY = .75, AQ = new THREE.Quaternion(), BQ = new THREE.Quaternion(), AE = new THREE.Euler(), DOWN = V(0, -1, 0), YUP = V(0, 1, 0), d0 = V(), el = V(), ha = V(), dU = V(), dF = V(), SH = V();
@@ -348,6 +384,7 @@ export function pose(f, act, mood, t, dt, o = {}) {
   if (mood === 'oops') { P.sad = .7; P.dx -= .1; P.up += Math.max(0, 1 - (o.since ?? 9) * 4) * .1; }
   if (mood === 'angry') { P.sad = -.35; P.dx += .06; if (act === 'idle' || act === 'talk') { P.aLx = P.aRx = -.42; P.aLz = -.12; P.aRz = .12; P.bL = P.bR = 1.2; P.iL = P.iR = 1.25; } }
   if (mood === 'happy') { P.sad = .36; if (act !== 'cheer') P.dx -= .04; }
+  if (o.carry) { const u = o.carry === 'sip'; P.aLx = P.aRx = u ? -1.9 : -1.4; P.aLz = -.2; P.aRz = .2; P.bL = P.bR = u ? .02 : .1; P.iL = P.iR = 1; if (u) { P.dx = .16; P.dy = 0; } }   // 両手で、お椀を持つ・飲む
   P.dy += o.look || 0;
   const n = f.now, e = 1 - Math.exp(-dt * sp); KEYS.forEach(k => { n[k] += (P[k] - n[k]) * e; });
   f.hip.position.y = HIP + n.y; f.hip.rotation.x = n.hx; f.torso.rotation.set(n.tx, n.ty, n.tz); f.head.rotation.set(n.dx, n.dy - n.ty * .8, n.dz - n.tz);

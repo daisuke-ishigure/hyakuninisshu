@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex } from './karuta-rpg-figure.js?20261227-04';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-04';
-import { land1 } from './karuta-rpg-land1.js?20261227-04';
-import { land2 } from './karuta-rpg-land2.js?20261227-04';
-import { land3 } from './karuta-rpg-land3.js?20261227-04';
-import { land4 } from './karuta-rpg-land4.js?20261227-04';
-import { land5 } from './karuta-rpg-land5.js?20261227-04';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, palm } from './karuta-rpg-figure.js?20261227-05';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-05';
+import { land1 } from './karuta-rpg-land1.js?20261227-05';
+import { land2 } from './karuta-rpg-land2.js?20261227-05';
+import { land3 } from './karuta-rpg-land3.js?20261227-05';
+import { land4 } from './karuta-rpg-land4.js?20261227-05';
+import { land5 } from './karuta-rpg-land5.js?20261227-05';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -202,6 +202,20 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     if (near && r < .34) Object.assign(q, { act: 'talk', t: rnd(2, 3.6), look: to() }); else if (r < .56) Object.assign(q, { act: 'clap', t: rnd(1.4, 2.6), look: 0 }); else if (r < .64) Object.assign(q, { act: 'wave', t: rnd(1.1, 1.7), look: 0 }); else Object.assign(q, { act: 'idle', t: rnd(1.8, 4), look: near && r < .86 ? to() : 0 });
     return q.act;
   }
+  /* とどける物（章に1つ。story の gift）：who … 持つ人、put … 置いた所。持つ人や置く所が変わると、前の所からなめらかに動く */
+  const bowl = { g: null, who: null, put: null, key: '', k: 1, sec: .6, from: V(), full: true, kind: (story.people.find(p => typeof p.gift === 'string') || {}).gift }, bA = V(), bB = V(), LIFT = { soup: .012, onigiri: .055, cloth: .062 };
+  function hold(p, sec = .6) { if (!bowl.kind) return; if (!bowl.g) { bowl.g = makeGift(bowl.kind); scene.add(bowl.g); } if (!p) { bowl.g.visible = false; bowl.who = bowl.put = null; bowl.key = ''; return; } if (!bowl.g.visible) bowl.key = ''; bowl.g.visible = true; bowl.who = p.x === undefined || !p.f ? null : p; bowl.put = bowl.who ? null : p; bowl.sec = sec; }
+  const bowlFull = v => { bowl.full = v; const f = bowl.g && bowl.g.getObjectByName('food'); if (f) f.visible = v; };
+  const busy = p => p === me && ['work', 'dig', 'cheer'].includes(p.act);   // お手伝いの間は、足もとに置く
+  const carry = p => (p.reach || bowl.who === p && !busy(p) ? (p.sip ? 'sip' : 'hold') : null);
+  function bowlStep(dt) {
+    if (!bowl.who && !bowl.put) return; const p = bowl.who, down = p && busy(p), key = p ? p.id + (down ? '-' : '') : 'put'; const to = bA;
+    if (p && !down) { p.h.updateWorldMatrix(true, true); palm(p.f, -1, to); palm(p.f, 1, bB); to.add(bB).multiplyScalar(.5); to.y += LIFT[bowl.kind]; const a = p.ry0 ?? p.ry; to.x += Math.sin(a) * .02; to.z += Math.cos(a) * .02; }
+    else if (p) { const a = (p.ry0 ?? p.ry) + 1.5; to.set(p.x + Math.sin(a) * .5, .02, p.z + Math.cos(a) * .5); } else to.set(bowl.put.x, bowl.put.y || .02, bowl.put.z);
+    if (key !== bowl.key) { bowl.k = bowl.key ? 0 : 1; bowl.from.copy(bowl.g.position); bowl.key = key; }
+    bowl.k = Math.min(1, bowl.k + dt / bowl.sec); const u = bowl.k * bowl.k * (3 - 2 * bowl.k); bowl.g.position.copy(bowl.from).lerp(to, u); bowl.g.position.y += Math.sin(u * Math.PI) * .05; bowl.g.rotation.set(p && p.sip ? (bowl.kind === 'soup' ? -.5 : -.2) : 0, p ? p.ry0 ?? p.ry : 0, 0, 'YXZ');
+    if (bowl.full && bowl.kind !== 'cloth' && Math.random() < dt * 5) fx.add(bB.copy(bowl.g.position).add(V(rnd(-.05, .05), .14, rnd(-.05, .05))), V(rnd(-.04, .04), rnd(.22, .36), 0), { life: 1.1, size: .07, grow: .14, color: '#ffffff', a: .32 });
+  }
   function step(dt, input = null) {
     clock += dt; U.uT.value = clock; if (moon.visible) moonTex.offset.x = clock % 1.7 < 1.15 ? 0 : .5; const done = []; jobs = jobs.filter(j => { let e = false; try { e = j.step(dt); } catch (x) { e = true; } if (e) done.push(j); return !e; });
     people.forEach(p => {
@@ -212,8 +226,8 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
       if (v > .05) { const free = p === me && !(p.to && p.to.through); p.x += vx * dt; p.z += vz * dt; if (free) collide(p); p.face = Math.atan2(vx, vz); const a = p.phase; p.phase += dt * (5.4 + v * 1.75) / Math.sqrt(p.f.size); if (p === me && Math.floor(a / Math.PI) !== Math.floor(p.phase / Math.PI)) { onStep(); if (v > 3) fx.add(V(p.x, .05, p.z), V(rnd(-.2, .2), .25, rnd(-.2, .2)), { life: .5, size: .1, grow: .22, color: '#d8c8a2', a: .3 }); } }
       let da = p.face - p.ry0; if (p.ry0 === undefined) { p.ry0 = p.ry; da = 0; } da = Math.atan2(Math.sin(da), Math.cos(da)); p.ry0 += da * (1 - Math.exp(-dt * 12)); p.h.rotation.y = p.ry0; p.h.position.set(p.x, p.x > 20 ? hill(p.x, p.z) : 0, p.z); p.f.root.position.y = (p.f.up || 0);
       const mv = p.speed > .25; let ac = mv ? 'walk' : p.act !== 'idle' ? p.act : cam.mode === 'talk' && cam.who === p && p.rest !== 'sit' ? 'idle' : p.rest === 'party' ? (p.talking ? 'talk' : party(p, dt)) : p.rest || 'idle'; let look = p.rest === 'party' && !mv && p.act === 'idle' && !p.talking && p.pt ? p.pt.look : p.look; if (!mv && p !== me && cam.mode === 'follow' && me) { const dx = me.x - p.x, dz = me.z - p.z; if (Math.hypot(dx, dz) < 3.2 && !p.rest) { const a = Math.atan2(dx, dz) - p.ry0; look = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9); } }
-      pose(p.f, ac, p.mood, clock, dt, { speed: clamp(p.speed / 4.3, .35, 1.1), phase: p.phase, talking: p.talking, look, since: p.since, wait: p.id === 'cat' });
-    });
+      pose(p.f, ac, p.mood, clock, dt, { speed: clamp(p.speed / 4.3, .35, 1.1), phase: p.phase, talking: p.talking, look, since: p.since, wait: p.id === 'cat', carry: carry(p) });
+    }); bowlStep(dt);
     // 村の人：ときどき、少し歩く
     if (cam.mode === 'follow') story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis || p.to || env.fest && p.rest === 'party') return; p.idle = (p.idle ?? rnd(2, 7)) - dt; if (p.idle < 0 && me && Math.hypot(me.x - p.x, me.z - p.z) > 2) { p.idle = rnd(4, 9); const x = p.home[0] + rnd(-1.2, 1.2), z = p.home[1] + rnd(-.9, .9); if (![.25, .5, .75, 1].some(t => stuck(lerp(p.x, x, t), lerp(p.z, z, t), .5))) p.to = { x, z, speed: 1.1 }; } });
     done.forEach(j => j.ok());
@@ -274,18 +288,26 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   /* 進みぐあいに合わせて、村をその姿にする（続きから・はじめから） */
   // 村の人がふえる（歌がそろうと、見えていない人が出てくる）
   const crowd = n => story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis && n >= c.at) { [p.x, p.z] = p.home; p.h.position.set(p.x, 0, p.z); show(p, true); puff(p.x, p.z, 8); } p.mood = n ? 'happy' : 'sad'; });
-  function restore({ solved, deeds: dd, happy, pos, songs = [], kings = [] }) {
+  // 手わたす：二人が向き合って近づき、とどける物が手から手へ移る。終わると、話すときの立ち位置にもどる
+  async function pass(from, to) {
+    const a = people.get(from), b = people.get(to), other = a === me ? b : a, x0 = me.x, z0 = me.z, fa = a.face, fb = b.face, d = Math.hypot(x0 - other.x, z0 - other.z) || 1, D = .52 * (a.f.size + b.f.size), x1 = other.x + (x0 - other.x) / d * D, z1 = other.z + (z0 - other.z) / d * D;
+    const go = (x, z) => { const p = [me.x, me.z]; return tween(.45 / quickT, t => { me.x = lerp(p[0], x, t); me.z = lerp(p[1], z, t); }); };
+    if (bowl.who !== a) hold(a, .4); turn(a, b.x, b.z); turn(b, a.x, a.z); await go(x1, z1); b.reach = true; await wait(.35 / quickT); hold(b, .7 / quickT); await wait(.8 / quickT); b.reach = false; await wait(.25 / quickT); a.face = fa; b.face = fb; await go(x0, z0);
+  }
+  async function sip(id) { const p = people.get(id); p.sip = true; await wait(1.5 / quickT); bowlFull(false); p.sip = false; await wait(.35 / quickT); }
+  let quickT = 1; const giftT = { hold: id => hold(id && people.get(id)), pass, sip, put: (x, z) => hold({ x, z }, .7), full: bowlFull, fast: v => { quickT = v; }, get who() { return bowl.who && bowl.who.id; } };
+  function restore({ solved, deeds: dd, happy, pos, songs = [], kings = [], gift = false }) {
     decrees(kings);
     cancel(); const n = solved.length; U.uL.value.forEach((u, i) => { if (i) u.set(0, 0, 0); }); U.uGrow.value = U.uPlum.value = U.uGlow.value = 0;
     people.forEach(p => { if (p !== me) Object.assign(p, { mood: '', act: 'idle', rest: null, to: null, talking: false, look: 0 }); }); Object.keys(story.extra || {}).forEach(k => show(people.get(k), false));
     Object.entries(land.home).forEach(([k, [x, z, r]]) => act.seat(k, x, z, r)); here.reset(n, pos); if (songT) songT.set(n === story.people.length, songs);
     solved.forEach(k => { bloom(k, true); const p = people.get(k); p.mood = 'happy'; p.rest = null; here.settle(k); }); story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); [p.x, p.z] = p.home; show(p, n >= c.at); p.mood = n ? 'happy' : 'sad'; }); dd.forEach(id => deeds[id] && deeds[id].done(true)); setHappy(happy, true); env.night = env.nightTo = env.dusk = env.duskTo = 0;
-    const s = pos || story.start; Object.assign(me, { x: s.x, z: s.z, ry: s.ry || 0, face: s.ry || 0, act: 'idle', mood: '' }); collide(me); camera2.follow(); setEnv(); camera2.cut();
+    const s = pos || story.start; Object.assign(me, { x: s.x, z: s.z, ry: s.ry || 0, face: s.ry || 0, act: 'idle', mood: '' }); people.forEach(p => { p.reach = p.sip = false; }); hold(null); bowlFull(true); if (gift) hold(me); collide(me); camera2.follow(); setEnv(); camera2.cut();
   }
   if (here.ready) here.ready();
   const dim = o => o.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) m.material.envMapIntensity = .45; }); dim(scene);
   setHero('panda'); restore({ solved: [], deeds: [], happy: 0, pos: null });
   function dispose() { cancel(); const geos = new Set(), mt = new Set(); scene.traverse(o => { if (o.geometry) geos.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => mt.add(m)); if (o.isInstancedMesh) o.dispose(); }); geos.forEach(q => q.dispose()); mt.forEach(m => { ['map', 'emissiveMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); [wet, noiseT, scene.environment].forEach(t => t.dispose()); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } renderer.renderLists.dispose(); }
   act.home = k => act.seat(k, ...land.home[k]); act.settle = k => here.settle(k);
-  return { decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
+  return { decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, gift: giftT, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
 }
