@@ -3,9 +3,9 @@
    川は西から東へ流れ、真ん中は cz(x)、はばの半分は hw(x)。岩 ROCK で二つに分かれ、また一つになる（77番の歌の景色。流れの線は、円柱のまわりの流れの式）。
    橋がかかるまで、北の御殿へは行けない。uGrow … 川が一つになる所の光（0〜1）。 */
 import * as THREE from 'three';
-import { V, lerp, smooth, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-07';
-import { makeFireworks } from './karuta-rpg-fireworks.js?20261227-07';
-import { merge } from './karuta-rpg-figure.js?20261227-07';
+import { V, lerp, smooth, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-11';
+import { makeFireworks } from './karuta-rpg-fireworks.js?20261227-11';
+import { merge } from './karuta-rpg-figure.js?20261227-11';
 
 const PATHS = [
   [[[0, 30], [0, 12], [0, 5]], 2.0], [[[-3, 1.6], [-6, 1.6], [-10.6, .6], [-14.4, 1.7]], 1.5], [[[3, 2.8], [6.4, 2.7], [10.6, 2.0], [15.4, 2.4]], 1.5], [[[-2.6, 4.8], [-5.2, 6.8], [-9.8, 9.7], [-15, 10.4]], 1.5],

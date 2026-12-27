@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, palm } from './karuta-rpg-figure.js?20261227-07';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-07';
-import { land1 } from './karuta-rpg-land1.js?20261227-07';
-import { land2 } from './karuta-rpg-land2.js?20261227-07';
-import { land3 } from './karuta-rpg-land3.js?20261227-07';
-import { land4 } from './karuta-rpg-land4.js?20261227-07';
-import { land5 } from './karuta-rpg-land5.js?20261227-07';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, palm } from './karuta-rpg-figure.js?20261227-11';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-11';
+import { land1 } from './karuta-rpg-land1.js?20261227-11';
+import { land2 } from './karuta-rpg-land2.js?20261227-11';
+import { land3 } from './karuta-rpg-land3.js?20261227-11';
+import { land4 } from './karuta-rpg-land4.js?20261227-11';
+import { land5 } from './karuta-rpg-land5.js?20261227-11';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
