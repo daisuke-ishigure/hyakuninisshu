@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, palm } from './karuta-rpg-figure.js?20261227-05';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-05';
-import { land1 } from './karuta-rpg-land1.js?20261227-05';
-import { land2 } from './karuta-rpg-land2.js?20261227-05';
-import { land3 } from './karuta-rpg-land3.js?20261227-05';
-import { land4 } from './karuta-rpg-land4.js?20261227-05';
-import { land5 } from './karuta-rpg-land5.js?20261227-05';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, palm } from './karuta-rpg-figure.js?20261227-06';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-06';
+import { land1 } from './karuta-rpg-land1.js?20261227-06';
+import { land2 } from './karuta-rpg-land2.js?20261227-06';
+import { land3 } from './karuta-rpg-land3.js?20261227-06';
+import { land4 } from './karuta-rpg-land4.js?20261227-06';
+import { land5 } from './karuta-rpg-land5.js?20261227-06';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -199,7 +199,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     const q = p.pt || (p.pt = { t: rnd(.3, 2.5), act: 'idle', look: 0 }); if ((q.t -= dt) > 0) return q.act;
     let near = null, best = 2.1; people.forEach(o => { const d = Math.hypot(o.x - p.x, o.z - p.z); if (o !== p && o.vis && d < best) { best = d; near = o; } });
     const r = Math.random(), to = () => { let a = Math.atan2(near.x - p.x, near.z - p.z) - p.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); return clamp(a, -.6, .6); };
-    if (near && r < .34) Object.assign(q, { act: 'talk', t: rnd(2, 3.6), look: to() }); else if (r < .56) Object.assign(q, { act: 'clap', t: rnd(1.4, 2.6), look: 0 }); else if (r < .64) Object.assign(q, { act: 'wave', t: rnd(1.1, 1.7), look: 0 }); else Object.assign(q, { act: 'idle', t: rnd(1.8, 4), look: near && r < .86 ? to() : 0 });
+    if (near && r < .5) Object.assign(q, { act: 'talk', t: rnd(2, 3.6), look: to() }); else if (r < .56) Object.assign(q, { act: 'clap', t: rnd(1.4, 2.6), look: 0 }); else if (r < .64) Object.assign(q, { act: 'wave', t: rnd(1.1, 1.7), look: 0 }); else Object.assign(q, { act: 'idle', t: rnd(1.8, 4), look: near && r < .92 ? to() : 0 });
     return q.act;
   }
   /* とどける物（章に1つ。story の gift）：who … 持つ人、put … 置いた所。持つ人や置く所が変わると、前の所からなめらかに動く */

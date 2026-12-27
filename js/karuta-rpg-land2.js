@@ -2,8 +2,8 @@
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。
    uGrow … 稲の実り、uPlum … つる草のほどけぐあい（0 おおわれている → 1 紅葉したつるが少し残る）。 */
 import * as THREE from 'three';
-import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-05';
-import { merge } from './karuta-rpg-figure.js?20261227-05';
+import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-06';
+import { merge } from './karuta-rpg-figure.js?20261227-06';
 
 const PATHS = [
   [[[0, 30], [0, 12], [.4, 6], [0, 1], [0, -4], [0, -9.6]], 1.8], [[[-.5, 1], [-5, 1.8], [-8, 2.6], [-10.4, 2.5]], 1.3], [[[-1, -1], [-5.6, -4.4], [-11.6, -5.6], [-14.6, -5.7]], 1.2],
@@ -89,8 +89,9 @@ export const land2 = {
     const litter = grp(scene, 4.55, 1.3, 7.45); for (let i = 0; i < 16; i++) { const q = ball(litter, std([0xb5562c, 0xd09a3a, 0x7a5a34][i % 3]), rnd(-.35, .35), rnd(-.25, .3), rnd(-.2, .25), .12, .02, .08); q.rotation.set(rnd(-1, 1), i, rnd(-1, 1)); } let spin = 0, turn = 0; live.push((t, dt) => { spin += ((turn ? 1.15 : 0) - spin) * Math.min(1, dt * 1.2); wheel.rotation.z += spin * dt; if (spin > .4 && Math.random() < dt * 26) fx.add(V(5.0 + rnd(-.1, .1), 1.68, 7.35 + rnd(-.12, .12)), V(rnd(-.9, -.4), rnd(-.3, .2), rnd(-.1, .1)), { life: .75, size: .09, color: '#d5f0f5', a: .7, g: 3.4 }); });
 
     /* 広場の大なべ・立て札 */
-    const POT = { x: 1.9, z: .2 }, pot = grp(scene, POT.x, 0, POT.z), steamAt = V(POT.x, 1.05, POT.z); { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; ball(pot, i % 2 ? M.stone : M.stone2, Math.cos(a) * .52, .16, Math.sin(a) * .52, .2, .18, .17); } add(pot, new THREE.SphereGeometry(.54, 24, 12, 0, 6.3, Math.PI * .5, Math.PI * .5), M.iron, 0, .86, 0); add(pot, new THREE.TorusGeometry(.54, .05, 8, 28), M.iron, 0, .86, 0, Math.PI / 2); merge(pot); block(POT.x, POT.z, .78); }
-    const stew = grp(scene, POT.x, .83, POT.z); { add(stew, new THREE.CircleGeometry(.5, 28), std(0xc98a45, { roughness: .35 }), 0, 0, 0, -Math.PI / 2); [[.1, .12, 0xf4efe0], [-.2, .05, 0xf08a3a], [.22, -.16, 0x6fa24a], [-.08, -.22, 0xf4efe0], [-.26, -.12, 0x8a5a3a], [.02, .3, 0xf08a3a]].forEach(([x, z, c]) => ball(stew, std(c), x, .02, z, .085, .035, .075)); stew.visible = false; }
+    const POT = { x: 1.9, z: .2 }, pot = grp(scene, POT.x, 0, POT.z), steamAt = V(POT.x, 1.05, POT.z); { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; ball(pot, i % 2 ? M.stone : M.stone2, Math.cos(a) * .52, .16, Math.sin(a) * .52, .2, .18, .17); } add(pot, new THREE.SphereGeometry(.54, 24, 12, 0, 6.3, Math.PI * .5, Math.PI * .5), M.iron, 0, .86, 0); add(pot, new THREE.TorusGeometry(.54, .05, 8, 28), M.iron, 0, .86, 0, Math.PI / 2); add(pot, new THREE.SphereGeometry(.52, 24, 12, 0, 6.3, Math.PI * .5, Math.PI * .5), std(0x2b2724, { side: THREE.BackSide, roughness: .9 }), 0, .86, 0); merge(pot); block(POT.x, POT.z, .78); }
+    const stew = grp(scene, POT.x, .83, POT.z); { add(stew, new THREE.CircleGeometry(.52, 28), std(0xc98a45, { roughness: .35 }), 0, 0, 0, -Math.PI / 2); [[.1, .12, 0xf4efe0], [-.2, .05, 0xf08a3a], [.22, -.16, 0x6fa24a], [-.08, -.22, 0xf4efe0], [-.26, -.12, 0x8a5a3a], [.02, .3, 0xf08a3a]].forEach(([x, z, c]) => ball(stew, std(c), x, .02, z, .085, .035, .075)); stew.visible = false; }
+    const hot = add(scene, new THREE.CircleGeometry(.51, 28), std(0x8fb4b8, { roughness: .12 }), POT.x, .8, POT.z, -Math.PI / 2); hot.visible = false; hot.castShadow = false;   // 具を入れる前は、お湯だけ
     const potFire = flame(POT.x, POT.z, 1.1), light = new THREE.PointLight(0xff9a40, 0, 9, 1.6); potFire.visible = false; light.position.set(POT.x, 1, POT.z + .9); scene.add(light); let fireOn = false;
     { const g = grp(world, -3.9, 0, -7.9); cyl(g, M.beam, .05, .05, 1.5, 0, .75, 0); box(g, M.beam, 1.2, .82, .06, 0, 1.36, .03); add(g, new THREE.PlaneGeometry(1.1, .72), K.note('elephant', { map: textTex(330, 216, (c, a, b) => { c.fillStyle = '#f7ecc9'; c.fillRect(0, 0, a, b); c.fillStyle = '#a5761a'; c.textAlign = 'center'; c.font = `bold 60px ${FONT}`; c.fillText('富の王', a / 2, 70); c.fillStyle = '#3a2a1c'; for (let k = 0; k < 4; k++) c.fillRect(34, 98 + k * 26, a - 68 - (k === 3 ? 110 : 0), 8); c.fillStyle = '#c0302c'; c.fillRect(a - 74, b - 58, 40, 40); }) }), 0, 1.36, .065); add(g, frus(1.4, .3, 1.3, .05, .15), M.gold, 0, 1.8, .03); block(-3.9, -7.9, .4); }
 
@@ -111,8 +112,8 @@ export const land2 = {
     const act = {
       rice: fast => { if (fast) { U.uGrow.value = 1; return null; } return tween(3, t => { U.uGrow.value = t; if (Math.random() < .5) fx.add(V(FIELD.x + rnd(-4, 4), .6, FIELD.z + rnd(-2.6, 2.6)), V(0, rnd(.4, 1), 0), { life: 1.2, size: .09, color: '#ffe27a' }); }); },
       vines(fast) { const on = () => { K.noren.visible = true; K.mansionLamps.forEach(l => { l.visible = true; }); HOUSES[2].open = HOUSES[2].inn = true; }; if (fast) { U.uPlum.value = 1; on(); return null; } return tween(3, t => { U.uPlum.value = t; if (Math.random() < .8) { const H = HOUSES[2]; fx.add(V(H.x + rnd(-3.4, 3.4), rnd(.6, 2), H.z + H.d / 2 + .4), V(rnd(-.4, .4), .2, rnd(.2, .7)), { life: 2, size: .12, color: ['#6f8f3a', '#c4472c', '#dc8a30'][Math.floor(Math.random() * 3)], g: .7, sway: .6 }); } }).then(on); },
-      potAt(x = POT.x, z = POT.z) { [pot, stew, potFire].forEach(g => { g.position.x = x; g.position.z = z; }); light.position.set(x, 1, z + .9); steamAt.set(x, 1.05, z); },
-      pot(on, food) { potFire.visible = fireOn = on; stew.visible = !!food; },
+      potAt(x = POT.x, z = POT.z) { [pot, stew, hot, potFire].forEach(g => { g.position.x = x; g.position.z = z; }); light.position.set(x, 1, z + .9); steamAt.set(x, 1.05, z); },
+      pot(on, food) { potFire.visible = fireOn = on; stew.visible = !!food; hot.visible = on && !food; },
       kura(fast) { const set = t => doors.forEach(([h, s]) => { h.rotation.y = s * t * 1.95; }), end = () => { bales.visible = true; baleC.forEach(c => { c.off = false; }); }; if (fast) { set(1); end(); return null; } puff(0, KURA.z + 2, 22, 2); return tween(2.2, set).then(() => { end(); puff(-2.3, -8.5, 14); puff(3.5, -8.1, 10); glitter(-2.3, -8.4, 26, .8); glitter(0, -9.8, 26, .8); }); },
       festival(on) { env.fest = on; fest.visible = on; lamps.forEach(l => { l.visible = on; }); },
     };

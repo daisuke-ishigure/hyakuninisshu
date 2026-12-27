@@ -1,8 +1,8 @@
 /* 百人一首 3D RPG（karuta-rpg.html）第1章「国境の村」の景色。共通のしくみは js/karuta-rpg-scene.js、部品は js/karuta-rpg-kit.js。
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。建物や物は、南がわ（手前）に人が立てるように置く。 */
 import * as THREE from 'three';
-import { V, clamp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-05';
-import { merge } from './karuta-rpg-figure.js?20261227-05';
+import { V, clamp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20261227-06';
+import { merge } from './karuta-rpg-figure.js?20261227-06';
 
 const PATHS = [   // 道（地面の絵・草をはやさない所）。[点…]、はば
   [[[-15, -4], [-15, 0], [-11, 2.2], [-5, 2.6], [0, 1.6], [6, 1.4], [12, 3.2], [14.5, 6.4], [24, 7.6]], 1.5],
@@ -71,8 +71,8 @@ export const land1 = {
   /* 井戸・かまど・立て札・荷車・野営・関所・さく */
   { const g = grp(world, -2.6, 0, 1); add(g, new THREE.CylinderGeometry(.62, .68, .62, 20, 1, true), M.stone, 0, .31, 0); add(g, new THREE.TorusGeometry(.62, .09, 8, 24), M.stone2, 0, .62, 0, Math.PI / 2); add(g, new THREE.CircleGeometry(.58, 24), std(0x27404a, { roughness: .1 }), 0, .4, 0, -Math.PI / 2); [-1, 1].forEach(s => cyl(g, M.beam, .06, .06, 1.9, s * .72, .95, 0)); add(g, frus(2, 1.4, 1.7, .1, .42), M.thatch, 0, 1.85, 0); cyl(g, M.beam, .04, .04, 1.5, 0, 1.6, 0, 0, 0, Math.PI / 2); cyl(g, M.wood, .13, .16, .24, .95, .12, .45); block(-2.6, 1, .85); }
   const leaves = grp(scene, -2.6, .45, 1); for (let i = 0; i < 9; i++) { const q = ball(leaves, std(0x8a6a3a), rnd(-.4, .4), rnd(0, .08), rnd(-.4, .4), .1, .015, .07); q.rotation.y = i; }
-  const pot = grp(scene, 2.2, 0, 1.4), steamAt = V(2.2, 1.05, 1.4); { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; ball(pot, i % 2 ? M.stone : M.stone2, Math.cos(a) * .52, .16, Math.sin(a) * .52, .2, .18, .17); } add(pot, new THREE.SphereGeometry(.5, 24, 12, 0, 6.3, Math.PI * .5, Math.PI * .5), M.iron, 0, .84, 0); add(pot, new THREE.TorusGeometry(.5, .05, 8, 28), M.iron, 0, .84, 0, Math.PI / 2); merge(pot); block(2.2, 1.4, .75); }
-  const soup = add(scene, new THREE.CircleGeometry(.47, 28), std(0x9fc56a, { roughness: .3 }), 2.2, .8, 1.4, -Math.PI / 2); soup.visible = false; soup.castShadow = false;
+  const pot = grp(scene, 2.2, 0, 1.4), steamAt = V(2.2, 1.05, 1.4); { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; ball(pot, i % 2 ? M.stone : M.stone2, Math.cos(a) * .52, .16, Math.sin(a) * .52, .2, .18, .17); } add(pot, new THREE.SphereGeometry(.5, 24, 12, 0, 6.3, Math.PI * .5, Math.PI * .5), M.iron, 0, .84, 0); add(pot, new THREE.TorusGeometry(.5, .05, 8, 28), M.iron, 0, .84, 0, Math.PI / 2); add(pot, new THREE.SphereGeometry(.48, 24, 12, 0, 6.3, Math.PI * .5, Math.PI * .5), std(0x2b2724, { side: THREE.BackSide, roughness: .9 }), 0, .84, 0); merge(pot); block(2.2, 1.4, .75); }
+  const soup = add(scene, new THREE.CircleGeometry(.48, 28), std(0x9fc56a, { roughness: .3 }), 2.2, .8, 1.4, -Math.PI / 2); soup.visible = false; soup.castShadow = false;
   const potFire = flame(2.2, 1.4, 1.1); potFire.visible = false; const light = new THREE.PointLight(0xff9a40, 0, 9, 1.6); light.position.set(2.2, 1, 2.3); scene.add(light);
   { const g = grp(world, 5, 0, -2.1); ['征服王', '富の王', '虚栄の王'].forEach((s, i) => { const x = (i - 1) * .82, h = 1.25 + (i === 1 ? .16 : i === 2 ? .3 : 0); cyl(g, M.beam, .045, .045, h, x, h / 2, 0); box(g, M.beam, .72, .62, .05, x, h, .03); add(g, new THREE.PlaneGeometry(.64, .54), K.note(['tiger', 'elephant', 'peacock'][i], { map: textTex(256, 216, (c, a, b) => { c.fillStyle = ['#f3e6c8', '#f7ecc9', '#fff6da'][i]; c.fillRect(0, 0, a, b); c.fillStyle = '#3a2a1c'; c.textAlign = 'center'; c.font = `bold 54px ${FONT}`; c.fillText(s, a / 2, 64); for (let k = 0; k < 4; k++) c.fillRect(28, 92 + k * 26, a - 56 - (k === 3 ? 90 : 0), 8); c.fillStyle = '#c0302c'; c.fillRect(a - 62, b - 60, 40, 40); }) }), x, h, .062); add(g, frus(.86, .26, .8, .04, .13), i === 2 ? M.gold : M.beam, x, h + .33, .03); }); wall(5, -2.1, 2.5, .3); }
   const war = grp(scene); {   // 戦のあと（いわおの歌がそろうと片づく）

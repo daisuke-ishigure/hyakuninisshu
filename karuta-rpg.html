@@ -60,7 +60,7 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-rpg.css?20261227-05">
+  <link rel="stylesheet" href="css/karuta-rpg.css?20261227-06">
   <!-- three.js（3D の村・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -98,13 +98,21 @@
               <li>100の歌、世界をつなぐ旅</li>
             </ol>
           </nav>
-          <h1 class="game-title"><small>百人一首 3D RPG</small>100の歌、<br class="br-sp">世界をつなぐ旅</h1>
+          <div class="rp-cover">
+            <h1><small>百人一首 <span>3D</span> RPG</small><span>100</span>の歌、<br>世界をつなぐ旅</h1>
+            <div class="go">
+              <p class="rp-record" id="rp-record" hidden></p>
+              <button id="rp-continue" class="action-btn" type="button" disabled hidden>続きから</button>
+              <button id="rp-new" class="action-btn" type="button" disabled>旅に出る</button>
+              <p class="rp-hint" id="rp-load" role="status">読み込み中…</p>
+            </div>
+          </div>
           <p class="rp-lead">動物たちの話から、<br class="br-sp">心にねむる上の句を推理しよう。<br>正しい下の句を贈ると、<br class="br-sp">荒れた村に緑と笑顔がもどります。</p>
-          <p class="rp-record" id="rp-record" hidden></p>
-          <button id="rp-continue" class="action-btn" type="button" disabled hidden>続きから</button>
-          <button id="rp-new" class="action-btn" type="button" disabled>旅に出る</button>
-          <p class="rp-hint" id="rp-load" role="status">読み込み中…</p>
           <p class="rp-device-note">最終章まで、全五章（25首）と、「百首の旅」（75首）が遊べます。百首すべての歌が、物語に出てきます。<br>スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子</p>
+
+          <h2 class="rp-h2">章をえらぶ</h2>
+          <p class="rp-ch-lead">どの章からでも始められます。<br class="br-sp">章に出てくる歌を、先に読むこともできます。</p>
+          <ul id="rp-chapters"></ul>
 
           <h2 class="rp-h2">遊び方</h2>
           <ol class="rp-steps">
@@ -133,8 +141,10 @@
             <li>手帳の「下の句」では、100枚全部を見られます。下の句の言葉や歌人の名前でさがせます。</li>
             <li>どの村でも、村の5首がそろうと、「百首の旅」が始まります。青い「歌」の印の動物が、短い相談をしてきます。歌を贈るたびに、「歌の木」に花がさきます。先に次の章へ進んでも、地図からいつでももどれます。百首すべてそろえると、特別な結びの場面が見られます。</li>
             <li>しぼらずに1回で当てると、星が3つつきます。</li>
-            <li>オレンジの「！」は次に会う人、緑の「手」はいちばん近いお手伝いの場所です。画面の外にあるときは、矢印が方向をさします。</li>
+            <li>朱色の「次」は次に会う人、緑の「手」はいちばん近いお手伝いの場所です。画面の外にあるときは、矢印が方向をさします。</li>
             <li>がれきをどけたり、花に水をやったりすると、主人公の力と村の幸福度が上がります。力が上がると、できることがふえます。</li>
+            <li>「章をえらぶ」からは、前の章が終わっていなくても始められます。それまでの記録は消えません。「この章をやり直す」では、その章の記録だけが消えます。</li>
+            <li>「歌を読む」では、その章に出てくる20首の歌と意味を、先に読めます。旅の途中でも、手帳の「地図」から読めます。</li>
             <li>旅は自動で保存されます。記録は、お使いの機器のブラウザだけに残ります。</li>
             <li>出てくる国・王・村の出来事は、作り話です。歌の本当の意味や背景は、図鑑の「歌の意味」「本当のお話」で読めます。</li>
           </ul>
@@ -152,9 +162,9 @@
           <button type="button" id="rp-sound"></button>
           <button type="button" id="rp-quit">やめる</button>
         </div>
-        <div id="rp-happy"><span>幸福度</span><u aria-hidden="true"><i id="rp-happy-bar"></i></u><b><span id="rp-happy-v">0</span>％</b><em>歌 <b id="rp-songs">0</b>首</em></div>
+        <div id="rp-happy"><svg viewBox="-12 -12 24 24" aria-hidden="true"><g><path d="M0 -1C-5 -4 -4.6 -10.6 -1.3 -10.8L0 -9.4L1.3 -10.8C4.6 -10.6 5 -4 0 -1Z"/><path transform="rotate(72)" d="M0 -1C-5 -4 -4.6 -10.6 -1.3 -10.8L0 -9.4L1.3 -10.8C4.6 -10.6 5 -4 0 -1Z"/><path transform="rotate(144)" d="M0 -1C-5 -4 -4.6 -10.6 -1.3 -10.8L0 -9.4L1.3 -10.8C4.6 -10.6 5 -4 0 -1Z"/><path transform="rotate(216)" d="M0 -1C-5 -4 -4.6 -10.6 -1.3 -10.8L0 -9.4L1.3 -10.8C4.6 -10.6 5 -4 0 -1Z"/><path transform="rotate(288)" d="M0 -1C-5 -4 -4.6 -10.6 -1.3 -10.8L0 -9.4L1.3 -10.8C4.6 -10.6 5 -4 0 -1Z"/></g></svg><span>幸福度</span><u aria-hidden="true"><i id="rp-happy-bar"></i></u><b><span id="rp-happy-v">0</span>％</b><em>歌 <b id="rp-songs">0</b>首</em></div>
       </div>
-      <div id="rp-mark" hidden aria-hidden="true"><i>▶</i><b>！</b></div>
+      <div id="rp-mark" hidden aria-hidden="true"><i>▶</i><b>次</b></div>
       <div id="rp-help" hidden aria-hidden="true"><i>▶</i><b>手</b><span>お手伝い</span></div>
       <div id="rp-asks" hidden aria-hidden="true"><div><i>▶</i><b>歌</b></div><div><i>▶</i><b>歌</b></div><div><i>▶</i><b>歌</b></div></div>
       <button type="button" id="rp-act" hidden></button>
@@ -190,6 +200,7 @@
       <!-- 歌がそろう -->
       <div id="rp-song" hidden role="dialog" aria-modal="true" aria-label="歌がそろった">
         <div class="stage"><div id="rp-half-u" class="half"></div><div id="rp-half-l" class="half"></div><span class="flash" aria-hidden="true"></span></div>
+        <div id="rp-verse" aria-hidden="true"></div>
         <div class="full"><div id="rp-poem"></div><div id="rp-song-info"></div></div>
         <button type="button" id="rp-song-next" hidden>つぎへ</button>
       </div>
@@ -199,6 +210,15 @@
       <div id="rp-end" hidden role="dialog" aria-modal="true" aria-label="おわり"><div class="in"><div id="rp-end-body"></div><button type="button" id="rp-end-next" hidden></button><button type="button" id="rp-end-ok">村にもどる</button></div></div>
       <div id="rp-fade" hidden aria-live="polite"></div>
     </section>
+
+    <!-- 章の歌を先に読む（タイトル画面・手帳の地図・章のおわりから開く） -->
+    <div id="rp-read" hidden role="dialog" aria-modal="true" aria-labelledby="rp-read-t">
+      <div class="in">
+        <div class="hd"><h2 id="rp-read-t"></h2><button type="button" id="rp-read-x">とじる</button></div>
+        <div id="rp-read-body" tabindex="0"></div>
+        <button type="button" id="rp-read-go"></button>
+      </div>
+    </div>
 
   </main>
 
@@ -218,7 +238,7 @@
   </footer>
 
   <script src="js/fuda-face.js?20261226-01"></script>
-  <script type="module" src="js/karuta-rpg.js?20261227-05" onerror="document.getElementById('rp-load').textContent='読み込めませんでした。ページを開き直してください。'"></script>
+  <script type="module" src="js/karuta-rpg.js?20261227-06" onerror="document.getElementById('rp-load').textContent='読み込めませんでした。ページを開き直してください。'"></script>
 </body>
 
 </html>
