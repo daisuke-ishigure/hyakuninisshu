@@ -1,0 +1,26 @@
+@charset "UTF-8";
+/* 共通部品：出題する20首を選ぶ画面（js/poem-set.js） */
+.ps-dlg { width: min(720px, calc(100% - 16px)); max-width: none; height: min(860px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 14px; background: #fffaf0; color: #333; font-family: "Noto Sans JP", sans-serif; overflow: hidden; }
+.ps-dlg[open] { display: flex; flex-direction: column; }
+.ps-dlg::backdrop { background: rgba(0, 0, 0, .6); }
+.ps-head { display: flex; flex: none; align-items: center; gap: 10px; padding: 10px 14px; background: #b82343; color: #fff; }
+.ps-dlg .ps-head h2 { flex: 1; margin: 0; padding: 0; border: 0; background: none; color: #fff; font-size: 17px; line-height: 1.4; }
+.ps-dlg .ps-count { flex: none; margin: 0; padding: 2px 12px; border-radius: 99px; background: #fff; color: #b82343; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ps-count b { font-size: 20px; } .ps-count.full { background: #ffe27a; color: #5a3d00; }
+.ps-body { flex: 1; min-height: 0; padding: 12px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.ps-tools, .ps-saved { display: flex; flex-wrap: wrap; gap: 6px; }
+.ps-tools button, .ps-saved button { min-height: 42px; padding: 6px 14px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ps-saved { margin-top: 2px; } .ps-saved button { border: 1px solid #c9b69a; color: #4a3520; } .ps-saved button:disabled { opacity: .45; cursor: default; }
+.ps-saved span { display: inline-flex; } .ps-saved span button:first-child { border-radius: 10px 0 0 10px; } .ps-saved span button:last-child { min-width: 40px; padding: 6px; border-left: 0; border-radius: 0 10px 10px 0; }
+.ps-dlg .ps-msg { min-height: 1.6em; margin: 6px 2px; color: #b82343; font-size: 14px; line-height: 1.6; }
+.ps-only { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: 4px 0; font-size: 14px; cursor: pointer; } .ps-only input[type="checkbox"] { display: inline-block !important; position: static; opacity: 1; appearance: auto; -webkit-appearance: checkbox; margin: 0; width: 20px; height: 20px; accent-color: #b82343; }
+.ps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 6px; }
+.ps-grid button { position: relative; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 6px 8px; border: 2px solid #e2d5bd; border-radius: 10px; background: #fff; color: #333; font: inherit; text-align: left; cursor: pointer; }
+.ps-grid button[hidden] { display: none; }
+.ps-grid i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #efe6d3; font-size: 13px; font-style: normal; font-weight: 700; line-height: 30px; text-align: center; }
+.ps-grid span { min-width: 0; } .ps-grid b { display: block; font-size: 14px; line-height: 1.45; } .ps-grid em { color: #c8102e; font-style: normal; } .ps-grid small { display: block; overflow: hidden; color: #666; font-size: 12px; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.ps-grid button.on { border-color: #b82343; background: #fff0f3; } .ps-grid button.on i { background: #b82343; color: #fff; }
+.ps-grid button.weak::after { content: "苦手"; position: absolute; top: -1px; right: -1px; padding: 1px 8px; border-radius: 0 8px 0 8px; background: #e07b00; color: #fff; font-size: 11px; font-weight: 700; } html[lang="en"] .ps-grid button.weak::after { content: "Weak"; }
+.ps-foot { display: flex; flex: none; justify-content: center; gap: 10px; padding: 10px; border-top: 1px solid #eadfca; }
+.ps-foot button { white-space: nowrap; min-height: 48px; padding: 8px 18px; border: 2px solid #b82343; border-radius: 12px; background: #fff; color: #b82343; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; } .ps-foot .ps-ok { flex: 0 1 300px; background: #b82343; color: #fff; } .ps-foot .ps-ok:disabled { border-color: #cbbfa9; background: #cbbfa9; cursor: default; }
+.ps-dlg button:focus-visible { outline: 3px solid #ffb300; outline-offset: 1px; }

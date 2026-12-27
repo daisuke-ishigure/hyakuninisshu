@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 羊たちのおやすみ大作戦 — 眠れないパンダを眠らせる無料の3Dゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3Dゲーム。上の句に続く下の句を続けて正解し、羊たちと一緒に、眠れないパンダやライオンを眠らせます。出題する20首は自由に選べて、先に札を見て覚えられます。難しさは3段階。スマホ・パソコン対応、登録不要。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://hyakuninisshu.com/" },
+    { "@type": "ListItem", "position": 2, "name": "百人一首のアプリ", "item": "https://hyakuninisshu.com/introduction-app.html" },
+    { "@type": "ListItem", "position": 3, "name": "百人一首 羊たちのおやすみ大作戦", "item": "https://hyakuninisshu.com/karuta-sheep.html" }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 羊たちのおやすみ大作戦",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3Dゲーム。上の句に続く下の句を続けて正解し、羊たちと一緒に、眠れないパンダやライオンを眠らせます。出題する20首は自由に選べて、先に札を見て覚えられます。難しさは3段階。スマホ・パソコン対応、登録不要。",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Person", "name": "石槫大輔", "url": "https://hyakuninisshu.com/" },
+  "url": "https://hyakuninisshu.com/karuta-sheep.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_sheep.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 羊たちのおやすみ大作戦 — 眠れないパンダを眠らせる無料の3Dゲーム">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3Dゲーム。上の句に続く下の句を続けて正解し、羊たちと一緒に、眠れないパンダやライオンを眠らせます。出題する20首は自由に選べて、先に札を見て覚えられます。難しさは3段階。スマホ・パソコン対応、登録不要。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_sheep.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-sheep.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 羊たちのおやすみ大作戦 — 眠れないパンダを眠らせる無料の3Dゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-sheep.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-sheep.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-sheep_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-sheep.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/poem-set.css?20261227-01">
+  <link rel="stylesheet" href="css/poem-study.css?20261229-03">
+  <link rel="stylesheet" href="css/karuta-sheep.css?20261229-02">
+  <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
+  <!-- three.js（3D の村・パンダ・羊）。ほかの3Dゲームと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="karuta-sheep_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>羊たちのおやすみ大作戦</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首<br class="br-sp"> 羊たちのおやすみ大作戦</h1>
+          <p class="hy-lead">眠れぬ<span id="hy-lead-who">パンダ</span>に、羊たちの大作戦！</p>
+          <img class="hy-pic" id="hy-pic" src="img/karuta-sheep-title.webp?20261228-04" alt="ベッドで眠れずにいるパンダと、まわりを回る羊たち、呪文を教える美女の羊" width="1120" height="560">
+          <div class="diff-section">
+            <p class="diff-label">眠らせる相手</p>
+            <div class="diff-row" data-opt="cast">
+              <button type="button" class="mode-btn" data-v="panda">パンダ</button>
+              <button type="button" class="mode-btn" data-v="lion">ライオン</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">難しさ</p>
+            <div class="diff-row" data-opt="level" id="hy-levels"></div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題する20首</p>
+            <p class="hy-setnow" id="hy-setnow"></p>
+            <div class="diff-row"><button type="button" class="mode-btn hy-setbtn" id="hy-set" disabled>20首を変える</button><button type="button" class="mode-btn hy-setbtn" id="hy-study" disabled>先に20首を見て覚える</button></div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">上の句 → 下の句</button>
+              <button type="button" class="mode-btn" data-v="shimo">下の句 → 上の句</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">上の句の決まり字を赤くする</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">オン</button>
+              <button type="button" class="mode-btn" data-v="off">オフ</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題のモード</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">ふつう</button>
+              <button type="button" class="mode-btn" data-v="ear">音のみ</button>
+              <button type="button" class="mode-btn" data-v="off">音なし</button>
+            </div>
+            <p class="ask-hint">音のみ：問題の札を出さず、読み上げを聞いて答える。答えの札は大きくなる<br>音なし：上の句が白い帯に1文字ずつ出る</p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音量</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+              <button type="button" class="mode-btn" data-v="low">小</button>
+              <button type="button" class="mode-btn" data-v="mid">中</button>
+              <button type="button" class="mode-btn" data-v="high">大</button>
+            </div>
+            <p class="hy-credit">※読手（音声）：槇藤寛子</p>
+          </div>
+          <button id="hy-start" class="action-btn" type="button" disabled>スタート</button>
+          <p class="hy-hint" id="hy-load" role="status"></p>
+          <h2 class="hy-h2">遊び方</h2>
+          <ol class="hy-how">
+            <li><b>続きの札を選ぶ</b>問題の札に続く札を、3枚の中から選びます。</li>
+            <li><b>正解するたびに、眠くなる</b>続けて正解すると、まぶたがだんだん重くなります。</li>
+            <li><b>決まった数だけ続けて正解すると、ぐっすり！</b>かんたんは6問、ふつうは9問、むずかしいは12問です。</li>
+          </ol>
+          <h2 class="hy-h2">アクシデント</h2>
+          <ul class="rules-list">
+            <li>途中で、蚊が飛んできたり、おなかがすいたりして、目が覚めてしまうことがあります。</li>
+            <li>次の問題に正解すれば、解決します。その正解も、連続正解に数えます。</li>
+            <li>お守りが減っているときは、1個戻ります。</li>
+          </ul>
+          <h2 class="hy-h2">まちがえたら</h2>
+          <ul class="rules-list">
+            <li><b>お守り</b>があれば、連続正解はそのまま続きます。</li>
+            <li>お守りがないと、連続正解は0に戻り、相手が目を覚まします。そのたびにお守りが1個増えるので（5個まで）、次は眠らせやすくなります。</li>
+            <li>時間切れも、まちがいと同じです。</li>
+            <li>パソコンでは、<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> のキーでも選べます。</li>
+            <li>成績と選んだ20首は、お使いの機器のブラウザだけに記録されます。取れなかった歌は、ほかのゲームと共通の「苦手札」に入ります。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <!-- ゲーム画面（js/karuta-sheep-scene.js が #hy-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="hy-canvas"></canvas>
+      <div id="hy-top">
+        <p id="hy-streak">連続正解<b id="hy-n">0</b>/ <span id="hy-goal"></span></p>
+        <p id="hy-charm">お守り<span id="hy-charms"></span></p>
+        <p id="hy-time">残り<b id="hy-sec"></b>秒</p>
+        <button type="button" id="hy-quit">やめる</button>
+        <div id="hy-sleep"><span>眠気</span><div id="hy-gauge" role="progressbar" aria-label="眠気" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+      </div>
+      <div id="hy-talks" aria-hidden="true"></div>
+      <p id="hy-say" aria-live="polite" hidden></p>
+      <div id="hy-call" aria-live="polite"></div>
+      <!-- お話 -->
+      <div id="hy-story" hidden>
+        <p id="hy-who"></p>
+        <p id="hy-text" aria-live="polite"></p>
+        <div class="hy-storybtn"><button type="button" class="hy-btn" id="hy-skip">スキップ</button><button type="button" class="hy-btn main" id="hy-more">次へ</button></div>
+      </div>
+      <!-- 出題パネル（問題の札は右、答えの札は左） -->
+      <div id="hy-quiz" class="away">
+        <div id="hy-limit" aria-hidden="true"><i id="hy-bar"></i></div>
+        <div class="hy-qhead"><span id="hy-role"></span></div>
+        <div class="hy-qbody">
+          <div id="hy-question" class="empty"><span class="tag"></span><p id="hy-kami" lang="ja"></p></div>
+          <div id="hy-choices"></div>
+        </div>
+        <div id="hy-notice" role="status" hidden></div>
+        <div class="hy-qfoot"><p id="hy-msg" aria-live="polite"></p><button type="button" class="hy-btn main" id="hy-qnext" hidden>次へ</button></div>
+      </div>
+      <!-- 結果 -->
+      <div id="hy-result" class="hidden" role="dialog" aria-labelledby="hy-result-title">
+        <div class="hy-result-in">
+          <h2 id="hy-result-title"></h2>
+          <dl id="hy-score"></dl>
+          <p id="hy-note"></p>
+          <div class="hy-btns">
+            <button type="button" class="hy-btn main" id="hy-again">もう一度遊ぶ</button>
+            <button type="button" class="hy-btn" id="hy-next"></button>
+            <button type="button" class="hy-btn" id="hy-back">設定に戻る</button>
+          </div>
+          <div id="hy-review"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261226-01"></script>
+  <script src="js/karuta-analysis.js?20261228-01"></script>
+  <script type="module" src="js/karuta-sheep.js?20261229-12"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+@charset "UTF-8";
+/* 共通部品：始める前に、出題する歌を見て覚える画面（js/poem-study.js）。見た目は css/poem-set.css とそろえる */
+.pt-dlg { width: min(860px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 14px; background: #fffaf0; color: #333; font-family: "Noto Sans JP", sans-serif; overflow: hidden; }
+.pt-dlg[open] { display: flex; flex-direction: column; }
+.pt-dlg::backdrop { background: rgba(0, 0, 0, .6); }
+.pt-dlg h2 { flex: none; margin: 0; padding: 11px 14px; border: 0; background: #b82343; color: #fff; font-size: 18px; line-height: 1.4; text-align: center; }
+.pt-dlg button { font-family: inherit; cursor: pointer; } .pt-dlg button:focus-visible { outline: 3px solid #ffb300; outline-offset: 1px; } .pt-body:focus { outline: none; }
+.pt-tools { display: flex; flex: none; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 10px 8px; border-bottom: 1px solid #eadfca; }
+.pt-tools button { min-height: 44px; padding: 6px 16px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 15px; font-weight: 700; } .pt-tools button[aria-pressed="true"] { background: #b82343; color: #fff; }
+.pt-body { flex: 1; min-height: 0; padding: 10px 12px 14px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.pt-dlg p { margin: 0; } .pt-dlg .pt-note { margin: 0 0 8px; font-size: 15px; font-weight: 700; line-height: 1.6; text-align: center; text-wrap: balance; word-break: auto-phrase; }
+.pt-dlg .pt-weak { margin: 0 0 8px; color: #b45f00; font-size: 14px; font-weight: 700; line-height: 1.6; text-align: center; } .pt-weak:empty { display: none; }
+.pt-grid { --sw: 116px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(262px, 100%), 1fr)); gap: 10px; }
+.pt-card { padding: 8px 8px 10px; border: 1px solid #e2d5bd; border-radius: 10px; background: #fff; text-align: center; } .pt-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+.pt-dlg .pt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin: 0 4px 6px; font-size: 14px; line-height: 1.4; text-align: left; } .pt-head a { color: #b82343; }
+.pt-hear { flex: none; min-height: 40px; padding: 4px 14px; border: 1px solid #c9b69a; border-radius: 99px; background: #fff; color: #4a3520; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.pt-dlg .pt-tag { margin: 0 4px 8px; color: #8f4b00; font-size: 13px; line-height: 1.5; text-align: left; } .pt-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 99px; background: #c25e00; color: #fff; }
+.pt-pair { display: flex; justify-content: center; gap: 12px; }
+.pt-ans, .pt-ask { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); } .pt-dlg .pt-ans:disabled { color: inherit; opacity: 1; cursor: default; }
+.pt-tori.karuta_card.ff-card { display: block; position: absolute; inset: 0; width: auto; height: auto; margin: 0; border-radius: 4px; box-shadow: none; cursor: inherit; }
+.pt-kami { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; border-radius: 4px; background: #fffdf5; }
+html body .pt-kami > span { flex: none; width: 4.35em; height: calc(var(--n, 8) * 1em); writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--sw) * 1.404 - 6px) * .95 / var(--n, 8)), calc(var(--sw) * .214)); line-height: 1.45; letter-spacing: 0; text-align: start; white-space: nowrap; color: #16130f; }
+.pt-dlg em { color: #c8102e; font-style: normal; }
+/* 隠した札：緑の裏。タップでめくれる */
+.pt-ans i { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; border: 6px solid #2e6a4c; border-radius: 4px; box-sizing: border-box; background: #4b8f6c; color: #fff; font-size: 44px; font-style: normal; font-weight: 900; opacity: 0; transform: scaleX(0); transition: transform .2s, opacity .05s .15s; pointer-events: none; }
+.pt-ans.hid i { opacity: 1; transform: none; transition: transform .2s; }
+.pt-dlg .pt-uta { margin: 8px 2px 0; font-size: 14px; line-height: 1.6; } .pt-uta > span { display: block; } .pt-uta span span { display: inline-block; margin: 0 .35em; white-space: nowrap; } .pt-card.hid .pt-uta { visibility: hidden; }
+.pt-dlg .pt-en { margin: 4px 4px 0; font-size: 13px; line-height: 1.5; text-align: left; } .pt-card.hid .pt-en { visibility: hidden; }
+.pt-foot { display: flex; flex: none; justify-content: center; gap: 10px; padding: 10px; border-top: 1px solid #eadfca; }
+.pt-foot button { min-height: 48px; padding: 8px 18px; border: 2px solid #b82343; border-radius: 12px; background: #fff; color: #b82343; font-size: 16px; font-weight: 700; white-space: nowrap; } .pt-foot .pt-go { flex: 0 1 300px; background: #b82343; color: #fff; }
+@media (max-width: 340px) { .pt-grid { --sw: 104px; } }
+@media (orientation: landscape) and (max-height: 520px) { .pt-dlg[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; } .pt-body, .pt-foot { grid-column: 1 / -1; } .pt-dlg h2 { display: flex; align-items: center; padding: 4px 14px; font-size: 16px; } .pt-tools { flex-wrap: nowrap; padding: 4px 10px; border: 0; background: #b82343; } .pt-tools button { min-height: 40px; padding: 3px 14px; border-color: #fff; } .pt-tools button[aria-pressed="true"] { background: #7d1229; } .pt-foot { padding: 5px 10px; } .pt-foot button { min-height: 42px; padding: 4px 18px; } }
+@media (prefers-reduced-motion: reduce) { .pt-ans i { transition: none !important; } }

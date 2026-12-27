@@ -177,6 +177,13 @@
   </url>
 
   <url>
+    <loc>https://hyakuninisshu.com/karuta-sheep.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
     <loc>https://hyakuninisshu.com/karuta-tugofwar.html</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -5622,6 +5629,13 @@
   <url>
     <loc>https://hyakuninisshu.com/karuta-basketball_en.html</loc>
     <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://hyakuninisshu.com/karuta-sheep_en.html</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
