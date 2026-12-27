@@ -60,7 +60,7 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-rpg.css?20261227-06">
+  <link rel="stylesheet" href="css/karuta-rpg.css?20261227-07">
   <!-- three.js（3D の村・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -137,10 +137,10 @@
             <li>下の句の札は、はじめから100枚全部を持っています。まちがえても、なくなりません。</li>
             <li>札を贈れる回数には限りがあります。なくなったら、新しい手がかりを見つけると、また贈れます。</li>
             <li>似ている歌を贈ると、どこがちがうかを話してくれます。それも手がかりになります。</li>
-            <li>札をえらぶときは、今いる村の歌の札（20枚）だけがならびます。「知恵で札をしぼる」を使うと、10枚、5枚とへっていきます。</li>
+            <li>札をえらぶときは、今いる村の歌の札（20枚）だけがならびます。「候補を半分にする」を押すと、10枚にへります。知恵が上がると、5枚、3枚までへらせます。</li>
             <li>手帳の「下の句」では、100枚全部を見られます。下の句の言葉や歌人の名前でさがせます。</li>
             <li>どの村でも、村の5首がそろうと、「百首の旅」が始まります。青い「歌」の印の動物が、短い相談をしてきます。歌を贈るたびに、「歌の木」に花がさきます。先に次の章へ進んでも、地図からいつでももどれます。百首すべてそろえると、特別な結びの場面が見られます。</li>
-            <li>しぼらずに1回で当てると、星が3つつきます。</li>
+            <li>候補をへらさずに1回で当てると、星が3つつきます。</li>
             <li>朱色の「次」は次に会う人、緑の「手」はいちばん近いお手伝いの場所です。画面の外にあるときは、矢印が方向をさします。</li>
             <li>がれきをどけたり、花に水をやったりすると、主人公の力と村の幸福度が上がります。力が上がると、できることがふえます。</li>
             <li>「章をえらぶ」からは、前の章が終わっていなくても始められます。それまでの記録は消えません。「この章をやり直す」では、その章の記録だけが消えます。</li>
@@ -174,7 +174,7 @@
 
       <!-- 主人公をえらぶ -->
       <div id="rp-pick" hidden>
-        <p>だれと旅に出る？</p>
+        <p>プレイヤーを選ぶ</p>
         <div><button type="button" id="rp-h0">パンダ</button><button type="button" id="rp-h1">ライオン</button></div>
         <button type="button" id="rp-hgo">旅に出る</button>
       </div>
@@ -238,7 +238,7 @@
   </footer>
 
   <script src="js/fuda-face.js?20261226-01"></script>
-  <script type="module" src="js/karuta-rpg.js?20261227-06" onerror="document.getElementById('rp-load').textContent='読み込めませんでした。ページを開き直してください。'"></script>
+  <script type="module" src="js/karuta-rpg.js?20261227-07" onerror="document.getElementById('rp-load').textContent='読み込めませんでした。ページを開き直してください。'"></script>
 </body>
 
 </html>

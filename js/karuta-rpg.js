@@ -4,17 +4,17 @@
    章：REGION がいまいる章（enter で切りかえ）。タイトルの「章をえらぶ」から、どの章でも始められる（begin）。歌を先に読む画面は reader。人やお手伝いの id は、章がちがっても重ならないようにする。
    記録 G：ch いまいる章、jump えらんで始めた章（前の章が終わっていなくても行ける）、solved そろった歌の人（全部の章）、clues 人ごとに見つけた手がかり、tries 贈れる回数など、deeds 手伝ったこと、stats 主人公の力。1つ進むたびに保存する。
    ?debug で window.RP（テスト用） */
-import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261227-06';
-import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-06';
-import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-06';
-import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-06';
-import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20261227-06';
-import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261227-06';
-import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-06';
-import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-06';
-import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-06';
-import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-06';
-import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261227-06';
+import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261227-07';
+import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-07';
+import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-07';
+import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-07';
+import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20261227-07';
+import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261227-07';
+import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-07';
+import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-07';
+import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-07';
+import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-07';
+import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261227-07';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';
@@ -426,18 +426,23 @@ function cards() {
   const b = $('rp-page'), q = hira($('rp-q').value.trim()), t = pick && tri(pick.id), left = pick ? Math.min(1 + rank('wise'), CUT.length) - t.narrow : 0, isDone = n => ALL.some(p => p.uta === n && solved(p.id));
   const vil = !!pick || opt.set === 'village', set = [...PEOPLE, ...sides()]; $('rp-find').hidden = !!pick; $('rp-set').innerHTML = '';   // 札をえらぶときは、今いる村の20首だけ。手帳で見るときは、100枚にも切りかえられる
   [['all', '100枚ぜんぶ'], ['village', `${REGION.name}の札だけ<i>（${set.length}枚）</i>`]].forEach(([k, n]) => { const c = el('button', (opt.set === 'village' ? 'village' : 'all') === k ? 'on' : '', n); c.type = 'button'; c.setAttribute('aria-pressed', c.className === 'on'); c.addEventListener('click', () => { opt.set = k; volume(); play('tap', .15); b.scrollTop = 0; cards(); }); $('rp-set').append(c); }); $('rp-find').classList.toggle('few', vil);
-  if (pick) { $('rp-pickinfo').innerHTML = `${hidden(pick)}<ul>${clueList(pick)}</ul>`; { const nb = el('button', 'rp-mini', left > 0 ? `知恵で札をしぼる（あと${left}回）` : 'もうしぼれない'); nb.type = 'button'; nb.disabled = left < 1; nb.addEventListener('click', () => { narrow(pick); cards(); play('kozutsumi', .25, 1); }); $('rp-pickinfo').append(nb); } }
+  if (pick) { $('rp-pickinfo').innerHTML = `${hidden(pick)}<ul>${clueList(pick)}</ul>`; }
   const chips = $('rp-chips'); chips.innerHTML = ''; const chip = (n, on, f) => { const c = el('button', on ? 'on' : '', n); c.type = 'button'; c.addEventListener('click', () => { f(); cards(); }); chips.append(c); };
   [['all', '全部'], ['todo', 'まだの歌'], ['done', 'そろった歌']].forEach(([k, n]) => chip(n, flt === k, () => { flt = k; })); if (perk('learn')) Object.entries(THEME).forEach(([k, n]) => chip(n, thm === k, () => { thm = thm === k ? '' : k; }));
   const list = Array.from({ length: 100 }, (_, i) => i + 1).filter(n => vil ? set.some(p => p.uta === n) && (!(t && t.set) || t.set.includes(n)) : (flt === 'all' || (flt === 'done') === isDone(n)) && (!q || SONGS[n].key.includes(q)) && (!thm || !perk('learn') || SONGS[n].theme === thm) && (!(t && t.set) || t.set.includes(n)));
-  b.innerHTML = `<p class="cnt">${vil ? (pick ? (t.set ? `${list.length}枚にしぼった札` : `「${REGION.name}」の札 ${list.length}枚`) : `「${REGION.name}」で使う札`) : `${list.length}枚${t && t.set ? '（しぼった札の中から）' : ''}`}</p>`; const g = el('div', `rp-grid${vil ? ' few' : ''}`); list.forEach(n => { const c = el('button', `rp-card${isDone(n) ? ' ok' : ''}`, `<div class="karuta_card ff-card">${face(n)}</div><span>${SONGS[n].name}</span>${perk('learn') ? `<i>${THEME[SONGS[n].theme] || ''}</i>` : ''}`); c.type = 'button'; c.dataset.n = n; c.addEventListener('click', () => sheet(n)); g.append(c); }); if (!list.length) g.append(el('p', 'none', '合う札がありません。さがす言葉を変えてみよう。')); b.append(g); window.FudaFace.fit(g); $('rp-sheet').hidden = true;
+  b.innerHTML = `<p class="cnt">${vil ? `「${REGION.name}」で使う札` : `${list.length}枚${t && t.set ? '（しぼった札の中から）' : ''}`}</p>`; const g = el('div', `rp-grid${vil ? ' few' : ''}`); list.forEach(n => { const c = el('button', `rp-card${isDone(n) ? ' ok' : ''}`, `<div class="karuta_card ff-card">${face(n)}</div><span>${SONGS[n].name}</span>${perk('learn') ? `<i>${THEME[SONGS[n].theme] || ''}</i>` : ''}`); c.type = 'button'; c.dataset.n = n; c.addEventListener('click', () => sheet(n)); g.append(c); }); if (pick) {   // 候補を半分にするボタン。札の上に、いつも見えるように置く
+    const now = list.length, next = Math.min(CUT[Math.min(t.narrow, CUT.length - 1)], rivals(pick).length + 1), can = left > 0 && next < now, bar = el('div', 'rp-half', `<p>${t.set ? '残った候補' : 'この村の札'} <b>${now}</b>枚</p>`), nb = el('button', '', can ? `${next * 2 < now ? '候補を減らす' : '候補を半分にする'}<small>${now}枚 → ${next}枚${left > 1 ? `（あと${left}回）` : ''}</small>` : `もう減らせません${left < 1 && t.narrow < CUT.length ? '<small>知恵が上がると、また使えます</small>' : ''}`);
+    nb.type = 'button'; nb.disabled = !can; nb.addEventListener('click', () => { narrow(pick); play('kozutsumi', .25, 1); b.scrollTop = 0; cards(); b.focus({ preventScroll: true }); }); bar.append(nb); b.innerHTML = ''; b.append(bar);
+  }
+  if (!list.length) g.append(el('p', 'none', '合う札がありません。さがす言葉を変えてみよう。')); b.append(g); window.FudaFace.fit(g); $('rp-sheet').hidden = true;
 }
 function sheet(n) {
   sel = n; const s = SONGS[n], o = $('rp-sheet'), dn = ALL.some(p => p.uta === n && solved(p.id)); o.hidden = false; o.innerHTML = `<div class="in"><div class="karuta_card ff-card">${face(n)}</div><div class="tx"><p class="low" lang="ja">${s.low}</p><p class="nm">${s.nameR}</p>${dn ? '<p class="dn">そろった歌</p>' : ''}<div class="bt"><button type="button" class="rp-mini" data-a="hear">♪ 聞く</button>${pick ? '<button type="button" class="rp-give" data-a="give">この札を贈る</button>' : ''}<button type="button" class="rp-mini" data-a="back">もどる</button></div></div></div>`;
   window.FudaFace.fit(o); play('tap', .2); o.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const a = b.dataset.a; if (a === 'hear') { stopVoice(); voice.read(n, true); } if (a === 'back') { o.hidden = true; voice.stop(); } if (a === 'give') closeBook(n); }));
 }
-const CUT = [10, 5, 3];   // しぼったあとの枚数
-function narrow(p) { const t = tri(p.id), vill = [...PEOPLE, ...sides()].map(z => z.uta), k = CUT[Math.min(t.narrow++, CUT.length - 1)], pool = (t.set ? t.set.filter(n => vill.includes(n)) : vill).filter(n => n !== p.uta && !ALL.some(z => solved(z.id) && z.uta === n)), near2 = pool.filter(n => p.near[n]).sort(() => Math.random() - .5).slice(0, k > 5 ? 5 : 2), rest = [...new Set(pool)].filter(n => !near2.includes(n)).sort(() => Math.random() - .5); t.set = [p.uta, ...new Set([...near2, ...rest])].slice(0, k).sort((a, b) => a - b); save(); }
+const CUT = [10, 5, 3];   // 半分にしたあとの枚数
+const rivals = p => { const t = tri(p.id), vill = [...PEOPLE, ...sides()].map(z => z.uta); return [...new Set(t.set ? t.set.filter(n => vill.includes(n)) : vill)].filter(n => n !== p.uta && !ALL.some(z => solved(z.id) && z.uta === n)); };   // 正しい札のほかに、残せる札（そろった歌は外す）
+function narrow(p) { const t = tri(p.id), k = CUT[Math.min(t.narrow++, CUT.length - 1)], pool = rivals(p), near2 = pool.filter(n => p.near[n]).sort(() => Math.random() - .5).slice(0, k > 5 ? 5 : 2), rest = [...new Set(pool)].filter(n => !near2.includes(n)).sort(() => Math.random() - .5); t.set = [p.uta, ...new Set([...near2, ...rest])].slice(0, k).sort((a, b) => a - b); save(); }
 
 /* ── 操作 ── */
 const cv = $('rp-canvas');
