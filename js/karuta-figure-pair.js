@@ -8,7 +8,7 @@
            { by: 'A' か 'B', arm, on: [x, y, z], w } 相手の胴（torso の座標）に手をそえる
    手は最後に reach() で合わせる。腕の長さは変えない：とどかないときは、2匹のほうを少し近づける（closer） */
 export function createPair(d) {
-  const { THREE, C, POSE0, pathAt, sAt, jumpPose, glidePose, openingPose, finalPose, applyPose, ease, airE, trapE, HIP, BLADE, UPARM, LOW, GRAV, airTime, PRE, LEAN_MAX } = d;
+  const { THREE, C, POSE0, pathAt, sAt, jumpPose, glidePose, openingPose, finalPose, applyPose, ease, airE, trapE, HIP, BLADE, UPARM, LOW, GRAV, airTime, PRE, curveLean, glideTo } = d;
   const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), wrap = a => { a = (a + PI) % (2 * PI); if (a < 0) a += 2 * PI; return a - PI; };
   const up = (t, a, b) => ease(cl((t - a) / (b - a))), mix = (a, b, w) => a + (b - a) * w;
   const body = (x, z, yaw, P, o = {}) => ({ x, z, yaw, pitch: 0, lay: 0, pv: 0, P, ...o });
@@ -41,15 +41,22 @@ export function createPair(d) {
     const x = dz / L * m, z = -dx / L * m, rx = mix(ax, bx, w) + x, rz = mix(az, bz, w) + z, r = Math.hypot(rx, rz) || 1;
     // 向きを変えたり、となりへ回ったりしながら近づくときは、前かがみの頭どうしが当たらないように、とちゅうだけ間を広げる
     const turn = Math.max(up(-cos, -.6, 0), ...['A', 'B'].map(n => up(Math.abs(wrap(b[n].yaw - a[n].yaw)), .9, 2))), far = turn * (.28 * Math.sin(PI * w) * (1 - up(r, .6, .95)) + .16 * Math.sin(PI * w) ** 2);
-    return [x + rx / r * far, z + rz / r * far];
+    // 向かい合ったまま、横へならびに行くときも（2匹とも前かがみなので、足もとより頭が近い）
+    const face = Math.max(0, -Math.cos(a.A.yaw - a.B.yaw)) * Math.max(0, -Math.cos(b.A.yaw - b.B.yaw)) * up(-cos, -.5, 0) * (1 - up(-cos, .3, .8)), wide = far + .24 * face * Math.sin(PI * w);
+    return [x + rx / r * wide, z + rz / r * wide];
   }
 
+  /* 向きの差：近いほうへ回す。ただし、まぜている途中で差が半回転をこえても、回る向きを変えない（変えると、1コマで大きく向きが飛ぶ）。
+     dirs … 1つ前のコマの差（どの場面の blend〔key〕の、だれの向きか） */
+  const dirs = new Map(); let live = false;
+  const dyaw = (k, d, y0 = 0, x = 0, z = 0) => { let v = wrap(d); if (Math.abs(v) > 2 && Math.sin(y0 + v / 2) * x + Math.cos(y0 + v / 2) * z < 0) v -= 2 * PI * Math.sign(v);   // ほぼ真後ろを向くときは、相手（x・z の反対側）に顔を向けないほうへ回る
+    if (live && k) { const o = dirs.get(k); if (o != null) v = o + wrap(d - o); dirs.set(k, v); } return v; };
   // 2つの配置をまぜる（w … b の割合）
-  function blend(a, b, w) {
-    if (w <= 0) return a; if (w >= 1) return b;
-    const [ox, oz] = detour(a, b, w), one = (p, q, g) => ({ x: mix(p.x, q.x, w) + g * ox, z: mix(p.z, q.z, w) + g * oz, yaw: p.yaw + wrap(q.yaw - p.yaw) * w, pitch: mix(p.pitch, q.pitch, w), lay: mix(p.lay, q.lay, w), pv: q.pv || p.pv, P: w > .5 ? q.P : p.P });
+  function blend(a, b, w, key) {
+    if (w <= 0 || w >= 1) { if (live && key) ['A', 'B', 'G'].forEach(n => dirs.delete(key + n)); return w <= 0 ? a : b; }
+    const [ox, oz] = detour(a, b, w), one = (n, p, q, g) => ({ x: mix(p.x, q.x, w) + g * ox, z: mix(p.z, q.z, w) + g * oz, yaw: p.yaw + dyaw(key && key + n, q.yaw - p.yaw, p.yaw, g * (a.A.x + b.A.x - a.B.x - b.B.x), g * (a.A.z + b.A.z - a.B.z - b.B.z)) * w, pitch: mix(p.pitch, q.pitch, w), lay: mix(p.lay, q.lay, w), pv: q.pv || p.pv, P: w > .5 ? q.P : p.P });
     const ride = b.ride ? { ...b.ride, w: b.ride.w * w } : a.ride ? { ...a.ride, w: a.ride.w * (1 - w) } : null;
-    return { ride, A: one(a.A, b.A, .5), B: one(a.B, b.B, -.5), G: (a.G || 0) + wrap((b.G || 0) - (a.G || 0)) * w, holds: [...a.holds.map(h => ({ ...h, w: h.w * (1 - w) })), ...b.holds.map(h => ({ ...h, w: h.w * w }))] };
+    return { ride, A: one('A', a.A, b.A, .5), B: one('B', a.B, b.B, -.5), G: (a.G || 0) + dyaw(key && key + 'G', (b.G || 0) - (a.G || 0)) * w, holds: [...a.holds.map(h => ({ ...h, w: h.w * (1 - w) })), ...b.holds.map(h => ({ ...h, w: h.w * w }))] };
   }
   // 2匹をいっしょに ang だけ回す
   function turnBoth(s, ang) { [s.A, s.B].forEach(b => { const c = Math.cos(ang), n = Math.sin(ang), x = b.x, z = b.z; b.x = x * c + z * n; b.z = -x * n + z * c; b.yaw += ang; }); return s; }
@@ -149,9 +156,10 @@ export function createPair(d) {
       const w = t - to, h1 = cl((t - k) / dn), high = t < off ? 0 : t < to ? y0 * ((t - off) / ps) ** 2 : t < k ? y0 + v0 * w - .5 * GRAV * w * w : Math.max(0, y1 * (1 + 2 * h1) * (1 - h1) * (1 - h1) - v1 * dn * h1 * (1 - h1) * (1 - h1));
       const dip = up(t, off - .5, off - .1) * (1 - up(t, off, to)), set = t < k ? 1 : high / y1;
       const PA = POSE0(); jumpPose(PA, it, { ...r, fail: false, takeoff: off }, Math.min(t, k - .001)); PA.lift = high; PA.lean = 0; PA.hipY = high > .001 ? HIP : null;
-      if (t > off && p <= .1) Object.assign(PA, { lL: [-.22, 0, -.04], lR: [-.16, 0, .04], kL: .12, kR: .1 });   // 上がる間は脚をそろえてのばす（後ろにいるライオンに足が当たらないように）
+      const sp0 = .16;   // 脚をひらきはじめる時：足がライオンの頭より高くなってから（2回転は低いので、ひらかない）
+      if (t > off - .14 && p <= sp0) Object.assign(PA, { lL: [-.22, 0, -.04], lR: [-.16, 0, .04], kL: .12, kR: .1, k: 18 });   // 上がる間は脚をそろえてのばす（後ろにいるライオンに足が当たらないように）
       if (t >= to) {
-        if (p > .1 && p < .29 && R > 1) { PA.lL = [0, 0, -1.15]; PA.lR = [0, 0, 1.15]; PA.kL = PA.kR = 0; PA.aL = [-.2, 0, -1.6]; PA.aR = [-.2, 0, 1.6]; PA.eL = PA.eR = .1; PA.k = 20; }   // 脚を左右に大きくひらく
+        if (p > sp0 && p < sp0 + .18 && R > 2) { PA.lL = [0, 0, -1.15]; PA.lR = [0, 0, 1.15]; PA.kL = PA.kR = 0; PA.aL = [-.2, 0, -1.6]; PA.aR = [-.2, 0, 1.6]; PA.eL = PA.eR = .1; PA.k = 20; }   // 脚を左右に大きくひらく
         else if (p > .8) Object.assign(PA, { lL: [.1, 0, -.05], lR: [.05, 0, .05], kL: .25 * set, kR: .1, tx: .04 + .1 * set, hdx: .16 * set, aL: [-1.1, 0, -.35], aR: [-1.1, 0, .35], eL: .3, eR: .3, k: 16 });
         if (t >= k && h1 >= 1) PA.kR = .1 + .5 * Math.exp(-(t - k - dn) * 5) * up(t, k + dn, k + dn + .1);
         if (r.fail && t > k - .1) PA.tz = .18 * Math.sin((t - k) * 20) * Math.exp(-(t - k) * 2.5);
@@ -270,7 +278,7 @@ export function createPair(d) {
     },
   };
   // 技の始まりと終わりを、ふだんの組み方とつなぐ時間
-  const IN = { jump: .6, throw: .8, twist: .7, plift: .55, death: .5, pspin: .75 }, OUT = { jump: .6, throw: 1.25, twist: .55, plift: .4, death: .4, pspin: .45 }, TAIL = { throw: .4, twist: .6, plift: .8, death: .6 };
+  const IN = { jump: .6, throw: .8, twist: .7, plift: .55, death: .5, pspin: .95 }, OUT = { jump: .6, throw: 1.25, twist: .55, plift: .4, death: .4, pspin: .45 }, TAIL = { throw: .4, twist: .6, plift: .8, death: .6 };
 
   // 最初と最後のポーズは、リンクの真ん中（カメラ）のほうを向いて、ならんで手をつなぐ
   let D0 = 0, D1 = 0;
@@ -285,20 +293,20 @@ export function createPair(d) {
     if (t < 1.3) return { ...ends(Math.max(0, t), openingPose, [0, -.28, .1]), F: D0 * (1 - up(t, 1.1, 1.9)) };
     const n = tl.filter(it => t >= it.key).length;
     let s = formAt(n)(t);
-    if (n) { const w = up(t, tl[n - 1].key, tl[n - 1].key + .9); if (w < 1) s = blend(formAt(n - 1)(t), s, w); }
-    if (t < 2.2) s = blend(ends(t, openingPose, [0, -.28, .1]), s, up(t, 1.3, 2.2));
+    if (n) { const w = up(t, tl[n - 1].key, tl[n - 1].key + .9); if (w < 1) s = blend(formAt(n - 1)(t), s, w, 'form' + n); }
+    if (t < 2.2) s = blend(ends(t, openingPose, [0, -.28, .1]), s, up(t, 1.3, 2.2), 'open');
     // 技のあと、次の技までに余裕があれば、ゆっくり次の組み方へ移る（tail 秒だけ長く）
     const tail = (i, b) => { const nx = tl[i.i + 1]; return Math.max(0, Math.min(TAIL[i.kind] || 0, (nx ? nx.close : fp - .8) - b)); };
     const it = tl.find(i => { if (!res[i.i]) return false; const [a, b] = span(i); return t >= a && t < b + tail(i, b); });
-    if (it) { const [a, b0] = span(it), more = tail(it, b0), b = b0 + more, out = it.kind === 'pspin' ? cl(b - res[it.i].spinEnd - .6, .45, 1) : OUT[it.kind] + more, w = Math.min(up(t, a, a + IN[it.kind]), 1 - up(t, b - out, b)); s = blend(s, MOVES[it.kind](it, res[it.i], t), w); }
-    if (t > fp - .8) s = blend(s, ends(t, finalPose, t > C.CONFIG.musicEnd + .4 ? [0, -.26, .08] : [0, .36, .12]), up(t, fp - .8, fp - .15));
+    if (it) { const [a, b0] = span(it), more = tail(it, b0), b = b0 + more, out = it.kind === 'pspin' ? cl(b - res[it.i].spinEnd - .6, .45, 1) : OUT[it.kind] + more, w = Math.min(up(t, a, a + IN[it.kind]), 1 - up(t, b - out, b)); s = blend(s, MOVES[it.kind](it, res[it.i], t), w, 'move' + it.i); }
+    if (t > fp - .8) s = blend(s, ends(t, finalPose, t > C.CONFIG.musicEnd + .4 ? [0, -.26, .08] : [0, .36, .12]), up(t, fp - .8, fp - .15), 'end');
     s.F = D0 * (1 - up(t, 1.1, 1.9)) + D1 * up(t, fp - .8, fp - .2);
     return s;
   }
 
   /* ── 手を合わせる：姿勢（applyPose）が決めた手の位置から、つなぐ所へ、手の「位置」をなめらかに寄せ、最後に肩・肘の角度を求める。
      腕の長さは変えない。手の速さは体に対して HAND_V まで（1秒に進む長さ）なので、つなぐ相手が変わっても急に動かない ── */
-  const HAND_V = 7;
+  const HAND_V = 7, SOFT = .022;   // SOFT … 腕がのびきる手前から、ひじをゆっくりのばす（急に「カクッ」とのびないように）
   const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), q0 = new THREE.Quaternion(), DN = new THREE.Vector3(0, -1, 0), FULL = UPARM + LOW, FOLD = .13;
   // 今の姿勢の、肩から見た手の位置（h）と肘の向き（n）を読む
   function readArm(f, S) {
@@ -318,7 +326,7 @@ export function createPair(d) {
     const arm = f['arm' + S], o = arm.userData.hold, s = S === 'L' ? -1 : 1;
     if (o.ph) { v1.subVectors(o.h, o.ph); const l = v1.length(), m = HAND_V * Math.max(dt, .001); if (l > m) o.h.copy(o.ph).addScaledVector(v1, m / l); }
     let L = o.h.length(); if (L < 1e-4) { o.h.set(0, -.01, .1); L = o.h.length(); }
-    v0.copy(o.h).divideScalar(L); L = Math.max(FOLD, Math.min(FULL * .998, L)); (o.ph ??= new THREE.Vector3()).copy(v0).multiplyScalar(L);
+    v0.copy(o.h).divideScalar(L); L = Math.max(FOLD, L > FULL - SOFT ? FULL - SOFT * Math.exp(-(L - FULL + SOFT) / SOFT) : L); (o.ph ??= new THREE.Vector3()).copy(v0).multiplyScalar(L);
     const en = Math.acos(cl((L * L - UPARM * UPARM - LOW * LOW) / (2 * UPARM * LOW), -1, 1));
     v1.set(s * .7, -.6, -.35).normalize().multiplyScalar(Math.max(.02, o.w)).addScaledVector(o.n, 1 - o.w);   // つなぐときの肘は外・下へ
     if (o.pn) v1.normalize().multiplyScalar(1 - Math.exp(-dt * 14)).addScaledVector(o.pn, Math.exp(-dt * 14));
@@ -337,15 +345,63 @@ export function createPair(d) {
     fa.root.updateWorldMatrix(false, true); fb.root.updateWorldMatrix(false, true);
   }
 
+  /* 信頼しあう2匹（ユーザー要望 2026-12-27）：動きの中で、相手を見る・息を合わせる・手を差しのべる。
+     A・B … パンダ・ライオンが相手の顔を見る強さ（0〜1）、nod … 技の前の合図（2匹が同時に小さくうなずき、ひざを沈める）、offer … はなれているときに、相手へ手を差しのべる強さ、smile … ほほえむ */
+  const win = (t, a, b, ra, rb) => up(t, a, a + ra) * (1 - up(t, b - rb, b));
+  function bond(t, s) {
+    const o = { A: 0, B: 0, nod: 0, offer: 0, smile: false }, tl = d.tl(), res = d.res(), fp = C.CONFIG.finalPose, on = (a, b = a) => { o.A = Math.max(o.A, a); o.B = Math.max(o.B, b); };
+    // ふだん：向かい合っているときは見つめ合い、ならんですべるときは、ときどき目を合わせる
+    const face = Math.max(0, -Math.cos(s.A.yaw - s.B.yaw)), u = ((t - 1.2) % 4.4 + 4.4) % 4.4;
+    if (t > 2 && t < fp - 1) on(Math.max(.85 * face, .8 * win(u, .2, 2, .5, .6)));
+    for (const it of tl) {
+      const r = res[it.i]; if (!r) continue;
+      const [a, b] = span(it), k = it.key, bad = r.fail || r.level === 0; if (t < a - 1.2 || t > b + 2.4) continue;
+      const cue = win(t, a - .95, a + .3, .35, .35); on(cue); o.offer = Math.max(o.offer, cue); o.nod = Math.max(o.nod, win(t, a - .6, a + .1, .3, .35));   // 技の前：目を合わせ、いっしょに息をすう
+      // 投げる・持ち上げる側は、相手が氷にもどるまで目をはなさない。もどったパンダは、ライオンを見る
+      if (it.kind === 'throw') on(win(t, k + .7, k + 2.3, .4, .5), win(t, a, k + 2.3, .3, .5));
+      else if (it.kind === 'twist') on(win(t, k + .05, k + 1.9, .35, .5), win(t, a, k + 1.9, .3, .5));
+      else if (it.kind === 'plift') on(win(t, b - 1.1, b + 1, .4, .5), .8 * win(t, a, b + 1, .4, .5));
+      else if (it.kind === 'death') on(.8 * win(t, a, b + .8, .5, .5));
+      else if (it.kind === 'pspin') on(win(t, r.spinEnd - .1, r.spinEnd + 1.7, .4, .5));
+      else { const w = win(t, k + .55, k + 2.2, .4, .5); on(w); o.offer = Math.max(o.offer, w); }
+      const e = it.kind === 'plift' || it.kind === 'death' ? b - .4 : it.kind === 'pspin' ? r.spinEnd : k + .6;
+      if (!bad && t > e && t < e + 1.9) o.smile = true;
+    }
+    if (t < 1.4) on(win(t, .1, 1.2, .3, .4));                                 // はじまり：目を合わせてから、すべり出す
+    if (t > fp - .2) { on(win(t, fp + .05, fp + 1.25, .35, .5)); on(.9 * win(t, C.CONFIG.musicEnd + .7, C.CONFIG.musicEnd + 2.6, .4, .6)); }   // 最後のポーズ：まず見合って、それから客席へ
+    return o;
+  }
+  // 合図と、差しのべる手を、姿勢に足す
+  function applyBond(s, o) {
+    [[s.A, s.B], [s.B, s.A]].forEach(([m, y]) => {
+      const P = m.P; if (P.lift > .001) return;
+      if (P.hipY == null && !m.lay && !m.pitch) { P.hdx += .2 * o.nod; P.kL += .16 * o.nod; P.kR += .16 * o.nod; P.tx += .05 * o.nod; }
+      if (o.offer > .01 && !s.holds.some(h => h.w > .02)) {   // 手をつないでいないとき：相手のいる側の手を、手のひらを上に差しのべる
+        const S = (y.x - m.x) * Math.cos(m.yaw) - (y.z - m.z) * Math.sin(m.yaw) > 0 ? 'R' : 'L', g = S === 'R' ? 1 : -1, w = o.offer; P['a' + S] = P['a' + S].map((v, i) => mix(v, [-.45, 0, 1.3 * g][i], w)); P['e' + S] = mix(P['e' + S] ?? .4, .22, w); P.tz += -.05 * g * w;
+      }
+    });
+  }
+  // 顔を相手へ向ける（首が回る範囲だけ。真後ろのときや、速く回っているときは見ない）
+  const qh = new THREE.Quaternion(), eh = new THREE.Euler(0, 0, 0, 'YXZ');
+  function look(f, o, w, dv, dt) {
+    const g = f.gaze ??= { w: 0, x: 0, y: 0 };
+    f.torso.worldToLocal(o.head.getWorldPosition(v1)).sub(f.head.position);
+    const y = Math.atan2(v1.x, v1.z), x = -Math.atan2(v1.y, Math.hypot(v1.x, v1.z));
+    d.glideTo(g, 'w', w * (1 - up(Math.abs(y), 1.75, 2.4)) * (1 - up(dv, 4, 8)), 5, dt, 6);
+    d.glideTo(g, 'y', cl(y, -1.1, 1.1), 9, dt, 9); d.glideTo(g, 'x', cl(x, -.7, .5), 9, dt, 9);
+    if (g.w > .001) { f.head.quaternion.slerp(qh.setFromEuler(eh.set(g.x, g.y, 0)), cl(g.w)); f.head.updateWorldMatrix(false, true); }
+  }
+
   const _q = {}, wa = new THREE.Vector3(), wb = new THREE.Vector3(), ctr = new THREE.Vector3();
-  let last = null, pt0 = null, py = 0, ps0 = 0, roll = 0; const pull = [0, 0], pv = [0, 0];
+  let last = null, pt = -9; const rl = { z: 0 }, pull = [0, 0], pv = [0, 0];
   /* 毎フレーム：2匹を置いて、姿勢を合わせ、手をつなぐ。fa … パンダ、fb … ライオン */
   function step(fa, fb, t, dt) {
-    const s = last = layout(t); pathAt(sAt(Math.max(0, t)), 0, _q);
-    const dt0 = pt0 == null ? 0 : t - pt0, sp = sAt(Math.max(0, t)); if (dt0 > 0 && dt0 < .2) { const a = Math.atan(-wrap(_q.yaw - py) / dt0 * (sp - ps0) / dt0 / GRAV); roll += (Math.max(-LEAN_MAX, Math.min(LEAN_MAX, a)) - roll) * (1 - Math.exp(-dt0 * 6)); } pt0 = t; py = _q.yaw; ps0 = sp;   // カーブで内側へかたむく（2匹とも、進む向きを軸に）
+    live = dt > 0 && t >= pt && t - pt < .3; pt = t; if (!live) dirs.clear();   // 時刻がもどった・飛んだときは、覚えた向きを捨てる
+    const s = last = layout(t); live = false; const tie = s.tie = bond(t, s); applyBond(s, tie); pathAt(sAt(Math.max(0, t)), 0, _q);
+    glideTo(rl, 'z', curveLean(t), 6, dt, 9); const roll = rl.z;   // カーブで内側へかたむく（2匹とも、進む向きを軸に）
     const yaw = _q.yaw + s.F + (s.G || 0), cs = Math.cos(yaw), sn = Math.sin(yaw);
     [[fa, s.A], [fb, s.B]].forEach(([f, b]) => {
-      const w = b.yaw + yaw, dv = Math.abs(wrap(w - (f.pairYaw ?? w))) / Math.max(dt, .001); f.pairYaw = w;
+      const w = b.yaw + yaw, dv = Math.abs(wrap(w - (f.pairYaw ?? w))) / Math.max(dt, .001); f.pairYaw = w; f.pairV = dv;
       b.P.flare = Math.max(b.P.flare, Math.min(1, dt > 0 ? dv / 14 : 0));
       b.P.free = Math.abs(b.pitch) > .02 || b.lay > .02; applyPose(f, b.P, Math.min(.05, dt));
       const g = f.root; g.rotation.y = w; g.rotation.x += b.pitch; if (b.lay) g.quaternion.premultiply(q0.setFromAxisAngle(v1.set(cs, 0, -sn), -b.lay));
@@ -383,10 +439,11 @@ export function createPair(d) {
       } else { const [f, o] = h.by === 'A' ? [fa, fb] : [fb, fa]; o.torso.localToWorld(wa.set(...h.on)); reach(f, h.arm, wa, h.w); }
     });
     [fa, fb].forEach(f => { solveArm(f, 'L', dt); solveArm(f, 'R', dt); });
+    const ga = fa.pairV || 0, gb = fb.pairV || 0; look(fa, fb, tie.A, ga, dt); look(fb, fa, tie.B, gb, dt);
     return _q;
   }
   // カメラのねらい：2匹の真ん中（デススパイラルでは、軸になるライオン寄り）
   function center(fa, fb) { return ctr.copy(fa.root.position).lerp(fb.root.position, .45 + .4 * cl(last ? last.A.lay : 0)); }
-  function clear(f) { ['L', 'R'].forEach(S => { f['arm' + S].userData.hold = null; }); f.root.rotation.x = 0; f.pairYaw = null; }
+  function clear(f) { ['L', 'R'].forEach(S => { f['arm' + S].userData.hold = null; }); f.root.rotation.x = 0; f.pairYaw = null; f.gaze = null; }
   return { begin, plan, span, laps, layout, step, center, clear, get last() { return last; } };
 }

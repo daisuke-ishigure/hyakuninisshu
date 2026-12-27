@@ -9,8 +9,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import * as C from './karuta-figure-core.js?20261227-02';
-import { createPair } from './karuta-figure-pair.js?20261227-11';
+import * as C from './karuta-figure-core.js?20261227-05';
+import { createPair } from './karuta-figure-pair.js?20261227-13';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
@@ -104,6 +104,16 @@ const T = EN ? {
       senior: 'About 2.7–3.2 seconds per question. A triple jump and a step sequence, with a triple axel at the climax.',
       champion: 'About 2.4–3 seconds per question. A quad jump, a quad axel at the climax, and a quiet spiral to finish.',
     },
+    etude: {
+      junior: 'About 2.4–4.3 seconds per question. 8 elements to a gentle melody, with a triple jump at the climax.',
+      senior: 'About 2.5–3.4 seconds per question. A triple jump and a step sequence, with a triple axel at the climax.',
+      champion: 'About 2.3–3.2 seconds per question. A quad jump and a step sequence, with a quad axel at the climax.',
+    },
+    moon: {
+      junior: 'About 3–4 seconds per question. 6 elements, including a spiral and an Ina Bauer, with a double jump at the climax.',
+      senior: 'About 2.5–3 seconds per question. A triple jump and a step sequence, with a triple axel at the climax.',
+      champion: 'About 2.3–3 seconds per question. A quad jump and an Ina Bauer, with a quad axel at the climax.',
+    },
   },
   pairHint: {
     junior: 'About 3–3.5 seconds per question. A triple throw jump, a double twist lift, a pair lift and a death spiral.',
@@ -132,7 +142,7 @@ const T = EN ? {
   start: 'Start skating', musicLoad: 'Loading the music…', loading: 'Loading poems…', loadErr: 'Failed to load. Please reload the page.',
   noWebgl: 'This device can’t display the 3D view.', quitAsk: 'Stop skating?',
   soundOn: '♪ Sound on', soundOff: '♪ Sound off',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : PAIR() ? PAIR_NAME : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: Chopin, “Nocturne”', waltz: 'Music: Tchaikovsky, “Waltz of the Flowers”', tango: 'Music: Argentine Tango', swan: 'Music: Tchaikovsky, “Swan Lake”', winter: 'Music: Vivaldi, “Winter” from The Four Seasons', mozart: 'Music: Mozart, “Eine kleine Nachtmusik”', tell: 'Music: Rossini, “William Tell” Overture', canon: 'Music: Pachelbel, “Canon in D”' },
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : PAIR() ? PAIR_NAME : NAME[ME()]}  ${T.progFull(p)}`, music: { carmen: 'Music: Bizet, “Carmen”', nocturne: 'Music: Chopin, “Nocturne”', waltz: 'Music: Tchaikovsky, “Waltz of the Flowers”', tango: 'Music: Argentine Tango', swan: 'Music: Tchaikovsky, “Swan Lake”', winter: 'Music: Vivaldi, “Winter” from The Four Seasons', mozart: 'Music: Mozart, “Eine kleine Nachtmusik”', tell: 'Music: Rossini, “William Tell” Overture', canon: 'Music: Pachelbel, “Canon in D”', etude: 'Music: Chopin, Étude Op. 10, No. 3 (“Tristesse”)', moon: 'Music: Debussy, “Clair de Lune”' },
   end: 'Finished!', kc: 'Kiss and Cry',
   rank: 'Rank', rec: (b) => `Best ${b.toFixed(2)} pts`, noRec: 'no record yet.',
   recLine: (p, R) => `${T.prog[p]} record: <b>${R.best.toFixed(2)}</b> pts`, recNone: p => `${T.prog[p]}: ${T.noRec}`,
@@ -210,6 +220,16 @@ const T = EN ? {
       senior: '1問あたり約2.7〜3.2秒。トリプルジャンプとステップシークエンス、いちばん盛り上がる所でトリプルアクセル。',
       champion: '1問あたり約2.4〜3秒。4回転ジャンプ、いちばん盛り上がる所で4回転半、最後は静かにスパイラル。',
     },
+    etude: {
+      junior: '1問あたり約2.4〜4.3秒。やさしい旋律に合わせた8つの技。いちばん盛り上がる所でトリプルジャンプ。',
+      senior: '1問あたり約2.5〜3.4秒。トリプルジャンプとステップシークエンス、いちばん盛り上がる所でトリプルアクセル。',
+      champion: '1問あたり約2.3〜3.2秒。4回転ジャンプとステップシークエンス、いちばん盛り上がる所で4回転半。',
+    },
+    moon: {
+      junior: '1問あたり約3〜4秒。スパイラル・イナバウアーなど6つの技。いちばん盛り上がる所でダブルジャンプ。',
+      senior: '1問あたり約2.5〜3秒。トリプルジャンプとステップシークエンス、いちばん盛り上がる所でトリプルアクセル。',
+      champion: '1問あたり約2.3〜3秒。4回転ジャンプとイナバウアー、いちばん盛り上がる所で4回転半。',
+    },
   },
   pairHint: {
     junior: '1問あたり約3〜3.5秒。スロー・トリプルジャンプ、ダブルツイストリフト、ペアリフト、デススパイラルなど。',
@@ -238,7 +258,7 @@ const T = EN ? {
   start: '演技スタート', musicLoad: '曲を読み込み中…', loading: '歌を読み込み中…', loadErr: '読み込みに失敗しました。ページを読み込み直してください。',
   noWebgl: 'この端末では3Dの画面を表示できません。', quitAsk: '演技をやめますか？',
   soundOn: '♪ 音あり', soundOff: '♪ 音なし',
-  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : PAIR() ? PAIR_NAME : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：ショパン「ノクターン」', waltz: '曲：チャイコフスキー「花のワルツ」', tango: '曲：アルゼンチンタンゴ', swan: '曲：チャイコフスキー「白鳥の湖」', winter: '曲：ヴィヴァルディ「四季」より「冬」', mozart: '曲：モーツァルト「アイネ・クライネ・ナハトムジーク」', tell: '曲：ロッシーニ「ウィリアム・テル」序曲', canon: '曲：パッヘルベル「カノン」' },
+  intro: (p, vs) => `${vs ? `${NAME[ME()]} VS ${NAME[RIVAL()]}` : PAIR() ? PAIR_NAME : NAME[ME()]}　${T.progFull(p)}`, music: { carmen: '曲：ビゼー「カルメン」', nocturne: '曲：ショパン「ノクターン」', waltz: '曲：チャイコフスキー「花のワルツ」', tango: '曲：アルゼンチンタンゴ', swan: '曲：チャイコフスキー「白鳥の湖」', winter: '曲：ヴィヴァルディ「四季」より「冬」', mozart: '曲：モーツァルト「アイネ・クライネ・ナハトムジーク」', tell: '曲：ロッシーニ「ウィリアム・テル」序曲', canon: '曲：パッヘルベル「カノン」', etude: '曲：ショパン「別れの曲」', moon: '曲：ドビュッシー「月の光」' },
   end: '演技終了！', kc: 'キス・アンド・クライ',
   rank: 'ランク', rec: (b) => `ベスト ${b.toFixed(2)}点`, noRec: 'まだ記録はありません。',
   recLine: (p, R) => `${T.prog[p]}の記録：<b>${R.best.toFixed(2)}</b>点`, recNone: p => `${T.prog[p]}は、${T.noRec}`,
@@ -437,15 +457,18 @@ function clockStart() {
 }
 // ac.currentTime は端末によって 10〜40ms ずつ飛び飛びに進むので、そのまま使うと動きがカクつく。
 // performance.now() で前に進め、音楽の時刻へ少しずつ寄せる（大きくずれたときだけ合わせ直す）
-const smooth = { t: 0, p: 0, ok: false };
+// 1フレームの中では、画面が書きかわる時刻（requestAnimationFrame の時刻 frameAt）を使う。処理がいつ始まったかのゆれが、動きに出ないように
+const smooth = { t: 0, p: 0, ok: false, n: 0 };
+let frameAt = null;
 function mt() {
   if (clock.mode === 'audio') {
     const raw = ac.currentTime - clock.t0, now = performance.now();
     if (ac.state !== 'running') { smooth.ok = false; return raw; }
-    if (!smooth.ok) { smooth.t = raw; smooth.p = now; smooth.ok = true; return raw; }
-    const pred = smooth.t + (now - smooth.p) / 1000, diff = raw - pred;
-    smooth.t = Math.abs(diff) > .12 ? raw : pred + diff * Math.min(1, (now - smooth.p) / 400); smooth.p = now;
-    return smooth.t;
+    if (!smooth.ok) { smooth.t = raw; smooth.p = now; smooth.ok = true; smooth.n = 0; return raw; }
+    const diff = raw - (smooth.t + (now - smooth.p) / 1000), at = frameAt ?? now;
+    if (Math.abs(diff) > .12) { smooth.t = raw; smooth.p = now; smooth.n = 0; }   // 大きくずれた：合わせ直す
+    else { const e = Math.max(0, now - smooth.p); smooth.n += e; smooth.t += e / 1000 + diff * Math.min(1, e / (smooth.n < 1500 ? 400 : 2500)); smooth.p = now; }   // はじめは早く、そのあとはゆっくり寄せる
+    return smooth.t + (at - now) / 1000;
   }
   if (clock.mode === 'perf') return ((clock.pausedAt ?? performance.now()) - clock.p0 - clock.paused) / 1000;
   return -1;
@@ -538,23 +561,23 @@ function geos() {
   const R = HEAD_R;
   const tail = new THREE.CatmullRomCurve3([[0, 0, 0], [.04, -.06, -.1], [.12, -.04, -.22], [.2, .06, -.27], [.24, .16, -.26]].map(p => new THREE.Vector3(...p)));
   Object.assign(GEO, {
-    // 腕と脚は、付け根から先まで1つにつながった回転体。関節（ひざ・肘）のところで骨2本に重みを分けて、つながったまま曲げる（skinLimb）
-    leg: skinGeo([[0, -HIP + .066], [.024, -HIP + .072], [.034, -HIP + .092], [.034, -HIP + .13], [.043, -THIGH - .16], [.0455, -THIGH - .1], [.041, -THIGH - .035], [.042, -THIGH], [.047, -THIGH + .05], [.06, -.15], [.068, -.04], [.068, 0], [.048, .048], [0, .068]], THIGH),
-    breech: skinGeo([[0, -THIGH - .064], [.036, -THIGH - .062], [.0465, -THIGH - .055], [.0475, -THIGH - .035], [.047, -THIGH], [.051, -THIGH + .05], [.064, -.15], [.0705, -.04], [.0705, 0], [.0498, .0498], [0, .0705]], THIGH),   // ひざ下までのズボン（ライオン）
-    shin: limbGeo([[0, -SHIN + .066], [.024, -SHIN + .072], [.034, -SHIN + .092], [.034, -SHIN + .13], [.043, -.16], [.0455, -.1], [.041, -.035], [.034, -.012], [0, 0]]),
-    knee: new THREE.SphereGeometry(.041, 20, 14), elbow: new THREE.SphereGeometry(.0302, 20, 14),   // 深く曲げたときに関節がやせて見えないように、中につめる玉
+    // 腕と脚は、付け根から先まで1つにつながった回転体。関節（ひざ・肘）も、つながったまま曲げる（skinGeo・joints）
+    leg: skinGeo([[0, -HIP + .066], [.024, -HIP + .072], [.034, -HIP + .092], [.034, -HIP + .13], [.043, -THIGH - .16], [.0455, -THIGH - .1], [.041, -THIGH - .035], [.042, -THIGH], [.047, -THIGH + .05], [.06, -.15], [.068, -.04], [.0665, 0], [.045, .04], [0, .056]], THIGH),
+    breech: skinGeo([[0, -THIGH - .064], [.036, -THIGH - .062], [.0465, -THIGH - .055], [.0475, -THIGH - .035], [.047, -THIGH], [.051, -THIGH + .05], [.064, -.15], [.0705, -.04], [.069, 0], [.0467, .0415], [0, .058]], THIGH),   // ひざ下までのズボン（ライオン）
+    shin: skinGeo([[0, -HIP + .066], [.024, -HIP + .072], [.034, -HIP + .092], [.034, -HIP + .13], [.043, -THIGH - .16], [.0455, -THIGH - .1], [.0435, -THIGH - .055], [.040, -THIGH - .035], [.032, -THIGH - .02], [0, -THIGH - .015]], THIGH),
     joint: new THREE.SphereGeometry(.085, 16, 12),
-    pelvis: new THREE.SphereGeometry(.12, 28, 16), neckP: neckGeo(.97), neckL: neckGeo(.98), round: new THREE.SphereGeometry(1, 24, 16),
+    pelvis: bend(new THREE.SphereGeometry(1, 48, 40).scale(...PELVIS).translate(0, -.01, 0)), neckP: neckGeo(.97), neckL: neckGeo(.98), round: new THREE.SphereGeometry(1, 24, 16),
     arm: skinGeo([[0, -UPARM - FORE - .03], [.02, -UPARM - FORE - .025], [.024, -UPARM - FORE], [.0255, -UPARM - FORE + .05], [.033, -UPARM - .06], [.031, -UPARM], [.034, -UPARM + .07], [.039, -.1], [.0425, 0], [.03, .03], [0, .0425]], UPARM),
+    armSleeve: skinGeo([[.0245, -UPARM - FORE + .018], [.0275, -UPARM - FORE + .021], [.0282, -UPARM - FORE + .05], [.0352, -UPARM - .06], [.0332, -UPARM], [.0362, -UPARM + .07], [.0412, -.1], [.0447, 0], [.0316, .0316], [0, .0447]], UPARM, true),   // ライオンの上着のそで（手首まで）
     // 衣装は体にぴったり：胴は腰のくびれた1つの形で、帯・シャツ・えりは胴の表面に沿わせたうすい布（bodyShell）。そでは腕の輪郭より .004 だけ外
-    body: bodyShell(-.07, .46, 0), sash: bodyShell(.075, .125, .003), collar: bodyShell(.415, .444, .003), jacket: bodyShell(.09, .455, .0001), waist: bodyShell(-.0695, .1, .0001),   // ライオンは帯の下で、上着とズボンの腰まわりに分ける（重ねると、反ったときに上着がはみ出す）
-    sleeve: new THREE.LatheGeometry(new THREE.SplineCurve([[.0405, -.13], [.0425, -.09], [.0445, -.05], [.0465, 0], [.0329, .0329], [0, .0465]].map(p => new THREE.Vector2(...p))).getPoints(30).map(p => p.setX(Math.max(0, p.x))), 28),
+    body: bend(bodyShell(0, .4595, .0002)), sash: bend(bodyShell(.075, .125, .003)), collar: bend(bodyShell(.415, .444, .003)), jacket: bend(bodyShell(.09, .455, .0001)), waist: bend(bodyShell(0, .1, .0002)),   // ライオンは帯の下で、上着とズボンの腰まわりに分ける（重ねると、反ったときに上着がはみ出す）
+    sleeve: new THREE.LatheGeometry(new THREE.SplineCurve([[.0405, -.13], [.0425, -.09], [.0445, -.05], [.0465, 0], [.0329, .0329], [0, .0465]].map(p => new THREE.Vector2(...p))).getSpacedPoints(48).map(p => p.setX(Math.max(0, p.x))), 40),
     hem: new THREE.TorusGeometry(.0402, .003, 8, 32), cuff: new THREE.TorusGeometry(.0262, .0042, 8, 32),
     head: new THREE.SphereGeometry(R, 40, 28),
     tail: new THREE.TubeGeometry(tail, 24, .026, 10), tailTip: new THREE.SphereGeometry(.065, 16, 12),
-    front: bodyShell(.1, .43, .002, -.5, 1),
-    skirt: petalHem(.111, .215, .125, 10, .022).scale(1, 1, BODY_Z), skirt2: petalHem(.12, .23, .11, 10, .018, Math.PI / 10).scale(1, 1, BODY_Z),   // ミニスカート（すそは花びらの形。下の段は花びら半分ずらす）
-    bootShaft: new THREE.CylinderGeometry(.0445, .043, .13, 24), skirtTop: new THREE.CylinderGeometry(.07, .112, .006, 40, 1, true).scale(1, 1, BODY_Z), blade: new THREE.BoxGeometry(.012, .045, .25),
+    front: bend(bodyShell(.1, .43, .002, -.5, 1)),
+    skirt: flareHem(petalHem(.111, .215, .125, 10, .022).scale(1, 1, BODY_Z), .125), skirt2: flareHem(petalHem(.12, .23, .11, 10, .018, Math.PI / 10).scale(1, 1, BODY_Z), .11),   // ミニスカート（すそは花びらの形。下の段は花びら半分ずらす）
+    boot: bootGeo(), hand: handGeo(), skirtTop: new THREE.CylinderGeometry(.07, .112, .006, 40, 1, true).scale(1, 1, BODY_Z), blade: new THREE.BoxGeometry(.012, .045, .25),
   });
   return GEO;
 }
@@ -566,7 +589,7 @@ function bodyShell(y0, y1, off, p0 = 0, pl = Math.PI * 2) {
   bodyLine ??= new THREE.SplineCurve(BODY.map(p => new THREE.Vector2(...p))).getSpacedPoints(160);
   const at = y => { const i = Math.max(1, bodyLine.findIndex(p => p.y >= y)), a = bodyLine[i - 1], b = bodyLine[i]; return new THREE.Vector2(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y || 1) + off, y); };
   const pts = off ? Array.from({ length: 33 }, (_, i) => at(y0 + (y1 - y0) * i / 32)) : bodyLine.map(p => new THREE.Vector2(Math.max(0, p.x), p.y));
-  return new THREE.LatheGeometry(pts, 48, p0, pl).scale(1, 1, BODY_Z);
+  return new THREE.LatheGeometry(pts, 80, p0, pl).scale(1, 1, BODY_Z);
 }
 /* 首：えりの中から立ち上がり、上は頭の丸みに接するようにひろがって、段差なく頭につながる。頭は中心で回るので、首をかしげても、接し方は変わらない。
    根もとは胴に合わせて前後をうすく、上へ行くほど丸くする */
@@ -575,11 +598,14 @@ function neckGeo(sy) {   // sy … 頭のたての縮み（パンダとライオ
   const pts = [[.078, .405], [.0635, .428], [.0555, .4395], [.054, .45], [.0575, .4595], [.067, .4715], [.081, on(.081) - .0016], [.096, on(.096) - .0002], [.104, on(.104) + .003]];
   const g = new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(p => new THREE.Vector2(...p))).getPoints(48), 48, Math.PI), pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) { const u = Math.max(0, Math.min(1, (pos.getY(i) - .43) / .06)); pos.setZ(i, pos.getZ(i) * (BODY_Z + (1 - BODY_Z) * u * u * (3 - 2 * u))); }
+  const N = g.attributes.normal; for (let i = 0; i < pos.count; i++) {   // 上の端は、頭の丸みと同じ向きの面にして、陰影もつなげる
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), w = sm01((y - .455) / (on(.09) - .455)), hx = x, hy = (y - HEAD_Y) / (sy * sy), hz = z, hl = Math.hypot(hx, hy, hz);
+    const nx = N.getX(i) * (1 - w) + hx / hl * w, ny = N.getY(i) * (1 - w) + hy / hl * w, nz = N.getZ(i) * (1 - w) + hz / hl * w, l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(i, nx / l, ny / l, nz / l); }
   return g;
 }
 // すそが花びらの形になった筒：n 枚の花びら、それぞれの先に桜の花びらのような小さな切れこみ
 function petalHem(rTop, rBot, h, n, depth, off = 0) {
-  const g = new THREE.CylinderGeometry(rTop, rBot, h, n * 12, 2, true), pos = g.attributes.position;
+  const g = new THREE.CylinderGeometry(rTop, rBot, h, n * 12, 8, true), pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i); if (y > -h / 2 + 1e-4) continue;
     const a = Math.atan2(pos.getX(i), pos.getZ(i)) + off, u = ((a / (2 * Math.PI) * n) % 1 + 1) % 1;   // 花びらの中の位置 0〜1
@@ -588,22 +614,115 @@ function petalHem(rTop, rBot, h, n, depth, off = 0) {
   }
   g.computeVertexNormals(); return g;
 }
+// 回ってふくらんだ形（morph）：腰から下へ行くほど広がり、すそが持ち上がる
+function flareHem(g, h) {
+  const q = g.clone(), P = q.attributes.position;
+  for (let i = 0; i < P.count; i++) { const v = Math.max(0, (h / 2 - P.getY(i)) / h), e = 1 + .42 * v * (2 - v); P.setXYZ(i, P.getX(i) * e, P.getY(i) + .3 * h * v * v, P.getZ(i) * e); }
+  q.computeVertexNormals(); g.morphAttributes.position = [P]; g.morphAttributes.normal = [q.attributes.normal]; return g;
+}
 // 輪郭 pts（[半径, 高さ] を下から上へ）をなめらかな曲線でつないで回した形。両端は半径0で閉じる
-function limbGeo(pts, seg = 28) {
-  const c = new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y))), p = c.getPoints(56);
-  p.forEach(v => { v.x = Math.max(0, v.x); }); p[0].x = 0; p[p.length - 1].x = 0;
+function limbGeo(pts, seg = 40, open = false) {
+  const c = new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y))), p = c.getSpacedPoints(110);
+  p.forEach(v => { v.x = Math.max(0, v.x); }); if (!open) p[0].x = 0; p[p.length - 1].x = 0;
   return new THREE.LatheGeometry(p, seg);
 }
-// 関節（上から joint 下がった所）の上下 .055 で、骨0（付け根側）から骨1（先側）へなめらかに重みを移す
-function skinGeo(pts, joint) {
-  const g = limbGeo(pts), n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) { const u = Math.min(1, Math.max(0, (-g.attributes.position.getY(i) - joint) / .11 + .5)), w = u * u * (3 - 2 * u); si[i * 4 + 1] = 1; sw[i * 4] = 1 - w; sw[i * 4 + 1] = w; }
+/* 関節の曲げ：骨を5本（付け根側 0・間の3本・先側 4）使い、間の骨は 1/4・2/4・3/4 だけ曲げる（joints）。1か所で折れず、やせずに、弓なりに丸く曲がる */
+const NB = 5, sm01 = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+function weights(g, f) {   // f(y) … 高さ y の所が、先側の骨にどれだけついて行くか（0〜1）
+  const n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { const w = f(g.attributes.position.getY(i)) * (NB - 1), k = Math.min(NB - 2, Math.floor(w)); si[i * 4] = k; si[i * 4 + 1] = k + 1; sw[i * 4] = 1 - (w - k); sw[i * 4 + 1] = w - k; }
   g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return g;
 }
-function skinLimb(up, low, geo, mat, ball) {   // up … 付け根のグループ、low … 関節から先のグループ（まっすぐの姿勢で呼ぶ）
-  up.updateWorldMatrix(true, true);
-  const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = true; m.frustumCulled = false; up.add(m); m.updateMatrixWorld(true);
-  m.bind(new THREE.Skeleton([up, low])); const b = new THREE.Mesh(ball, mat); b.castShadow = true; low.add(b); return m;
+const skinGeo = (pts, joint, open) => weights(limbGeo(pts, 40, open), y => sm01((-y - joint) / .13 + .5));   // ひざ・肘：上下 .065 で曲がる
+const bend = g => weights(g, y => sm01((y + .06) / .23));                                    // 腰から みぞおちまでで、胴をしならせる
+// up … 付け根のグループ、low … 関節から先のグループ（まっすぐの姿勢で呼ぶ）。骨を作って、毎フレーム回すもの（f.bends）に加える
+function chain(up, low, list) {
+  const mid = [1, 2, 3].map(() => { const g = new THREE.Group(); g.position.copy(low.position); up.add(g); return g; }), root = new THREE.Group(); root.position.copy(low.position); up.add(root);
+  list.push({ low, mid }); up.updateWorldMatrix(true, true);
+  return [root, ...mid, low];
+}
+function skinned(parent, bones, geo, mat) { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = true; m.frustumCulled = false; parent.add(m); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); return m; }
+const _qi = new THREE.Quaternion(), _jm = new THREE.Matrix4(), _js = new THREE.Vector3(1, 1, 1), _jp = new THREE.Vector3(), _jq = new THREE.Quaternion();
+/* 付け根のつなぎ目（肩・脚の付け根・手首）：2つの形が近づいた所で、おたがいの表面を少しふくらませて（なめらかな合体 smooth min）、面の向きもまぜる。
+   どちらの面も境目で同じ位置・同じ向きになるので、どの姿勢でも、すじも段もなく1つの体に見える。胴・手足の形は式（輪郭の表 fR・細くなる棒 fA/fD・だ円の玉 fE）で持つ。
+   kind … 'trunk'（胴の側。手足の棒2本とつなぐ）、'limb'（手足の側。胴とつなぐ）、'palm'（前腕の側。手のひらとつなぐ） */
+const FIL_GLSL = `
+uniform vec4 fA[2]; uniform vec4 fD[2]; uniform vec3 fG; uniform mat4 fM; uniform float fR[33]; uniform vec3 fE; varying float vFil;
+#ifdef FIL_HIP
+#define FIL_FLAT smoothstep(0., .7, 1. - dot(n, nB))
+#else
+#define FIL_FLAT 1.
+#endif
+void filIn(float d, vec3 nB, float w, inout vec3 p, inout vec3 n) {
+  float k = fG.z; d += k * .09;   // 相手を少し細く見て、2つの面を境目で必ず交わらせる（触れるだけだと、細いすき間が見える）
+  float h = clamp(1. - abs(d) / k, 0., 1.) * w; if (h <= 0.) return;
+  n = normalize(n); vec3 q = mix(n, nB, d > 0. ? .5 * h : 1. - .5 * h); float l = max(length(q), .45);
+  p += q * (h * h * k * .25 / max(l * l, .5) * FIL_FLAT) + nB * (smoothstep(0., .55, h) * max(-d, 0.)); n = normalize(q); vFil = max(vFil, h);
+}
+float torsoR(float y) { float u = clamp((y + .07) / .53, 0., 1.) * 32.; int i = int(min(floor(u), 31.)); return mix(fR[i], fR[i + 1], u - float(i)); }
+#ifdef FIL_HIP
+float filHip(float y) { return 1. - smoothstep(.045, .1, y); }
+#else
+float filHip(float y) { return 1.; }
+#endif
+void fillet(inout vec3 p, inout vec3 n) {
+  vFil = 0.; n = normalize(n);
+#ifdef FIL_TRUNK
+  for (int i = 0; i < 2; i++) { vec3 v = p - fA[i].xyz; float t = dot(v, fD[i].xyz); v -= fD[i].xyz * max(t, 0.); float l = max(length(v), 1e-4); filIn(l - (fA[i].w - fD[i].w * max(t, 0.)), v / l, (1. - smoothstep(fG.x, fG.y, t)) * filHip(p.y), p, n); }
+#endif
+#if defined(FIL_LIMB) && defined(FIL_HIP)
+  vec3 q = (fM * vec4(p, 1.)).xyz, a = (q + vec3(0., .01, 0.)) / fE, b = a / fE; float k0 = length(a), k1 = max(length(b), 1e-4);
+  filIn(k0 * (k0 - 1.) / k1, transpose(mat3(fM)) * (b / k1), (1. - smoothstep(fG.x, fG.y, -p.y)) * filHip(q.y), p, n);
+#elif defined(FIL_LIMB)
+  vec3 q = (fM * vec4(p, 1.)).xyz; float y = clamp(q.y, -.07, .46), rr = max(length(vec2(q.x, q.z / .78)), 1e-4), e = .006, sl = (torsoR(y + e) - torsoR(y - e)) / (2. * e);
+  vec3 gr = vec3(q.x / rr, -sl, q.z / (.6084 * rr)); float gl = length(gr), d = (rr - torsoR(y)) / gl, o = q.y - y; if (o != 0.) d = sqrt(max(d, 0.) * max(d, 0.) + o * o);
+  filIn(d, transpose(mat3(fM)) * (gr / gl), 1. - smoothstep(fG.x, fG.y, -p.y), p, n);
+#endif
+#ifdef FIL_PALM
+  vec3 q = (fM * vec4(p, 1.)).xyz, a = q / fE, b = a / fE; float k0 = length(a), k1 = max(length(b), 1e-4);
+  filIn(k0 * (k0 - 1.) / k1, transpose(mat3(fM)) * (b / k1), 1., p, n);
+#endif
+}`;
+function filMat(mat, kind, G, plain, hip) {   // plain … つなぎ目では、もようをこの色へとかす
+  const m = mat.clone(), v4 = () => [new THREE.Vector4(9, 9, 9, .01), new THREE.Vector4(9, 9, 9, .01)];
+  const u = m.userData.fil = { fA: { value: v4() }, fD: { value: [new THREE.Vector4(0, -1, 0, 0), new THREE.Vector4(0, -1, 0, 0)] }, fG: { value: new THREE.Vector3(...G) }, fM: { value: new THREE.Matrix4() }, fR: { value: bodyTable() }, fE: { value: new THREE.Vector3(...(hip ? PELVIS : HANDS)) }, fP: { value: new THREE.Color(plain || '#fff') } };
+  m.defines = { ...m.defines, ['FIL_' + kind.toUpperCase()]: '' }; if (hip) m.defines.FIL_HIP = '';
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + FIL_GLSL)
+      .replace('#include <defaultnormal_vertex>', 'vec3 filP = position;\n#ifdef USE_SKINNING\n{ vec4 sv = bindMatrix * vec4(filP, 1.); filP = (bindMatrixInverse * (boneMatX * sv * skinWeight.x + boneMatY * sv * skinWeight.y)).xyz; }\n#endif\nfillet(filP, objectNormal);\n#include <defaultnormal_vertex>')
+      .replace('#include <skinning_vertex>', 'transformed = filP;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFil; uniform vec3 fP;');
+    if (plain) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, fP, smoothstep(0., .5, vFil));');
+  };
+  m.customProgramCacheKey = () => 'fil-' + kind + (hip ? '-h' : '') + (plain ? '-p' : ''); return m;
+}
+const PELVIS = [.1176, .1008, .0936];   // 腰の下側（だ円の玉の半径。中心は腰の .01 下）
+const HANDS = [.132 * HAND_S, .122 * HAND_S, .048 * HAND_S];   // 手のひらの大きさ（だ円の玉の半径）
+let _bt = null;
+function bodyTable() { if (!_bt) { bodyShell(-.07, .46, 0); _bt = Array.from({ length: 33 }, (_, i) => { const y = -.07 + .53 * i / 32, j = Math.max(1, bodyLine.findIndex(p => p.y >= y - 1e-6)), a = bodyLine[j - 1], b = bodyLine[j]; return Math.max(0, a.x + (b.x - a.x) * Math.min(1, Math.max(0, (y - a.y) / (b.y - a.y || 1)))); }); } return _bt; }
+function joints(f) {   // 描く直前に：間の骨を曲げ、つなぎ目の形を今の姿勢に合わせる
+  f.bends.forEach(({ low, mid }) => mid.forEach((g, i) => g.quaternion.copy(_qi).slerp(low.quaternion, (i + 1) / (NB - 1))));
+  f.fil.forEach(o => {
+    const u = o.m.userData.fil;
+    if (o.kind === 'trunk') o.limbs.forEach((l, i) => { const g = l.g; u.fA.value[i].set(g.position.x, g.position.y, g.position.z, l.r); _jp.set(0, -1, 0).applyQuaternion(g.quaternion); u.fD.value[i].set(_jp.x, _jp.y, _jp.z, l.s); });
+    else if (o.kind === 'limb') { o.g.updateMatrix(); u.fM.value.copy(o.g.matrix); }
+    else { const w = o.w, e = o.el;   // 手首：前腕から見た手のひら、手のひらから見た前腕
+      _jm.compose(w.position, w.quaternion, _js); e.updateMatrix(); u.fM.value.multiplyMatrices(e.matrix, _jm).invert();
+      const h = o.hand.userData.fil; _jq.copy(w.quaternion).invert(); _jp.set(0, -FORE - .006, 0).sub(w.position).applyQuaternion(_jq); h.fA.value[0].set(_jp.x / HAND_S, _jp.y / HAND_S, _jp.z / HAND_S, .024 / HAND_S); _jp.set(0, 1, 0).applyQuaternion(_jq); h.fD.value[0].set(_jp.x, _jp.y, _jp.z, -.03); }
+  });
+}
+const handGeo = () => new THREE.SphereGeometry(1, 36, 24).scale(.132, .122, .048);
+// くつ：足首の筒とつま先を、同じ考え方で1つの形につなげておく（足首から見た位置）
+function bootGeo() {
+  const fy = -ANKLE, K = .05, E = [.044, .04, .108], C0 = [0, fy + .033, .035], n = new THREE.Vector3(), nb = new THREE.Vector3(), q = new THREE.Vector3(), p = new THREE.Vector3();
+  const shaft = new THREE.LatheGeometry(new THREE.SplineCurve([[.001, fy + .02], [.034, fy + .022], [.0425, fy + .035], [.0425, fy + .08], [.044, fy + .13], [.0452, fy + .155], [.0435, fy + .1635], [.039, fy + .165], [.032, fy + .158]].map(v => new THREE.Vector2(...v))).getSpacedPoints(60), 36), toe = new THREE.SphereGeometry(1, 40, 28).scale(...E).translate(...C0);
+  const dShaft = v => { const y = Math.max(fy + .055, Math.min(fy + .2, v.y)); nb.set(v.x, v.y - y, v.z); const l = nb.length() || 1e-4; nb.divideScalar(l); return l - .0425; };
+  const dToe = v => { const a = [(v.x - C0[0]) / E[0], (v.y - C0[1]) / E[1], (v.z - C0[2]) / E[2]], k0 = Math.hypot(...a); nb.set(a[0] / E[0], a[1] / E[1], a[2] / E[2]); const k1 = nb.length() || 1e-4; nb.divideScalar(k1); return k0 * (k0 - 1) / k1; };
+  [[shaft, dToe], [toe, dShaft]].forEach(([g, sd]) => { const P = g.attributes.position, N = g.attributes.normal; for (let i = 0; i < P.count; i++) {
+    p.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i).normalize(); const dd = sd(p), h = Math.max(0, 1 - Math.abs(dd) / K); if (!h) continue;
+    q.copy(n).lerp(nb, dd > 0 ? h / 2 : 1 - h / 2); const l = Math.max(.45, q.length()); p.addScaledVector(q, h * h * K / 4 / Math.max(.5, l * l)).addScaledVector(nb, h * h * Math.max(0, -dd)); q.normalize(); P.setXYZ(i, p.x, p.y, p.z); N.setXYZ(i, q.x, q.y, q.z); } });
+  return mergeGeometries([shaft, toe], false);
 }
 const _inv = new THREE.Matrix4(), _mm = new THREE.Matrix4();
 function bake(group) {
@@ -616,6 +735,15 @@ function bake(group) {
 const _Z = new THREE.Vector3(0, 0, 1);
 function onFace(parent, dir, depth) { const n = new THREE.Vector3(...dir).normalize(), g = new THREE.Group(); g.position.copy(n).multiplyScalar(depth); g.quaternion.setFromUnitVectors(_Z, n); parent.add(g); return g; }
 function part(parent, geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; parent.add(m); return m; }
+// パンダの目：黒目がちで、上に大きな光・下に小さな光。まわりの黒は、丸くて少したれた形
+function pandaEye(face, sd) {
+  const R = HEAD_R, U = GEO.round, d = PANDA_EYE, pg = onFace(face, [sd * (d.x + .035), d.y - .03, 1], R * .935);
+  part(pg, U, mats.pandaB, 0, 0, 0, .1, .118, .034).rotation.z = sd * .6;
+  const g = onFace(face, [sd * d.x, d.y, 1], d.d), s = d.s;
+  part(g, U, mats.eyeWhite, 0, 0, 0, s, s * 1.08, s * .42); part(g, U, mats.irisP, 0, -s * .03, s * .1, s * .92, s * .98, s * .38); part(g, U, mats.pupil, 0, 0, s * .24, s * .66, s * .72, s * .28);
+  part(g, U, mats.shine, -s * .26, s * .36, s * .47, s * .29, s * .31, s * .08); part(g, U, mats.shine, s * .27, -s * .34, s * .42, s * .14, s * .14, s * .06);
+}
+const PANDA_EYE = { x: .37, y: -.07, d: HEAD_R * .985, s: .068 };
 function eye(parent, dir, depth, s, whiteRatio = 1) {
   const g = onFace(parent, dir, depth), U = GEO.round;
   part(g, U, mats.eyeWhite, 0, 0, 0, s * whiteRatio, s * 1.12 * whiteRatio, s * .42);
@@ -627,20 +755,23 @@ function eye(parent, dir, depth, s, whiteRatio = 1) {
 }
 /* 表情（まゆと口）：ふだん（やさしい笑顔）・うれしい（まゆを上げて口を大きくあけて笑う）・しょんぼり（まゆをハの字に、口はへの字）。
    顔は bake で1つにまとめるが、まゆと口だけは別にして、演技の終わりに切りかえる（setExpr）。
-   パンダのふだんの口は白い口もとの中にかくれている（いつもの顔のまま）。うれしい・しょんぼりの口は口もとの表面（mouthY2・mouthD2）に出す */
+   パンダ（omega）のふだんの口は「ω」の形で、まゆは出さない */
 function expressions(head, o) {
   const groups = {};
   ['normal', 'happy', 'sad'].forEach(k => {
     const g = new THREE.Group(); head.add(g); groups[k] = g; g.visible = k === 'normal';
-    [-1, 1].forEach(s => {
+    if (!(o.omega && k === 'normal')) [-1, 1].forEach(s => {   // パンダのふだんの顔には、まゆを出さない（やさしい顔に）
       const up = k === 'happy' ? .07 : k === 'sad' ? .03 : 0, inX = k === 'sad' ? .9 : 1;
       const bg = onFace(g, [s * o.browX * inX, o.browY + up, 1], o.browD), b = part(bg, GEO.round, o.browM, 0, 0, 0, o.browL, .016, .02);
       b.rotation.z = k === 'happy' ? s * .12 : k === 'sad' ? -s * .55 : -s * .18;   // happy：外側が少し上がる／sad：内側が上がるハの字
     });
     if (k === 'happy') {   // 大きくあけて笑う口（上がまっすぐ・下がまるい）と、ピンクの舌
       const mg = onFace(g, [0, (o.mouthY2 ?? o.mouthY) - .02, 1], (o.mouthD2 ?? o.mouthD) * 1.003);
-      const m = new THREE.Mesh(new THREE.CircleGeometry(o.mouthW * 1.25, 20, Math.PI, Math.PI), mats.mouthIn); mg.add(m);
+      const m = new THREE.Mesh(new THREE.CircleGeometry(o.mouthW * (o.omega ? 1.9 : 1.25), 20, Math.PI, Math.PI), mats.mouthIn); mg.add(m);
       const tg = new THREE.Mesh(new THREE.CircleGeometry(o.mouthW * .62, 16, Math.PI, Math.PI), mats.tongue); tg.position.set(0, -o.mouthW * .55, .002); tg.scale.y = .7; mg.add(tg);
+    } else if (o.omega && k === 'normal') {   // 「ω」の形の口
+      const mg = onFace(g, [0, o.mouthY, 1], o.mouthD);
+      [-1, 1].forEach(s => { const m = new THREE.Mesh(new THREE.TorusGeometry(o.mouthW, .0055, 8, 20, Math.PI * .86), mats.mouth); m.rotation.z = Math.PI * 1.07; m.position.set(s * o.mouthW * .97, 0, -.0025); m.rotation.y = s * .18; mg.add(m); });
     } else {
       const sad = k === 'sad', mg = onFace(g, [0, (sad ? o.mouthY2 ?? o.mouthY : o.mouthY) - (sad ? .05 : 0), 1], sad ? o.mouthD2 ?? o.mouthD : o.mouthD), w = sad ? o.mouthW * .8 : o.mouthW;
       const m = new THREE.Mesh(new THREE.TorusGeometry(w, .007, 6, 16, Math.PI * .8), mats.mouth);
@@ -682,35 +813,37 @@ function setExpr(f, k) { if (f.expr && f.exprNow !== k) { Object.entries(f.expr)
 function figure(sp) {
   const P = sp === 'panda';
   const G = geos(), R = HEAD_R, add = (parent, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+  const bends = [], fil = [], fils = (kind, mat, o, G, plain, hip) => { const m = filMat(mat, kind, G, plain, hip); fil.push({ m, kind, ...o }); return m; };
   const root = new THREE.Group(); root.rotation.order = 'YXZ';
   const hip = new THREE.Group(); hip.position.y = HIP; root.add(hip);
   const skin = P ? mats.pandaB : mats.lion;
   const thighM = P ? mats.pandaB : mats.goldPants, shinM = P ? mats.pandaB : mats.stocking, bootM = P ? mats.bootW : mats.bootB;
-  const leg = x => {
+  const HG = [.1, .2, .06], leg = x => {
     const thigh = new THREE.Group(); thigh.rotation.order = 'YXZ'; thigh.position.set(x, 0, 0); hip.add(thigh);
     const knee = new THREE.Group(); knee.position.y = -THIGH; thigh.add(knee);
-skinLimb(thigh, knee, P ? G.leg : G.breech, thighM, G.knee); if (!P) add(knee, G.shin, shinM);
+    const bones = chain(thigh, knee, bends); skinned(thigh, bones, P ? G.leg : G.breech, fils('limb', thighM, { g: thigh }, HG, null, true)); if (!P) skinned(thigh, bones, G.shin, shinM);
     const foot = new THREE.Group(); foot.position.y = -SHIN + ANKLE; knee.add(foot);   // 足首：ひざを曲げても刃を氷に平らに置いたり、つま先をのばしたりする（ふだんは 0）
     const fy = -ANKLE;
-    add(foot, G.bootShaft, bootM, 0, fy + .095, -.004); part(foot, G.round, bootM, 0, .01, 0, .0435);   // 足首の玉：つま先をのばしたときに、くつと脚の間にすきまが出ないように
-    add(foot, G.round, bootM, 0, fy + .033, .035).scale.set(.044, .04, .108);       // くつの先
+    add(foot, G.boot, bootM); part(foot, G.round, bootM, 0, .01, 0, .0425);   // 足首の玉：つま先をのばしたときに、くつと脚の間にすきまが出ないように
     add(foot, G.blade, mats.blade, 0, fy - .02, .02);                               // ブレード（刃）
     add(foot, G.round, mats.blade, 0, fy - .005, .14).scale.set(.007, .022, .022);  // トウピック
     return [thigh, knee, foot];
   };
   const [legL, kneeL, footL] = leg(-.066), [legR, kneeR, footR] = leg(.066);
   const torso = new THREE.Group(); hip.add(torso);
-  add(hip, G.pelvis, P ? mats.pandaB : mats.goldPants, 0, -.01).scale.set(.98, .84, BODY_Z);
+  const spine = chain(hip, torso, bends), shell = (geo, mat) => skinned(torso, spine, geo, mat);
+  const arms = [], legs = [legL, legR].map(g => ({ g, r: P ? .068 : .0705, s: P ? .045 : .043 })), SH = [.05, .13, .055], plain = P ? '#f189ab' : '#1d3f9e';   // arms はあとで（腕を作ってから）入る
+  skinned(hip, spine, G.pelvis, fils('trunk', P ? mats.pandaB : mats.goldPants, { limbs: legs }, HG, null, true));
   let skirt = null;
   if (P) {   // 桜の衣装：花びら模様のピンクの胴・濃いピンクのえりとリボン・花びら形のすその二重のミニスカート（回るとふくらむ）
-    add(torso, G.body, mats.dress); add(torso, G.collar, mats.lace); add(torso, G.sash, mats.lace);
-    skirt = new THREE.Group(); skirt.position.y = .05; torso.add(skirt);
+    shell(G.body, fils('trunk', mats.dress, { limbs: arms }, SH, plain)); shell(G.collar, fils('trunk', mats.lace, { limbs: arms }, SH)); shell(G.sash, mats.lace);
+    skirt = new THREE.Group(); skirt.position.y = .05; spine[2].add(skirt);   // 胴のしなりの真ん中の骨につける（帯とスカートの間が開かない）
     add(skirt, G.skirt2, mats.skirtIn, 0, -.058);   // 下の段（白に近いピンク）
     add(skirt, G.skirt, mats.skirt, 0, -.043);      // 上の段（桜もよう）
     add(skirt, G.skirtTop, mats.skirt, 0, .018);     // ふくらんだときに、帯との間のすきまをふさぐ
   } else {   // 闘牛士：青に金の刺しゅうの上着、前は白いシャツに赤いネクタイ、赤い帯
-    add(torso, G.jacket, mats.jacket); add(torso, G.front, mats.shirt).castShadow = false;
-    add(torso, G.waist, mats.goldPants); add(torso, G.sash, mats.sash); add(torso, G.collar, mats.goldPants);
+    shell(G.jacket, fils('trunk', mats.jacket, { limbs: arms }, SH, plain)); shell(G.front, fils('trunk', mats.shirt, { limbs: arms }, SH)).castShadow = false;
+    skinned(hip, spine, G.waist, fils('trunk', mats.goldPants, { limbs: legs }, HG, null, true)); shell(G.sash, mats.sash); shell(G.collar, fils('trunk', mats.goldPants, { limbs: arms }, SH));
     const tl = new THREE.Group(); tl.position.set(0, .03, -.085); tl.scale.setScalar(.85); hip.add(tl); add(tl, G.tail, mats.lion); add(tl, G.tailTip, mats.mane[0], .24, .17, -.26);
   }
   const head = new THREE.Group(); head.position.y = HEAD_Y; head.scale.setScalar(HEAD_S); torso.add(head);
@@ -721,12 +854,11 @@ skinLimb(thigh, knee, P ? G.leg : G.breech, thighM, G.knee); if (!P) add(knee, G
     part(face, G.head, mats.pandaW, 0, 0, 0, 1.06, .97, 1);
     [-1, 1].forEach(s => {
       part(face, U, mats.pandaB, s * R * .78, R * .76, -.03, .13, .13, .085);
-      const pg = onFace(face, [s * .4, -.02, 1], R * .93); const pt = part(pg, U, mats.pandaB, 0, 0, 0, .088, .12, .03); pt.rotation.z = s * .55;
-      eye(face, [s * .4, -.0, 1], R * .985, .064, .95);
-      part(onFace(face, [s * .62, -.36, 1], R * .9), U, mats.cheek, 0, 0, 0, .055, .032, .02);
+      pandaEye(face, s);
+      part(onFace(face, [s * .68, -.42, 1], R * 1.0), U, mats.cheekP, 0, 0, 0, .06, .04, .02);
     });
-    part(onFace(face, [0, -.3, 1], R * .9), U, mats.pandaW, 0, 0, 0, .11, .075, .06);
-    part(onFace(face, [0, -.2, 1], R * .99), U, mats.pandaB, 0, 0, 0, .05, .033, .03);
+    part(onFace(face, [0, -.35, 1], R * .9), U, mats.pandaW, 0, 0, 0, .105, .074, .06);   // 口もと
+    part(onFace(face, [0, -.255, 1], R * 1.03), U, mats.pandaB, 0, 0, 0, .036, .024, .022);   // 小さな鼻
     // 桜の花かざり（左の耳の下に大きな花ひとつ、そばに小さな花ふたつ）
     const blossom = (g, x, y, sz, rot = 0) => {
       for (let k = 0; k < 5; k++) { const a = rot + k / 5 * Math.PI * 2; const pt = part(g, U, mats.rose, x + Math.sin(a) * sz * .55, y + Math.cos(a) * sz * .55, .02, sz * .42, sz * .55, sz * .16); pt.rotation.z = -a; }
@@ -753,30 +885,32 @@ skinLimb(thigh, knee, P ? G.leg : G.breech, thighM, G.knee); if (!P) add(knee, G
     part(face, U, mats.hat, 0, R * 1.18, -.06, .1, .07, .11);
   }
   bake(face);
-  const lidList = P ? lids(head, { x: .4, y: 0, d: R * .985, s: .064, wr: .95, mat: mats.pandaB })
+  const lidList = P ? lids(head, { x: PANDA_EYE.x, y: PANDA_EYE.y, d: PANDA_EYE.d, s: PANDA_EYE.s, wr: 1, mat: mats.pandaB })
                     : lids(head, { x: .36, y: .06, d: R * .955, s: .07, wr: .88, mat: mats.lion, line: mats.browL });
-  const expr = expressions(head, P ? { browX: .36, browY: .42, browD: R * .985, browM: mats.pandaB, browL: .06, mouthY: -.34, mouthD: R * 1.0, mouthW: .035, mouthY2: -.33, mouthD2: R * .9 + .058 }
+  const expr = expressions(head, P ? { omega: true, browX: .36, browY: .36, browD: R * .985, browM: mats.pandaB, browL: .034, mouthY: -.375, mouthD: R * .9 + .0585, mouthW: .02 }
                                    : { browX: .36, browY: .38, browD: R * .99, browM: mats.browL, browL: .065, mouthY: -.33, mouthD: R * 1.04, mouthW: .032 });
   // 腕：パンダは黒い腕にぴったりの半そで、ライオンは手首までの細い上着のそで（腕と同じ皮なので、肘といっしょに曲がる）と黄色い手
   const limb = x => {
     const p = new THREE.Group(); p.position.set(x, SHO_Y, 0); torso.add(p);
-    const el = new THREE.Group(); el.position.y = -UPARM; p.add(el); p.userData.elbow = el; skinLimb(p, el, G.arm, P ? skin : mats.jacketS, G.elbow);   // 肘から先
+    const el = new THREE.Group(); el.position.y = -UPARM; p.add(el); p.userData.elbow = el; arms.push({ g: p, r: P ? .0465 : .0447, s: P ? .046 : .04 });   // 肘から先
+    const bones = chain(p, el, bends), handM = filMat(skin, 'trunk', [9, 10, .03 / HAND_S]);
     {   // 手（パンダもライオンも）：大きめの平たい手のひら。手のひら（+z）にピンクの肉球：真ん中にハートに近い形の大きな1つ、その上に弧を描いて指の4つ
       // 手首（wrist）は毎フレーム、手のひらが体の前を向くように回す（applyPose）
       const w = new THREE.Group(); w.position.y = -FORE - HAND; w.scale.setScalar(HAND_S); el.add(w); p.userData.wrist = w;
       const A = .132, B = .122, Cz = .048;
-      add(w, G.round, skin).scale.set(A, B, Cz);
+      add(w, G.hand, handM);
+      skinned(p, bones, G.arm, fils('palm', skin, { w, el, hand: handM }, [0, 1, .03])); if (!P) skinned(p, bones, G.armSleeve, fils('limb', mats.jacketS, { g: p }, SH, plain));
       const pad = (x, y, sx, sy) => { const z = Cz * Math.sqrt(Math.max(0, 1 - (x / A) ** 2 - (y / B) ** 2)) - .003; const m = add(w, G.round, mats.pawPad, x, y, z); m.scale.set(sx, sy, .012); m.castShadow = false; return m; };
       pad(-.024, -.006, .034, .032); pad(.024, -.006, .034, .032); pad(0, -.034, .04, .03);   // 大きな肉球（上の2つのふくらみ＋下の丸み）
       [[-.07, .036], [-.026, .07], [.026, .07], [.07, .036]].forEach(([x, y]) => pad(x, y, .025, .029));   // 指の肉球
     }
-    if (P) { add(p, G.sleeve, mats.dressS); add(p, G.hem, mats.lace, 0, -.13).rotation.x = Math.PI / 2; }
-    else add(el, G.cuff, mats.goldPants, 0, -FORE + .03).rotation.x = Math.PI / 2;
+    if (P) { add(p, G.sleeve, fils('limb', mats.dressS, { g: p }, SH, plain)); add(p, G.hem, mats.lace, 0, -.13).rotation.x = Math.PI / 2; }
+    else add(el, G.cuff, mats.goldPants, 0, -FORE + .02).rotation.x = Math.PI / 2;
     return p;
   };
   const armL = limb(-SHO_X), armR = limb(SHO_X);
   scene.add(root);
-  return { root, hip, torso, head, legL, legR, kneeL, kneeR, footL, footR, armL, armR, skirt, sp, expr, exprNow: 'normal', lids: lidList };
+  return { root, hip, torso, head, legL, legR, kneeL, kneeR, footL, footR, armL, armR, skirt, sp, bends, fil, expr, exprNow: 'normal', lids: lidList };
 }
 
 /* ── ポーズ：毎フレーム「なりたい姿」P を作り、今の姿から少しずつ近づける（applyPose）。前は +z。
@@ -819,7 +953,7 @@ function poseArm(arm, a, e, bend, s, k, dt, kk) {
   let en = st.e;
   for (let i = 0; i < 18 && en > .05; i++) {   // 手が胴にめりこむときは、肘をのばして外へ出す
     const q = reachOf(en), hx = arm.position.x + _ad.x * q, hy = arm.position.y + _ad.y * q, hz = _ad.z * q;
-    if (hy > .44 || hy < -.1 || Math.hypot(hx, hz / BODY_Z) > .155) break; en -= .1;
+    const gap = Math.hypot(hx, hz / BODY_Z) - .155; if (hy > .44 || hy < -.1 || gap > 0) break; en -= Math.max(.02, Math.min(.1, -gap * 2));
   }
   en = Math.max(.03, en); en = st.en = st.en == null ? en : st.en + (en - st.en) * (1 - Math.exp(-dt * 16));   // 急にのびないように
   _au.copy(st.b).addScaledVector(_ad, -st.b.dot(_ad)); if (_au.lengthSq() < 1e-4) _au.set(-s * .3, 0, 1).addScaledVector(_ad, -_ad.z); _au.normalize();
@@ -832,10 +966,11 @@ function poseArm(arm, a, e, bend, s, k, dt, kk) {
   // 手のひらを体の前へ向け、動きにおくれてしなる
   const w = u.wrist; _aq.multiplyQuaternions(arm.quaternion, u.elbow.quaternion).invert();
   _wv.set(0, 0, 1).applyQuaternion(_aq);
-  if (_wv.x * _wv.x + _wv.z * _wv.z > .02) { const y = Math.atan2(_wv.x, _wv.z); w.rotation.y += Math.atan2(Math.sin(y - w.rotation.y), Math.cos(y - w.rotation.y)) * Math.min(1, dt * 18); }
+  if (_wv.x * _wv.x + _wv.z * _wv.z > .02) st.wy = Math.atan2(_wv.x, _wv.z);
+  { const r = st.w ??= { y: w.rotation.y, x: 0, z: 0 }; glideTo(r, 'y', r.y + wrapPi((st.wy ?? r.y) - r.y), 16, dt, 30); w.rotation.y = r.y; }
   st.lag.lerp(_a2, 1 - Math.exp(-dt * 9)); _wv.copy(st.lag).applyQuaternion(_aq);
   const c = Math.cos(w.rotation.y), sn = Math.sin(w.rotation.y), lx = _wv.x * c - _wv.z * sn, lz = _wv.x * sn + _wv.z * c;
-  w.rotation.x = Math.max(-.6, Math.min(.6, -lz * .9)); w.rotation.z = Math.max(-.45, Math.min(.45, lx * .7));
+  glideTo(st.w, 'x', Math.max(-.6, Math.min(.6, -lz * .9)), 22, dt, 30); glideTo(st.w, 'z', Math.max(-.45, Math.min(.45, lx * .7)), 22, dt, 30); w.rotation.x = st.w.x; w.rotation.z = st.w.z;
 }
 const _wv = new THREE.Vector3();
 // 体全体の重心 _mc と、左右の刃が氷にふれる所 _fL・_fR（どれも腰から見た位置）。重さの割合は人の体と同じ（胴 .5・頭 .08・腕 .05 ずつ・脚 .16 ずつ）
@@ -857,35 +992,35 @@ function massCenter(f) {
 function applyPose(f, P, dt) {
   blink(f, dt); balance(P);
   const k = 1 - Math.exp(-dt * P.k);
-  const L = (o, key, v) => { o[key] += (v - o[key]) * k; };
-  const L3 = (r, v) => { L(r, 'x', v[0]); L(r, 'y', v[1]); L(r, 'z', v[2]); };
+  /* 脚・腰・かたむきも、腕や胴と同じばねで動かす（動きだしも止まりぎわも、速さが急に変わらない） */
+  const J = f.joint ??= { LX: 0, LY: 0, LZ: 0, RX: 0, RY: 0, RZ: 0, KL: 0, KR: 0, FL: 0, FR: 0, hy: f.hip.position.y, hx: 0, hz: 0, up: 0, rz: 0, fl: 0, gL: 1, gR: 1 }, G = (key, v, kk = P.k, max = 40) => glideTo(J, key, v, kk, dt, max);
   const B = f.body ??= { tx: 0, ty: 0, tz: 0, hdx: 0, hdy: 0, hdz: 0 };   // 胴と頭もばねで動かす。頭は胴より少し早く（目線が先に動く）
   ['tx', 'ty', 'tz', 'hdx', 'hdy', 'hdz'].forEach(n => glideTo(B, n, P[n], P.k * (n[0] === 'h' ? 1.2 : 1), dt));
   f.torso.rotation.set(B.tx, B.ty, B.tz); f.head.rotation.set(B.hdx, B.hdy, B.hdz);
-  const F = f.fx ??= { L: 0, R: 0 };   // 足首の角度（下で、体のかたむきの分をもどす前の値）
-  L3(f.legL.rotation, P.lL); L3(f.legR.rotation, P.lR); L(f.kneeL.rotation, 'x', P.kL); L(f.kneeR.rotation, 'x', P.kR); L(F, 'L', P.fL); L(F, 'R', P.fR);
+  ['L', 'R'].forEach(S => { const l = P['l' + S]; G(S + 'X', l[0]); G(S + 'Y', l[1]); G(S + 'Z', l[2]); G('K' + S, P['k' + S]); G('F' + S, P['f' + S]); f['leg' + S].rotation.set(J[S + 'X'], J[S + 'Y'], J[S + 'Z']); f['knee' + S].rotation.x = Math.max(0, J['K' + S]); });
+  const F = { L: J.FL, R: J.FR };   // 足首の角度（下で、体のかたむきの分をもどす前の値）
   poseArm(f.armL, P.aL, P.eL, P.bL, -1, k, dt, P.k); poseArm(f.armR, P.aR, P.eR, P.bR, 1, k, dt, P.k);
-  if (P.hipHard) f.hip.position.y = Math.min(P.hipY, f.hip.position.y + dt * 2.5);
-  else if (P.hipY != null) f.hip.position.y += (P.hipY - f.hip.position.y) * Math.min(1, k * 2.2);
+  if (P.hipHard) { J.hy = Math.min(P.hipY, J.hy + dt * 2.5); J.vhy = 0; }
+  else if (P.hipY != null) G('hy', P.hipY, P.k * 2.2);
   else {   // 腰の高さは、なめらかに動かしたあとの実際の脚の角度から決める（刃がいつも氷にふれ、めりこまない）
-    const rch = (lg, kn, ft) => legReach([lg.rotation.x, 0, lg.rotation.z], kn.rotation.x, ft), hy = Math.max(rch(f.legL, f.kneeL, F.L), rch(f.legR, f.kneeR, F.R));
-    f.hip.position.y += (hy - f.hip.position.y) * (1 - Math.exp(-dt * 60));
+    const rch = (lg, kn, ft) => legReach([lg.rotation.x, 0, lg.rotation.z], kn.rotation.x, ft); G('hy', Math.max(rch(f.legL, f.kneeL, F.L), rch(f.legR, f.kneeR, F.R)), 45);
   }
+  f.hip.position.y = J.hy;
   /* 重心：支える足を体の軸の真下に置き、体全体の重心がその足の真上に来るように、足首から体をかたむける（そらす・たおす技でも、倒れない姿勢になる）。
      空中では、重心を通る軸で回る */
   const air = P.lift > .001, ground = !air && P.hipY == null; f.footL.rotation.x = F.L; f.footR.rotation.x = F.R; massCenter(f);
   let ox = 0, oz = 0;
   if (air) { if (!P.free) { ox = -_mc.x; oz = -_mc.z; } } else if (ground) { const a = P.sup === 'L' ? _fL : P.sup === 'R' ? _fR : null; if (a) { ox = -a.x; oz = -a.z; } else { ox = -(_fL.x + _fR.x) / 2; oz = -(_fL.z + _fR.z) / 2; } }
-  const H = f.hip.position, lim = (v, m) => Math.max(-m, Math.min(m, v)), kh = 1 - Math.exp(-dt * Math.min(P.k, 14));
-  H.x += (lim(ox, .3) - H.x) * kh; H.z += (lim(oz, .6) - H.z) * kh;
+  const H = f.hip.position, lim = (v, m) => Math.max(-m, Math.min(m, v)), kh = Math.min(P.k, 14);
+  G('hx', lim(ox, .3), kh); G('hz', lim(oz, .6), kh); H.x = J.hx; H.z = J.hz;
   const T = f.tilt ??= { x: 0, z: 0 }, on = ground && !P.free, W = P.load, mz = W ? (_mc.z + W.w * W.z) / (1 + W.w) : _mc.z, h = Math.max(.3, (W ? (_mc.y + W.w * W.y) / (1 + W.w) : _mc.y) + H.y);   // load … 持ち上げている相手の重さ（w）と位置。2匹を合わせた重心で考える
   glideTo(T, 'x', on ? lim(-Math.atan2(mz + H.z, h), .45) : 0, 7, dt, 3); glideTo(T, 'z', on && P.sup !== 'both' ? lim(Math.atan2(_mc.x + H.x, h), .3) : 0, 7, dt, 3);
-  if (ground) { if (P.sup !== 'L') f.footR.rotation.x -= T.x * Math.cos(f.legR.rotation.y); if (P.sup !== 'R') f.footL.rotation.x -= T.x * Math.cos(f.legL.rotation.y); }
+  G('gR', ground && P.sup !== 'L' ? 1 : 0, 14); G('gL', ground && P.sup !== 'R' ? 1 : 0, 14); f.footR.rotation.x -= T.x * J.gR * Math.cos(f.legR.rotation.y); f.footL.rotation.x -= T.x * J.gL * Math.cos(f.legL.rotation.y);
   let up = 0; if (ground) { const c = Math.cos(T.x), s = Math.sin(T.x); up = -.0425 - Math.min(...[_fL, _fR].map(v => (v.y + H.y) * c - (v.z + H.z) * s)); }   // かたむけても、低いほうの刃がちょうど氷にふれるように
-  f.up = (f.up || 0) + (lim(up, .2) - (f.up || 0)) * (1 - Math.exp(-dt * 30));
+  G('up', lim(up, .2), 30); f.up = J.up;
   f.root.position.y = BLADE + P.lift + f.up;
-  f.rz = (f.rz || 0) + (P.roll + P.lean - (f.rz || 0)) * k; f.root.rotation.z = f.rz + T.z; f.root.rotation.x = T.x;
-  if (f.skirt) { const fl = f.flareNow = (f.flareNow || 0) + (P.flare - (f.flareNow || 0)) * k; f.skirt.scale.set(1 + .32 * fl, 1 - .22 * fl, 1 + .32 * fl); f.skirt.rotation.x = -f.torso.rotation.x * .55; }
+  G('rz', P.roll + P.lean); f.root.rotation.z = J.rz + T.z; f.root.rotation.x = T.x;
+  if (f.skirt) { G('fl', P.flare); const fl = J.fl; f.skirt.children.forEach(m => { if (m.morphTargetInfluences) m.morphTargetInfluences[0] = Math.max(0, fl); }); }
 }
 
 /* ── 道すじ：だ円（すこし波あり）を長さで測り、進んだ長さ s から位置と向きを出す ── */
@@ -899,13 +1034,16 @@ const PATH = (() => {
 function pathAt(s, lane = 0, out = {}) {   // lane … 内側へずらす量（ライオン）
   const L = PATH.len; s = ((s % L) + L) % L;
   let lo = 0, hi = PATH.N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (PATH.cum[m] <= s) lo = m; else hi = m; }
-  const a = PATH.pts[lo], b = PATH.pts[hi], q = (s - PATH.cum[lo]) / Math.max(1e-6, PATH.cum[hi] - PATH.cum[lo]);
-  const tx = b.x - a.x, tz = b.y - a.y, tl = Math.hypot(tx, tz) || 1;
-  let nx = tz / tl, nz = -tx / tl; const px = a.x + tx * q, pz = a.y + tz * q;
+  const u = (lo + (s - PATH.cum[lo]) / Math.max(1e-6, PATH.cum[hi] - PATH.cum[lo])) / PATH.N * Math.PI * 2;   // 折れ線ではなく、曲線の式から位置と向きを出す（向きがカクカク変わらない）
+  const tx = -TRACK.A * Math.sin(u), tz = TRACK.B * Math.cos(u) + 3 * TRACK.W * Math.cos(3 * u), tl = Math.hypot(tx, tz) || 1;
+  let nx = tz / tl, nz = -tx / tl; const px = TRACK.A * Math.cos(u), pz = TRACK.B * Math.sin(u) + TRACK.W * Math.sin(3 * u);
   if (nx * px + nz * pz < 0) { nx = -nx; nz = -nz; }   // 外向き
   out.x = px - nx * lane; out.z = pz - nz * lane; out.yaw = Math.atan2(tx / tl, tz / tl);
   return out;
 }
+// カーブで体を内側へかたむける角度：道すじの曲がりぐあいと速さから（前のフレームとの差ではなく、道すじから直に求めるので、ゆれない）
+const _c0 = {}, _c1 = {};
+function curveLean(t, off = 0) { const s = sAt(Math.max(0, t)) + off, v = (sAt(t + .05) - sAt(Math.max(0, t - .05))) / .1; pathAt(s - .15, 0, _c0); pathAt(s + .15, 0, _c1); return Math.max(-LEAN_MAX, Math.min(LEAN_MAX, Math.atan(-wrapPi(_c1.yaw - _c0.yaw) / .3 * v * v / GRAV))); }
 // 曲の時刻 t まで進んだ長さ s(t)。速さはふつう 1、スピンの間は 0、ステップはゆっくり、最初と最後のポーズは止まる。プログラムごとに先に計算する
 let motion = null;
 // 重い体の速さは急に変わらない：どの変わり目も、時間をかけてなめらかに（空中では変えない）。res … 転んだら、すべりながら遅くなり、立ってからまた速くなる
@@ -936,13 +1074,16 @@ const sAt = t => { if (!motion) return 0; const i = Math.max(0, Math.min(motion.
 const ease = p => p * p * (3 - 2 * p);
 function faceAt(sk, t) { let f = 0; for (const s of sk.turns) { if (t <= s.t0) continue; const p = Math.min(1, (t - s.t0) / (s.t1 - s.t0)); f += s.d * s.e(p); } return f; }
 const wrapPi = a => { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; return a - Math.PI; };
-function addTurn(sk, t0, t1, d, e = ease) { sk.turns.push({ t0, t1, d, e }); }
-const turnTo = (sk, t0, t1, target, e = ease) => addTurn(sk, t0, t1, wrapPi(target - faceAt(sk, t0)), e);
-// 空中の回転：最初と最後はゆっくり、まん中は速い（回転数がわかるように）
-const airE = p => { const q = Math.max(0, Math.min(1, p)); return .7 * q + .3 * (1 - Math.cos(Math.PI * q)) / 2; };
+const turnE = p => p * p * p * (p * (6 * p - 15) + 10);   // 向きの変化：回りはじめと終わりの力も、なめらかに
+function addTurn(sk, t0, t1, d, e = turnE) { sk.turns.push({ t0, t1, d, e }); }
+const turnTo = (sk, t0, t1, target, e = turnE) => addTurn(sk, t0, t1, wrapPi(target - faceAt(sk, t0)), e);
+// 速さが、はじめの a でなめらかに上がり、終わりの b でなめらかに下がる回転（0〜1 の割合を返す）
+const rampE = (a, b) => p => { p = Math.max(0, Math.min(1, p)); const I = u => u * u * u - u * u * u * u / 2, area = 1 - (a + b) / 2; return (p < a ? a * I(p / a) : p < 1 - b ? a / 2 + p - a : area - b * I((1 - p) / b)) / area; };
+// 空中の回転：踏み切りで急に回りだしたり、着氷で急に止まったりしない
+const airE = rampE(.22, .16);
 const PRE = .1;   // 踏み切りの少し前から、氷の上で回りはじめる（実際のジャンプと同じ）
 // スピン：はじめの ru 秒で速くなり、終わりの rd 秒でゆっくり（台形の速さを積分した形）
-const trapE = (ru, rd) => p => { const a = ru, b = 1 - rd, area = 1 - (a + rd) / 2; let s; if (p < a) s = p * p / (2 * a); else if (p < b) s = a / 2 + (p - a); else { const x = p - b; s = a / 2 + (b - a) + x - x * x / (2 * rd); } return s / area; };
+const trapE = rampE;
 
 /* 技の結果が決まったら（出題を閉じたとき）、その技の向きの変化を予定する。r … judge の結果 */
 const SPIN_REV = [1.1, 1.5, 1.9, 2.3, 2.7];   // レベル0〜4の、1秒あたりの回転数
@@ -966,8 +1107,8 @@ function planElement(sk, it, r) {
     turnTo(sk, it.key - .7, it.key - .2, 0);
     addTurn(sk, it.key, it.key + D, rev * Math.PI * 2 * D * .78, trapE(.12, .2));
     const te = it.key + D;
-    if (it.i < game.tl.length - 1) sk.turns.push({ t0: te + .05, t1: te + .55, d: 0, e: ease, lazy: { target: Math.PI } });
-    if (it.i < game.tl.length - 1) sk.turns.push({ t0: te + .9, t1: te + 1.4, d: 0, e: ease, lazy: { target: 0 } });
+    if (it.i < game.tl.length - 1) sk.turns.push({ t0: te + .05, t1: te + .55, d: 0, e: turnE, lazy: { target: Math.PI } });
+    if (it.i < game.tl.length - 1) sk.turns.push({ t0: te + .9, t1: te + 1.4, d: 0, e: turnE, lazy: { target: 0 } });
     resolveLazy(sk);
   } else if (it.kind === 'step') {
     const lv = r.level, n = lv ? lv : 1, D = it.end - it.key, beat = C.MUSIC.beat;
@@ -990,7 +1131,7 @@ function faceCenter(sk) {
   const q0 = pathAt(sAt(0) + (sk.ds || 0), sk.lane, {}), d0 = wrapPi(Math.atan2(-q0.x, -q0.z) - q0.yaw);
   addTurn(sk, -20, -19.9, d0); addTurn(sk, 1.1, 1.9, -d0);
   const tf = C.CONFIG.finalPose - .7;
-  sk.turns.push({ t0: tf, t1: tf + .55, d: 0, e: ease, lazy: { target: finalYaw(sk), fin: true } });
+  sk.turns.push({ t0: tf, t1: tf + .55, d: 0, e: turnE, lazy: { target: finalYaw(sk), fin: true } });
 }
 function finalYaw(sk) { const q = pathAt(sAt(C.CONFIG.finalPose) + (sk.ds || 0), sk.lane, {}); return wrapPi(Math.atan2(-q.x, -q.z) - q.yaw); }
 function resolveLazy(sk, fin = false) {   // 回ったあとの向きを「後ろ向き」「前向き」にそろえる（それまでの回転を足した結果から、近いほうへ）。最後のポーズの向き（fin）は最後の技のあとで
@@ -1195,6 +1336,14 @@ function moodArms(P, t, back) {
     const A = C.sectionAt(t).big ? 1 : .6, arc = x => { const u = (1 - Math.cos(Math.PI * x / 4)) / 2; return [-.4 - .5 * u, 0, .75 + 1.75 * A * u]; };
     const l = arc(b), q = arc(b - 2); P.aL = [l[0], 0, -l[2]]; P.aR = q;
     P.hdy = .16 * (l[2] - q[2]); P.tz = .035 * (q[2] - l[2]); P.hdx = -.08 * A; P.k = 5;
+  } else if (mood === 'etude') {   // 別れの曲：去っていく人へ手をのばすように、片手を胸からゆっくり前へさし出し、また胸へもどす。4拍ごとに左右を入れかえる。big は高く、胸をひらいて
+    const A = C.sectionAt(t).big ? 1 : .45, side = Math.floor(b / 4) % 2 ? 1 : -1, u = (1 - Math.cos(Math.PI * b / 2)) / 2;
+    const go = [-1.0 - .75 * A * u, 0, -.5 + .85 * u], ot = [-.3 - .2 * u, 0, .8 + (.25 + .4 * A) * u];
+    if (side > 0) { P.aR = go; P.aL = [ot[0], 0, -ot[2]]; } else { P.aL = [go[0], 0, -go[2]]; P.aR = ot; }
+    P.hdy = -.2 * side * u; P.tz = .04 * side * u; P.hdx = .1 - (.12 + .16 * A) * u; P.k = 4.5;
+  } else if (mood === 'moon') {   // 月の光：水面から月をすくうように、両手を前の低い所からゆっくり持ち上げてひらき、また低くもどす（8拍）。左右は少しずらす。big は頭の上まで
+    const A = C.sectionAt(t).big ? 1 : .5, up = x => (1 - Math.cos(Math.PI * x / 4)) / 2, l = up(b), q = up(b - .7), f = (u, s) => [-.55 - .95 * A * u, 0, s * (.12 + (.75 + .75 * A) * u)];
+    P.aL = f(l, -1); P.aR = f(q, 1); P.hdx = .12 - (.2 + .16 * A) * l; P.hdy = .12 * Math.sin(Math.PI * b / 8); P.k = 4.5;
   } else if (mood === 'climax') { const a = Math.abs(Math.sin(Math.PI * b)); P.aL = [-.3, 0, -1.5 - .9 * a]; P.aR = [-.3, 0, 1.5 + .9 * a]; P.hdx = -.25 * a; P.k = 14; }
   else { P.aL = [-.5, 0, -1.4]; P.aR = [-.5, 0, 1.4]; }
 }
@@ -1226,6 +1375,18 @@ function openingPose(P, t) {
     const u = ease(Math.min(1, Math.max(0, (t - .55) / .7))), w = ease(Math.min(1, Math.max(0, (t - .85) / .65)));
     P.sup = 'R'; P.lL = [-.18, 0, .08]; P.kL = .15; P.kR = .08; P.tx = .12 - .1 * u; P.hdx = .32 - .42 * u; P.hdy = .2 * (u - w);
     P.aL = [-1.25 + .7 * u, 0, .5 - 1.8 * u]; P.aR = [-1.25 + .7 * w, 0, -.5 + 1.8 * w]; P.k = 5;
+    return;
+  }
+  if (op === 'moon') {   // はじめのポーズ（月の光）：両手を前の低い所でそろえて水面を見つめ、最初の音（1.27）から、月をすくうように両手を持ち上げて見上げる
+    const u = ease(Math.min(1, Math.max(0, (t - .6) / 1.1)));
+    P.sup = 'R'; P.lL = [-.25, 0, .06]; P.kL = .15; P.kR = .16 - .08 * u; P.tx = .22 - .2 * u; P.hdx = .38 - .6 * u; P.hdy = 0;
+    P.aL = [-.6 - 1.2 * u, 0, .12 - .55 * u]; P.aR = [-.6 - 1.2 * u, 0, -.12 + .55 * u]; P.k = 4;
+    return;
+  }
+  if (op === 'etude') {   // はじめのポーズ（別れの曲）：両手を胸に重ねてうつむき、主題の最初の音（1.20）から、右手をゆっくり前へのばして顔を上げる
+    const u = ease(Math.min(1, Math.max(0, (t - .6) / .95)));
+    P.sup = 'R'; P.lL = [-.22, 0, .08]; P.kL = .18; P.kR = .1; P.tx = .16 - .1 * u; P.hdx = .34 - .42 * u; P.hdy = .15 - .3 * u;
+    P.aL = [-1.3 + .75 * u, 0, .65 - 1.35 * u]; P.aR = [-1.3 - .2 * u, 0, -.65 + 1.0 * u]; P.eL = P.eR = 1.75 - 1.5 * u; P.bL = P.bR = [.6, .8, 0]; P.k = 4.5;
     return;
   }
   if (C.SONGS[C.SONG].opening === 'winter') {   // はじめのポーズ（冬）：両手で肩をだくように腕を胸の前で組み、寒さにふるえる。0.9 秒から腕を前へひらき顔を上げる
@@ -1275,6 +1436,12 @@ function finalPose(P, t) {
   } else if (en === 'canon') {   // 最後のポーズ（カノン）：後ろの足をのばして、両手を頭の上でまるく合わせ、空を見上げる
     P.sup = 'R'; P.kR = .1; P.lL = [.6, 0, -.05]; P.kL = 0; P.tx = -.06; P.hdx = -.38; P.hdy = 0;
     P.aL = [-2.75, 0, -.42]; P.aR = [-2.75, 0, .42]; P.eL = P.eR = 1.0; P.bL = P.bR = [1, 0, 0]; P.k = 4;
+  } else if (en === 'moon') {   // 最後のポーズ（月の光）：後ろの足をのばし、両手をそろえてななめ上の月へさしのべて見上げる
+    P.sup = 'R'; P.kR = .12; P.lL = [.7, 0, -.06]; P.kL = 0; P.tx = -.02; P.tz = -.06; P.hdx = -.36; P.hdy = -.3;
+    P.aL = [-1.45, 0, .3]; P.aR = [-2.1, 0, 1.0]; P.eL = .3; P.eR = .12; P.k = 3.5;   // 左手は顔にかからない高さに
+  } else if (en === 'etude') {   // 最後のポーズ（別れの曲）：後ろの足をのばし、片手を遠くへさしのべて見送り、もう片方の手は胸に
+    P.sup = 'R'; P.kR = .15; P.lL = [.75, 0, -.06]; P.kL = 0; P.tx = .06; P.hdx = -.26; P.hdy = -.3;
+    P.aR = [-1.5, 0, 1.15]; P.eR = .12; P.aL = [-1.35, 0, .7]; P.eL = 1.75; P.bL = [.6, .8, 0]; P.k = 3.5;
   } else if (C.SONGS[C.SONG].ending === 'winter') {   // 最後のポーズ（冬）：最後の和音で、片手をななめ上へつき上げ、もう片方は後ろの下へ。後ろの足をのばして顔は上げた手の方へ
     P.sup = 'R'; P.kR = .3; P.lL = [.8, 0, -.1]; P.kL = 0; P.tx = .15; P.hdx = -.35; P.hdy = .4;
     P.aL = [-2.75, 0, -.55]; P.aR = [.6, 0, .75]; P.k = 16;
@@ -1337,12 +1504,12 @@ function drawTrack(sk, x0, z0, lift, t) {   // 氷のあと（刃が氷にふれ
   if (sk.tr) { const deep = sk.deep > t; trackCtx.strokeStyle = deep ? 'rgba(255,255,255,.95)' : TRACK_COL; trackCtx.lineWidth = deep ? 1 + 2.4 * Math.min(1, sk.deep - t) : 1; trackCtx.beginPath(); trackCtx.moveTo(sk.tr[0], sk.tr[1]); trackCtx.lineTo(x, y); trackCtx.stroke(); trackDirty = true; }
   sk.tr = [x, y];
 }
-const pair = createPair({ THREE, C, tl: () => game.tl, POSE0, pathAt, sAt, jumpPose, spinPos, glidePose, openingPose, finalPose, applyPose, ease, airE, trapE, HIP, BLADE, UPARM, LOW, GRAV, airTime, PRE, LEAN_MAX, res: () => skaters[0].res });
+const pair = createPair({ THREE, C, tl: () => game.tl, POSE0, pathAt, sAt, jumpPose, spinPos, glidePose, openingPose, finalPose, applyPose, ease, airE, trapE, HIP, BLADE, UPARM, LOW, GRAV, airTime, PRE, curveLean, glideTo, turnE, res: () => skaters[0].res });
 function stepPair(t, dt) {
   const [a, b] = skaters, q = pair.step(a.f, b.f, t, dt), end = t >= C.CONFIG.finalPose - .3 && (game.state === 'play' || game.state === 'end');
   skaters.forEach(sk => {
     const p = sk.f.root.position; sk.f.root.visible = true; sk.yaw = sk.f.root.rotation.y;
-    setExpr(sk.f, end ? (sk.mood ??= endMood(sk)) : 'normal');
+    setExpr(sk.f, end ? (sk.mood ??= endMood(sk)) : pair.last.tie.smile ? 'happy' : 'normal');   // 技がうまくいったら、2匹でほほえむ
     sk.dir = [Math.sin(q.yaw), Math.cos(q.yaw)]; stepScrape(sk, dt); drawTrack(sk, p.x, p.z, p.y - BLADE, t);
   });
 }
@@ -1359,10 +1526,8 @@ function stepSkaters(t, dt) {
     const P = choreo(sk, t);
     setExpr(sk.f, t >= C.CONFIG.finalPose - .3 && (game.state === 'play' || game.state === 'end') ? (sk.mood ??= endMood(sk)) : 'normal');
     // カーブで内側へかたむく（すべっている間だけ）
-    const turn = dt > 0 ? wrapPi(_p.yaw - (sk.pyaw ?? _p.yaw)) / dt : 0; sk.pyaw = _p.yaw;
-    const vs = dt > 0 && sk.ps != null ? (s - sk.ps) / dt : 0; sk.ps = s;
-    if (P.lift < .01 && Math.abs(wrapPi(yaw - prevYaw)) < .2) P.roll = Math.max(-LEAN_MAX, Math.min(LEAN_MAX, Math.atan(-turn * vs / GRAV))) * (Math.cos(faceAt(sk, t)) < 0 ? -1 : 1);
     const spinV = dt > 0 ? Math.abs(wrapPi(yaw - prevYaw)) / dt : 0; sk.yaw = yaw;
+    if (P.lift < .01 && spinV < 12) P.roll = curveLean(t, sk.ds || 0) * Math.cos(faceAt(sk, t));
     P.flare = Math.max(P.flare, Math.min(1, spinV / 14));
     applyPose(sk.f, P, Math.min(.05, dt));
     sk.dir = [Math.sin(_p.yaw), Math.cos(_p.yaw)]; stepScrape(sk, dt);
@@ -1385,7 +1550,7 @@ function stepLights(t, real) {
     sp.cone.position.copy(from); sp.cone.scale.set(len * Math.tan(sp.light.angle) * .95, len, len * Math.tan(sp.light.angle) * .95);
     sp.cone.quaternion.setFromUnitVectors(DOWN, d.normalize());
   });
-  const mood = t >= 0 ? C.moodAt(t) : 'light', hot = mood === 'climax' ? 1 : mood === 'build' ? .45 : mood === 'power' || mood === 'soar' ? .35 : ['waltz', 'tango', 'swan', 'winter', 'mozart', 'gallop', 'canon'].includes(mood) ? (C.sectionAt(t).big ? .45 : .2) : mood === 'flow' ? .12 : 0;
+  const mood = t >= 0 ? C.moodAt(t) : 'light', hot = mood === 'climax' ? 1 : mood === 'build' ? .45 : mood === 'power' || mood === 'soar' ? .35 : ['waltz', 'tango', 'swan', 'winter', 'mozart', 'gallop', 'canon', 'etude', 'moon'].includes(mood) ? (C.sectionAt(t).big ? .45 : .2) : mood === 'flow' ? .12 : 0;
   sweep.forEach((s, i) => {
     s.level += ((game.state === 'play' ? hot : 0) - s.level) * (1 - Math.exp(-real * 2));
     s.light.intensity = 4 * s.level;   // visible は切りかえない（光の数が変わると全部のシェーダーを作り直して一瞬止まる）
@@ -1567,9 +1732,9 @@ function stepCamera(t, real) {
   // プレイヤーが動いた分だけカメラも一緒に動かす（おくれて画面の端に寄らないように）。そのうえで、ねらいの位置へなめらかに寄る
   if (cam.px != null) { const mx = pa.x - cam.px, mz = pa.z - cam.pz; if (Math.hypot(mx, mz) < 1.5) { cam.pos.x += mx; cam.pos.z += mz; cam.look.x += mx; cam.look.z += mz; } }
   cam.px = pa.x; cam.pz = pa.z;
-  cam.pos.lerp(_cp, 1 - Math.exp(-real * kpos));
+  ['x', 'y', 'z'].forEach(n => glideTo(cam.pos, n, _cp[n], kpos, real, 60));   // 場面が切りかわっても、カメラの速さは急に変わらない
   cam.pos.x = Math.max(-RX - .2, Math.min(RX + .2, cam.pos.x)); cam.pos.z = Math.max(-RZ - .2, Math.min(RZ + .2, cam.pos.z));
-  cam.look.lerp(_ct, 1 - Math.exp(-real * 6));
+  ['x', 'y', 'z'].forEach(n => glideTo(cam.look, n, _ct[n], 6, real, 60));
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
   if (cam.kick) {   // 着氷の衝撃：画面がほんの少し上下にゆれて、すぐおさまる
     const k = cam.kick; k.t += real; if (k.t > .45) cam.kick = null; else camera.position.y -= k.a * Math.exp(-9 * k.t) * Math.sin(34 * k.t);
@@ -1607,16 +1772,17 @@ function initGL() {
   mats.earIn = fur(0xf9d68f, 0xffffff, .6); mats.muzzle = fur(0xfff1d8, 0xffffff, .6);
   mats.noseL = gloss(0x4a2a1a, .25); mats.eyeWhite = gloss(0xffffff, .15); mats.iris = gloss(0x7a4318, .15); mats.pupil = gloss(0x150b06, .1);
   mats.shine = new THREE.MeshBasicMaterial({ color: 0xffffff }); mats.browL = fur(0x7a3410, 0xff9050, .5);
+  mats.irisP = gloss(0x4a2512, .15); mats.cheekP = new THREE.MeshStandardMaterial({ color: 0xff86a0, roughness: .9, transparent: true, opacity: .62, depthWrite: false });
   mats.mouth = new THREE.MeshStandardMaterial({ color: 0x3a1c12, roughness: .6 });
   mats.mouthIn = new THREE.MeshStandardMaterial({ color: 0x5a1f1c, roughness: .7 }); mats.tongue = new THREE.MeshStandardMaterial({ color: 0xff7f90, roughness: .7 });
   mats.cheek = new THREE.MeshStandardMaterial({ color: 0xff8f9e, roughness: .9, transparent: true, opacity: .55, depthWrite: false });
   // パンダの衣装（桜）：うすいピンクの地に、白と濃いピンクの桜の花と、きらきらの小さな点
   const sakura = canvasTex(256, 256, (g, w, h) => {
-    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#f598b5'); grd.addColorStop(1, '#ec7aa0'); g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#f394b2'); grd.addColorStop(.5, '#ee80a5'); grd.addColorStop(1, '#f394b2'); g.fillStyle = grd; g.fillRect(0, 0, w, h);
     const flower = (x, y, r, c, a0) => {
       g.fillStyle = c;
       for (let k = 0; k < 5; k++) { const a = a0 + k / 5 * Math.PI * 2; g.save(); g.translate(x + Math.sin(a) * r * .55, y - Math.cos(a) * r * .55); g.rotate(a); g.beginPath(); g.ellipse(0, 0, r * .36, r * .55, 0, 0, 7); g.fill();
-        g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(-r * .1, -r * .58); g.lineTo(0, -r * .38); g.lineTo(r * .1, -r * .58); g.fill(); g.globalCompositeOperation = 'source-over'; g.restore(); }
+        g.fillStyle = '#f189ab'; g.beginPath(); g.moveTo(-r * .1, -r * .58); g.lineTo(0, -r * .38); g.lineTo(r * .1, -r * .58); g.fill(); g.fillStyle = c; g.restore(); }
       g.fillStyle = '#e0507a'; g.beginPath(); g.arc(x, y, r * .14, 0, 7); g.fill();
     };
     for (let i = 0; i < 16; i++) { const x = Math.random() * w, y = Math.random() * h, r = 12 + Math.random() * 12, c = Math.random() < .55 ? '#ffe6ee' : '#d94c7c', a = Math.random() * 7;
@@ -1635,15 +1801,14 @@ function initGL() {
   mats.rose = fur(0xff9fbe, 0xffd6e4, .5); mats.roseD = fur(0xd8336a, 0xff8fb0, .5);   // 桜の花かざり（花びら・花の中心）
   mats.bootW = gloss(0xf6f4ef, .25); mats.bootB = gloss(0x16161b, .25);
   mats.blade = new THREE.MeshStandardMaterial({ color: 0xe3e9f0, metalness: .95, roughness: .18 });
-  const jacketTex = canvasTex(256, 256, (g, w, h) => {   // 闘牛士の上着：青に金のもよう
-    g.fillStyle = '#1d3f9e'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#f2c14e'; g.lineWidth = 5; g.fillStyle = '#f2c14e';
-    for (let y = 18; y < h; y += 46) for (let i = -1; i <= 6; i++) { const x = (i + ((y - 18) / 46 % 2) / 2) * w / 6; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }   // 左右の端でつながるように
-    g.fillRect(0, 0, w, 10); g.fillRect(0, h - 12, w, 12);
+  const jacketTex = canvasTex(256, 256, (g, w, h) => {   // 闘牛士の上着：青に金のもよう（上下左右でつながる）
+    g.fillStyle = '#1d3f9e'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = '#f2c14e'; g.lineWidth = 5;
+    for (let j = 0; j <= 6; j++) for (let i = -1; i <= 6; i++) { const x = (i + (j % 2) / 2) * w / 6, y = j * h / 6; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke(); g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
   });
   jacketTex.wrapS = jacketTex.wrapT = THREE.RepeatWrapping; jacketTex.repeat.set(2, 1.15);
   mats.jacket = knit(0xffffff, 0x8fa8ff, jacketTex); mats.jacket.side = THREE.FrontSide;
-  const jacketA = jacketTex.clone(); jacketA.repeat.set(1, 2.2); jacketA.needsUpdate = true; mats.jacketS = knit(0xffffff, 0x8fa8ff, jacketA); mats.jacketS.side = THREE.FrontSide;   // そで
+  const jacketA = jacketTex.clone(); jacketA.needsUpdate = true;
+  jacketA.wrapS = jacketA.wrapT = THREE.RepeatWrapping; jacketA.repeat.set(1, 2); mats.jacketS = knit(0xffffff, 0x8fa8ff, jacketA); mats.jacketS.side = THREE.FrontSide;   // そで
   mats.shirt = new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#d0102c'; g.beginPath(); g.moveTo(w * .42, 0); g.lineTo(w * .58, 0); g.lineTo(w * .54, h * .7); g.lineTo(w / 2, h * .8); g.lineTo(w * .46, h * .7); g.fill(); g.fillStyle = '#e6c25a'; g.fillRect(0, 0, w * .12, h); g.fillRect(w * .88, 0, w * .12, h); }), roughness: .6, side: THREE.DoubleSide });
   mats.sash = knit(0xc8102e, 0xff6070); mats.sash.side = THREE.DoubleSide;
   mats.gold = new THREE.MeshPhysicalMaterial({ color: 0xf0c04a, metalness: .7, roughness: .3, clearcoat: .5 });
@@ -1924,7 +2089,7 @@ function speedGot(sb) {   // 答えたとき：正解なら、もらえた点を
 }
 /* ── オンライン対戦の相手の演技：相手の画面から届いた答え（game.peer.ev[技の番号]）で技の出来を決める。
    2人は同じ曲を同時にすべり、送り合うのは答えだけ。採点はどちらの画面でも同じ計算になる ── */
-const NET_V = 2;   // 2人の画面で採点や時間割が変わる直し（core の数字・PROGRAMS など）をしたら1つ上げる（古いページと対戦させない）
+const NET_V = 3;   // 2人の画面で採点や時間割が変わる直し（core の数字・PROGRAMS など）をしたら1つ上げる（古いページと対戦させない）
 const peerEl = i => (game.peer.ev[i] ??= { peer: true, events: [], closed: false, res: null, sb: 0, called: false });
 const runOf = ev => ev.reduce((n, e) => (e.ok ? n + 1 : 0), 0);
 const peerDone = () => !game.peer || game.tl.every(it => peerEl(it.i).res);
@@ -2280,7 +2445,7 @@ function adapt(now) {
   if (now - perf.from < 2000) return;
   const ms = (now - perf.from) / perf.n; perf.from = 0;
   const pr = renderer.getPixelRatio();
-  if (ms > 24 && pr > perf.minPr + .01) { renderer.setPixelRatio(Math.max(perf.minPr, pr - .25)); layout(); }
+  if (ms > 19 && pr > perf.minPr + .01) { renderer.setPixelRatio(Math.max(perf.minPr, pr - .25)); layout(); }
 }
 // はじめて出てくるもの（氷の傷・花・色の光）のシェーダーを先に作っておく（演技の途中で一瞬止まらないように）
 function warmUp() {
@@ -2302,6 +2467,7 @@ function frame(now) {
   const real = Math.min(.05, (now - (lastReal || now)) / 1000); lastReal = now;
   if (document.hidden) return;
   syncClock();
+  frameAt = Math.abs(performance.now() - now) < 100 ? now : null;
   let t = game.state === 'play' || game.state === 'end' ? mt() : -1;
   if (game.state === 'end' && clock.mode === 'none') t = C.CONFIG.musicEnd;
   const dt = lastT == null ? 0 : Math.max(0, Math.min(.1, t - lastT)); lastT = t;
@@ -2310,7 +2476,8 @@ function frame(now) {
   stepLights(t, real); stepIce(real); stepScars(real); stepFlowers();
   stepCamera(t, real);
   if (trackDirty && ++trackFrame % 5 === 0) { trackTex.needsUpdate = true; trackDirty = false; }
-  applyView();
+  applyView(); frameAt = null;
+  skaters.forEach(sk => { if (sk.f.root.visible) joints(sk.f); });
   renderer.render(scene, camera);
   adapt(now);
   const r = $('fg-rot'); if (r.classList.contains('on')) { const p = skaters[0].f.root.position.clone(); p.y += 1.7; p.project(camera); r.style.left = `${(p.x + 1) / 2 * view.w}px`; r.style.top = `${(1 - p.y) / 2 * view.h}px`; }

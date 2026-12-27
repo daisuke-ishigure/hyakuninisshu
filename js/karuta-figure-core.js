@@ -2,7 +2,7 @@
    ここは DOM を使わないので、node でもそのまま読み込んでテストできる。
 
    ルール
-   - 曲（SONGS：ビゼー「カルメン」約63秒／ショパン「ノクターン」約84秒／チャイコフスキー「花のワルツ」約56秒／アルゼンチンタンゴ約58秒／チャイコフスキー「白鳥の湖」約68秒／ヴィヴァルディ「冬」約62秒／モーツァルト「アイネ・クライネ・ナハトムジーク」約61秒／ロッシーニ「ウィリアム・テル」序曲 約60秒／パッヘルベル「カノン」約61秒）に合わせて、プログラム（曲ごとの programs）の技を順に行う。setSong で曲を選ぶ。
+   - 曲（SONGS：ビゼー「カルメン」約63秒／ショパン「ノクターン」約84秒／チャイコフスキー「花のワルツ」約56秒／アルゼンチンタンゴ約58秒／チャイコフスキー「白鳥の湖」約68秒／ヴィヴァルディ「冬」約62秒／モーツァルト「アイネ・クライネ・ナハトムジーク」約61秒／ロッシーニ「ウィリアム・テル」序曲 約60秒／パッヘルベル「カノン」約61秒／ショパン「別れの曲」約74秒／ドビュッシー「月の光」約58秒）に合わせて、プログラム（曲ごとの programs）の技を順に行う。setSong で曲を選ぶ。
    - 技の前に、その技の「出題の時間」（window）がある。上の句を見て下の句を3択（CONFIG.choices）から選ぶ（設定で逆にもできる）。
      技の難易度（小技1問・中技2問・大技3問・超大技4問）の数だけ連続で正解すると、技は成功。まちがえると連続正解は0にもどり、次の問題まで2.5秒待つ（CONFIG.wrongWait）。
      時間切れのときは、その時点の連続正解の数で技の出来が決まる（ジャンプは回転数、スピン・ステップはレベル）。
@@ -389,6 +389,59 @@ export const SONGS = {
       ]),
     },
   },
+  /* ショパン「別れの曲」（練習曲 作品10-3・ホ長調）。全曲は約3分47秒（sound/chopin-wakarenokyoku.mp3）と長いので、有名な主題が一度おだやかに終わる所までの約74秒を、
+     音質を変えずに切り出した sound/chopin-wakarenokyoku-short.mp3 を使う（もとの 0.73〜74.53 秒）。テンポはゆれる（8分音符 約0.84秒）。js で調べた結果：
+     1.20 主題のはじまり、静かに（4.30・8.04・13.08・17.06）／ 20〜26 小さな山（23.06）／ 29.86 主題をもう一度（34.30・38.40）／
+     41〜54 だんだん大きく（45.68・49.22・52.06・53.98）／ いちばん大きいのは 55.04〜57.84 ／ 58 から急に静かになり（60.20・63.16・66.92）、最後の和音 71.02（73.8 秒で音が消える）。
+     大きなジャンプは、どのプログラムも 55.04 に着氷。録音がとても小さいので gain で上げる。 */
+  etude: {
+    file: 'sound/chopin-wakarenokyoku-short.mp3?20261227-01', gain: 3, musicEnd: 73.4, finalPose: 71.02, opening: 'etude', ending: 'etude',
+    music: {
+      beat: .84, beat0: 1.64,
+      sections: [
+        { from: 0, to: 41.2, mood: 'etude' }, { from: 41.2, to: 53.9, mood: 'etude', big: true }, { from: 53.9, to: 59, mood: 'soar' }, { from: 59, to: 70.6, mood: 'etude' }, { from: 70.6, to: 77, mood: 'finale' },
+      ],
+      accents: [1.64, 4.30, 6.06, 8.04, 9.74, 11.14, 13.08, 14.74, 17.06, 20.36, 23.06, 24.24, 26.42, 29.86, 32.04, 34.30, 35.64, 38.40, 41.26, 43.52, 45.68, 49.22, 52.06, 53.98, 55.04, 57.84, 60.20, 63.16, 65.28, 66.92, 71.02],
+    },
+    programs: {
+      junior: prog('junior', [
+        { el: 'single', key: 6.06 }, { el: 'sit', key: 14.74 }, { el: 'upright', key: 20.36 }, { el: 'inaba', key: 32.04 },
+        { el: 'double', key: 43.52 }, { el: 'triple', key: 55.04 }, { el: 'spiral', key: 60.20 }, { el: 'camel', key: 66.92 },
+      ]),
+      senior: prog('senior', [
+        { el: 'triple', key: 13.08 }, { el: 'camel', key: 20.36 }, { el: 'inaba', key: 29.86 }, { el: 'spiral', key: 34.30 },
+        { el: 'step', key: 43.52 }, { el: 'axel3', key: 55.04 }, { el: 'combo', key: 65.28 },
+      ]),
+      champion: prog('champion', [
+        { el: 'camel', key: 6.06 }, { el: 'quad', key: 20.36 }, { el: 'inaba', key: 29.86 }, { el: 'step', key: 41.26 },
+        { el: 'axel4', key: 55.04 }, { el: 'combo', key: 63.16 },
+      ]),
+    },
+  },  /* ドビュッシー「月の光」（ベルガマスク組曲 第3曲・sound/Debussy-clair-de-lune.mp3）。約64秒のうち、音があるのは約58秒まで。ゆっくり流れ、テンポはゆれる（1拍 約1.34秒。動きはその半分の .67 秒で数える）。js で調べた結果：
+     1.27 静かなはじまり（3.51・5.35・9.33・11.61・13.41・17.05）／ 21〜30 和音がゆっくり動く（21.39・24.37・27.35・28.91）／
+     30.55〜43 分散和音が流れだす（35.71・37.05）／ 43.55・44.89・46.27 と高くなり、いちばん響くのは 47.71 ／ 52.11 からおさまって、最後の和音 53.55。
+     フリーの最後のジャンプは、どのプログラムも 47.71 に着氷。録音がとても小さいので gain で上げる。 */
+  moon: {
+    file: 'sound/Debussy-clair-de-lune.mp3?20261227-01', gain: 5, musicEnd: 56.6, finalPose: 53.55, opening: 'moon', ending: 'moon',
+    music: {
+      beat: .67, beat0: 1.27,
+      sections: [
+        { from: 0, to: 30.5, mood: 'moon' }, { from: 30.5, to: 43.5, mood: 'moon', big: true }, { from: 43.5, to: 51.8, mood: 'soar' }, { from: 51.8, to: 60, mood: 'finale' },
+      ],
+      accents: [1.27, 2.05, 3.51, 5.35, 6.25, 9.33, 10.27, 11.61, 13.41, 15.63, 17.05, 18.61, 19.99, 21.39, 22.97, 24.37, 26.29, 27.35, 28.91, 30.55, 32.41, 34.05, 35.71, 37.05, 38.45, 40.85, 43.55, 44.89, 46.27, 47.71, 49.87, 52.11, 53.55],
+    },
+    programs: {
+      junior: prog('junior', [
+        { el: 'single', key: 6.25 }, { el: 'upright', key: 10.27 }, { el: 'spiral', key: 15.63 }, { el: 'inaba', key: 27.35 }, { el: 'sit', key: 37.05 }, { el: 'double', key: 47.71 },
+      ]),
+      senior: prog('senior', [
+        { el: 'spiral', key: 3.51 }, { el: 'triple', key: 17.05 }, { el: 'inaba', key: 26.29 }, { el: 'step', key: 35.71 }, { el: 'axel3', key: 47.71 },
+      ]),
+      champion: prog('champion', [
+        { el: 'upright', key: 3.51 }, { el: 'quad', key: 18.61 }, { el: 'inaba', key: 27.35 }, { el: 'camel', key: 34.05 }, { el: 'axel4', key: 47.71 },
+      ]),
+    },
+  },
 };
 /* ペアのプログラム（モード「ペア」）：ひとりのプログラムとは技も時刻も別。どの曲・どの級にも、スロージャンプ・ツイストリフト・リフト（初級・中級はペアリフト liftP、上級は片手リフト lift1）・デススパイラル・ペアスピンのうち4つ以上を入れた
    （スローは、初級がサルコウかループ、中級がサルコウ・ループ・ルッツのどれか、上級はどの曲もトリプルルッツ）。
@@ -438,6 +491,16 @@ export const PAIR_PROGRAMS = {
     junior: prog('junior', [{ el: 'pspin', key: 4.77 }, { el: 'sbs1', key: 11.92 }, { el: 'liftP', key: 20.67 }, { el: 'twist2', key: 31.42 }, { el: 'thS', key: 45.89 }, { el: 'death', key: 53.71 }]),
     senior: prog('senior', [{ el: 'thLz', key: 16.44 }, { el: 'twist3', key: 29.19 }, { el: 'pspin', key: 34.61 }, { el: 'death', key: 42.98 }, { el: 'liftP', key: 52.78 }]),
     champion: prog('champion', [{ el: 'sbs2', key: 8.31 }, { el: 'twist3', key: 20.67 }, { el: 'thLz', key: 34.61 }, { el: 'pcombo', key: 42.98 }, { el: 'lift1', key: 53.71 }]),
+  },
+  etude: {
+    junior: prog('junior', [{ el: 'pspin', key: 4.30 }, { el: 'death', key: 13.08 }, { el: 'sbs2', key: 24.24 }, { el: 'twist2', key: 34.30 }, { el: 'sbs1', key: 41.26 }, { el: 'thLo', key: 55.04 }, { el: 'liftP', key: 63.16 }]),
+    senior: prog('senior', [{ el: 'liftP', key: 8.04 }, { el: 'twist3', key: 20.36 }, { el: 'thS2', key: 29.86 }, { el: 'pcombo', key: 41.26 }, { el: 'thS', key: 55.04 }, { el: 'death', key: 63.16 }]),
+    champion: prog('champion', [{ el: 'sbs2', key: 8.04 }, { el: 'lift1', key: 17.06 }, { el: 'thS', key: 29.86 }, { el: 'twist3', key: 41.26 }, { el: 'thLz', key: 55.04 }, { el: 'pcombo', key: 65.28 }]),
+  },
+  moon: {
+    junior: prog('junior', [{ el: 'thLo', key: 13.41 }, { el: 'death', key: 21.39 }, { el: 'pspin', key: 27.35 }, { el: 'twist2', key: 38.45 }, { el: 'liftP', key: 47.71 }]),
+    senior: prog('senior', [{ el: 'thLo', key: 11.61 }, { el: 'twist3', key: 24.37 }, { el: 'pspin', key: 28.91 }, { el: 'death', key: 37.05 }, { el: 'liftP', key: 46.27 }]),
+    champion: prog('champion', [{ el: 'death', key: 6.25 }, { el: 'twist3', key: 18.61 }, { el: 'lift1', key: 28.91 }, { el: 'thLz', key: 43.55 }, { el: 'pspin', key: 47.71 }]),
   },
 };
 export const SONG_KEYS = Object.keys(SONGS);
