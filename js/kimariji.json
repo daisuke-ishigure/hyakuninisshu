@@ -164,7 +164,7 @@
     {
         "id": 10,
         "kami_no_ku": "これやこの<br><ruby>行<rt>ゆ</rt></ruby>くも<ruby>帰<rt>かえ</rt></ruby>るも<br>わかれては",
-        "kami_no_ku_kana": "<span class='red'>これ</span>やこの<br>いくもかへるも<br>わかれては",
+        "kami_no_ku_kana": "<span class='red'>これ</span>やこの<br>ゆくもかへるも<br>わかれては",
         "shimo_no_ku": "しるもしら<br>ぬもあふさ<br>かのせき",
         "shimo_no_ku_kana": "<span class='red'>しる</span>もしら<br>ぬもあふさ<br>かのせき",
         "type": "shiru",
@@ -489,8 +489,8 @@
         "id": 28,
         "kami_no_ku": "<ruby>山里<rt>やまざと</rt></ruby>は<br><ruby>冬<rt>ふゆ</rt></ruby>ぞさびしさ<br>まさりける",
         "kami_no_ku_kana": "<span class='red'>やまざ</span>とは<br>ふゆぞさびしさ<br>まさりける",
-        "shimo_no_ku": "ひとめもく<br>さもかれぬ<br>とおおもへは",
-        "shimo_no_ku_kana": "<span class='red'>ひとめ</span>もく<br>さもかれぬ<br>とおおもへは",
+        "shimo_no_ku": "ひとめもく<br>さもかれぬ<br>とおもへは",
+        "shimo_no_ku_kana": "<span class='red'>ひとめ</span>もく<br>さもかれぬ<br>とおもへは",
         "type": "hitome",
         "type_kakminoku_gendai": "Yamazatoha Fuyuzosabishisa Masarikeru",
         "type_shimonoku_gendai": "Hitomemokusamo Karenutoomoeba",
@@ -938,7 +938,7 @@
     {
         "id": 53,
         "kami_no_ku": "<ruby>嘆<rt>なげ</rt></ruby>きつつ<br>ひとり<ruby>寝<rt>ぬ</rt></ruby>る<ruby>夜<rt>よ</rt></ruby>の<br><ruby>明<rt>あ</rt></ruby>くる<ruby>間<rt>ま</rt></ruby>は",
-        "kami_no_ku_kana": "<span class='red'>なげき</span>つつ<br>ひとりねるよの<br>あくるまは",
+        "kami_no_ku_kana": "<span class='red'>なげき</span>つつ<br>ひとりぬるよの<br>あくるまは",
         "shimo_no_ku": "いかにひさ<br>しきものと<br>かはしる",
         "shimo_no_ku_kana": "<span class='red'>いか</span>にひさ<br>しきものと<br>かはしる",
         "type": "ika",
