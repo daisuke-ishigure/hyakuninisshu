@@ -3,7 +3,7 @@
    設定（先に入った人のもの）は、かるた海上綱引きより短くなるように、文字をつめて送る：t 動物・d 難易度・r 出題の向き・c コース・s 30首（歌番号を2けたずつ。100番は 00）
    送るもの：k,何試合目 … 準備ができた（.5 は復路のスタート） ／ a,何首目,何コマ目,1か0 … 答えた（時間切れは 0） ／ r … もう一度 */
 import { joinRoom } from './karuta-baseball-net.js?20261220-02';
-import { validSet, COURSES, LEVELS, PER_LEG } from './karuta-ekiden-core.js?20261230-06';
+import { validSet, COURSES, LEVELS, PER_LEG } from './karuta-ekiden-core.js?20261231-01';
 export const NET_V = 3;   // 2人の画面で食いちがう直し（core の計算・歌の区間分け）をしたら1つ上げる（古いページと対戦させない）
 export const pack = o => ({ t: o.team === 'lion' ? 'l' : 'p', d: o.diff, r: o.dir === 'shimo' ? 1 : 0, c: o.course, s: o.set.flat().map(n => String(n % 100).padStart(2, '0')).join('') });
 export function unpack(c) {

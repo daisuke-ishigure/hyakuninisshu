@@ -5,10 +5,10 @@
    中継所でたすきをわたすと、レースを止めて地図（middle）を出し、そのうしろで次の区間の景色に入れかえる。最後の区間の終わりが goal → 結果。
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。
    ?debug で window.EK（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
-import * as C from './karuta-ekiden-core.js?20261230-06';
-import { createScene, kindOf } from './karuta-ekiden-scene.js?20261230-06';
-import { line, talk } from './karuta-ekiden-lines.js?20261230-06';
-import { ekidenMap, legLine } from './karuta-ekiden-map.js?20261230-06';
+import * as C from './karuta-ekiden-core.js?20261231-01';
+import { createScene, kindOf } from './karuta-ekiden-scene.js?20261231-01';
+import { line, talk } from './karuta-ekiden-lines.js?20261231-01';
+import { ekidenMap, legLine } from './karuta-ekiden-map.js?20261231-01';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
@@ -274,7 +274,7 @@ async function netJoin() {
   if (!SONGS || joining) return; const box = $('ek-word'), word = box.value.trim().slice(0, 50), err = $('ek-word-err'); err.textContent = ''; if (!word) { err.textContent = '合言葉を入れてください。'; box.focus(); return; }
   initAudio(); SND.select(); $('ek-wait-msg').textContent = 'つないでいます…'; $('ek-invite').hidden = true; $('ek-wait').showModal(); const me = joining = { cancel() { } }, fail = why => { if (joining !== me) return; joining = null; $('ek-wait').close(); err.textContent = NET_T.fail[why] || NET_T.fail.error; };
   try {
-    netMod = netMod || await import('./karuta-ekiden-net.js?20261230-06'); if (joining !== me) return;
+    netMod = netMod || await import('./karuta-ekiden-net.js?20261231-01'); if (joining !== me) return;
     const room = await netMod.enter(word, opt, { start: s => { if (joining === me) netStart(s); else s.leave(); }, wait: () => { if (joining === me) { $('ek-wait-msg').textContent = `合言葉「${word}」で、相手を待っています… あなたは${opt.team === 'lion' ? 'ライオン' : 'パンダ'}です。`; $('ek-invite').hidden = false; } }, state: k => { if (online()) showNet(k === 'away' ? 'away' : ''); }, fail });
     if (joining === me) me.cancel = room.cancel; else if (!net) room.cancel();
   } catch (e) { console.error(e); fail('error'); }
@@ -319,7 +319,7 @@ function frame(now) {
   if (near && !last && !game.handed) {   // 中継所の手前：次の走者が呼ぶ。もたつき・転びそうなときは、走者がさけぶ
     const step = game.k * 2 + (d > 0 ? 1 : 0); if (game.said !== step) { game.said = step; if (d <= 0) { say('next', 'call'); cheer('crowdRelay'); if (m.hand === 'trip') say(0, 'trip', 2600); } else if (m.hand === 'slow') say(0, 'slow', 2200); }
   }
-  if (near && last && game.said !== 'goal' && d > -5.5) { game.said = 'goal'; say(0, 'banzai', 5000); cheer('crowd', 1500); }   // 万歳して、テープを切る
+  if (near && last && game.said !== 'goal' && d > -5.5) { game.said = 'goal'; say(0, rankOf(0) === 1 ? 'banzai' : 'arrive', 5000); cheer('crowd', 1500); }   // 1位なら、万歳してテープを切る
   if (game.live && !near && !game.turn && !game.done) stepChat(gn);
   if (game.live) { if (game.answers.length || asking) stepTimer(); if (!game.done) { game.foot += Math.abs(m.v) * dt; if (game.foot > 1.05) { game.foot = 0; SND.foot(.12); } } if (game.turn && !game.handed && d > pass) handOver(); if (game.turn && d > pass + (net ? 3.2 : 8)) { quiet(nextLeg()); return; } }
   hud(gn); $('ek-mini').hidden = !game.live || near || game.turn || game.done; ambStep(true); stepView(); scene.draw(dt || g, R, view.cur, gn, real);

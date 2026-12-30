@@ -3,9 +3,9 @@
    1チームに選手は2体。区間ごとに交代で走り、中継所の線の前後で、たすきをわたす。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft } from './karuta-ekiden-core.js?20261230-06';
-import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, TALL } from './karuta-ekiden-figure.js?20261230-06';
-import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20261230-06';
+import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order } from './karuta-ekiden-core.js?20261231-01';
+import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, TALL } from './karuta-ekiden-figure.js?20261231-01';
+import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20261231-01';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FOES = ['', '', 'sheep', 'deer', 'rabbit'];   // 1番のチームは、あなたが選ばなかったほう（パンダかライオン）
@@ -58,18 +58,19 @@ export function createScene(canvas, { reduced = false } = {}) {
     const o = { ...c, bare: t.bare, acc: null, sad: 0, tired: false, effort: 0, v: Math.abs(m.v) }; pose(f, p < Z.back ? 'run' : p < Z.stoop ? 'jog' : p < Z.up ? 'wear' : 'wait', p < Z.back ? { ...o, acc: 'shoe' } : o, clock, dt);
   }
   function runners(race, dt, ms) {
-    const L = LEG_LEN, my = race.teams[0].s; let tapeOn = !teams[0].cut;
+    const L = LEG_LEN, my = race.teams[0].s; let tapeOn = !teams[0].cut; const top = order(race)[0];
     teams.forEach(t => {
       const m = race.teams[t.i], pos = m.s + (m.lag || 0) + m.v * (race.live ? race.frac || 0 : 0), fast = m.state === 'boost' && m.zone === 0 && m.fix >= 1, hurt = { acc: m.acc, bare: false, tired: m.state === 'miss', fast }, j = clamp(Math.round(pos / L), 0, race.legs), d = pos - j * L, line = j * L, mid = j > 0 && j === race.half, goal = j === race.legs || mid && !race.back, from = j === 0 || mid && race.back, P = goal ? R.pass : passOf(m), a = t.run[(j + 1) % 2], b = t.run[j % 2], live = race.t > 0 && m.state !== 'hold', eff = clamp((m.v / V0 - .94) / .45, 0, 1.2), slip = m.slip > 0 ? 1 : 0, hill = land.grade(clamp(pos - base, 0, L)), near = q => { const u = q - base; return u > -92 && u < TO - 6 && Math.abs(q - my) < 90; };
+      t.hi = goal ? clamp((t.hi || 0) + (t.i === top ? 1 : -1) * dt * 5, 0, 1) : 0;   // ゴールで万歳するのは、1位のチームだけ（0〜1。競り合いで順位が入れかわっても、なめらかに上げ下げする）
       let as = null, bs = null; t.at = pos; t.held = m.state === 'hold';   // as・bs … 前の走者 a と、受けとる走者 b の位置（いないときは null）
       if (from) {   // スタート（全10区間の復路は、往路の差だけ間をあけて出る。待っているチームは線の所で立ち、番が近づくと構える）
         bs = pos; if (live) runner1(b, t, m, bs - .35, t.lane, { v: m.v, effort: eff, sad: slip, sash: true, hill, ...hurt }, dt); else put(b, bs - .35, t.lane), pose(b, S.mode === 'set' && (m.state !== 'hold' || holdLeft(race, t.i) < 2.4) ? 'set' : 'wait', { sash: true }, clock, dt); t.s = pos;
       } else {
         const inn = sm(-R.call, -R.call + 13, d), edge = (t.lane >= 0 ? 1 : -1) * (ROAD - .35);
         const fum = m.hand === 'slow' && d > -4 ? 1 : 0, trip = m.hand === 'trip' ? (goal ? 0 : sm(-9, -4, d) * (1 - sm(P + .5, P + 5, d))) : 0;   // fum … たすきがもたつく、trip … 転びそうになる
-        if (d < P || (goal && !(d > P))) { as = pos; const h = !goal && d >= -R.hand; runner1(a, t, m, as - .35, t.lane, { act: !goal && d > -R.reach ? 'give' : 'run', v: m.v, effort: eff, sad: slip, sash: !h, hold: h ? 0 : null, hill, ...hurt, fumble: fum, trip, banzai: goal ? sm(-5.5, -3, d) : 0 }, dt); }
-        else if (d < 60 || goal) {   // わたし終えた走者：道のわきへよけて止まる（ゴールのあとは、喜ぶか、ひざに手をつく）
-          const e = Math.min(1, (d - P) / 12), k = t.lane >= 0 ? 1 : -1, out = goal && !t.i ? 0 : e * Math.max(0, 3.8 - Math.abs(t.lane)); as = line + P + R.stop * (1 - (1 - e) * (1 - e)); put(a, as - .35, t.lane + k * out); pose(a, e < .9 ? 'jog' : goal && t.i === 0 && (S.party || clock - t.cutAt < 5.5) ? 'cheer' : 'knees', { v: V0 * (1 - e), effort: 0, sash: goal, hill: 0, trip: e < .5 ? trip : 0, banzai: goal ? 1 : 0 }, clock, dt);
+        if (d < P || (goal && !(d > P))) { as = pos; const h = !goal && d >= -R.hand; runner1(a, t, m, as - .35, t.lane, { act: !goal && d > -R.reach ? 'give' : 'run', v: m.v, effort: eff, sad: slip, sash: !h, hold: h ? 0 : null, hill, ...hurt, fumble: fum, trip, banzai: goal ? sm(-5.5, -3, d) * t.hi : 0 }, dt); }
+        else if (d < 60 || goal) {   // わたし終えた走者：道のわきへよけて止まる（ゴールのあとは、1位なら喜び、ほかはひざに手をつく）
+          const e = Math.min(1, (d - P) / 12), k = t.lane >= 0 ? 1 : -1, out = goal && !t.i ? 0 : e * Math.max(0, 3.8 - Math.abs(t.lane)); as = line + P + R.stop * (1 - (1 - e) * (1 - e)); put(a, as - .35, t.lane + k * out); pose(a, e < .9 ? 'jog' : goal && t.i === top && (S.party && !t.i || clock - t.cutAt < 5.5) ? 'cheer' : 'knees', { v: V0 * (1 - e), effort: 0, sash: goal, hill: 0, trip: e < .5 ? trip : 0, banzai: goal ? t.hi : 0 }, clock, dt);
         }
         if (!goal && d > -80) {
           const n = nextAt(d, P); bs = line + n; if (d < P) put(b, bs - .35 + (1 - inn) * (2 + t.i * .9), lerp(edge, t.lane + (d < P ? -.42 : -.42 * (1 - sm(0, 7, d - P))), inn), d < -4 ? Math.PI * (1 - sm(-7, -4, d)) : 0);
