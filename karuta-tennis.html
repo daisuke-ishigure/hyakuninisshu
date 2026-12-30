@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 たこテニス — 聞いて取り札を選ぶ無料の3Dゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の上の句を聞いて、下の句の取り札を選ぶ無料の3Dテニスゲーム。相手は、6本のラケットを持ったタコです。読み上げに合う取り札のラケットをタッチし、ボールが来る側へ走って打ち返します。速く答えるほど、少ない回数で得点できます。難易度は3段階。スマホ・パソコン対応、登録不要。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ホーム",
+      "item": "https://hyakuninisshu.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "百人一首のアプリ",
+      "item": "https://hyakuninisshu.com/introduction-app.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "百人一首 たこテニス",
+      "item": "https://hyakuninisshu.com/karuta-tennis.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 たこテニス",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の上の句を聞いて、下の句の取り札を選ぶ無料の3Dテニスゲーム。相手は、6本のラケットを持ったタコです。読み上げに合う取り札のラケットをタッチし、ボールが来る側へ走って打ち返します。速く答えるほど、少ない回数で得点できます。難易度は3段階。スマホ・パソコン対応、登録不要。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/karuta-tennis.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_tennis.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 たこテニス — 聞いて取り札を選ぶ無料の3Dゲーム">
+  <meta property="og:description" content="百人一首の上の句を聞いて、下の句の取り札を選ぶ無料の3Dテニスゲーム。相手は、6本のラケットを持ったタコです。読み上げに合う取り札のラケットをタッチし、ボールが来る側へ走って打ち返します。速く答えるほど、少ない回数で得点できます。難易度は3段階。スマホ・パソコン対応、登録不要。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_tennis.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-tennis.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 たこテニス — 聞いて取り札を選ぶ無料の3Dゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-tennis.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 「先に見て覚える」の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-tennis.css?20261230-35">
+  <!-- three.js（3D のコートとタコ）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>たこテニス</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首 たこテニス</h1>
+          <p class="tt-lead">相手は、6本のラケットを持ったタコ。<br>上の句を聞いて、合う札のラケットをタッチ。<br>ボールが来る側へ走って、打ち返そう。</p>
+
+          <div class="diff-section">
+            <p class="diff-label">キャラクター</p>
+            <div class="diff-row" data-opt="me">
+              <button type="button" class="mode-btn" data-v="panda">パンダ</button>
+              <button type="button" class="mode-btn" data-v="lion">ライオン</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">試合の長さ</p>
+            <div class="diff-row" data-opt="len">
+              <button type="button" class="mode-btn" data-v="one">1ゲーム</button>
+              <button type="button" class="mode-btn" data-v="three">2ゲーム先取</button>
+            </div>
+            <p class="tt-hint" id="tt-len-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">難易度</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">やさしい</button>
+              <button type="button" class="mode-btn" data-v="normal">ふつう</button>
+              <button type="button" class="mode-btn" data-v="hard">むずかしい</button>
+            </div>
+            <p class="tt-hint" id="tt-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題する歌</p>
+            <div class="diff-row" data-opt="order">
+              <button type="button" class="mode-btn" data-v="weak">苦手札を優先</button>
+              <button type="button" class="mode-btn" data-v="all">おまかせ</button>
+            </div>
+            <p class="tt-hint" id="tt-setnow"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音量</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="low">小</button>
+              <button type="button" class="mode-btn" data-v="mid">中</button>
+              <button type="button" class="mode-btn" data-v="high">大</button>
+            </div>
+          </div>
+
+          <p class="tt-device-note">上の句は読み上げで出題します。音が出るようにして遊んでください。<br>スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子</p>
+          <p class="tt-record" id="tt-record"></p>
+          <button id="tt-study-btn" class="tt-btn" type="button" disabled>先に20首を見て覚える</button>
+          <p class="tt-study-sub">↑︎ここから、出題する歌の入れ替えもできます</p>
+          <button id="tt-start" class="action-btn" type="button" disabled>試合開始</button>
+          <p class="tt-hint" id="tt-load" role="status"></p>
+
+          <h2 class="tt-h2">遊び方</h2>
+          <p class="tt-you">タコが6本のラケットを広げて、6枚の取り札を見せます。上の句の読み上げを聞いて、続きの札のラケットをタッチします。正解すると、そのラケットでボールが飛んできます。</p>
+          <p class="tt-you">ボールは、コートの右半分か左半分に飛んできて、その側が光ります。光った側をタッチすると、キャラが走ります。同じ側にいれば光が緑になり、自動でラケットを振って打ち返します。反対側にいると、正解していても空振りです。</p>
+          <p class="tt-you">まちがえたときと時間切れのときは、タコが6本のラケットでスマッシュを打ってきます。スマッシュは返せず、かならず空振りです。</p>
+          <p class="tt-you">速く答えるほど、少ない回数で得点できます。速い答えなら3回、ふつうなら4回、ゆっくりなら5回打ち返すと、タコがとどかず、あなたの得点です。それまでは、タコも打ち返してきます。とても速く正解すると、あなたの返球がスマッシュになり、一発で得点です。読み上げが始まってから、やさしいは3秒以内、ふつうは2秒以内、むずかしいは1秒以内です。</p>
+          <p class="tt-you">空振りすると、タコの得点です。</p>
+
+          <h2 class="tt-h2">ルールの詳細</h2>
+          <ul class="rules-list">
+            <li>試合の前の紹介は、画面をさわると飛ばせます。</li>
+            <li>1点ごとに、タコのサーブから始まります。タコは2本の足で立ち、残りの6本の足にラケットを1本ずつ持っています。</li>
+            <li>タコが6本のラケットを広げて、取り札（下の句）を6枚見せます。続けて、上の句が読み上げられます。画面の上には、声に合わせて、上の句がひらがなで1文字ずつ右から左へ流れます。</li>
+            <li>上の句に続く札を選んで、そのラケットをタッチするかクリックします。歌の途中でも選べます。</li>
+            <li>キャラを動かせるのは、正解して、コートの半分が光ってからです。はじめから同じ側にいるときは、動かなくても打てます。パソコンでは、クリックか<kbd>←</kbd><kbd>→</kbd>のキーで動かします。</li>
+            <li>ラリーが続いているあいだ、札が入れ替わるのは、打ったラケットの1枚だけです。残りの5枚は同じ場所にあるので、覚えておくと速く取れます。得点か失点のあとは、6枚とも新しくなります。</li>
+            <li>打つタイミングは、自動で合います。コートのラインも気にしなくてだいじょうぶです。</li>
+            <li>まちがえたとき、時間切れのとき、ボールにとどかないときは、空振りになって、タコの得点です。</li>
+            <li>得点まであと何回かは、打ち返したときに画面に出ます。速い答えとゆっくりの答えがまざったときは、その間の回数になります。得点か失点のあとは、数え直しです。</li>
+            <li>「速い」は、やさしいが6秒、ふつうが5秒、むずかしいが3.5秒までです。「ふつう」は、やさしいが12秒、ふつうが10秒、むずかしいが7秒までで、それより遅いと「ゆっくり」です。時間は、読み上げが始まってから計ります。</li>
+            <li>点数は、15、30、40と進み、4点目でゲームを取ります。40対40になったら、次の1点で決まります。</li>
+            <li>聞きのがしたときは「もう一度聞く」を押します。残り時間は止まりません。</li>
+            <li>パソコンでは<kbd>1</kbd>〜<kbd>6</kbd>のキーでも選べます。左の上から下へ1・2・3、右の上から下へ4・5・6です。</li>
+            <li>まちがえた歌は、少しあとにもう一度出ます。</li>
+            <li>あと1点でゲームを取れるところまで追いこむと、タコが本気になります。ボールが速くなり、読み始めが同じ歌の札もまざります。</li>
+            <li>まちがえたときの正解の表示や、得点の表示は、画面をさわると先へ進めます。</li>
+            <li>最後まで遊ぶと、まちがえた歌や時間切れの歌は「苦手札」の記録に入ります。この記録は、ほかのゲームと共通です。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（js/karuta-tennis-scene.js が #tt-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="tt-canvas"></canvas>
+      <!-- タコの吹き出し -->
+      <div id="tt-says" aria-hidden="true"></div>
+      <div id="tt-top">
+        <div id="tt-score"></div>
+        <div id="tt-rally" aria-hidden="true"></div>
+        <div class="tt-tools">
+          <button type="button" id="tt-quit">やめる</button>
+        </div>
+      </div>
+      <!-- パネルに隠れない所に重ねる物 -->
+      <div id="tt-fx" aria-hidden="true"></div>
+      <div id="tt-view">
+        <div id="tt-pop"></div>
+        <!-- 縁取り（後ろ）と白い文字（手前）を別の層に分ける。1つの文字に縁取りを付けると、フォントの部品の継ぎ目に線が出るため -->
+        <div id="tt-smash" aria-hidden="true"><svg viewBox="0 0 640 150"><g text-anchor="middle"><text class="a" x="320" y="108">スマッシュ！</text><text class="b" x="320" y="117">スマッシュ！</text><text class="c" x="320" y="111">スマッシュ！</text><text class="d" x="320" y="105">スマッシュ！</text><text class="e" x="320" y="105">スマッシュ！</text></g></svg></div>
+        <div id="tt-call" aria-live="assertive"></div>
+      </div>
+      <!-- 出題のあいだの帯。上の句も札も出さない（問題は音声、札はタコのラケットだけ） -->
+      <div id="tt-quiz" class="away">
+        <div id="tt-bar" aria-hidden="true"><i></i></div><span id="tt-timer"></span>
+        <div id="tt-msg" aria-live="polite"></div>
+        <button type="button" id="tt-replay">もう一度聞く</button>
+      </div>
+      <!-- 結果 -->
+      <div id="tt-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tt-result-title">
+        <div class="tt-result-in">
+          <h2 id="tt-result-title">試合の結果</h2>
+          <div id="tt-result-body"></div>
+          <div class="tt-result-btns">
+            <button type="button" class="tt-btn main" id="tt-again">もう一度遊ぶ</button>
+            <button type="button" class="tt-btn" id="tt-back">設定にもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に見て覚える -->
+    <dialog id="tt-study" aria-labelledby="tt-study-title">
+      <h2 id="tt-study-title">出題される20首を見て覚えよう</h2>
+      <div id="tt-study-body" tabindex="0">
+        <p class="tt-study-note">右の札（上の句）を聞いて、左の札（下の句）を選びます。赤い字が決まり字です。</p>
+        <button id="tt-swap" class="tt-btn" type="button">別の20首に入れ替える</button>
+        <p id="tt-swap-msg" class="tt-hint" role="status"></p>
+        <div class="tt-study-grid" id="tt-study-list"></div>
+      </div>
+      <div class="tt-result-btns">
+        <button type="button" class="tt-btn main" id="tt-study-start">覚えたので始める</button>
+        <button type="button" class="tt-btn" id="tt-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261226-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20261230-01"></script>
+  <script type="module" src="js/karuta-tennis.js?20261230-35"></script>
+</body>
+
+</html>

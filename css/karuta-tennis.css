@@ -1,0 +1,160 @@
+@charset "UTF-8";
+/* 百人一首 たこテニス（karuta-tennis.html）。
+   スタート画面・札・結果・覚える画面は、ほかの3Dゲームと同じ見た目（css/karuta-ekiden.css から必要な分だけ写したもの）。
+   ゲーム画面は、3D を画面いっぱいに描く。取り札はタコのラケットだけに出る（3D の中に描く）。出題のあいだは、下に細い帯（#tt-quiz）を出す。 */
+:root { --vh100: 100dvh; }
+main { display: block; padding: 0; }
+.hidden { display: none !important; }
+#start-section { width: 100%; max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }
+.game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
+.intro-body { padding: 0 22px 24px; }
+@media (max-width: 400px) { .intro-body { padding: 0 12px 20px; } }
+.intro-body .breadcrumb { display: flex; flex-wrap: wrap; margin: 0 0 .6em; padding: 12px 0 0; list-style: none; color: #666; font-size: 16px; }
+.intro-body .breadcrumb li:not(:last-of-type)::after { content: "》"; margin: 0 .4em; color: #aaa; }
+.game-title { margin: 0 0 .8em; padding: 1rem .5rem .75rem; border-top: 3px solid #b82343; border-bottom: 3px solid #b82343; background: #fff; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.3rem; font-weight: bold; }
+.tt-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.8; text-align: center; }
+.diff-section { margin-bottom: 16px; }
+.diff-label { margin-bottom: 7px; color: #555; font-size: 13px; font-weight: bold; text-align: center; }
+.diff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
+.mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
+.mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
+.mode-btn:hover:not(.selected) { transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+.tt-hint { min-height: 1.6em; margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+.tt-record { margin: 4px 0 10px; color: #555; font-size: 14px; text-align: center; }
+.tt-record b { color: #b82343; font-size: 1.2em; }
+.action-btn { display: block; margin: 4px auto 6px; padding: 10px 40px; border: none; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.action-btn:hover { opacity: .85; }
+.action-btn:disabled { opacity: .6; cursor: wait; }
+#start-section h2.tt-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.tt-h2::before, #start-section h2.tt-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: center / contain no-repeat; }
+#start-section h2.tt-h2::before { background-image: url(../img/double_arrow_right.svg); }
+#start-section h2.tt-h2::after { background-image: url(../img/double_arrow_left.svg); }
+@media screen and (max-width: 1000px) { #start-section h2.tt-h2 { font-size: 1.2rem; } }
+.rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
+.rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
+.tt-you { margin: 0 0 .8em; padding: 10px 12px; border-radius: 8px; background: #fff4e0; font-size: 1rem; line-height: 1.7; }
+.tt-device-note { margin: 4px auto 10px; max-width: 30em; padding: 8px 12px; border-radius: 8px; background: #f4f1ea; color: #555; font-size: 13px; line-height: 1.7; text-align: center; }
+kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #f4f4f4; font-size: .9em; }
+.tt-btn[hidden] { display: none; }
+body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
+body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
+body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bottom: 0; }
+#game-section.hidden { display: none !important; }
+#game-section button, #game-section span { letter-spacing: 0; }
+#tt-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#tt-canvas { touch-action: none; }
+@keyframes tt-in { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+#tt-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
+.tt-result-in { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; overflow: hidden; border-radius: 14px; background: #fffaf0; color: #333; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+#tt-result-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#tt-result-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.tt-outcome { margin: 4px 0 8px; color: #4a2a16; font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 900; line-height: 1.25; text-align: center; }
+.tt-outcome.win { color: #b82343; }
+.tt-outcome small { display: block; margin-top: 2px; color: #333; font-family: "Noto Sans JP", sans-serif; font-size: 18px; font-weight: 700; }
+.tt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 12px; }
+.tt-stats div { padding: 6px 2px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #eadfca; text-align: center; }
+.tt-stats small { display: block; color: #777; font-size: 11px; }
+.tt-stats b { font-size: 18px; }
+.tt-rec { margin: 0 0 10px; color: #555; font-size: 14px; text-align: center; }
+.tt-sub { margin: 10px 0 4px; padding: 0; border: 0; background: none; color: #b82343; font-size: 14px; }
+.tt-missed { margin: 0; padding: 0; list-style: none; }
+.tt-missed li { margin: 0; padding: 0; border-bottom: 1px solid #eadfca; background: none; }
+.tt-missed a { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: #333; text-decoration: none; }
+.tt-missed a:hover { background: #fff; }
+.tt-missed img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.tt-missed small { display: block; color: #b82343; font-size: 12px; font-weight: 700; }
+.tt-missed .uta { display: block; font-family: "Kaisei HarunoUmi", serif; font-size: 14px; line-height: 1.6; }
+.tt-result-btns { display: flex; justify-content: center; gap: 10px; padding: 10px; border-top: 1px solid #eadfca; }
+.tt-btn { padding: 8px 18px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 15px; font-weight: 700; cursor: pointer; }
+.tt-btn.main { background: #b82343; color: #fff; }
+#tt-study-btn { display: block; margin: 6px auto 4px; min-height: 44px; }
+.tt-study-sub { margin: 0 0 12px; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+#tt-study-btn:disabled { opacity: .6; }
+#tt-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#tt-study[open] { display: flex; flex-direction: column; }
+#tt-study::backdrop { background: rgba(0, 0, 0, .6); }
+#tt-study-title { flex: none; margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#tt-study-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; text-align: center; }
+#tt-study .tt-study-note { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+#tt-study .tt-btn { min-height: 44px; }
+#tt-swap-msg { min-height: 1.4em; margin: 4px 0; }
+.tt-study-grid { --sw: 92px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.tt-study-card { padding: 10px 8px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+.tt-study-pair { display: flex; justify-content: center; gap: 10px; }
+.tt-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+.tt-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
+.tt-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); margin: 0; text-align: start; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .95 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#tt-study .tt-study-card p.tt-study-uta, #tt-study .tt-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.tt-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
+.tt-study-uta span { display: inline-block; }
+.tt-study-poet a { color: #b82343; }
+#tt-study .tt-study-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+#tt-study .tt-study-card p.tt-weak-tag { margin: 0 0 6px; color: #b45f00; font-size: 12px; line-height: 1.5; }
+#tt-study .tt-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
+#tt-study p.tt-weak-in { grid-column: 1 / -1; margin: 0; color: #b45f00; font-size: 14px; font-weight: 700; }
+.tt-kmr { color: #c8102e; }
+#game-section { position: relative; overflow: hidden; width: 100%; height: var(--vh100); background: #a9d3ec; color: #333; font-family: "Noto Sans JP", sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+#game-section b, #game-section small { letter-spacing: 0; }
+.tt-tools { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.tt-tools button { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; line-height: 1.3; cursor: pointer; }
+#tt-view { position: absolute; left: var(--vx, 0); top: var(--vy, 0); z-index: 4; width: var(--vw, 100%); height: var(--vh, 100%); overflow: hidden; pointer-events: none; }
+@keyframes tt-pop { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+#tt-pop { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; }
+#tt-pop span { display: inline-block; padding: 3px 14px; border-radius: 99px; background: rgba(6, 28, 56, .82); color: #fff; font-size: clamp(15px, 4vw, 20px); font-weight: 900; line-height: 1.4; animation: tt-rise 1.25s ease-out both; }
+#tt-pop .gold { background: #ffd84a; color: #5a3000; }
+#tt-pop .big { font-size: clamp(26px, 8vw, 46px); }
+#tt-pop .bad { background: #7a1f2e; }
+@keyframes tt-rise { 0% { transform: translateY(14px) scale(.6); opacity: 0; } 14% { transform: none; opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+#tt-call { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#tt-call .big { color: #fff; font-size: clamp(40px, 12vw, 104px); font-weight: 900; line-height: 1.05; white-space: nowrap; text-shadow: 0 4px 0 #b82343, 0 8px 18px rgba(0, 20, 50, .6); animation: tt-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+#tt-call .sub { max-width: 92%; margin-top: 10px; padding: 4px 14px; border-radius: 99px; background: rgba(6, 28, 56, .8); color: #fff; font-size: clamp(14px, 3.6vw, 20px); font-weight: 700; animation: tt-in .45s .12s cubic-bezier(.3, 1.6, .5, 1) both; }
+#tt-pop .green { background: #1c8a49; }
+#game-section.low .tt-tools { flex-direction: row; }
+#tt-call .big { text-shadow: 0 4px 0 #b82343, 0 8px 18px rgba(0, 20, 50, .6); }
+#tt-pop .big2 { background: #1b4f8f; }
+#game-section .tt-stats b { font-size: clamp(12px, 3.4vw, 16px); white-space: nowrap; }
+#tt-pop span { max-width: 96%; box-sizing: border-box; white-space: nowrap; } #tt-pop small { display: block; font-size: .55em; line-height: 1.3; }
+.tt-btn[hidden] { display: none; }
+#tt-says { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; } #tt-says p { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; } #tt-says span { position: relative; display: block; padding: 4px 11px; border: 2px solid var(--c, #333); border-radius: 14px; background: #fff; color: #222; font-size: 13px; font-weight: 700; line-height: 1.4; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 20, 50, .3); }
+#tt-says span::after { content: ""; position: absolute; left: calc(50% + var(--t, 0px)); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid var(--c, #333); border-bottom: 0; } #tt-says .mine { z-index: 2; } #tt-says .mine span { border-color: #b82343; font-size: 16px; font-weight: 900; } #tt-says .mine span::after { border-top-color: #b82343; } #tt-says .pop span { animation: tt-say .25s cubic-bezier(.3, 1.6, .5, 1); } #tt-says .fan span { padding: 2px 9px; border: 1px solid #777; background: #fffbe6; font-size: 12px; } #tt-says .fan span::after { border-width: 5px; border-top: 6px solid #777; border-bottom: 0; margin-left: -5px; } @keyframes tt-say { 0% { scale: .5; opacity: .2; } }
+
+/* ── たこテニスだけの部分 ── */
+#tt-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 6px 0; padding: 5px 8px; border-radius: 10px; background: rgba(16, 38, 66, .88); color: #fff; line-height: 1.25; }
+#tt-score { display: grid; grid-template-columns: auto 2.1em auto; align-items: center; gap: 1px 8px; font-size: 13px; font-weight: 700; } #tt-score b { padding: 0 4px; border-radius: 5px; background: #fff; color: #b82343; font-size: 18px; font-weight: 900; line-height: 1.25; text-align: center; font-variant-numeric: tabular-nums; } #tt-score b.pop { animation: tt-pop .5s cubic-bezier(.3, 1.8, .5, 1); } #tt-score i { color: #ffd84a; font-style: normal; letter-spacing: .08em; }
+/* 上の句：文字は右のはしから出て、左へ流れる。左のはしは、うすく消える */
+#tt-rally { position: relative; flex: 1; align-self: stretch; overflow: hidden; min-width: 0; max-width: 24rem; min-height: 1.5em; margin: 0 auto; color: #fff; font-size: 24px; text-align: center; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.4em); mask-image: linear-gradient(90deg, transparent, #000 1.4em); }
+#tt-rally p { position: absolute; top: 0; bottom: 0; left: 100%; display: flex; align-items: center; margin: 0; font-family: "Noto Serif JP", serif; line-height: 1; will-change: transform; } #tt-rally b { flex: none; width: 1em; font-weight: 700; text-align: center; } #tt-rally small { display: flex; align-items: center; justify-content: center; height: 100%; color: #ffe9a8; font-size: 12px; font-weight: 700; }
+@media (orientation: landscape) and (max-height: 479px) { #tt-top { padding: 3px 8px; } #tt-score { grid-template-columns: auto 2em auto auto 2em auto; } #tt-rally { max-width: 26rem; font-size: 21px; } }
+#tt-pop .super { background: linear-gradient(90deg, #ff3d6e, #ff9a1f); font-size: clamp(20px, 6vw, 32px); box-shadow: 0 0 0 3px #fff; }
+#tt-says .foe span { border-color: #d63a30; font-size: 15px; font-weight: 900; } #tt-says .foe span::after { border-top-color: #d63a30; }
+/* ── 出題のあいだの帯：残り時間・読み上げをもう一度聞く・正解かどうか ── */
+#tt-quiz { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; min-height: 92px; padding: 9px 12px 10px; border-radius: 16px 16px 0 0; background: #f6ecd8; box-shadow: 0 -6px 24px rgba(0, 20, 50, .35); color: #333; transition: transform .35s cubic-bezier(.3, .7, .2, 1), opacity .25s; }
+#tt-quiz.side { right: auto; left: 50%; bottom: 8px; width: min(680px, calc(100% - 16px)); min-height: 84px; border-radius: 16px; transform: translateX(-50%); }
+#tt-quiz.away { transform: translateY(110%); opacity: 0; pointer-events: none; } #tt-quiz.side.away { transform: translate(-50%, 120%); }
+#tt-bar { position: relative; height: 10px; overflow: hidden; border-radius: 9px; background: #dccfb4; } #tt-bar i { position: absolute; inset: 0; background: linear-gradient(90deg, #ff9a1f, #2e9d5b 60%); transform: scaleX(calc(1 - var(--p, 0))); transform-origin: left; } #tt-bar.s1 i { background: #c0392b; }
+#tt-timer { min-width: 3.4em; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; } #tt-timer.s1 { color: #c0392b; }
+#tt-msg { font-size: clamp(13px, 3.7vw, 17px); font-weight: 700; line-height: 1.45; } #tt-msg small { display: block; font-size: .88em; font-weight: 500; } #tt-msg .ok { color: #c8102e; font-size: 1.15em; } #tt-msg .ng { color: #2b4c9b; font-size: 1.1em; }
+#tt-replay { min-height: 44px; padding: 6px 14px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 14px; font-weight: 700; line-height: 1.3; cursor: pointer; }
+/* 横向きのスマホ：右の細い列にして、札の高さをとる */
+#tt-quiz.col { left: auto; right: 8px; bottom: 8px; width: 164px; min-height: 150px; grid-template-columns: 1fr; align-content: center; gap: 6px; padding: 8px 10px; border-radius: 14px; text-align: center; } #tt-quiz.col.away { transform: translateX(120%); }
+#tt-quiz.col #tt-timer { text-align: center; } #tt-quiz.col #tt-msg { font-size: 13px; word-break: auto-phrase; text-wrap: balance; } #tt-quiz.col #tt-replay { min-height: 40px; padding: 4px 8px; font-size: 13px; }
+/* 上のパワー（いっぱいで得点）と、答えの速さ */
+#tt-bar::before, #tt-bar::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--m0, 0); z-index: 1; width: 3px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(80, 50, 10, .45); } #tt-bar::after { left: var(--m1, 0); }
+#tt-timer small { display: block; font-size: 12px; line-height: 1.2; } .sp0 { color: #c8102e; } .sp1 { color: #9a5b00; } .sp2 { color: #2b4c9b; }
+#tt-pop .tip { animation-duration: 2.3s; } #tt-pop:has(.tip) { top: 12%; bottom: auto; }
+/* スマッシュ：閃光・集中線・大きな文字 */
+#tt-fx { position: absolute; inset: 0; z-index: 2; overflow: hidden; opacity: 0; pointer-events: none; } #tt-fx.on { animation: tt-fx .85s linear both; }
+#tt-fx::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 2deg at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, .95) 0 1.1deg, transparent 1.1deg 5deg, rgba(255, 190, 40, .85) 5deg 5.7deg, transparent 5.7deg 9deg); -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 12%, #000 48%); mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 12%, #000 48%); }
+#tt-fx::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #fff 0, rgba(255, 240, 170, .9) 30%, rgba(255, 140, 40, .55) 100%); } #tt-fx.on::after { animation: tt-flash .32s ease-out both; }
+@keyframes tt-fx { 0%, 55% { opacity: 1; } 100% { opacity: 0; } } @keyframes tt-flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+/* 試合の前の紹介：名前は、顔にかからないように下へ */
+#tt-call.card { justify-content: flex-end; padding-bottom: 5%; } #tt-call.card .big { font-size: clamp(38px, 11vw, 84px); } #tt-call.card .sub { margin-top: 4px; background: #b82343; } #tt-call.card.foe .sub { background: #5a2a8a; }
+@media (min-aspect-ratio: 1/1) { #tt-call.card { align-items: flex-start; padding-left: 6%; box-sizing: border-box; } }
+.sps { color: #e0400a; font-weight: 900; }
+#tt-smash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; } #tt-smash svg { width: min(96vw, 230vh, 980px); height: auto; overflow: visible; }
+#tt-smash text { font-family: "Noto Sans JP", sans-serif; font-size: 100px; font-weight: 900; stroke-linejoin: round; stroke-linecap: round; } #tt-smash .a { fill: none; stroke: #ffb03a; stroke-opacity: .45; stroke-width: 30px; } #tt-smash .b { fill: #7a1010; stroke: #7a1010; stroke-width: 14px; } #tt-smash .c { fill: #ff5a1f; stroke: #ff5a1f; stroke-width: 14px; } #tt-smash .d { fill: #b3150f; stroke: #b3150f; stroke-width: 11px; } #tt-smash .e { fill: #fff; }
+#tt-smash.foe .a { stroke: #ff6ab4; } #tt-smash.foe .b { fill: #3a0d5a; stroke: #3a0d5a; } #tt-smash.foe .c { fill: #c02a8a; stroke: #c02a8a; } #tt-smash.foe .d { fill: #4a1470; stroke: #4a1470; }
+#tt-smash.on { will-change: transform, opacity; animation: tt-smash 1.35s linear both; }
+@keyframes tt-smash { 0% { transform: scale(.35) rotate(-10deg); opacity: 0; animation-timing-function: cubic-bezier(.1, .75, .35, .97); } 24% { transform: scale(.97) rotate(-6.5deg); opacity: 1; } 66% { transform: scale(1.06) rotate(-5.5deg); opacity: 1; animation-timing-function: cubic-bezier(.45, .12, .75, .6); } 100% { transform: scale(1.6) rotate(-4.5deg); opacity: 0; } }
+@keyframes tt-smash-calm { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #tt-fx { display: none; } #tt-smash.on { animation: tt-smash-calm 1.3s ease both; } }
