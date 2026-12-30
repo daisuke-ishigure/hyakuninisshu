@@ -4,9 +4,9 @@
    流れ：startGame → match。1点は rally()：quiz（タコが6本のラケットで取り札を見せる → 上の句の読み上げを聞いて、ラケットをさわる）→ タコが打つ → プレイヤーをボールの来る位置へ動かす → とどけば打ち返す（速く答えるほどパワーがたまり、いっぱいで得点）、誤答ならタコのスマッシュで空振り。
    問題は音声だけ。画面に札が出るのは、タコのラケットだけ（上の句は出さない）。だから、音量に「なし」はない。
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。?debug で window.TT（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
-import * as C from './karuta-tennis-core.js?20261230-36';
-import { KANA_AT, KAMI_END } from './karuta-tennis-kana.js?20261230-36';
-import { createScene, KINDS } from './karuta-tennis-scene.js?20261230-36';
+import * as C from './karuta-tennis-core.js?20261230-37';
+import { KANA_AT, KAMI_END } from './karuta-tennis-kana.js?20261230-37';
+import { createScene, KINDS } from './karuta-tennis-scene.js?20261230-37';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';

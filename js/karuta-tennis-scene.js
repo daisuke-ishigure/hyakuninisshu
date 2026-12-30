@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeRunner, makeMats, pose } from './karuta-ekiden-figure.js?20261230-06';
-import { makeOctopus, makeRacket, canvasTex, EXTENT, RIM, R_C, RACKET_PTS } from './karuta-tennis-octopus.js?20261230-36';
-import { COURT, HOME, PLAYER_Z, STAND, side } from './karuta-tennis-core.js?20261230-36';
+import { makeOctopus, makeRacket, canvasTex, EXTENT, RIM, R_C, RACKET_PTS } from './karuta-tennis-octopus.js?20261230-37';
+import { COURT, HOME, PLAYER_Z, STAND, side } from './karuta-tennis-core.js?20261230-37';
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, { HW, HL, NET } = COURT;
 export const KINDS = { panda: { name: 'パンダ', color: '#e2417a' }, lion: { name: 'ライオン', color: '#1e78d2' } };
 
@@ -188,8 +188,8 @@ export function createScene(canvas, { reduced = false } = {}) {
     kick *= Math.exp(-dt * 9); camera.zoom = 1 + kick * .05; camera.aspect = as; camera.setViewOffset(v.w, v.h, -v.x, -v.y, W, H);
   }
 
-  /* 重いときは、画質を少しずつ下げる */
-  let slow = 0, seen = 0, level = 0; function pace(ms) { if (++seen < 60 || ms > 200) return; slow = Math.max(0, slow + (ms > 25 ? 1 : -.6)); if (slow > 45 && level < 4) { level++; slow = 0; seen = 0; if (level === 2) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } else if (level === 4) renderer.shadowMap.enabled = sun.castShadow = false; else { ratio = Math.max(1, ratio * .72); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); } } }
+  /* 重いときは、画質を少しずつ下げる。札の字が読みにくくならないように、先に影を軽くし、画面の細かさはあとから少しずつ下げる */
+  let slow = 0, seen = 0, level = 0; function pace(ms) { if (++seen < 60 || ms > 200) return; slow = Math.max(0, slow + (ms > 25 ? 1 : -.6)); if (slow > 45 && level < 4) { level++; slow = 0; seen = 0; if (level === 1) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } else if (level === 3) renderer.shadowMap.enabled = sun.castShadow = false; else { ratio = Math.max(1, ratio * .82); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); } } }
   /* 本気のタコの湯気：頭の両わきから、しゅっとふき出す */
   let steamT = 0; function stepSteam(dt) { if (octo.S.hot < .5 || (steamT += dt) < .09) return; steamT = 0; const pulse = Math.sin(clock * 5) > -.2; if (!pulse) return; [-1, 1].forEach(s => { octo.top(_a); _a.x += s * .75; _a.y -= .55; puff(_a, _c.set(s * (1.6 + Math.random()), 1.1 + Math.random() * .8, .3), .55 + Math.random() * .3, '#ffffff', -1); }); }
   let clock = 0; const CON = ['#ff5a7a', '#ffd23f', '#3ec1ff', '#7be07b', '#c08bff', '#ffffff'];

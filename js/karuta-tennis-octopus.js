@@ -11,6 +11,13 @@ const skin = () => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughnes
 
 /* ── ラケット ── 原点が持ち手、+y が先、+z が面の表。中心は R_C だけ先にある */
 export const R_C = .92; const RX = .64, RY = .68, CW = 312, CH = 438, FUDA = { w: .84, h: .84 * 438 / 312 };
+/* 札の字をくっきり見せる：札の絵は TS 倍の細かさで描いておき、画面の1点ごとに、少しずらした4か所を、1段細かい絵から読んで平均する。
+   ふつうに貼ると、縮めるときに1段ぼけた絵が使われて、字がにじむ。平均は明るさの見た目（平方根）でとるので、細い線がうすくならない */
+const TS = 2, crisp = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `
+  vec2 cx = dFdx(vMapUv), cy = dFdy(vMapUv); vec3 sum = vec3(0.);
+  sum += sqrt(texture2D(map, vMapUv + cx * .125 + cy * .375, -1.).rgb); sum += sqrt(texture2D(map, vMapUv - cx * .125 - cy * .375, -1.).rgb);
+  sum += sqrt(texture2D(map, vMapUv + cx * .375 - cy * .125, -1.).rgb); sum += sqrt(texture2D(map, vMapUv - cx * .375 + cy * .125, -1.).rgb);
+  sum *= .25; diffuseColor.rgb *= sum * sum;`); }; return m; };
 /* 取り札の表。ほかのゲームの札（js/fuda-face.js の big・vcenter）と同じ寸法と計算で、絵として描く */
 function drawFuda(c, torihuda) {
   const M = 15, cell = (CH - M * 2 - 16) / 5, fs = cell * .98, colW = (CW - M * 2 - 16) / 3, top = (CH - cell * 5) / 2 + 2; let ls = String(torihuda).split(/<br\s*\/?>/i).map(t => [...t.replace(/<[^>]+>/g, '').trim()]).filter(l => l.length); if (ls.length !== 3) { const a = ls.flat(); ls = [a.slice(0, 5), a.slice(5, 10), a.slice(10)]; }
@@ -29,8 +36,8 @@ export function makeRacket(color, label = false) {
   // ガット：ボールが当たると、まん中がへこんで、ふるえてもどる
   const sp = str.geometry.attributes.position; let bend = 0, bt = 9; out.hit = (k = 1) => { bend = .3 * k; bt = 0; }; out.step = dt => { if (bt > .6) return; bt += dt; sp.setZ(0, bt > .6 ? 0 : bend * Math.cos(bt * 55) * Math.exp(-bt * 9)); sp.needsUpdate = true; };
   if (label) {
-    const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(FUDA.w, FUDA.h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); plate.visible = false; g.add(plate);
+    const cv = document.createElement('canvas'); cv.width = CW * TS; cv.height = CH * TS; cv.getContext('2d').scale(TS, TS); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(FUDA.w, FUDA.h), crisp(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }))); plate.visible = false; g.add(plate);
     const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (c, w) => { const q = c.createRadialGradient(64, 64, 20, 64, 64, 64); q.addColorStop(0, 'rgba(255,240,130,1)'); q.addColorStop(.55, 'rgba(255,205,40,.75)'); q.addColorStop(1, 'rgba(255,190,20,0)'); c.fillStyle = q; c.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false, toneMapped: false, opacity: 0 })); halo.position.set(0, R_C, -.08); g.add(halo);
     Object.assign(out, { plate, halo, write(torihuda) { drawFuda(cv.getContext('2d'), torihuda); tex.needsUpdate = true; } });
   }
