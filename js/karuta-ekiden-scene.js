@@ -145,8 +145,8 @@ export function createScene(canvas, { reduced = false } = {}) {
     size(w, h) { W = w; H = h; renderer.setSize(w, h, false); },
     draw(dt, race, rect, ms, real) {
       clock += dt; rush += (rushTo - rush) * Math.min(1, dt * 5); runners(race, dt, ms); stepPuff(dt); const my = teams[0].s - base, front = Math.cos(cam.yaw) < 0; land.crowd.forEach(g => { const { half, s } = g.userData, d = s - my; g.visible = Math.abs(d) < 34 || (front ? d < 0 && d > -85 : d > 0 && d < 85); g.position.y = reduced ? 0 : Math.max(0, Math.sin(clock * 7 + half * Math.PI + s)) * .09; });
-      frameCam(rect, dt); hideNear();
-      renderer.render(scene, camera); pace(real);
+      pace(real); frameCam(rect, dt); hideNear();   // pace は画面の大きさを変えることがあり、絵が消えるので、描く前に呼ぶ
+      renderer.render(scene, camera);
     },
   };
 }
