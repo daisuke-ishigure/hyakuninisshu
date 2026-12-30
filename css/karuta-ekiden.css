@@ -1,0 +1,244 @@
+@charset "UTF-8";
+/* 百人一首 かるた駅伝（karuta-ekiden.html）。
+   スタート画面・札・結果・覚える画面は、ほかの3Dゲームと同じ見た目（css/karuta-tugofwar.css から必要な分だけ写したもの）。
+   ゲーム画面は、3D を画面いっぱいに描き、縦長では下に、横長では右に出題を重ねる。札の大きさ（--qh・--cw）は js/karuta-ekiden.js の layout() が決める。 */
+:root { --vh100: 100dvh; }
+main { display: block; padding: 0; }
+.hidden { display: none !important; }
+#start-section { width: 100%; max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }
+.game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
+.intro-body { padding: 0 22px 24px; }
+@media (max-width: 400px) { .intro-body { padding: 0 12px 20px; } }
+.intro-body .breadcrumb { display: flex; flex-wrap: wrap; margin: 0 0 .6em; padding: 12px 0 0; list-style: none; color: #666; font-size: 16px; }
+.intro-body .breadcrumb li:not(:last-of-type)::after { content: "》"; margin: 0 .4em; color: #aaa; }
+.game-title { margin: 0 0 .8em; padding: 1rem .5rem .75rem; border-top: 3px solid #b82343; border-bottom: 3px solid #b82343; background: #fff; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.3rem; font-weight: bold; }
+.ek-lead { margin: 0 0 14px; font-size: 14px; line-height: 1.8; text-align: center; }
+.diff-section { margin-bottom: 16px; }
+.diff-label { margin-bottom: 7px; color: #555; font-size: 13px; font-weight: bold; text-align: center; }
+.diff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
+.mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
+.mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
+.mode-btn:hover:not(.selected) { transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+.ek-hint { min-height: 1.6em; margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+.ek-record { margin: 4px 0 10px; color: #555; font-size: 14px; text-align: center; }
+.ek-record b { color: #b82343; font-size: 1.2em; }
+.action-btn { display: block; margin: 4px auto 6px; padding: 10px 40px; border: none; border-radius: 12px; background: #b82343; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.action-btn:hover { opacity: .85; }
+.action-btn:disabled { opacity: .6; cursor: wait; }
+#start-section h2.ek-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.ek-h2::before, #start-section h2.ek-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: center / contain no-repeat; }
+#start-section h2.ek-h2::before { background-image: url(../img/double_arrow_right.svg); }
+#start-section h2.ek-h2::after { background-image: url(../img/double_arrow_left.svg); }
+@media screen and (max-width: 1000px) { #start-section h2.ek-h2 { font-size: 1.2rem; } }
+.rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
+.rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
+.ek-you { margin: 0 0 .8em; padding: 10px 12px; border-radius: 8px; background: #fff4e0; font-size: 1rem; line-height: 1.7; }
+.ek-device-note { margin: 4px auto 10px; max-width: 30em; padding: 8px 12px; border-radius: 8px; background: #f4f1ea; color: #555; font-size: 13px; line-height: 1.7; text-align: center; }
+kbd { padding: 0 .3em; border: 1px solid #999; border-radius: 3px; background: #f4f4f4; font-size: .9em; }
+.ek-btn[hidden] { display: none; }
+body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
+body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
+body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bottom: 0; }
+#game-section.hidden { display: none !important; }
+#game-section button, #game-section span { letter-spacing: 0; }
+#ek-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#ek-canvas { touch-action: none; }
+@keyframes ek-in { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+#ek-question.empty { visibility: hidden; }
+#ek-question.shimo { aspect-ratio: 312 / 438; border: 0; background: none; }
+#ek-question .ek-qfuda { display: none; }
+#ek-question.shimo .ek-qfuda { display: block; position: absolute; inset: 0; border-radius: 4px; box-shadow: none; cursor: default; }
+#ek-question.pop { animation: ek-qpop .3s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ek-qpop { 0% { transform: scale(.7); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+#ek-choices { display: flex; flex: none; justify-content: center; gap: 8px; }
+#ek-choices.wait { visibility: hidden; }
+.ek-choice { position: relative; flex: none; width: var(--cw, 80px); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
+.ek-choice.karuta_card.ff-card { box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+.ek-choice.ek-ckami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; aspect-ratio: 312 / 438; border: 3px solid #4e3052; background: #fffdf5; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); color: #16130f; }
+.ek-choice.ek-ckami p { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; text-align: start; top: calc(var(--cw, 80px) * .017); margin: 0; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--cw, 80px) * 1.404 - 6px) * .95 / var(--n, 8)), calc(var(--cw, 80px) * .214)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; }
+@media (hover: hover) { .ek-choice:hover:not(:disabled) { transform: translateY(-4px); } }
+.ek-choice:disabled { cursor: default; }
+.ek-choice.ok { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 4px #ffc61a, 0 0 22px 6px rgba(255, 198, 26, .8) !important; }
+.ek-choice.ng { animation: ek-shake .35s; opacity: .55; }
+.ek-choice.answer { box-shadow: 0 0 0 4px #2e9d5b, 0 0 16px 4px rgba(46, 157, 91, .6) !important; }
+.ek-choice.dim { opacity: .35; }
+.ek-choice .ek-stamp { position: absolute; left: 50%; top: 50%; z-index: 2; padding: 4px 8px; border: 3px solid currentColor; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #c8102e; font-size: calc(var(--cw, 80px) * .2); font-weight: 900; white-space: nowrap; transform: translate(-50%, -50%) rotate(-12deg); animation: ek-stamp .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+@keyframes ek-stamp { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
+@keyframes ek-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+#ek-result { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(5, 7, 18, .72); }
+.ek-result-in { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 100%; overflow: hidden; border-radius: 14px; background: #fffaf0; color: #333; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+#ek-result-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#ek-result-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.ek-outcome { margin: 4px 0 8px; color: #4a2a16; font-family: "Noto Serif JP", serif; font-size: 30px; font-weight: 900; line-height: 1.25; text-align: center; }
+.ek-outcome.win { color: #b82343; }
+.ek-outcome small { display: block; margin-top: 2px; color: #333; font-family: "Noto Sans JP", sans-serif; font-size: 18px; font-weight: 700; }
+.ek-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 12px; }
+.ek-stats div { padding: 6px 2px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #eadfca; text-align: center; }
+.ek-stats small { display: block; color: #777; font-size: 11px; }
+.ek-stats b { font-size: 18px; }
+.ek-rec { margin: 0 0 10px; color: #555; font-size: 14px; text-align: center; }
+.ek-sub { margin: 10px 0 4px; padding: 0; border: 0; background: none; color: #b82343; font-size: 14px; }
+.ek-missed { margin: 0; padding: 0; list-style: none; }
+.ek-missed li { margin: 0; padding: 0; border-bottom: 1px solid #eadfca; background: none; }
+.ek-missed a { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: #333; text-decoration: none; }
+.ek-missed a:hover { background: #fff; }
+.ek-missed img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.ek-missed small { display: block; color: #b82343; font-size: 12px; font-weight: 700; }
+.ek-missed .uta { display: block; font-family: "Kaisei HarunoUmi", serif; font-size: 14px; line-height: 1.6; }
+.ek-result-btns { display: flex; justify-content: center; gap: 10px; padding: 10px; border-top: 1px solid #eadfca; }
+.ek-btn { padding: 8px 18px; border: 2px solid #b82343; border-radius: 10px; background: #fff; color: #b82343; font-size: 15px; font-weight: 700; cursor: pointer; }
+.ek-btn.main { background: #b82343; color: #fff; }
+#ek-study-btn { display: block; margin: 6px auto 4px; min-height: 44px; }
+.ek-study-sub { margin: 0 0 12px; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }
+#ek-study-btn:disabled { opacity: .6; }
+#ek-study { width: min(620px, calc(100% - 16px)); max-width: none; height: min(900px, calc(100% - 16px)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#ek-study[open] { display: flex; flex-direction: column; }
+#ek-study::backdrop { background: rgba(0, 0, 0, .6); }
+#ek-study-title { flex: none; margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#ek-study-body { flex: 1; min-height: 0; padding: 12px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; text-align: center; }
+#ek-study .ek-study-note { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+#ek-study .ek-btn { min-height: 44px; }
+#ek-swap-msg { min-height: 1.4em; margin: 4px 0; }
+.ek-study-grid { --sw: 92px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.ek-study-card { padding: 10px 8px; border: 1px solid #e2d5bd; border-radius: 8px; background: #fff; text-align: center; }
+.ek-study-pair { display: flex; justify-content: center; gap: 10px; }
+.ek-sfuda { position: relative; flex: none; width: var(--sw); aspect-ratio: 312 / 438; border-radius: 4px; box-shadow: 1px 3px 7px rgba(0, 0, 0, .3); }
+.ek-skami { display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #4e3052; background: #fffdf5; }
+.ek-skami p { width: 4.5em; height: calc(var(--n, 8) * 1em); margin: 0; text-align: start; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc(var(--sw) * 1.404 * .95 / var(--n, 8)), calc(var(--sw) * .19)); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#ek-study .ek-study-card p.ek-study-uta, #ek-study .ek-study-poet { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.ek-study-uta { font-family: "Noto Serif JP", serif; color: #555; }
+.ek-study-uta span { display: inline-block; }
+.ek-study-poet a { color: #b82343; }
+#ek-study .ek-study-card.weak { border: 2px solid #e07b00; background: #fff8ee; }
+#ek-study .ek-study-card p.ek-weak-tag { margin: 0 0 6px; color: #b45f00; font-size: 12px; line-height: 1.5; }
+#ek-study .ek-weak-tag b { display: inline-block; margin-right: .5em; padding: 1px 8px; border-radius: 999px; background: #e07b00; color: #fff; font-size: 12px; }
+#ek-study p.ek-weak-in { grid-column: 1 / -1; margin: 0; color: #b45f00; font-size: 14px; font-weight: 700; }
+.ek-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
+#ek-study .ek-study-card p.ek-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
+.ek-kmr { color: #c8102e; }
+#game-section { position: relative; overflow: hidden; width: 100%; height: var(--vh100); background: #a9d3ec; color: #333; font-family: "Noto Sans JP", sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+#game-section b, #game-section small { letter-spacing: 0; }
+.ek-tools { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.ek-tools button { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12px; line-height: 1.3; cursor: pointer; }
+#ek-view { position: absolute; left: var(--vx, 0); top: var(--vy, 0); z-index: 4; width: var(--vw, 100%); height: var(--vh, 100%); overflow: hidden; pointer-events: none; }
+#ek-combo:empty { display: none; }
+#ek-combo.pop { animation: ek-pop .4s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes ek-pop { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+#ek-pop { position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; }
+#ek-pop span { display: inline-block; padding: 3px 14px; border-radius: 99px; background: rgba(6, 28, 56, .82); color: #fff; font-size: clamp(15px, 4vw, 20px); font-weight: 900; line-height: 1.4; animation: ek-rise 1.25s ease-out both; }
+#ek-pop .gold { background: #ffd84a; color: #5a3000; }
+#ek-pop .big { font-size: clamp(26px, 8vw, 46px); }
+#ek-pop .bad { background: #7a1f2e; }
+@keyframes ek-rise { 0% { transform: translateY(14px) scale(.6); opacity: 0; } 14% { transform: none; opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+#ek-call { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#ek-call .big { color: #fff; font-size: clamp(40px, 12vw, 104px); font-weight: 900; line-height: 1.05; white-space: nowrap; text-shadow: 0 4px 0 #b82343, 0 8px 18px rgba(0, 20, 50, .6); animation: ek-in .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+#ek-call .sub { max-width: 92%; margin-top: 10px; padding: 4px 14px; border-radius: 99px; background: rgba(6, 28, 56, .8); color: #fff; font-size: clamp(14px, 3.6vw, 20px); font-weight: 700; animation: ek-in .45s .12s cubic-bezier(.3, 1.6, .5, 1) both; }
+#ek-quiz.side { left: auto; top: calc((100% - var(--foot, 90px) + var(--vy) - var(--ph, 240px)) / 2); right: 8px; bottom: auto; width: var(--pw, 440px); border-radius: 16px; box-shadow: 0 6px 30px rgba(0, 20, 50, .4); }
+#ek-quiz.away { transform: translateY(110%); opacity: 0; pointer-events: none; }
+#ek-quiz.side.away { transform: translateX(110%); }
+.ek-qhead { display: flex; flex: none; align-items: center; gap: 8px; height: 26px; color: #4a2a16; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#ek-role { min-width: 0; padding: 2px 10px; border-radius: 99px; background: #b82343; color: #fff; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+#ek-timer { min-width: 4.2em; margin-left: auto; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 2px #2e9d5b; color: #1f7a43; font-variant-numeric: tabular-nums; text-align: right; }
+#ek-timer:empty { visibility: hidden; }
+#ek-timer.s1 { box-shadow: inset 0 0 0 2px #c0392b; color: #b02a1e; }
+#ek-timer.stop { opacity: .7; }
+#ek-bar { position: relative; flex: none; display: flex; height: 20px; }
+#ek-bar i { flex: 0 0 var(--w); overflow: hidden; background: var(--zc); color: #fff; font-size: 12px; font-style: normal; font-weight: 700; line-height: 20px; text-align: center; white-space: nowrap; }
+#ek-bar i:first-child { --zc: #f2b705; border-radius: 4px 0 0 4px; color: #3f2a00; }
+#ek-bar i:nth-child(2) { --zc: #1f8a4c; }
+#ek-bar i:nth-child(3) { --zc: #5a7489; border-radius: 0 4px 4px 0; }
+#ek-bar i.past { opacity: .35; }
+#ek-bar b { position: absolute; top: -3px; bottom: -3px; left: calc(var(--p, 0) * 100%); width: 4px; margin-left: -2px; border-radius: 2px; background: #16130f; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .5); }
+#ek-bar.stop b { background: #c8102e; }
+.ek-qbody { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px; min-height: 0; }
+#ek-quiz.row .ek-qbody { flex-direction: row-reverse; justify-content: center; gap: 12px; }
+#ek-question { position: relative; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; height: var(--qh, 150px); aspect-ratio: .7; border: 3px solid #4e3052; border-radius: 4px; background: #fffdf5; box-shadow: 1px 3px 8px rgba(0, 0, 0, .25); }
+#ek-question .tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 8px; border-radius: 99px; background: #4e3052; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+#ek-quiz.row #ek-question .tag { top: -16px; line-height: 15px; }
+#ek-kami { width: 4.35em; height: calc(var(--n, 8) * 1em); position: relative; top: calc(var(--qh, 150px) * .012); margin: 0; writing-mode: vertical-rl; text-align: start; font-family: "Kaisei HarunoUmi", serif !important; font-size: min(calc((var(--qh, 150px) - 6px) * .95 / var(--n, 8)), calc(var(--qh, 150px) * .152)); line-height: 1.45; letter-spacing: 0; white-space: nowrap; color: #16130f; }
+#ek-msg { flex: none; min-height: 1.5em; color: #333; font-size: 14px; line-height: 1.5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ek-msg b.ok { color: #c8102e; font-size: 1.1em; }
+#ek-msg b.ng { color: #2b4c9b; font-size: 1.1em; }
+.ek-choice { touch-action: manipulation; }
+#ek-quiz.away .ek-choice { pointer-events: none; }
+#ek-pop .green { background: #1c8a49; }
+#ek-pop .tip { background: #fff; color: #10203c; box-shadow: 0 0 0 3px #ff9d2e; }
+#ek-choices .ek-choice.karuta_card { overflow: visible; }
+.ek-choice.foe.dim, .ek-choice.foe.ng { opacity: .75; }
+#game-section.low .ek-tools { flex-direction: row; }
+#game-section.low #ek-quiz { gap: 4px; padding-top: 6px; padding-bottom: 4px; }
+.ek-advice { margin: 0 0 10px; font-size: 14px; line-height: 1.6; text-align: center; }
+#ek-quiz:not(.side) { padding-left: 4px; padding-right: 4px; }
+#ek-quiz.side { padding-left: 12px; padding-right: 12px; }
+#ek-quiz:not(.side) > :not(.ek-qbody) { margin-left: 6px; margin-right: 6px; }
+#ek-choices { gap: var(--gap, 8px); }
+#ek-quiz.row .ek-qbody { gap: calc(var(--gap, 8px) + 4px); }
+#ek-quiz.side { padding-left: 10px; padding-right: 10px; }
+#ek-question p, .ek-choice.ek-ckami p { flex: none; }
+#ek-quiz.low { gap: 4px; padding-top: 5px; padding-bottom: 5px; }
+#ek-quiz.low .ek-qbody { align-items: flex-end; }
+/* ── 出題パネル ── */
+#ek-quiz { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; height: var(--ph, 240px); padding: 8px 10px; border-radius: 16px 16px 0 0; background: linear-gradient(180deg, #fffaf0 0%, #f6ecd8 100%); box-shadow: 0 -6px 24px rgba(0, 20, 50, .35); transition: transform .45s cubic-bezier(.3, .7, .2, 1), opacity .3s; }
+#ek-quiz.side { top: auto; bottom: 10px; left: auto; right: 8px; }
+#ek-choices.hold .ek-choice { cursor: default; }
+/* ── 上の表示：順位・区間・タイムと、コースの帯 ── */
+#ek-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; margin: 6px 6px 0; padding: 5px 8px; border-radius: 10px; background: rgba(16, 38, 66, .88); color: #fff; line-height: 1.25; }
+#ek-rank { font-size: 15px; font-weight: 700; white-space: nowrap; } #ek-rank b { font-size: 30px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; } #ek-rank.r1 { color: #ffd84a; } #ek-rank.pop b { display: inline-block; animation: ek-pop .5s cubic-bezier(.3, 1.8, .5, 1); }
+.ek-info { min-width: 0; font-size: 13px; font-weight: 700; } .ek-info p { min-height: 1.25em; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #ek-gap { color: #ffe9a8; }
+#ek-course { position: relative; grid-column: 1 / -1; height: 20px; margin: 2px 12px 3px; } #ek-course::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 4px; border-radius: 9px; background: rgba(255, 255, 255, .35); }
+#ek-course u { position: absolute; top: 4px; width: 2px; height: 12px; margin-left: -1px; background: rgba(255, 255, 255, .7); }
+#ek-course i { position: absolute; top: 3px; left: var(--x, 0%); box-sizing: border-box; width: 14px; height: 14px; margin-left: -7px; border: 2px solid #fff; border-radius: 50%; background: var(--c); }
+#ek-course i.me { z-index: 2; top: 0; width: 20px; height: 20px; margin-left: -10px; border-width: 3px; box-shadow: 0 0 0 2px #ffd84a; }
+#ek-combo { position: absolute; top: 6px; right: 8px; padding: 1px 10px; border-radius: 99px; background: #b82343; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.6; } #ek-combo:empty { display: none; }
+#ek-names { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; } #ek-names span { position: absolute; left: 0; top: 0; padding: 1px 8px; border: 2px solid #fff; border-radius: 99px; background: var(--c); color: #fff; font-size: 12px; font-weight: 900; line-height: 1.4; white-space: nowrap; will-change: transform; } #ek-names span.me { z-index: 2; font-size: 14px; box-shadow: 0 0 0 2px #ffd84a; }
+#ek-call.relay { justify-content: flex-start; padding-top: 10px; } #ek-call.relay .big { font-size: clamp(30px, 8vw, 64px); }   /* 受けわたしを文字でかくさない */
+#ek-call .big { text-shadow: 0 4px 0 #b82343, 0 8px 18px rgba(0, 20, 50, .6); }
+.ek-table { width: 100%; margin: 0 0 12px; border-collapse: collapse; font-size: 14px; } .ek-table td { padding: 7px 6px; border-bottom: 1px solid #eadfca; background: none; } .ek-table td:first-child { width: 3em; font-weight: 900; text-align: center; } .ek-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; } .ek-table tr.me td { background: #fff0c8; font-weight: 700; } .ek-table i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; background: var(--c); vertical-align: -1px; }
+@media (orientation: landscape) and (max-height: 479px) { #ek-top { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr) auto; padding: 2px 8px; } #ek-course { grid-column: 3; grid-row: 1; } .ek-tools { grid-column: 4; } #ek-rank b { font-size: 24px; } #game-section .ek-info { font-size: 12px; } }
+/* ── 地図 ── 左上の小さい地図と、区間のはじめに出す大きい地図（js/karuta-ekiden-map.js） */
+#ek-mini { position: absolute; top: 6px; left: 8px; width: clamp(118px, 34%, 230px); overflow: hidden; border: 2px solid #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 20, 50, .35); } #ek-mini[hidden] { display: none; } #ek-mini svg, #ek-map svg { display: block; width: 100%; height: auto; }
+#game-section.low #ek-mini { width: 118px; }
+#ek-map { overflow: hidden; border-radius: 10px; box-shadow: inset 0 0 0 1px #d9c9a4; } #ek-map text { fill: #3a2414; font: 700 11px "Noto Sans JP", sans-serif; paint-order: stroke; stroke: rgba(255, 255, 255, .92); stroke-width: 3px; stroke-linejoin: round; } #ek-map text.sea { fill: #1c6a96; stroke: none; font-size: 10px; } #ek-map text.hill { fill: #46607f; font-size: 9px; } #ek-map .me text, #ek-mini .me text { stroke: none; } #ek-map .me text { font-size: 14px; }
+#ek-map .me { animation: ek-me .7s ease-in-out infinite alternate; } @keyframes ek-me { to { opacity: .72; } }
+#ek-mid { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 10px; background: #a9d3ec; }
+.ek-mid-in { display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: min(620px, 100%); max-height: 100%; padding: 0 14px 14px; overflow-y: auto; border-radius: 14px; background: #fffaf0; box-shadow: 0 8px 30px rgba(0, 20, 50, .35); }
+#ek-mid-title { margin: 0 -14px; padding: 10px 14px; border: 0; background: #b82343; color: #fff; font-size: 17px; text-align: center; }
+#ek-mid-now:empty { display: none; } #ek-mid-now p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; margin: 0 0 6px; font-size: 15px; font-weight: 700; } #ek-mid-now p b { color: #b82343; font-size: 28px; line-height: 1.1; } #ek-mid-now p span { color: #555; font-size: 13px; } #ek-mid-now em { color: #b82343; font-size: 17px; font-style: normal; letter-spacing: .1em; }
+#ek-mid-now ol { display: flex; justify-content: space-between; gap: 4px; margin: 0; padding: 0; list-style: none; } #ek-mid-now li { flex: 1; margin: 0; padding: 4px 2px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px #eadfca; font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; } #ek-mid-now li.me { background: #fff0c8; box-shadow: inset 0 0 0 2px #e2417a; } #ek-mid-now li i { display: inline-block; width: 9px; height: 9px; margin-right: 3px; border-radius: 50%; background: var(--c); } #ek-mid-now li small { display: block; color: #555; font-size: 10px; font-weight: 400; white-space: nowrap; }
+#ek-mid-next { display: flex; align-items: center; gap: 12px; } #ek-mid-next > b { flex: none; padding: 6px 12px; border-radius: 10px; background: #b82343; color: #fff; font-size: 24px; font-weight: 900; line-height: 1.2; } #ek-mid-next span { font-size: 14px; line-height: 1.5; } #ek-mid-next strong { display: block; font-size: 18px; line-height: 1.35; } #ek-mid-next small { display: block; color: #666; font-size: 12px; }
+#ek-mid-go { align-self: center; min-width: 200px; min-height: 46px; }
+@media (orientation: landscape) and (max-height: 479px) { .ek-mid-in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 6px 14px; width: 100%; max-width: 800px; padding-bottom: 10px; } #ek-mid-title { grid-column: 1 / -1; padding: 5px; font-size: 15px; } #ek-map { grid-column: 1; grid-row: 2 / 5; align-self: center; } #ek-mid-now, #ek-mid-next, #ek-mid-go { grid-column: 2; } #ek-mid-now ol { flex-wrap: wrap; } #ek-mid-now li { flex: 1 0 30%; } }
+#ek-pop .big2 { background: #1b4f8f; }
+.ek-legs { width: 100%; margin: 0 0 4px; border-collapse: collapse; font-size: 13px; } .ek-legs th, .ek-legs td { padding: 5px 3px; border-bottom: 1px solid #eadfca; background: none; color: #333; text-align: center; } .ek-legs thead th { color: #777; font-size: 11px; font-weight: 400; } .ek-legs td:nth-child(2) { text-align: left; font-size: 12px; } .ek-legs .ox { white-space: nowrap; } .ek-legs .ox .o { color: #c8102e; } .ek-legs .ox .x { color: #2b4c9b; } .ek-legs .top { color: #b82343; font-weight: 900; } .ek-legnote { margin: 0 0 10px; color: #666; font-size: 11px; }
+#game-section .ek-stats b { font-size: clamp(12px, 3.4vw, 16px); white-space: nowrap; }
+#ek-study h3.ek-study-leg { grid-column: 1 / -1; margin: 8px 0 0; padding: 0; border: 0; background: none; color: #333; font-size: 15px; text-align: left; } .ek-study-leg b { margin-right: 8px; padding: 2px 10px; border-radius: 6px; background: #b82343; color: #fff; }
+.ek-one { display: block; margin: 6px auto 0; padding: 6px 12px; border: 1px solid #b82343; border-radius: 8px; background: #fff; color: #b82343; font-size: 12px; cursor: pointer; }
+/* ── 速さの5段階・スーパーダッシュ・アクシデント ── */
+#ek-bar i { font-size: 11px; } #ek-bar i:first-child { --zc: linear-gradient(90deg, #ff3d6e, #ff9a1f); color: #fff; } #ek-bar i:nth-child(2) { --zc: #f2b705; color: #3f2a00; } #ek-bar i:nth-child(3) { --zc: #1f8a4c; border-radius: 0; } #ek-bar i:nth-child(4) { --zc: #3b7fb0; } #ek-bar i:nth-child(5) { --zc: #5a7489; border-radius: 0 4px 4px 0; }
+#ek-pop .super { background: linear-gradient(90deg, #ff3d6e, #ff9a1f); font-size: clamp(22px, 6.6vw, 34px); box-shadow: 0 0 0 3px #fff, 0 0 24px 8px rgba(255, 180, 40, .8); } #ek-pop .bad.big { font-size: clamp(20px, 6vw, 32px); } #ek-pop .foe { background: #fff; color: #333; box-shadow: 0 0 0 2px #333; }
+#ek-lines { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .3s; background: repeating-conic-gradient(from 0deg at 50% 38%, rgba(255, 255, 255, .75) 0deg .7deg, transparent .7deg 5.3deg, rgba(255, 244, 190, .7) 5.3deg 6.4deg, transparent 6.4deg 11deg); -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 38%, transparent 52%, #000 96%); mask-image: radial-gradient(ellipse 75% 60% at 50% 38%, transparent 52%, #000 96%); }
+#ek-lines.on { opacity: 1; animation: ek-lines .16s steps(2) infinite; } @keyframes ek-lines { to { background-position: 0 0; transform: rotate(3deg) scale(1.06); } }
+#ek-quiz.acc { background: linear-gradient(180deg, #ffe9e4 0%, #f8d9cf 100%); } #ek-quiz.acc #ek-msg { animation: ek-acc .5s ease-in-out infinite alternate; } @keyframes ek-acc { to { opacity: .6; } }
+#ek-call.slow .big { text-shadow: 0 4px 0 #a86a10, 0 8px 18px rgba(0, 20, 50, .6); } #ek-call.trip .big { text-shadow: 0 4px 0 #2b4c9b, 0 8px 18px rgba(0, 20, 50, .6); }
+@media (prefers-reduced-motion: reduce) { #ek-lines { display: none; } #ek-quiz.acc #ek-msg { animation: none; } }
+#ek-pop span { max-width: 96%; box-sizing: border-box; white-space: nowrap; } #ek-pop small { display: block; font-size: .55em; line-height: 1.3; }
+/* ── 合言葉でオンライン対戦（かるた海上綱引きと同じ見た目） ── */
+#ek-online { margin: 18px 0; padding: 4px 14px 10px; border: 2px solid #b82343; border-radius: 10px; background: #fff; text-align: center; }
+#start-section #ek-online h2.ek-h2 { margin-top: .6em; }
+#ek-online p { margin: 0 0 10px; font-size: 14px; line-height: 1.7; text-align: left; }
+.ek-word-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#ek-word { flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border: 2px solid #bdc3c7; border-radius: 8px; background: #fff; color: #333; font: inherit; font-size: 16px; }
+#ek-join { min-height: 44px; }
+#ek-join:disabled { opacity: .6; }
+#ek-online #ek-word-err { margin: 8px 0 0; color: #b82343; font-weight: 700; text-align: center; }
+#ek-online #ek-word-err:empty { display: none; }
+#ek-wait { width: min(420px, calc(100% - 24px)); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fffaf0; color: #333; overflow: hidden; }
+#ek-wait::backdrop { background: rgba(0, 0, 0, .6); }
+#ek-wait-title { margin: 0; padding: 12px 16px; border: 0; background: #b82343; color: #fff; font-size: 18px; text-align: center; }
+#ek-wait-msg { margin: 0; padding: 22px 16px; font-size: 16px; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
+#ek-wait .ek-btn { min-height: 44px; }
+#ek-net { position: absolute; left: 50%; top: calc(var(--vy, 60px) + 2px); z-index: 9; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box; padding: 5px 14px; border-radius: 99px; background: rgba(28, 80, 150, .95); color: #fff; font-size: 13px; font-weight: 700; line-height: 1.5; transform: translateX(-50%); pointer-events: none; } #ek-net:empty { display: none; } #ek-net[data-k="gone"] { background: rgba(160, 60, 20, .95); }
+.ek-btn[hidden] { display: none; }
+/* ── 走者の吹き出し ── */
+#ek-says { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; } #ek-says p { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; } #ek-says span { position: relative; display: block; padding: 4px 11px; border: 2px solid var(--c, #333); border-radius: 14px; background: #fff; color: #222; font-size: 13px; font-weight: 700; line-height: 1.4; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 20, 50, .3); }
+#ek-says span::after { content: ""; position: absolute; left: calc(50% + var(--t, 0px)); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid var(--c, #333); border-bottom: 0; } #ek-says .mine { z-index: 2; } #ek-says .mine span { border-color: #b82343; font-size: 16px; font-weight: 900; } #ek-says .mine span::after { border-top-color: #b82343; } #ek-says .pop span { animation: ek-say .25s cubic-bezier(.3, 1.6, .5, 1); } #ek-says .fan span { padding: 2px 9px; border: 1px solid #777; background: #fffbe6; font-size: 12px; } #ek-says .fan span::after { border-width: 5px; border-top: 6px solid #777; border-bottom: 0; margin-left: -5px; } @keyframes ek-say { 0% { scale: .5; opacity: .2; } }

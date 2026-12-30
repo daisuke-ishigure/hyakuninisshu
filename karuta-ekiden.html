@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>百人一首 かるた駅伝 — 正解でたすきをつなぐ無料の3Dゲーム | 時雨の百人一首</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="百人一首の上の句・下の句を覚えられる無料の3D駅伝ゲーム。歌に速く正解するほど走者が加速し、東京と芦ノ湖の間の10区間で、たすきをつなぎます。出題する30首は先に見て覚えられ、合言葉で友だちとも対戦できます。難易度は3段階。スマホ・パソコン対応、登録不要。">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ホーム",
+      "item": "https://hyakuninisshu.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "百人一首のアプリ",
+      "item": "https://hyakuninisshu.com/introduction-app.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "百人一首 かるた駅伝",
+      "item": "https://hyakuninisshu.com/karuta-ekiden.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "百人一首 かるた駅伝",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "百人一首の上の句・下の句を覚えられる無料の3D駅伝ゲーム。歌に速く正解するほど走者が加速し、東京と芦ノ湖の間の10区間で、たすきをつなぎます。出題する30首は先に見て覚えられ、合言葉で友だちとも対戦できます。難易度は3段階。スマホ・パソコン対応、登録不要。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "石槫大輔",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/karuta-ekiden.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_ekiden.webp"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="ja">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="百人一首 かるた駅伝 — 正解でたすきをつなぐ無料の3Dゲーム">
+  <meta property="og:description" content="百人一首の上の句・下の句を覚えられる無料の3D駅伝ゲーム。歌に速く正解するほど走者が加速し、東京と芦ノ湖の間の10区間で、たすきをつなぎます。出題する30首は先に見て覚えられ、合言葉で友だちとも対戦できます。難易度は3段階。スマホ・パソコン対応、登録不要。">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_ekiden.webp">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-ekiden.html">
+  <meta property="og:site_name" content="時雨の百人一首">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="百人一首 かるた駅伝 — 正解でたすきをつなぐ無料の3Dゲーム">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-ekiden.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-ekiden.css?20261230-06">
+  <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
+  <!-- three.js（3D の道・町・選手）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/">時雨の百人一首</a>
+    </p>
+    <div class="header_list">
+      <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
+      <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
+      <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
+      <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="/">トップ</a></li>
+              <li><a href="introduction-app.html">ゲーム</a></li>
+              <li>かるた駅伝</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">百人一首<br class="br-sp"> かるた駅伝</h1>
+          <p class="ek-lead" id="ek-lead"></p>
+
+          <div class="diff-section">
+            <p class="diff-label">キャラクター</p>
+            <div class="diff-row" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">パンダ</button>
+              <button type="button" class="mode-btn" data-v="lion">ライオン</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">走る区間</p>
+            <div class="diff-row" data-opt="course">
+              <button type="button" class="mode-btn" data-v="full">全10区間</button>
+              <button type="button" class="mode-btn" data-v="out">往路</button>
+              <button type="button" class="mode-btn" data-v="back">復路</button>
+            </div>
+            <p class="ek-hint" id="ek-course-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">難易度</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">やさしい</button>
+              <button type="button" class="mode-btn" data-v="normal">ふつう</button>
+              <button type="button" class="mode-btn" data-v="hard">むずかしい</button>
+            </div>
+            <p class="ek-hint" id="ek-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題する歌</p>
+            <div class="diff-row" data-opt="order">
+              <button type="button" class="mode-btn" data-v="weak">苦手札を優先</button>
+              <button type="button" class="mode-btn" data-v="all">おまかせ</button>
+            </div>
+            <p class="ek-hint" id="ek-setnow"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">上の句 → 下の句</button>
+              <button type="button" class="mode-btn" data-v="shimo">下の句 → 上の句</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">上の句の決まり字を赤くする</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">オン</button>
+              <button type="button" class="mode-btn" data-v="off">オフ</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">出題のモード</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">ふつう</button>
+              <button type="button" class="mode-btn" data-v="ear">音のみ</button>
+              <button type="button" class="mode-btn" data-v="off">音なし</button>
+            </div>
+            <p class="ask-hint">音のみ：問題の札を出さず、読み上げを聞いて答える。答えの札は大きくなる<br>音なし：上の句が白い帯に1文字ずつ出る</p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">音量</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">なし</button>
+              <button type="button" class="mode-btn" data-v="low">小</button>
+              <button type="button" class="mode-btn" data-v="mid">中</button>
+              <button type="button" class="mode-btn" data-v="high">大</button>
+            </div>
+          </div>
+
+          <p class="ek-device-note">スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子</p>
+          <p class="ek-record" id="ek-record"></p>
+          <button id="ek-study-btn" class="ek-btn" type="button" disabled>先に30首を見て覚える</button>
+          <p class="ek-study-sub">↑︎ここから、出題する歌の入れ替えもできます</p>
+          <button id="ek-start" class="action-btn" type="button" disabled>レーススタート</button>
+          <p class="ek-hint" id="ek-load" role="status"></p>
+
+          <!-- 合言葉でオンライン対戦（js/karuta-ekiden.js の netJoin。通信は js/karuta-ekiden-net.js） -->
+          <div id="ek-online">
+            <h2 class="ek-h2">合言葉でオンライン対戦</h2>
+            <p>友だちと同じ合言葉を入れると、レースが始まります。先に入った人が、パンダかライオンを選びます。あとの人は、残ったほうになります。走る区間・難易度・出題・30首も、先に入った人の設定です。</p>
+            <div class="ek-word-row">
+              <input type="text" id="ek-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="合言葉" placeholder="合言葉（例：ちはやふる）">
+              <button id="ek-join" class="ek-btn main" type="button" disabled>合言葉で対戦</button>
+            </div>
+            <p id="ek-word-err" role="status"></p>
+          </div>
+
+          <h2 class="ek-h2">遊び方</h2>
+          <p class="ek-you">選手は自動で走ります。あなたは、上の句に合う下の句の札を選びます。正解した瞬間に、選手が加速します。</p>
+          <p class="ek-you">速く答えるほど、大きく加速します。いちばん速いと、スーパーダッシュです。続けて正解すると、もっと速くなります。まちがえると、息があがって遅れます。</p>
+          <p class="ek-you">1つの区間で3首を走ると中継所です。次の走者へ、たすきをつなぎます。左上の地図で、いま走っている所がわかります。</p>
+
+          <h2 class="ek-h2">ルールの詳細</h2>
+          <ul class="rules-list">
+            <li>5つのチームで競走します。パンダ、ライオン、ひつじ、しか、うさぎです。あなたは、パンダかライオンを選べます。走者は区間ごとにかわります。金色のふちの名札が、あなたのチームです。</li>
+            <li>コースは、東京から芦ノ湖までの往路（1〜5区）と、東京へもどる復路（6〜10区）です。全10区間では、復路は往路の1位からスタートし、ほかのチームは、往路のゴールタイムの差だけあとにスタートします。順位は、全部の区間を合わせたタイムで決まります。</li>
+            <li>区間ごとに、歌のテーマが決まっています。1区は春、2区は夏と夜明け、3区は秋、4区は月と夜、5区は冬、6区は恋、7区は旅、8区は山や川、9区は別れと涙、10区は人生の歌です。</li>
+            <li>上り坂では遅く、下り坂では速くなります。どのチームも同じです。</li>
+            <li>答える速さは5段階です。速いほうから、スーパーダッシュ、ダッシュ、スピードアップ、少しスピードアップ、ぎりぎりセーフです。</li>
+            <li>ときどき、アクシデントが起きます。横腹がいたくなる、足がつる、靴がぬげるの3つです。横腹と足は、走りが遅くなりますが、その歌に正解すると立て直せます。靴がぬげると、取りにもどって、はき直してから走り出します。その間に正解すると、早くはき直せます。アクシデントは、相手のチームにも起きます。</li>
+            <li>区間の3首目は「たすきの1首」です。速く正解すると、たすきがスムーズにわたります。答えるのが遅いともたつき、まちがえると転びそうになって、その分遅れます。</li>
+            <li>相手には、得意な区間があります。大きく離れると、うしろの相手はがんばり、前の相手は少しゆっくりになります。</li>
+            <li>出題する歌は「先に見て覚える」で確かめられます。1首ずつでも、全部でも入れ替えられます。</li>
+            <li>オンライン対戦では、2人とも同じ歌を、それぞれの速さで解いて走ります。ひつじ、しか、うさぎの3チームも、いっしょに走ります。レースは途中で止まりません。相手の通信が切れたまま30秒たつと、コンピューターが代わりに走ります。</li>
+            <li>時間内に答えないと、まちがいと同じ扱いになります。</li>
+            <li>札は、さわるかクリックして選びます。パソコンでは<kbd>1</kbd>〜<kbd>3</kbd>のキーでも選べます。</li>
+            <li>最後まで走ると、まちがえた歌や時間切れの歌は「苦手札」の記録に入ります。この記録は、ほかのゲームと共通です。</li>
+            <li>画面に出るタイムは、本物の駅伝に近い数字に直したものです。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（js/karuta-ekiden-scene.js が #ek-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="ek-canvas"></canvas>
+      <div id="ek-lines" aria-hidden="true"></div>
+      <div id="ek-names" aria-hidden="true"></div>
+      <!-- 走者の吹き出し -->
+      <div id="ek-says" aria-hidden="true"></div>
+      <div id="ek-top">
+        <div id="ek-rank"></div>
+        <div class="ek-info"><p id="ek-leg"></p><p id="ek-gap"></p></div>
+        <div class="ek-tools">
+          <button type="button" id="ek-sound"></button>
+          <button type="button" id="ek-quit">やめる</button>
+        </div>
+        <div id="ek-course" aria-hidden="true"></div>
+      </div>
+      <!-- パネルに隠れない所に重ねる物 -->
+      <div id="ek-view">
+        <div id="ek-mini" aria-hidden="true" hidden></div>
+        <div id="ek-combo"></div>
+        <div id="ek-pop"></div>
+        <div id="ek-call" aria-live="assertive"></div>
+      </div>
+      <!-- 出題パネル -->
+      <div id="ek-quiz" class="away">
+        <div class="ek-qhead"><span id="ek-role"></span><span id="ek-timer"></span></div>
+        <div id="ek-bar" aria-hidden="true"></div>
+        <div class="ek-qbody">
+          <div id="ek-question" class="empty"><p id="ek-kami" lang="ja"></p></div>
+          <div id="ek-choices" role="group" aria-label="答えの札を選ぶ"></div>
+        </div>
+        <div id="ek-msg" aria-live="polite"></div>
+      </div>
+      <div id="ek-net" role="status"></div>
+      <!-- 区間のはじめに出す地図 -->
+      <div id="ek-mid" class="hidden" role="dialog" aria-modal="true" aria-labelledby="ek-mid-title">
+        <div class="ek-mid-in">
+          <h2 id="ek-mid-title"></h2>
+          <div id="ek-mid-now"></div>
+          <div id="ek-map"></div>
+          <div id="ek-mid-next"></div>
+          <button type="button" class="ek-btn main" id="ek-mid-go"></button>
+        </div>
+      </div>
+      <!-- 結果 -->
+      <div id="ek-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="ek-result-title">
+        <div class="ek-result-in">
+          <h2 id="ek-result-title">結果</h2>
+          <div id="ek-result-body"></div>
+          <div class="ek-result-btns">
+            <button type="button" class="ek-btn main" id="ek-again">もう一度走る</button>
+            <button type="button" class="ek-btn" id="ek-back">設定にもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に見て覚える -->
+    <dialog id="ek-study" aria-labelledby="ek-study-title">
+      <h2 id="ek-study-title">出題される30首を見て覚えよう</h2>
+      <div id="ek-study-body" tabindex="0">
+        <p class="ek-study-note" id="ek-study-note"></p>
+        <button id="ek-swap" class="ek-btn" type="button">別の30首に入れ替える</button>
+        <p id="ek-swap-msg" class="ek-hint" role="status"></p>
+        <div class="ek-study-grid" id="ek-study-list"></div>
+      </div>
+      <div class="ek-result-btns">
+        <button type="button" class="ek-btn main" id="ek-study-start">覚えたので始める</button>
+        <button type="button" class="ek-btn" id="ek-study-close">閉じる</button>
+      </div>
+    </dialog>
+
+    <!-- オンライン対戦：相手を待つ -->
+    <dialog id="ek-wait" aria-labelledby="ek-wait-title">
+      <h2 id="ek-wait-title">オンライン対戦</h2>
+      <p id="ek-wait-msg" role="status"></p>
+      <div class="ek-result-btns">
+        <button type="button" class="ek-btn main" id="ek-invite" hidden>友だちを招待する</button>
+        <button type="button" class="ek-btn" id="ek-wait-cancel">やめる</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 時雨の百人一首</span>
+      <ul>
+        <li><a href="policy.html">プライバシーポリシー</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">お問い合わせフォーム</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">公式X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261226-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20261228-01"></script>
+  <script type="module" src="js/karuta-ekiden.js?20261230-06"></script>
+</body>
+
+</html>
