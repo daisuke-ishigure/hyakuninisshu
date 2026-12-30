@@ -978,9 +978,10 @@
     </div>
   </header>
 <script src="../js/back-to-top.js?20261215-02"></script>
-<script src="../js/karuta-analysis.js?20261230-01"></script>
+<script src="../js/karuta-analysis.js?20261231-01"></script>
 <script src="../js/karuta-flame.js?20261129-01"></script>
 <script src="../js/karuta-hear.js?20261125-03"></script>
+<script src="../js/yomi-text.js?20261231-01"></script>
 <script src="../js/karuta-share.js?20261127-09"></script>
 <script src="../js/fuda-cards.js?20261223-01"></script>
 
@@ -1023,7 +1024,7 @@
             <li style="text-align: left;">没入感を高めるために、札を払ったときの画面の揺れを再現しています。<br>画面が揺れて気持ち悪くなる場合は、「札を払ったときの画面のゆれ」で「なし」を選択してください。</li>
             <li style="text-align: left;">「空札を読む」を「あり」にすると、場にない札（空札）も1〜2首まじって読まれます。</li>
             <li style="text-align: left;">「札の範囲」で「1〜10番」などを選ぶと、その10首の中から場の札が選ばれます。少しずつ覚えたいときにどうぞ。</li>
-            <li style="text-align: left;">ロボット対戦で取れなかった札は「苦手札」として記録されます（3回以上読まれて、最近5回のうち取れたのが半分に満たない札）。ゲーム終了後の「振り返り」で確認でき、「札の範囲」で「あなたの苦手札」を選ぶと、苦手札を優先して場に並べます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、対戦型かるたゲーム（ロボット対戦）・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/karuta-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・<a href="/karuta-figure.html">百人一首 かるたフィギュアスケート</a>・<a href="/karuta-dragonboat.html">百人一首 かるたドラゴンボートレース</a>・<a href="/karuta-snowboard.html">百人一首 かるたスノーボード</a>・<a href="/karuta-tugofwar.html">百人一首 かるた海上綱引き</a>・<a href="/karuta-basketball.html">百人一首 かるたバスケットボール</a>・<a href="/karuta-sheep.html">百人一首 羊たちのおやすみ大作戦</a>・<a href="/karuta-ekiden.html">百人一首 かるた駅伝</a>の17のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
+            <li style="text-align: left;">ロボット対戦で取れなかった札は「苦手札」として記録されます（3回以上読まれて、最近5回のうち取れたのが半分に満たない札）。ゲーム終了後の「振り返り」で確認でき、「札の範囲」で「あなたの苦手札」を選ぶと、苦手札を優先して場に並べます。記録はお使いの機器（PCやタブレット、スマホなど）のブラウザのみに残ります。苦手札の記録は、対戦型かるたゲーム（ロボット対戦）・<a href="/karuta-taisen-pro.html">競技かるた 対戦ゲーム（ロボット対戦）</a>・<a href="/karuta.html">かるたゲーム</a>・<a href="/kimariji.html">かるたクイズ</a>・<a href="/kimariji-yumiya.html">決まり字弓矢</a>・<a href="/kimariji-hanabi.html">決まり字花火</a>・<a href="/karuta-bowling.html">かるたボウリング</a>・<a href="/karuta-mahjong.html">かるた麻雀</a>・<a href="/karuta-baseball.html">百人一首 かるたベースボール</a>・<a href="/karuta-rugby.html">百人一首 かるたラグビー</a>・<a href="/karuta-figure.html">百人一首 かるたフィギュアスケート</a>・<a href="/karuta-dragonboat.html">百人一首 かるたドラゴンボートレース</a>・<a href="/karuta-snowboard.html">百人一首 かるたスノーボード</a>・<a href="/karuta-tugofwar.html">百人一首 かるた海上綱引き</a>・<a href="/karuta-basketball.html">百人一首 かるたバスケットボール</a>・<a href="/karuta-sheep.html">百人一首 羊たちのおやすみ大作戦</a>・<a href="/karuta-ekiden.html">百人一首 かるた駅伝</a>・<a href="/karuta-tennis.html">百人一首 たこテニス</a>の18のゲームで共通です。どれかのゲームで取れなかった札は、ほかのゲームでも苦手札として出ます。</li>
           </ul>
           <div class="cpu-difficulty-selector">
             <button class="difficulty-btn" data-level="easy">やさしい</button>
@@ -1496,10 +1497,10 @@
     let currentSongIndex = -1;
     let totalCards = 12;
     let comboCount = 0; // 自分の連続正解数（お手つき、または他者に先取りされるとリセット）
-    let _kamiTimers = [];
     let kimarijiData = null;
 
     const globalAudio = new Audio();
+    window._k3dReadAudio = globalAudio;             // 3D版（オンライン）が、上の句を声に合わせて出すのに使う
     globalAudio.preload = "auto";
     const finishAudioSrc = "../sound/finish.m4a?v=20260527";
     const tapAudio = new Audio("../sound/tap.mp3?v=20260527");
@@ -1780,8 +1781,6 @@
     const KARAFUDA_TEXT = '今のは空札でした';
     // 空札を読み終えたら、上の句を出していた白い帯に「今のは空札でした」と出す（次の歌の上の句で上書きされる）
     function showKarafudaBand() {
-      _kamiTimers.forEach(clearTimeout);
-      _kamiTimers = [];
       const el = document.getElementById('kami_no_ku_display');
       if (el) el.textContent = KARAFUDA_TEXT;
     }
@@ -1867,7 +1866,7 @@
       f.id = 'cpu3d_frame';
       f.title = 'ロボットと対戦';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261223-03&embed=1&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${cardNumberOn() ? '' : '&num=0'}${rangeParam()}`;
+      f.src = `karuta-taisen-3d.html?v=20261231-01&embed=1&difficulty=${cpuDifficulty}${karafudaOn() ? '&karafuda=1' : ''}${cardNumberOn() ? '' : '&num=0'}${rangeParam()}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)' });
       document.body.appendChild(f);
       document.documentElement.style.overflow = 'hidden';
@@ -1911,7 +1910,7 @@
       f.id = 'online3d_frame';
       f.title = 'オンライン対戦';
       f.allow = 'autoplay';
-      f.src = `karuta-taisen-3d.html?v=20261223-03&embed=1&mode=online${cardNumberOn() ? '' : '&num=0'}`;
+      f.src = `karuta-taisen-3d.html?v=20261231-01&embed=1&mode=online${cardNumberOn() ? '' : '&num=0'}`;
       Object.assign(f.style, { position: 'fixed', top: '0', left: '0', width: '100%', height: '100%', border: '0', zIndex: '10000', background: '#bab37a url(img/tatami.webp)', visibility: 'hidden', pointerEvents: 'none' });
       document.body.appendChild(f);
       online3dFrame = f;
@@ -2634,24 +2633,13 @@
       requestAnimationFrame(fitCardsToScreen);
     }
 
+    // 上の句は読み上げの声に合わせて1文字ずつ、そのあと下の句も1文字ずつ出す（js/yomi-text.js）
     function _showKamiNoKu(num) {
       const el = document.getElementById('kami_no_ku_display');
       if (!el) return;
-      _kamiTimers.forEach(clearTimeout);
-      _kamiTimers = [];
-      el.textContent = '';
-      if (!kimarijiData) return;
-      const entry = kimarijiData.find(e => String(e.id) === String(num));
-      if (!entry || !entry.kami_no_ku_kana) return;
-      const text = entry.kami_no_ku_kana
-        .replace(/<br\s*\/?>/gi, '　')
-        .replace(/<[^>]+>/g, '');
-      for (let i = 1; i <= text.length; i++) {
-        (function (idx) {
-          const t = setTimeout(() => { el.textContent = text.slice(0, idx); }, idx * 120);
-          _kamiTimers.push(t);
-        })(i);
-      }
+      const entry = kimarijiData && kimarijiData.find(e => String(e.id) === String(num));
+      const text = entry && entry.kami_no_ku_kana ? entry.kami_no_ku_kana.replace(/<br\s*\/?>/gi, '　').replace(/<[^>]+>/g, '') : '';
+      window.YomiText.start(el, num, { audio: globalAudio, text });
     }
 
     function playSongByIndex(index) {
@@ -2973,8 +2961,6 @@
     // ==================
 
     function _hideKamiNoKu() {
-      _kamiTimers.forEach(clearTimeout);
-      _kamiTimers = [];
       const el = document.getElementById('kami_no_ku_display');
       if (el) { el.style.display = 'none'; el.textContent = ''; }
     }

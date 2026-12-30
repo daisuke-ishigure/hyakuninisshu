@@ -4,9 +4,9 @@
    流れ：startGame → match。1点は rally()：quiz（タコが6本のラケットで取り札を見せる → 上の句の読み上げを聞いて、ラケットをさわる）→ タコが打つ → プレイヤーをボールの来る位置へ動かす → とどけば打ち返す（速く答えるほどパワーがたまり、いっぱいで得点）、誤答ならタコのスマッシュで空振り。
    問題は音声だけ。画面に札が出るのは、タコのラケットだけ（上の句は出さない）。だから、音量に「なし」はない。
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。?debug で window.TT（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
-import * as C from './karuta-tennis-core.js?20261230-35';
-import { KANA_AT } from './karuta-tennis-kana.js?20261230-35';
-import { createScene, KINDS } from './karuta-tennis-scene.js?20261230-35';
+import * as C from './karuta-tennis-core.js?20261230-36';
+import { KANA_AT, KAMI_END } from './karuta-tennis-kana.js?20261230-36';
+import { createScene, KINDS } from './karuta-tennis-scene.js?20261230-36';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';
@@ -100,15 +100,16 @@ function stepSay(now) {   // タコの吹き出しを先に置き、観客の吹
 const game = { live: false, answers: [], best: 0, streak: 0, winners: 0, whiff: 0, fastest: null }; let S = null, D = null, asking = null, lastTick = 0, looping = false;
 const NAME = () => KINDS[opt.me].name;
 const leftText = p => { const { min, max } = C.leftHits(p); return min === max ? `あと${min}回で得点` : `速ければ、あと${min}回で得点`; };
-/* 上の句の表示（画面の上）：読み上げの声に合わせて、ひらがなを1文字ずつ右のはしから出し、左へ流す。声より先には出さない（KANA_AT … 文字ごとの、声の始まり）。句の切れ目は少しあける */
-let kami = null; const GAP = .45, kamiClear = (note = '') => { kami = null; $('tt-rally').innerHTML = note ? `<small>${note}</small>` : ''; };
+/* 歌の表示（画面の上）。上の句を覚えていない人も遊べるように、上の句を読み終えたら LOWER_WAIT 秒おいて下の句も読み、文字も続けて流す（下の句の文字は声に合わせず、一定の速さ LOWER_STEP）。
+   上の句：読み上げの声に合わせて、ひらがなを1文字ずつ右のはしから出し、左へ流す。声より先には出さない（KANA_AT … 文字ごとの、声の始まり）。句の切れ目は少しあける */
+let kami = null; const GAP = .45, LOWER_WAIT = 1, LOWER_STEP = .24, kamiClear = (note = '') => { kami = null; $('tt-rally').innerHTML = note ? `<small>${note}</small>` : ''; };
 function kamiStart(n) {
-  const cs = kamiLines(n).flatMap((l, i) => [...l].map((c, j) => ({ c, gap: i && !j ? GAP : 0 }))), el = document.createElement('p'); let x = 0; el.lang = 'ja'; cs.forEach((o, i) => { const b = document.createElement('b'); b.textContent = o.c; if (o.gap) b.style.marginLeft = `${o.gap}em`; o.from = x; x += o.gap + 1; o.to = x; o.at = KANA_AT[n - 1][i] / 100; el.appendChild(b); });
-  $('tt-rally').replaceChildren(el); kami = { cs, el, t0: gnow() + ((ac && ac.outputLatency) || 0) * 1000, end: Infinity }; stepKami();
+  const low = KAMI_END[n - 1] / 100 + LOWER_WAIT, cs = lines(n).flatMap((l, i) => [...l].map((c, j) => ({ c, gap: i && !j ? (i === 3 ? 1 : GAP) : 0 }))), up = KANA_AT[n - 1].length, el = document.createElement('p'); let x = 0; el.lang = 'ja'; cs.forEach((o, i) => { const b = document.createElement('b'); b.textContent = o.c; if (o.gap) b.style.marginLeft = `${o.gap}em`; o.from = x; x += o.gap + 1; o.to = x; o.at = i < up ? KANA_AT[n - 1][i] / 100 : low + .1 + (i - up) * LOWER_STEP; el.appendChild(b); });
+  $('tt-rally').replaceChildren(el); kami = { n, low, cs, el, t0: gnow() + ((ac && ac.outputLatency) || 0) * 1000, end: Infinity }; stepKami();
 }
 function kamiStop() { if (kami && kami.end === Infinity) kami.end = (gnow() - kami.t0) / 1000; }   // 答えたら、そこで止める（出かかった文字は出しきる）
 function stepKami() {
-  if (!kami) return; const t = (gnow() - kami.t0) / 1000; let x = 0; for (let i = 0; i < kami.cs.length; i++) { const o = kami.cs[i], nx = kami.cs[i + 1]; if (t < o.at || o.at > kami.end) break; x = o.from + (o.to - o.from) * Math.min(1, (t - o.at) / Math.min(.24, nx ? Math.max(.08, nx.at - o.at) : .24)); } kami.el.style.transform = `translateX(${-x}em)`;
+  if (!kami) return; const t = (gnow() - kami.t0) / 1000; let x = 0; if (t >= kami.low && !kami.read && asking && !asking.done && kami.end === Infinity) { kami.read = true; yomi.read(kami.n, true); } for (let i = 0; i < kami.cs.length; i++) { const o = kami.cs[i], nx = kami.cs[i + 1]; if (t < o.at || o.at > kami.end) break; x = o.from + (o.to - o.from) * Math.min(1, (t - o.at) / Math.min(.24, nx ? Math.max(.08, nx.at - o.at) : .24)); } kami.el.style.transform = `translateX(${-x}em)`;
 }
 function board(power = null, popped = -1) {
   if (!S) return; const g = i => (S.win > 1 ? `<i>${'●'.repeat(S.g[i])}${'○'.repeat(Math.max(0, S.win - S.g[i]))}</i>` : '<i></i>'); text('tt-score', [NAME(), 'タコ'].map((n, i) => `<span>${n}</span><b class="${popped === i ? 'pop' : ''}">${C.PT[S.p[i]]}</b>${g(i)}`).join('')); if (power === 0) kamiClear(C.deuce(S) ? 'デュース：次の1点で決まり' : '');

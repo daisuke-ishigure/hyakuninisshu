@@ -31,7 +31,6 @@
     refreshWeakFirst();
     window.addEventListener('pageshow', () => { const cb = document.getElementById('weak_first_cb'); if (cb) cb.checked = false; refreshWeakFirst(); });
     let playJoka = false;
-    let _typewriterTimers = [];
     let kimarijiData = null;
 
     function _getKaminoKu(num) {
@@ -55,27 +54,9 @@
       return (kj.length > 0 ? kj.length : 3) * KIMARIJI_MS_PER_CHAR;
     }
 
-    function _startTypewriter(text, el, charDelay) {
-      charDelay = charDelay || 200;
-      _typewriterTimers.forEach(clearTimeout);
-      _typewriterTimers = [];
-      el.textContent = '';
-      el.classList.remove('done');
-      for (let i = 1; i <= text.length; i++) {
-        (function (idx) {
-          const t = setTimeout(() => {
-            el.textContent = text.slice(0, idx);
-            if (idx === text.length) el.classList.add('done');
-          }, idx * charDelay);
-          _typewriterTimers.push(t);
-        })(i);
-      }
-    }
-
-    function _stopTypewriter() {
-      _typewriterTimers.forEach(clearTimeout);
-      _typewriterTimers = [];
-    }
+    // 上の句は読み上げの声に合わせて1文字ずつ、そのあと下の句も1文字ずつ出す（js/yomi-text.js）
+    function _startTypewriter(num, text, el) { window.YomiText.start(el, num, { audio: globalAudio, text }); }
+    function _stopTypewriter() { window.YomiText.stop(document.getElementById('kami_no_ku_display')); }
 
     // ===== ゲーム状態 =====
     let jsonData = null, hyakuninData = null, currentSongNumber = null, playOrder = [];
@@ -1644,7 +1625,7 @@
       if (kamiEl) { kamiEl.textContent = ''; kamiEl.classList.add('done'); }
       if (showKaminoKu && kamiEl) {
         const kamiText = _getKaminoKu(num);
-        if (kamiText) _startTypewriter(kamiText, kamiEl);
+        _startTypewriter(num, kamiText, kamiEl);
       }
       globalAudio.pause();
       globalAudio.src = audioUrlCache[num];

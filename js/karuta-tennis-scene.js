@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeRunner, makeMats, pose } from './karuta-ekiden-figure.js?20261230-06';
-import { makeOctopus, makeRacket, canvasTex, EXTENT, RIM, R_C, RACKET_PTS } from './karuta-tennis-octopus.js?20261230-35';
-import { COURT, HOME, PLAYER_Z, STAND, side } from './karuta-tennis-core.js?20261230-35';
+import { makeOctopus, makeRacket, canvasTex, EXTENT, RIM, R_C, RACKET_PTS } from './karuta-tennis-octopus.js?20261230-36';
+import { COURT, HOME, PLAYER_Z, STAND, side } from './karuta-tennis-core.js?20261230-36';
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, { HW, HL, NET } = COURT;
 export const KINDS = { panda: { name: 'パンダ', color: '#e2417a' }, lion: { name: 'ライオン', color: '#1e78d2' } };
 

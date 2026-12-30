@@ -776,17 +776,10 @@ function showReading(i, num) {
   const target = cards.find(c => c.number === game.current);
   if (target) prepareShowTexture(target);
   const entry = kimariji.find(e => String(e.id) === game.current);
-  // 上の句を1文字ずつ表示
-  const text = entry.kami_no_ku_kana.replace(/<br\s*\/?>/gi, '　').replace(/<[^>]+>/g, '');
-  // 白い帯に1行で入りきらない歌は、最初に全文の幅を測って、入る大きさまで文字を小さくする（必ず1行）
-  const kami = $('kami');
-  kami.style.fontSize = '';
-  kami.textContent = text;
-  const range = document.createRange(); range.selectNodeContents(kami);
-  const full = range.getBoundingClientRect().width, avail = kami.clientWidth - 20;
-  if (full > avail) kami.style.fontSize = Math.floor(parseFloat(getComputedStyle(kami).fontSize) * avail / full * 10) / 10 + 'px';
-  kami.textContent = '';
-  for (let n = 1; n <= text.length; n++) later(() => { if (game.phase === 'reading' && game.index === i) $('kami').textContent = text.slice(0, n); }, n * 120);
+  // 上の句は声に合わせて1文字ずつ、そのあと下の句も1文字ずつ出す（js/yomi-text.js）。オンラインの声は、親ページが鳴らしている
+  let voice = audio; if (ONLINE) try { voice = window.parent._k3dReadAudio || null; } catch (e) { voice = null; }
+  const text = entry ? entry.kami_no_ku_kana.replace(/<br\s*\/?>/gi, '　').replace(/<[^>]+>/g, '') : '';
+  window.YomiText.start($('kami'), num, { audio: voice, text, live: () => game.phase === 'reading' && game.index === i });
 }
 
 function scheduleCpu() {
