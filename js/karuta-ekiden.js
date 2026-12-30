@@ -13,6 +13,7 @@ import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
 import { gameVoice } from './game-voice.js?20261226-01';
+import { KAMI_END } from './karuta-tennis-kana.js?20261230-37';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search), DEBUG = params.has('debug'), SPEED = DEBUG ? Math.max(.1, Number(params.get('fast')) || 1) : 1;
 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), CANCEL = Symbol('cancel');
@@ -74,6 +75,10 @@ function ambStep(on) { // 沿道の歓声
 }
 const quizAsk = askMode({ quiz: 'ek-quiz', body: 'ek-qbody', opt, heard: () => !!ac && opt.vol !== 'off', now: () => gnow(), layout: () => layout(), song: n => songOf(n), rev: () => REV(), slim: true });
 const yomi = gameVoice({ ask: quizAsk, ctx: () => ac, out: () => master, on: () => soundOn() && opt.voice !== 'off' });
+
+/* 上の句を読み終えたら、LOWER_WAIT 秒おいて下の句も読む（上の句を覚えていない人も遊べるように）。下の句の札が問題のときは、答えになるので上の句は読まない。a.heard … 上の句の声が始まった時刻 */
+const LOWER_WAIT = 1;
+function stepLower() { const a = asking; if (!a || a.heard == null || a.low || REV() || gnow() - a.heard < (KAMI_END[a.n - 1] / 100 + LOWER_WAIT) * 1000) return; a.low = true; if (soundOn() && opt.voice !== 'off' && quizAsk.mode !== 'band') yomi.read(a.n, true); }
 
 /* ── 待つ（やめると CANCEL で止まる） ── */
 let run = 0; const waits = new Set(), wait = ms => { const tok = run; return new Promise(res => waits.add({ t0: gnow(), ms, res, tok })).then(() => { if (tok !== run) throw CANCEL; }); };
@@ -156,7 +161,7 @@ function wrongs(n) {
 }
 function ask(q, acc = null) {
   scene.rush(0); $('ek-lines').className = ''; const n = game.qs[q], others = wrongs(n); game.q = q; asking = { n }; lastTick = 0; text('ek-role', `${T.role[S().dir]}　${q % C.PER_LEG + 1}／${C.PER_LEG}首`); $('ek-msg').innerHTML = ''; $('ek-bar').innerHTML = C.ZONES.map((z, i) => `<i style="--w:${((z.to - (i ? C.ZONES[i - 1].to : 0)) * 100).toFixed(2)}%">${z.label}</i>`).join('') + '<b></b>'; $('ek-bar').classList.remove('stop');
-  showQuestion(n); renderChoices(C.shuffle([n, ...others])); panel(true); if (window.FudaFace) window.FudaFace.fit($('ek-choices')); yomi.read(n, REV(), () => game.qs[q + 1]); scene.view(acc ? 'hurt' : q && rankOf(0) === 1 ? 'lead' : 'chase'); $('ek-quiz').classList.toggle('acc', !!acc);
+  showQuestion(n); renderChoices(C.shuffle([n, ...others])); panel(true); if (window.FudaFace) window.FudaFace.fit($('ek-choices')); { const a = asking; yomi.read(n, REV(), () => game.qs[q + 1]).then(() => { a.heard = gnow(); }); } scene.view(acc ? 'hurt' : q && rankOf(0) === 1 ? 'lead' : 'chase'); $('ek-quiz').classList.toggle('acc', !!acc);
   if (acc) { game.accs++; game.reply = null; say(0, acc, 2600); cheer('crowdAcc', 2200); SND.acc(acc); buzz([50, 40, 50]); pop(`${C.ACC.types[acc].name}！`, 'bad big'); $('ek-msg').innerHTML = `<b class="ng">${C.ACC.types[acc].name}！</b>　${acc === 'shoe' ? '正解すると、早くはき直せる' : '正解すると立て直せる'}`; }
   else if (q % C.PER_LEG === C.PER_LEG - 1) $('ek-msg').innerHTML = isLast() ? `<b class="ok">${atHalf() ? '往路の' : ''}最後の1首！</b>　ゴールまであと少し` : '<b class="ok">たすきの1首！</b>　速く正解して、スムーズにつなごう';
 }
@@ -173,6 +178,7 @@ function settle(n) {
   text('ek-combo', m.streak >= 2 ? `${m.streak}連続正解　もっと加速！` : ''); if (m.streak >= 2) again($('ek-combo'));
 }
 function stepTimer() {
+  stepLower();
   const m = R.teams[0], lim = R.L.limit, t = asking ? m.tq : game.answers.length ? game.answers[game.answers.length - 1].time : 0, left = Math.max(0, lim - t), p = Math.min(1, t / lim), bar = $('ek-bar'), el = $('ek-timer'); text('ek-timer', `${left.toFixed(1)}秒`); el.className = `${left < 3 ? 's1' : ''}${asking ? '' : ' stop'}`; bar.style.setProperty('--p', p); C.ZONES.forEach((z, i) => { if (bar.children[i]) bar.children[i].classList.toggle('past', p > z.to); });
   if (!asking) return; const s = Math.ceil(left); if (s <= 3 && s > 0 && s !== lastTick) SND.tick(); lastTick = s;
 }
@@ -210,7 +216,7 @@ async function middle(k, swap) {
   $('ek-mid-title').textContent = k ? (l.id === 6 ? '往路が終わり、復路へ' : `${prev.to}中継所`) : R.legs === 10 ? '全10区間　東京と芦ノ湖を往復' : `${course().name}　${l.from}から${C.LEGS[R.first + R.legs - 1].to}へ`;
   const turn = l.id === 6 && k; $('ek-mid-now').innerHTML = k ? `<p>${turn ? `往路は<b>${rankOf(0)}位</b>でゴール` : `<b>${rankOf(0)}位</b>でたすきをつないだ`}<span>${prev.id}区だけの順位は${me.leg}位</span><em>${A.map(a => (a.ok ? '○' : '×')).join('')}</em><span>${turn ? '復路は、この差の順にスタート' : C.HANDS[game.hands[k - 1]] ? `たすき：${C.HANDS[game.hands[k - 1]].mark} ${C.HANDS[game.hands[k - 1]].name}` : ''}</span></p><ol>${o.map((i, n) => `<li class="${i ? '' : 'me'}" style="--c:${C.TEAMS[i].color}"><i></i>${teamName(i)} ${icon(i)}<small>${n ? `＋${C.clock(C.gap(R, o[0], i))}` : '先頭'}</small></li>`).join('')}</ol>` : '';
   $('ek-mid-next').innerHTML = `<b>${l.id}区</b><span><strong>${l.theme}</strong>${l.course}<small>${legLine(l)}</small></span>`; $('ek-mid-go').textContent = turn ? '復路のスタートへ' : k ? `${l.id}区を走る` : 'スタートへ'; hush(); el.classList.remove('hidden'); big.update({ first: R.first, legs: R.legs, pos: R.teams.map((t, i) => (i ? pos()[i] : k)), leg: l.id });
-  await new Promise(res => requestAnimationFrame(() => setTimeout(res, 40))); const tok = run; try { swap(); } catch (e) { console.error(e); } if (tok !== run) throw CANCEL; $('ek-mid-go').focus({ preventScroll: true });
+  const tok = run; await new Promise(res => requestAnimationFrame(() => setTimeout(res, 40))); if (tok !== run) throw CANCEL; try { swap(); } catch (e) { console.error(e); } if (tok !== run) throw CANCEL; $('ek-mid-go').focus({ preventScroll: true });
   try { await Promise.race([wait(k ? 7000 : 6000), new Promise(res => { skipMid = res; })]); if (tok !== run) throw CANCEL; } finally { skipMid = null; if (tok === run) { el.classList.add('hidden'); game.hold = false; lastG = 0; } }
 }
 /* たすきが次の走者の手にわたった。わたり方は、3首目の答えで決まる（core の HANDS） */
@@ -283,7 +289,7 @@ async function netAgain() {   // もう一度：2人とも押したら始める
   const b = $('ek-again'), N = net, label = b.textContent; b.disabled = true; b.textContent = '相手の返事を待っています…'; N.L.send('r'); while (net === N && N.on && !N.again) await new Promise(r => setTimeout(r, 100));
   b.disabled = false; b.textContent = label; if (net !== N) return; if (!N.on) { b.hidden = true; return; } N.again = false; playRace();
 }
-function events(ev) { ev.forEach(e => { if (e.go != null) { backGo(e.go); return; } if (e.cpu && !says[e.cpu]) { const z = R.teams[e.cpu].zone; if (!e.ok) say(e.cpu, 'foeNg', 1500); else if (z === 0) say(e.cpu, 'foeSuper', 1400); else if (Math.random() < .5) say(e.cpu, 'foeOk', 1400); } if (e.team && (e.leg === R.legs || e.leg === R.half)) say(e.team, 'foeGoal', 2200); if (e.ask === 0) ask(e.q, e.acc); else if (e.ask && e.acc) foeAcc(e.ask, e.acc); if (e.team === 0 && e.leg) { asking = null; if (e.leg === R.legs) quiet(goal()); else if (e.leg === R.half) quiet(outGoal()); else { game.turn = true; game.handed = false; } } }); }
+function events(ev) { ev.forEach(e => { if (e.go != null) { backGo(e.go); return; } if (e.cpu && !says[e.cpu]) { const z = R.teams[e.cpu].zone; if (!e.ok) say(e.cpu, 'foeNg', 1500); else if (z === 0) say(e.cpu, 'foeSuper', 1400); else if (Math.random() < .5) say(e.cpu, 'foeOk', 1400); } if (e.team && (e.leg === R.legs || e.leg === R.half)) say(e.team, 'foeGoal', 2200); if (e.ask === 0) ask(e.q, e.acc); else if (e.ask && e.acc) foeAcc(e.ask, e.acc); if (e.team === 0 && e.leg) { asking = null; if (game.turn) { game.turn = false; game.k++; if (!game.handed) game.hands.push('trip'); }   /* オンライン対戦で長くタブを離れ、まとめて2区間進んだとき */ if (e.leg === R.legs) quiet(goal()); else if (e.leg === R.half) quiet(outGoal()); else { game.turn = true; game.handed = false; } } }); }
 function record() {
   game.answers.forEach(a => { if (!opt.met.includes(a.n)) opt.met.push(a.n); }); save(); const ka = KA(); if (ka && ka.record && game.answers.length) ka.record({ took: game.answers.filter(a => a.ok).map(a => a.n), lost: game.answers.filter(a => !a.ok).map(a => a.n) });   // 苦手札：ほかのゲームと共通
   game.best = false; if (net) return;   // オンライン対戦は、成績に数えない
