@@ -57,6 +57,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .hy-level small { flex: 1; font-size: 14px; line-height: 1.5; }
 .hy-level small i { display: inline-block; margin-right: .5em; font-style: normal; white-space: nowrap; }
 .hy-best { flex: none; color: #8a5a00; font-size: 13px; font-style: normal; font-weight: 700; } .mode-btn.selected .hy-best { color: #fff2a8; }
+.hy-level small { min-width: 0; } @media (max-width: 400px) { .mode-btn.hy-level { gap: 6px; padding: 8px 10px; } .hy-level small i { white-space: normal; } }   /* 記録（「眠った！」）が付いても、右へはみ出さない */
 .hy-how { margin: 0 0 1em; padding: 0; list-style: none; counter-reset: n; }
 .hy-how li { position: relative; margin: 0 0 8px; padding: 10px 12px 10px 52px; border-radius: 8px; background: #fff4e0; font-size: 1rem; line-height: 1.7; counter-increment: n; }
 .hy-how li::before { content: counter(n); position: absolute; top: 12px; left: 12px; width: 28px; height: 28px; border-radius: 50%; background: #b82343; color: #fff; font-weight: 700; line-height: 28px; text-align: center; }
@@ -159,9 +160,9 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .hy-btn { min-height: 48px; padding: 8px 18px; border: 2px solid #b82343; border-radius: 12px; background: #fff; color: #b82343; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .hy-btn.main { flex: 1 0 100%; background: #b82343; color: #fff; font-size: 18px; }
 @media (prefers-reduced-motion: reduce) { #hy-say, #hy-call b, #hy-result { animation-duration: .01s; } }
-/* 幅の狭いスマホ（390px より小さい）：お守りを2段目（眠気の左）に置く。320px では、まちがえたときの答えの文を小さくして札に重ねない */
+/* 縦向きのスマホ（480px まで）：お守りを2段目（眠気の左）に置く。1段に並べると、連続正解が2けたのときに「やめる」が帯の右へはみ出す。320px では、まちがえたときの答えの文を小さくして札に重ねない */
 #hy-quit { white-space: nowrap; }
-@media (max-width: 389px) { #hy-top { grid-template-columns: auto 1fr auto; } #hy-time { order: 1; } #hy-quit { order: 2; } #hy-charm { order: 3; } #hy-sleep { grid-column: 2 / -1; order: 4; } }
+@media (max-width: 480px) { #hy-top { grid-template-columns: auto 1fr auto; } #hy-time { order: 1; } #hy-quit { order: 2; } #hy-charm { order: 3; } #hy-sleep { grid-column: 2 / -1; order: 4; } }
 @media (max-width: 340px) { .hy-ans > span { font-size: 12px; } #hy-msg b.ng { font-size: 14px; } .hy-qfoot { gap: 6px; padding: 0 2px; } #hy-qnext { min-width: 0; padding-right: 12px; padding-left: 12px; } }
 /* 英語版 */
 #game-section small.hy-en { display: block; margin-top: 2px; font-size: 13px; line-height: 1.5; }
