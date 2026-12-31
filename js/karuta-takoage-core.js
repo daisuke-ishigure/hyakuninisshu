@@ -10,28 +10,34 @@ export const speedOf = (sec, limit) => SPEEDS.findIndex(z => sec / limit <= z.to
 
 /* 難易度。limit … 1首の時間（秒）、start … はじめの高さ、sink … 1秒に下がる量、lift … 正解で上がる量（速さごと）、combo・comboMax … 連続正解1つごとに足す量とその上限、wrong … まちがいで下がる量
    gap … 天気の攻撃の間（秒）、power … 天気の強さ、sky … 天気の出やすさ、dogH・biteH … 犬が現れる高さ・ジャンプする高さ、leap … ジャンプの間（秒）、bite … かじられて下がる量、near … 出だしの似た札をまぜる割合、wait … 音のみ・音なしで、決まり字が出るまで時計を止める */
+const DOG = 15;   // 犬が来る高さ（画面の表示で5m）
 export const LEVELS = {
-  easy: { name: 'やさしい', limit: 16, start: 34, sink: 0.12, lift: [7.4, 6.7, 5.7], combo: 0.4, comboMax: 1.6, wrong: 2, gap: [14, 20], power: .42, sky: { wind: 3, rain: 3, storm: 1, typhoon: 0 }, dogH: 15, biteH: 10, leap: 9, bite: 1.5, near: 0 },
-  normal: { name: 'ふつう', limit: 10, start: 32, sink: 0.24, lift: [7.4, 6.1, 4.2], combo: 0.4, comboMax: 2, wrong: 3, gap: [8, 13], power: .62, sky: { wind: 3, rain: 3, storm: 2, typhoon: 1 }, dogH: 22, biteH: 15, leap: 6, bite: 2.5, near: .15 },
-  hard: { name: 'むずかしい', limit: 7, start: 32, sink: 0.5, lift: [7.8, 5.5, 2.8], combo: 0.4, comboMax: 2.2, wrong: 4.5, gap: [5, 9], power: .85, sky: { wind: 3, rain: 2, storm: 3, typhoon: 2 }, dogH: 28, biteH: 20, leap: 4, bite: 3.2, near: .5, wait: true },
+  easy: { name: 'やさしい', limit: 16, start: 34, sink: 0.12, lift: [7.4, 6.7, 5.7], combo: 0.4, comboMax: 1.6, wrong: 2, gap: [9, 14], power: .42, sky: { wind: 2, rain: 3, storm: 1, typhoon: 0, snow: 2, beam: 2, mochi: 3, mini: 2 }, dogH: DOG, biteH: DOG, leap: 9, bite: 1.5, near: 0 },
+  normal: { name: 'ふつう', limit: 10, start: 32, sink: 0.24, lift: [7.4, 6.1, 4.2], combo: 0.4, comboMax: 2, wrong: 3, gap: [6, 10], power: .62, sky: { wind: 2, rain: 3, storm: 2, typhoon: 1, snow: 2, beam: 3, mochi: 3, mini: 3 }, dogH: DOG, biteH: DOG, leap: 6, bite: 2.5, near: .15 },
+  hard: { name: 'むずかしい', limit: 7, start: 32, sink: 0.5, lift: [7.8, 5.5, 2.8], combo: 0.4, comboMax: 2.2, wrong: 4.5, gap: [4, 7], power: .85, sky: { wind: 2, rain: 2, storm: 3, typhoon: 2, snow: 1, beam: 3, mochi: 3, mini: 3 }, dogH: DOG, biteH: DOG, leap: 4, bite: 3.2, near: .5, wait: true },
 };
 /* 天気。sec … つづく秒数、sink … 下がる速さに足す量（1秒あたり）、lift … 上がる量にかける数、push … 始まったときに一気に下がる量、wet … やむと虹が出る */
 export const WARN = 2.4, SKY = {
-  wind: { name: '強風', sec: 7, sink: .7, lift: 1, push: 2.5, say: ['強風攻撃だ！', 'フーッと ふきとばすぞ！'] },
-  rain: { name: '雨', sec: 11, sink: .3, lift: .72, push: 0, wet: true, say: ['雨で びしょぬれだ！', 'かさは 持ってきたかな？'] },
-  storm: { name: '嵐', sec: 10, sink: 1.15, lift: .85, push: 1.5, wet: true, say: ['嵐をお見舞いしてやる！', 'ゴロゴロ ドッカーン！'] },
-  typhoon: { name: '台風', sec: 9, sink: 1.7, lift: .85, push: 3, wet: true, say: ['今度は台風だ！', 'ぐるぐるにしてやる！'] },
+  wind: { name: '強風', sec: 7, sink: .7, lift: 1, push: 2.5, say: ['強風攻撃だ！', 'フーッと ふきとばすぞ！'], tip: '下がるのが速くなる。早く正解しよう' },
+  rain: { name: '雨', sec: 11, sink: .3, lift: .72, push: 0, wet: true, say: ['雨で びしょぬれだ！', 'かさは 持ってきたかな？'], tip: 'たこの上がり方が弱くなる' },
+  storm: { name: '嵐', sec: 10, sink: 1.15, lift: .85, push: 1.5, wet: true, say: ['嵐をお見舞いしてやる！', 'ゴロゴロ ドッカーン！'], tip: '下がるのが速くなる。早く正解しよう' },
+  typhoon: { name: '台風', sec: 9, sink: 1.7, lift: .85, push: 3, wet: true, say: ['今度は台風だ！', 'ぐるぐるにしてやる！'], tip: '「最高」で答えると、うずに乗れる' },
+  snow: { name: '大雪', sec: 10, sink: .55, lift: .8, push: 1, say: ['大雪で こごえてしまえ！', '雪だるまに してやる！'], tip: '雪がつもって、上がり方が弱くなる' },
+  // ここから下は、正解ではね返せる攻撃。left … はね返すのに要る正解の数（「最高」なら1回）
+  beam: { name: '重力光線', sec: 13, sink: 1, lift: 1, push: 1.5, foe: true, left: 1, say: ['重力光線！ ぺしゃんこだ！', 'おもーくなーれ！'], tip: '正解すると、光線をはね返せる' },
+  mochi: { name: 'おもち爆弾', sec: 14, sink: .8, lift: 1, push: 1.5, foe: true, left: 1, say: ['おもち爆弾、発射！', 'ベタベタに してやる！'], tip: '正解すると、おもちをふり落とせる' },
+  mini: { name: 'ミニUFO隊', sec: 18, sink: .7, lift: 1, push: .5, foe: true, left: 2, say: ['いけっ、ミニUFO隊！', 'みんなで つっつけ！'], tip: '正解でやっつけよう。「最高」なら1回で全滅' },
 };
-export const RAINBOW_N = 2, RAINBOW_UP = 1.3, TORNADO_UP = 1.8, CALM = 3;   // CALM … この連続正解から、風で下がる量が半分になる
+export const BREAK_UP = 2, GIFT_UP = 3, RAINBOW_N = 2, RAINBOW_UP = 1.3, TORNADO_UP = 1.8, CALM = 3;   // CALM … この連続正解から、風で下がる量が半分になる
 const pickW = (w, rnd) => { const k = Object.keys(w); let r = rnd() * k.reduce((a, x) => a + w[x], 0); for (const x of k) if ((r -= w[x]) < 0) return x; return k[0]; };
 
-export function newFlight(L, rnd = Math.random) { return { h: L.start, max: L.start, t: 0, sky: null, next: lerp(4, 7, rnd()), last: null, seen: [], bow: 0, tail: TAIL, dog: { st: 'off', t: 0, cd: 0 }, streak: 0, bites: 0, over: null }; }
+export function newFlight(L, rnd = Math.random) { return { h: L.start, max: L.start, t: 0, sky: null, next: lerp(4, 7, rnd()), last: null, seen: [], bow: 0, tail: TAIL, dog: { st: 'off', t: 0, cd: 0 }, streak: 0, bites: 0, broke: 0, gift: false, giftIn: 2 + Math.floor(rnd() * 2), gifts: 0, over: null }; }
 const drop = (F, v, floor = 0) => { F.h = Math.max(Math.min(F.h, floor), F.h - v); };
 
 /* 時間を dt 秒すすめる。asking … 答えを待っているか（下がるのは、このあいだだけ）。起きたことを順に返す */
 export function step(F, L, dt, asking, rnd = Math.random) {
   const ev = []; if (F.over) return ev; F.t += dt; let s = F.sky;
-  if (!s) { F.next -= dt; if (F.next <= 0) { const w = { ...L.sky }; if (F.last) w[F.last] *= .25; if (!F.seen.some(k => SKY[k].wet) && F.seen.length) { w.wind = 0; } if (F.seen.length < 1) w.typhoon = 0; const kind = pickW(w, rnd); s = F.sky = { kind, st: 'warn', t: 0 }; F.seen.push(kind); F.last = kind; ev.push({ e: 'warn', kind }); } }
+  if (!s) { F.next -= dt; if (F.next <= 0) { const w = { ...L.sky }; if (F.last) w[F.last] *= .25; if (F.seen.length >= 2 && !F.seen.slice(-3).some(k => SKY[k].wet)) Object.keys(w).forEach(k => { if (!SKY[k].wet) w[k] = 0; }); if (F.seen.length < 1) w.typhoon = 0; const kind = pickW(w, rnd); s = F.sky = { kind, st: 'warn', t: 0, left: SKY[kind].left || 0 }; F.seen.push(kind); F.last = kind; ev.push({ e: 'warn', kind }); } }
   else { s.t += dt; const K = SKY[s.kind];
     if (s.st === 'warn' && s.t >= WARN) { s.st = 'on'; s.t = 0; drop(F, K.push * L.power * (F.streak >= CALM ? .5 : 1), 3); ev.push({ e: 'start', kind: s.kind }); }
     else if (s.st === 'on' && s.t >= K.sec) { F.sky = null; F.next = lerp(L.gap[0], L.gap[1], rnd()); if (K.wet) F.bow = RAINBOW_N; ev.push({ e: 'end', kind: s.kind, bow: !!K.wet }); } }
@@ -53,13 +59,16 @@ export function answer(F, L, ok, g) {
   if (!ok) { F.streak = 0; F.h -= L.wrong; }
   else {
     F.streak++; let up = L.lift[g] + Math.min(L.comboMax, L.combo * (F.streak - 1)); const k = F.sky && F.sky.st === 'on' ? F.sky.kind : null;
-    if (k === 'typhoon' && g === 0) { up *= TORNADO_UP; r.tornado = true; } else if (k) up *= lerp(1, SKY[k].lift, Math.min(1, L.power)); if (F.bow > 0) { F.bow--; up *= RAINBOW_UP; r.bow = true; } F.h += up;
-    if (['leap', 'chase', 'bite'].includes(F.dog.st) && h0 < L.biteH) { F.h = Math.max(F.h, L.biteH + 1.5); r.escaped = true; }
+    if (k === 'typhoon' && g === 0) { up *= TORNADO_UP; r.tornado = true; } else if (k) up *= lerp(1, SKY[k].lift, Math.min(1, L.power)); if (k && SKY[k].foe) { F.sky.left -= g === 0 ? 9 : 1; r.hit = k; if (F.sky.left <= 0) { r.broke = k; F.broke++; F.sky = null; F.next = lerp(L.gap[0], L.gap[1], Math.random()); up += BREAK_UP; } }
+    if (F.gift && g < 2) { r.gift = true; F.gifts++; up += GIFT_UP; if (F.tail < TAIL) { F.tail++; r.mend = true; } } if (F.bow > 0) { F.bow--; up *= RAINBOW_UP; r.bow = true; } F.h += up;
+    if (['leap', 'chase', 'bite'].includes(F.dog.st) && h0 < L.biteH) { F.h = Math.max(F.h, L.dogH + 3.2); r.escaped = true; }
     if (F.streak % 3 === 0 && F.tail < TAIL) { F.tail++; r.mend = true; }
   }
+  if (F.gift) { F.gift = false; r.giftGone = !r.gift; F.giftIn = 3 + Math.floor(Math.random() * 3); } else if (--F.giftIn <= 0) F.gift = true;   // お年玉：次の1首のあいだ、たこのそばを飛ぶ
   if (F.h >= TOP) { F.h = TOP; F.over = 'clear'; } else if (F.h <= 0) { F.h = 0; F.over = 'fall'; } F.max = Math.max(F.max, F.h); r.dh = F.h - h0; r.over = F.over; return r;
 }
-export const meters = h => Math.round(h * METER);
+/* 画面に出す高さ。地面に近いほど細かい目盛り（見た目の高さと合わせる）：h 15 → 5m、32 → 42m、50 → 145m、100 → 1000m */
+export const meters = h => Math.round(1000 * Math.pow(clamp(h, 0, TOP) / TOP, 2.79));
 
 /* 出題する20首。weak … 苦手札。「苦手札を優先」は、苦手札（半分まで）→ まだ出会っていない歌 → ほかの歌 */
 export function pickSet({ weak = [], met = [], now = [], first = true } = {}, rnd = Math.random) {

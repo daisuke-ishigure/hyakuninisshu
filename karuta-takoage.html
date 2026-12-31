@@ -84,7 +84,7 @@
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-takoage.css?20270101-01">
+  <link rel="stylesheet" href="css/karuta-takoage.css?20270101-02">
   <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
   <!-- three.js（3D の里・空・たこ）。ほかの3Dゲームと同じ版を import map で読む -->
   <script type="importmap">
@@ -201,8 +201,8 @@
           <ul class="tk-how">
             <li><span data-icon="up"></span><span><b>正解すると、たこが上がる</b>速く答えるほど、高く上がります。</span></li>
             <li><span data-icon="down"></span><span><b>まちがえると、下がる</b>考えているあいだも、少しずつ下がります。</span></li>
-            <li><span data-icon="ufo"></span><span><b>宇宙人が天気で攻撃してくる</b>強風、雨、嵐、台風の4つです。</span></li>
-            <li><span data-icon="dog"></span><span><b>低く飛ぶと、犬がかじりに来る</b>高く上がれば、逃げられます。</span></li>
+            <li><span data-icon="ufo"></span><span><b>UFOがいろいろな攻撃をしてくる</b>天気、重力光線、おもち爆弾、ミニUFO隊です。</span></li>
+            <li><span data-icon="dog"></span><span><b>5mより低いと、犬がかじりに来る</b>高く上がれば、逃げられます。</span></li>
             <li><span data-icon="bow"></span><span><b>虹に届けばクリア</b>20首のあいだに、1000mまで上げます。</span></li>
           </ul>
 
@@ -211,10 +211,13 @@
             <li>出題は20首です。先に見て覚えてから始められます。1首につき、出るのは1回だけです。</li>
             <li>答える速さは3段階です。速いほうから、最高、ナイス、ゆっくりです。続けて正解すると、さらに高く上がります。</li>
             <li>3首続けて正解すると、風に強くなり、天気で下がる量が半分になります。犬に取られたしっぽも、1本もどります。</li>
-            <li>強風と嵐では、下がるのが速くなります。雨では、上がり方が弱くなります。</li>
+            <li>天気の攻撃は、強風、雨、嵐、台風、大雪の5つです。強風と嵐では、下がるのが速くなります。雨と大雪では、上がり方が弱くなります。</li>
+            <li>重力光線、おもち爆弾、ミニUFO隊は、正解するとはね返せます。ミニUFO隊は2機いて、正解1回で1機、「最高」の速さなら2機ともやっつけられます。</li>
+            <li>ときどき、お年玉が飛んできます。「ナイス」までの速さで正解すると、もらえて、たこがさらに上がります。</li>
             <li>台風はいちばん手ごわい攻撃ですが、「最高」の速さで正解すると、うずに乗って大きく上がります。</li>
             <li>虹は、いつも空の上のほうにうっすら見えています。雨、嵐、台風がやんで晴れると、くっきり現れます。そのあと2首は、たこがよく上がります。</li>
-            <li>犬がとびつく前に正解すると、犬の届かない高さまで逃げられます。かじられても、すぐには終わりません。</li>
+            <li>犬が来るのは、たこが5mより低くなったときだけです。とびつかれる前に正解すると、届かない高さまで逃げられます。かじられても、すぐには終わりません。</li>
+            <li>高さの目盛りは、地面に近いほど細かくなっています。虹に近づくほど、正解したときに上がるmが大きくなります。</li>
             <li>たこが地面に落ちるか、20首を使い切ると終わりです。</li>
             <li>難易度で、答える時間、下がる速さ、天気の攻撃と犬の出やすさが変わります。</li>
             <li>「苦手札を優先」では、苦手札が半分まで入り、少し早めに出ます。</li>
@@ -306,7 +309,7 @@
   <script src="js/fuda-face.js?20261226-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通） -->
   <script src="js/karuta-analysis.js?20270101-02"></script>
-  <script type="module" src="js/karuta-takoage.js?20270101-01"></script>
+  <script type="module" src="js/karuta-takoage.js?20270101-02"></script>
 </body>
 
 </html>

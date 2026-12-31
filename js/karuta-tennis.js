@@ -140,13 +140,22 @@ function stepTimer() { if (!asking) return; const lim = L().limit, left = Math.m
 $('game-section').addEventListener('pointerdown', e => { if (e.button || !asking || e.target.closest('button, #tt-quiz, #tt-result, #tt-top')) return; pick(scene.racketAt(e.clientX, e.clientY)); });
 window.addEventListener('pointermove', e => { if (scene && looping && e.pointerType === 'mouse') $('tt-canvas').style.cursor = asking && scene.racketAt(e.clientX, e.clientY) >= 0 ? 'pointer' : ''; });
 
-/* ── キャラを左右に動かす ── ボールが飛んでくるあいだだけ。コートの右半分か左半分をタッチ・クリックすると、そちら側へ走る。パソコンは ← → キーでも */
+/* ── キャラを左右に動かす ── ボールが飛んでくるあいだだけ。スマホは、傾けた側へ走る（下の tilt）。コートの右半分か左半分をタッチ・クリックしても走る。パソコンは ← → キーでも */
 const COARSE = matchMedia('(pointer: coarse)'); let steering = false, keyDir = 0, ptr = null; const steerOff = () => { steering = false; keyDir = 0; ptr = null; };
 const steerTo = e => scene.steer(scene.groundX(e.clientX, view.full));
 $('game-section').addEventListener('pointerdown', e => { if (!steering || e.button || pausedAt != null || e.target.closest('button, #tt-result, #tt-top')) return; ptr = e.pointerId; keyDir = 0; steerTo(e); });
 window.addEventListener('pointermove', e => { if (steering && ptr === e.pointerId && pausedAt == null) steerTo(e); }); ['pointerup', 'pointercancel'].forEach(k => window.addEventListener(k, e => { if (ptr === e.pointerId) ptr = null; }));
 document.addEventListener('keyup', e => { const d = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1 }[e.key]; if (d && d === keyDir) keyDir = 0; });
 window.addEventListener('blur', () => { keyDir = 0; });
+/* スマホの傾き：右が下がれば右へ、左が下がれば左へ。水平にもどしても、走った側にとどまる。傾けた向きが変わったときだけ伝えるので、あとからタッチしても動かせる。
+   iPhone は、ボタンを押したその場でだけ許可の画面を出せる（startGame の最初で呼ぶ）。許可されないとき・センサーがないときは、タッチで動かす */
+const TILT_ON = 8, TILT_OFF = 5, tilt = { roll: 0, seen: -1e9, dir: 0, sent: 0, on: false }, tiltLive = () => performance.now() - tilt.seen < 1500;
+function onTilt(e) {
+  if (e.beta == null || e.gamma == null) return; const r = Math.PI / 180, b = e.beta * r, g = e.gamma * r, a = (screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : Number(window.orientation) || 0) * r, now = performance.now();   // 「上」の向きを、画面の横方向で見る。縦持ち・横持ちのどちらでも同じ
+  const v = Math.asin(C.clamp(Math.cos(b) * Math.sin(g) * Math.cos(a) + Math.sin(b) * Math.sin(a), -1, 1)) / r; tilt.roll += (v - tilt.roll) * (tiltLive() ? .5 : 1); tilt.seen = now; const m = Math.abs(tilt.roll); if (m > TILT_ON) tilt.dir = Math.sign(tilt.roll); else if (m < TILT_OFF) tilt.dir = 0;
+}
+async function tiltReady() { if (!COARSE.matches || typeof window.DeviceOrientationEvent === 'undefined') return; const D = window.DeviceOrientationEvent; if (typeof D.requestPermission === 'function') { try { if (await D.requestPermission() !== 'granted') return; } catch (e) { return; } } if (!tilt.on) { tilt.on = true; window.addEventListener('deviceorientation', onTilt); } }
+const stepTilt = () => { if (!steering) { tilt.sent = 0; return; } const d = tiltLive() ? tilt.dir : 0; if (d !== tilt.sent) { tilt.sent = d; if (d) scene.steer(d); } };
 
 /* スマッシュを打った瞬間の音・振動・集中線（#tt-fx。中心はボールの位置）と、大きな文字（#tt-smash）。文字は CSS だけで、現れてから消えるまで止まらずに動き、次の「決まった！」と重なって入れ替わる */
 const fxOff = () => ['tt-fx', 'tt-smash'].forEach(id => $(id).classList.remove('on')); ['tt-fx', 'tt-smash'].forEach(id => $(id).addEventListener('animationend', e => { if (e.animationName === id || e.animationName === `${id}-calm`) $(id).classList.remove('on'); }));
@@ -161,7 +170,7 @@ async function rally() {
     const q = await quiz(next), T = C.flyTime(L(), n, rage), c = C.side() * C.STAND; panel(false); let here = false, got = false; const tip = q.ok && game.tips < 2; if (q.ok && !q.smash && power + C.SPEEDS[q.sp].power < C.FULL) next = nextQuiz(q.six, q.k); say(q.ok ? 'hit' : 'smash', 1200);
     if (!q.ok) scene.octoSmash(() => { boom(true); }, SND.crash, () => { here = true; });
     else scene.octoHit(q.k, c, T, q.smash, () => { SND.hit(1.1); buzz(20); if (n && !tip) pop('タコが打ち返した！'); }, SND.bounce, g => { here = true; got = g; });
-    if (tip) { const stay = scene.me.x * c > 0; if (!stay) game.tips++; pop(stay ? '光った側にいるので、そのままでOK！' : COARSE.matches ? '光った側をタッチして走ろう！' : '光った側へ！　← → キーか、クリック', 'green tip', 2300); }
+    if (tip) { const stay = scene.me.x * c > 0; if (!stay) game.tips++; pop(stay ? '光った側にいるので、そのままでOK！' : tiltLive() ? 'スマホを光った側へ傾けて走ろう！' : COARSE.matches ? '光った側をタッチして走ろう！' : '光った側へ！　← → キーか、クリック', 'green tip', 2300); }
     if (q.ok) steering = true; await wait(90); scene.view('court'); await until(() => scene.B.toMe); await until(() => here || scene.remain() < .16); SND.swing(); await until(() => here); steerOff();
     if (!q.ok) await until(smashFading);
     if (!got) { if (next) D.again(next.n); game.whiff++; game.streak = 0; shout(q.ok ? 'とどかない！' : '空振り！', 'out', 1500, 'タコの得点'); cheer('bad', 2); playFile('crowd-disappointment', .4); await wait(1500); return 1; }
@@ -220,7 +229,7 @@ function showResult(win) {
 /* ── 毎フレーム ── */
 let lastG = 0, lastReal = 0; function frame(now) {
   if (!looping) return; requestAnimationFrame(frame); const real = now - (lastReal || now); lastReal = now; if (document.hidden || pausedAt != null) { lastG = 0; return; } const g = gnow(), dt = Math.max(0, Math.min(.1, (g - (lastG || g)) / 1000)); lastG = g; shown += dt * 1000; stepWaits(); if (!looping) return;
-  if (popAt && g > popAt) { popAt = 0; $('tt-pop').innerHTML = ''; } if (steering && keyDir) scene.steer(keyDir); stepTimer(); stepKami(); stepView(); scene.draw(dt, view.cur, real); stepSay(g);
+  if (popAt && g > popAt) { popAt = 0; $('tt-pop').innerHTML = ''; } if (steering && keyDir) scene.steer(keyDir); stepTilt(); stepTimer(); stepKami(); stepView(); scene.draw(dt, view.cur, real); stepSay(g);
 }
 
 /* ── スタート画面・開始・終了 ── */
@@ -228,7 +237,7 @@ function showStart() { document.querySelectorAll('#start-section .diff-row[data-
 document.querySelectorAll('#start-section .diff-row[data-opt]').forEach(row => row.addEventListener('click', e => { const b = e.target.closest('.mode-btn'); if (!b) return; opt[row.dataset.opt] = b.dataset.v; if (row.dataset.opt === 'order') opt.set = pickSet(); save(); showStart(); initAudio(); SND.select(); }));
 async function fonts() { try { const w = [...new Set(SONGS.map(x => x.torihuda.replace(/<[^>]+>/g, '')).join(''))].join(''); await Promise.race([Promise.all([document.fonts.load('500 72px "Kaisei HarunoUmi"', w), document.fonts.load('900 60px "Noto Sans JP"', '時雨の百人一首たこテニス')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* 読み込めなくても、ほかの明朝体で出る */ } }   // ラケットの札は絵として描くので、先にフォントを読み込む
 let starting = false; async function startGame() {
-  if (!SONGS || starting) return; starting = true; initAudio(); $('tt-load').textContent = '準備しています…'; await fonts(); await new Promise(r => setTimeout(r, 60));   // 「準備しています」を画面に出してから
+  if (!SONGS || starting) return; starting = true; initAudio(); const ready = tiltReady(); $('tt-load').textContent = '準備しています…'; await ready; await fonts(); await new Promise(r => setTimeout(r, 60));   // 「準備しています」を画面に出してから
   if (!scene) { try { scene = createScene($('tt-canvas'), { reduced: REDUCED }); } catch (e) { console.error(e); starting = false; quit(); $('tt-load').textContent = 'この端末では3Dの画面を表示できません。'; return; } }
   await scene.warm(opt.me); starting = false; $('tt-load').textContent = ''; $('start-section').classList.add('hidden'); $('game-section').classList.remove('hidden'); document.body.classList.add('game-active'); window.scrollTo(0, 0); gv.sync();
   view.cur = null; lastG = lastReal = 0; quiet(match()); layout(); if (!looping) { looping = true; requestAnimationFrame(frame); }
@@ -249,4 +258,4 @@ $('tt-study-btn').addEventListener('click', () => { if (!SONGS) return; initAudi
 $('tt-study-close').addEventListener('click', () => $('tt-study').close()); $('tt-study').addEventListener('close', () => { document.documentElement.style.overflow = ''; showStart(); }); $('tt-study').addEventListener('click', e => { if (e.target === $('tt-study')) $('tt-study').close(); }); $('tt-study-start').addEventListener('click', () => { $('tt-study').close(); startGame(); });
 
 showStart(); gv.sync(); loadData().then(() => { $('tt-start').disabled = $('tt-study-btn').disabled = false; }).catch(e => { console.error(e); $('tt-load').textContent = '歌のデータを読み込めませんでした。ページを読み込み直してください。'; });
-if (DEBUG) window.TT = { C, opt, game, view, get S() { return S; }, get scene() { return scene; }, get asking() { return asking; }, start: startGame, pick, answer(ok = true) { if (!asking) return false; const k = asking.six.indexOf(asking.n); pick(ok ? k : (k + 1) % 6); return true; }, run() { if (scene && scene.B.goal) scene.steer(scene.spot()); } };
+if (DEBUG) window.TT = { C, opt, game, view, tilt, get steering() { return steering; }, get S() { return S; }, get scene() { return scene; }, get asking() { return asking; }, start: startGame, pick, answer(ok = true) { if (!asking) return false; const k = asking.six.indexOf(asking.n); pick(ok ? k : (k + 1) % 6); return true; }, run() { if (scene && scene.B.goal) scene.steer(scene.spot()); } };

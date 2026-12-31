@@ -1,5 +1,5 @@
 /* 百人一首 たこあげの登場するもの：たこ（角だこ・紅白のしっぽ・糸）、犬、宇宙人とUFO。どれも影の計算を使わず、形だけで見せる（スマホで軽くするため）。
-   主人公のパンダ・ライオンは、着物を着た js/karuta-rpg-figure.js の hero() をそのまま使う（そのファイルは変えない）。座標：前が +z。 */
+   主人公のパンダ・ライオンは js/karuta-takoage-figure.js。座標：前が +z。 */
 import * as THREE from 'three';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
 export function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -45,7 +45,7 @@ export function makeKite(scene, lion) {
   const tails = [-1, 1, 0].map((s, i) => { const m = ribbon(18, .2, tm), pts = Array.from({ length: 18 }, () => V()); m.renderOrder = 3; scene.add(m); return { m, pts, s, len: i === 2 ? 3.4 : 2.9, on: 1, cut: 0, vel: V() }; });
   const line = ribbon(22, .03, new THREE.MeshBasicMaterial({ color: 0xfffaf0, side: THREE.DoubleSide, transparent: true, opacity: .92, toneMapped: false })), lpts = Array.from({ length: 22 }, () => V()); scene.add(line);
   const bridle = ribbon(3, .02, line.material), bp = [V(), V(), V()]; scene.add(bridle);
-  const K = { root, body, tails, torn: 0, vel: V(), pos: V(), _p: V(), first: true,
+  const nextTail = () => [...tails].reverse().find(x => x.on && !x.cut), K = { root, body, line, tails, grab: null, torn: 0, vel: V(), pos: V(), _p: V(), first: true,
     tear(k) { K.torn = clamp(k, 0, 3); face.material.map = tex[K.torn]; }, show(v) { [root, line, bridle, ...tails.map(t => t.m)].forEach(o => { o.visible = v; }); },
     step(dt, t, eye, reel, wind, rough) {   // wind … 風の向きと強さ（-1〜1）、rough … 揺れの大きさ（0〜1）
       const a = G.attributes.position; for (let i = 0; i < a.count; i++) { const x = rest[i * 3] / KW * 2, y = rest[i * 3 + 1] / KH; a.setZ(i, -.16 * x * x + Math.sin(t * (6 + rough * 9) + y * 5 + x) * (.014 + rough * .05) * Math.abs(x)); } a.needsUpdate = true;
@@ -53,10 +53,11 @@ export function makeKite(scene, lion) {
       tails.forEach((q, k) => { if (q.cut) { q.cut += dt; q.vel.y -= dt * 1.2; q.pts.forEach((p, i) => { p.addScaledVector(q.vel, dt); p.x += Math.sin(t * 5 + i * .6) * dt * .5; }); q.m.visible = q.cut < 3; if (q.m.visible) layRibbon(q.m, q.pts, eye, .2); return; }
         q.m.visible = root.visible && q.on > 0; if (!q.m.visible) return; const seg = q.len / 17; body.localToWorld(q.pts[0].set(q.s * KW * .42, -KH * .5, 0));
         for (let i = 1; i < 18; i++) { const p = q.pts[i], o = q.pts[i - 1], u = i / 17; if (K.first) p.set(o.x, o.y - seg, o.z); p.y -= dt * (3.4 + rough); p.x += (wind * (2.2 + rough * 3) * u + Math.sin(t * (4 + rough * 6) - i * .55 + k * 2) * (.6 + rough * 2.2) * u) * dt; p.z += (Math.cos(t * 3 - i * .5 + k) * .5 * u - .4) * dt; _u.copy(p).sub(o).setLength(seg); p.copy(o).add(_u); } layRibbon(q.m, q.pts, eye, .2); });
+      { const q = K.grab && nextTail(); if (q) { q.pts.forEach((p, i) => { const u = i / 17; p.copy(q.pts[0]).lerp(K.grab, i ? u : 0); p.y -= Math.sin(u * Math.PI) * .12; p.x += Math.sin(t * 30 + u * 9) * .03 * Math.sin(u * Math.PI); }); layRibbon(q.m, q.pts, eye, .2); } }   // 犬がくわえて引っぱっている
       K.first = false; const c = body.localToWorld(bp[1].set(0, .1, .55)); body.localToWorld(bp[0].set(0, KH * .34, 0)); body.localToWorld(bp[2].set(0, -KH * .3, 0)); layRibbon(bridle, bp, eye, .022);
       const L = c.distanceTo(reel); for (let i = 0; i < 22; i++) { const u = i / 21; lpts[i].copy(c).lerp(reel, u); lpts[i].y -= Math.sin(u * Math.PI) * Math.min(6, L * .07) * (1 - rough * .5); lpts[i].x += Math.sin(u * Math.PI) * wind * L * .03 + Math.sin(t * 7 + u * 9) * .02 * rough; } layRibbon(line, lpts, eye, (u, d) => clamp(d * .0021, .012, .3));
     },
-    lose() { const q = [...tails].reverse().find(x => x.on && !x.cut); if (!q) return; q.cut = .001; q.on = 0; q.vel.set(1.2, 1.2, 0); }, mend() { const q = tails.find(x => !x.on); if (!q) return; q.on = 1; q.cut = 0; q.pts.forEach((p, i) => { p.copy(root.position); p.y -= 1 + i * .1; }); },
+    lose() { const q = nextTail(); if (!q) return; q.cut = .001; q.on = 0; q.vel.set(1.2, 1.2, 0); }, mend() { const q = tails.find(x => !x.on); if (!q) return; q.on = 1; q.cut = 0; q.pts.forEach((p, i) => { p.copy(root.position); p.y -= 1 + i * .1; }); },
     reset() { K.tear(0); tails.forEach(q => { q.on = 1; q.cut = 0; }); K.first = true; } };
   return K;
 }
@@ -82,7 +83,7 @@ export function makeDog() {
   return D;
 }
 
-/* ── UFO と宇宙人 ── ずるそうな まゆと大きな口。わるだくみ（scheme）・攻撃（attack）・びっくり（shock）・くやしい（sulk）・笑う（laugh） */
+/* ── UFO と宇宙人 ── 宇宙人は、色のついたガラスの中にいて見えない（who.visible = false）。わるだくみ（scheme）・攻撃（attack）・びっくり（shock）・くやしい（sulk）・笑う（laugh） */
 export function makeAlien() {
   const root = group(null), ship = group(root), skin = gloss(0x7bdc5a, { roughness: .35 }), black = gloss(0x120c1c), metal = std(0xc9d2e4, { metalness: .55, roughness: .28 }), dark = std(0x6a4fc0, { metalness: .3, roughness: .35 }), white = gloss(0xffffff);
   add(ship, new THREE.LatheGeometry([[0, -.34], [.42, -.3], [.95, -.08], [1.32, .04], [1.3, .1], [.86, .2], [.6, .24]].map(p => new THREE.Vector2(...p)), 40), metal); add(ship, new THREE.TorusGeometry(1.3, .05, 10, 48), dark, 0, .07).rotation.x = Math.PI / 2; ball(ship, dark, 0, -.3, 0, .4, .12, .4);
@@ -93,12 +94,12 @@ export function makeAlien() {
   const ants = [-1, 1].map(s => { const a = group(head, s * .15, .38, 0); a.rotation.z = -s * .35; add(a, new THREE.CylinderGeometry(.015, .02, .26, 8), skin, 0, .13); ball(a, gloss(0xff5fa8), 0, .29, 0, .062); return a; });
   const arms = [-1, 1].map(s => { const a = group(who, s * .23, .22, .06), l = group(a, 0, -.2, 0); add(a, new THREE.CapsuleGeometry(.05, .13, 4, 8), skin, 0, -.1); add(l, new THREE.CapsuleGeometry(.045, .13, 4, 8), skin, 0, -.1); ball(l, skin, 0, -.22, 0, .075); return Object.assign(a, { l, s }); });
   const tears = [-1, 1].map(s => ball(head, new THREE.MeshBasicMaterial({ color: 0x7fd4ff, toneMapped: false }), s * .2, -.05, .33, .04, .06, .03));
-  const dome = add(ship, new THREE.SphereGeometry(.82, 28, 14, 0, TAU, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0xcdf3ff, transparent: true, opacity: .2, roughness: .04, clearcoat: 1, depthWrite: false }), 0, .22, 0, 1, 1.36, 1); dome.renderOrder = 4;
+  const dome = add(ship, new THREE.SphereGeometry(.82, 28, 14, 0, TAU, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x4f46a8, roughness: .08, metalness: .25, clearcoat: 1, clearcoatRoughness: .05, emissive: 0x241c66, emissiveIntensity: .6 }), 0, .2, 0, .92, .95, .92); who.visible = false; [[-.3, .5, .1, .5], [-.16, .66, .05, .3]].forEach(([x, y, a, r]) => { const h = ball(ship, new THREE.MeshBasicMaterial({ color: 0xe6ecff, transparent: true, opacity: .75, toneMapped: false }), x * 1.15, y + .13, .62 - (y - .5) * .9, a * .9, a * .5, .02); h.rotation.z = r; });
   const beam = add(ship, new THREE.ConeGeometry(1.5, 4.6, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff27a, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }), 0, -2.6); beam.renderOrder = 4;
-  const n = { scheme: 0, attack: 0, shock: 0, sulk: 0, laugh: 0 }, A = { root, ship, act: 'idle',
+  const n = { scheme: 0, attack: 0, shock: 0, sulk: 0, laugh: 0 }, A = { root, ship, act: 'idle', ray: c => beam.material.color.setHex(c),
     step(dt, t) {
       Object.keys(n).forEach(k => { n[k] += ((A.act === k ? 1 : 0) - n[k]) * Math.min(1, dt * 9); }); const lg = Math.max(n.laugh, n.scheme * .6), sh = Math.abs(Math.sin(t * 13)) * lg;
-      ship.rotation.set(Math.sin(t * 1.3) * .06 + .1, Math.sin(t * .7) * .12, Math.sin(t * 1.7) * .08 + n.attack * Math.sin(t * 9) * .06 + n.sulk * Math.sin(t * 16) * .06); ship.position.y = Math.sin(t * 1.9) * .13; lamps.forEach((l, i) => l.material.color.setHSL((i / 12 + t * (.15 + n.attack)) % 1, .95, Math.sin(t * 6 + i * 1.6) > 0 ? .7 : .5));
+      ship.rotation.set(Math.sin(t * 1.3) * .06 + .1, Math.sin(t * .7) * .12, Math.sin(t * 1.7) * .08 + n.attack * Math.sin(t * 9) * .06 + n.sulk * Math.sin(t * 16) * .12 + n.shock * Math.sin(t * 24) * .16 + n.scheme * Math.sin(t * 7) * .1); ship.position.y = Math.sin(t * 1.9) * .13 + sh * .12; lamps.forEach((l, i) => l.material.color.setHSL((i / 12 + t * (.15 + n.attack)) % 1, .95, Math.sin(t * 6 + i * 1.6) > 0 ? .7 : .5));
       who.position.y = .24 + sh * .05 - n.sulk * .06; head.rotation.set(n.sulk * .32 - n.laugh * .22 + n.scheme * .16, 0, Math.sin(t * 5) * .1 * n.scheme + Math.sin(t * 20) * .12 * n.sulk); head.scale.setScalar(1 + n.shock * .1);
       eyes.forEach(e => e.scale.set(1 + n.shock * .3, 1 + n.shock * .3 - n.scheme * .38 - n.laugh * .45, 1)); brows.forEach(b => { b.rotation.z = Math.PI / 2 + b.sgn * (.42 - (n.sulk + n.shock) * .95); b.position.y = .25 + n.shock * .07; }); const o = Math.max(n.shock, n.sulk); oh.scale.set(.07 * o + .001, .09 * o + .001, .03); grin.scale.setScalar(1.05 * (1 - o) + .001); teeth.scale.set((1 - o) * 1 + .001, (1 - o) * (.75 + sh * .5) + .001, 1);
       ants.forEach((a, i) => { a.rotation.z = (i ? -1 : 1) * (.35 - n.shock * .32 + n.sulk * .75) + Math.sin(t * 6 + i) * .08; }); tears.forEach((q, i) => { q.visible = n.sulk > .5; q.position.y = -.05 - ((t * 1.3 + i * .5) % 1) * .4; });
