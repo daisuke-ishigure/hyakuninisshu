@@ -213,6 +213,8 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* 名前が1行でも2行でも、札の上のはしがそろうように、上から並べる（ボタンの中身は、ふつうは縦のまん中に来る） */
 .rp-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; padding: 0; border: 0; background: none; color: #33291f; font-size: 12px; font-weight: 700; line-height: 1.35; }
 .rp-card .karuta_card { width: 100%; margin: 0 0 4px; }
+/* 札の字を、天地の真ん中にそろえる（js/fuda-face.js の大きい字は、墨の部分で見ると少し下に寄る。312×438 の札の中での px） */
+.ff-card .ff-face .ff-ch { margin-top: -7.5px; }
 .rp-card span:last-of-type { letter-spacing: 0; }
 .rp-card.ok .karuta_card { opacity: .5; }
 .rp-card > i { position: absolute; left: -3px; top: -5px; padding: 1px 7px; border-radius: 4px; background: #3d7a52; color: #fff; font-size: 11px; font-style: normal; }
