@@ -2,20 +2,20 @@
    ほかのファイル：物語 js/karuta-rpg-story.js（第1章）・-story2.js〜-story5.js、3D js/karuta-rpg-scene.js（景色は -land1.js〜-land5.js）、登場人物 js/karuta-rpg-figure.js。歌は js/hyakunin.json（原文・歌人名はここからだけ読む）。
    流れ：start（はじめから・続きから）→ 歩く → interact（話す・調べる・手伝う）→ 会話 talk → 札をえらぶ pickCard → 正解なら complete（歌がそろう → 村が変わる）→ 5首で finale → 次の章へ travel（最終章は、物語の結び）。100首すべてがそろうと grand（百首の結び）。
    章：REGION がいまいる章（enter で切りかえ）。タイトルの「章をえらぶ」から、どの章でも始められる（begin）。歌を先に読む画面は reader。人やお手伝いの id は、章がちがっても重ならないようにする。
-   記録 G：ch いまいる章、jump えらんで始めた章（前の章が終わっていなくても行ける）、solved そろった歌の人（全部の章）、clues 人ごとに見つけた手がかり、tries 贈れる回数など、deeds 手伝ったこと、stats 主人公の力。1つ進むたびに保存する。
+   記録 G：ch いまいる章、jump えらんで始めた章（前の章が終わっていなくても行ける）、solved そろった歌の人（全部の章）、clues 人ごとに見つけた手がかり、tries 贈れる回数など、deeds 手伝ったこと、rumors お手伝いのお礼にうわさを聞いた人、stats 主人公の力。1つ進むたびに保存する。
    英語版（karuta-rpg_en.html）も、このファイルで動く。物語の文は js/karuta-rpg-en.js の訳に置きかえ（localize）、画面の文は JE(日本語, 英語)。札と歌は日本語のまま、英文をそえる。記録は日本語版と共通。
    ?debug で window.RP（テスト用） */
-import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20270101-15';
-import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-11';
-import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-11';
-import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-11';
-import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20270101-18';
+import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20270101-21';
+import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20270101-21';
+import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20270101-21';
+import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20270101-21';
+import { REGION5, NOTES5 } from './karuta-rpg-story5.js?20270101-21';
 import { ASKS1, ASKNOTES1 } from './karuta-rpg-asks1.js?20261227-11';
 import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-11';
 import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-11';
 import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-11';
 import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-11';
-import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20270101-18';
+import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20270101-21';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';
@@ -24,7 +24,7 @@ import { cloudSave } from './game-cloud-save.js?20270101-19';
 const $ = id => document.getElementById(id), el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const DEBUG = new URLSearchParams(location.search).has('debug'), FAST = DEBUG ? Number(new URLSearchParams(location.search).get('fast')) || 1 : 1, REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 英語版：物語の文を、先に英語へ置きかえる。関数（人数などで文が変わるもの）は、返す文を置きかえる。数字は # として引く */
-const EN = document.documentElement.lang === 'en', JE = (ja, en) => (EN ? en : ja), T_EN = EN ? await import('./karuta-rpg-en.js?20270101-18') : null, JP = /[ぁ-んァ-ヶ一-龠]/;
+const EN = document.documentElement.lang === 'en', JE = (ja, en) => (EN ? en : ja), T_EN = EN ? await import('./karuta-rpg-en.js?20270101-21') : null, JP = /[ぁ-んァ-ヶ一-龠]/;
 function tr(t) { if (!JP.test(t)) return t; const D = T_EN.TEXT; if (t in D) return D[t]; const N = t.match(/\d+/g) || [], e = D[t.replace(/\d+/g, '#')]; if (e) { let i = 0; return e.replace(/#/g, () => N[i++]); } if (DEBUG) console.warn('訳がない：', t); return t; }
 function localize(v) { if (typeof v === 'string') return tr(v); if (typeof v === 'function') return (...a) => localize(v(...a)); if (Array.isArray(v)) { v.forEach((q, i) => { v[i] = localize(q); }); return v; } if (v && typeof v === 'object') Object.keys(v).forEach(k => { v[k] = localize(v[k]); }); return v; }
 if (EN) localize([REGION1, REGION2, REGION3, REGION4, REGION5, STATS, THEME, WORLD, NOTES1, NOTES2, NOTES3, NOTES4, NOTES5, ASKS1, ASKS2, ASKS3, ASKS4, ASKS5, ASKNOTES1, ASKNOTES2, ASKNOTES3, ASKNOTES4, ASKNOTES5, GRAND]);
@@ -37,7 +37,7 @@ const NAME = { me: '', elder: REGION1.elder.name }; MAIN.forEach(p => { NAME[p.i
 const KEY = 'karuta-rpg-save', OPT = 'karuta-rpg-opt';
 const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } };
 const opt = Object.assign({ vol: 'mid' }, read(OPT, {})), VOL = { off: 0, low: .25, mid: .55, high: .95 }; if (!(opt.vol in VOL)) opt.vol = 'mid';
-const fresh = hero => ({ v: 1, hero, ch: 1, jump: [], solved: [], hello: [], clues: {}, tries: {}, deeds: [], seen: [], stars: {}, stats: { kind: 0, wise: 0, brave: 0, trust: 0, learn: 0 }, pos: null, ended: false });
+const fresh = hero => ({ v: 1, hero, ch: 1, jump: [], solved: [], hello: [], clues: {}, tries: {}, deeds: [], rumors: [], seen: [], stars: {}, stats: { kind: 0, wise: 0, brave: 0, trust: 0, learn: 0 }, pos: null, ended: false });
 let G = null; function loadSave() { const s = read(KEY, null); if (!s || s.v !== 1 || !['panda', 'lion'].includes(s.hero)) return null; const g = Object.assign(fresh(s.hero), s); g.solved = ALL.map(p => p.id).filter(id => g.solved.includes(id)); g.jump = REGIONS.map(r => r.id).filter(n => [].concat(g.jump).includes(n)); g.ch = REGIONS[g.ch - 1] && unlocked(g.ch, g) ? g.ch : 1; g.deeds = REGIONS.flatMap(r => r.deeds).map(d => d.id).filter(id => g.deeds.includes(id)); g.stats = Object.assign(fresh('panda').stats, g.stats); return g; }
 const save = () => { if (!G) return; const m = X.me; G.pos = { x: +m.x.toFixed(2), z: +m.z.toFixed(2), ry: +m.face.toFixed(2) }; write(KEY, G); cloud.touch(); };
 const level = id => G.stats[id], rank = id => STATS.find(s => s.id === id).tiers.filter(t => level(id) >= t[0]).length, perk = id => rank(id) > 0;
@@ -166,7 +166,7 @@ async function hub(p) {
     const h = heard(p.id), t = tri(p.id), o = p.who ? 1 : 0, T = p.topics.length, items = p.topics.map((q, i) => ({ t: q.q, cls: h.includes(i + o) ? 'done' : '', sub: h.includes(i + o) ? JE('もう一度聞く', 'Hear it again') : '' })), can = h.length > 0 && t.left > 0;
     items.push({ t: JE('歌を<ruby>贈<rt>おく</rt></ruby>る', 'Offer a poem'), cls: 'main', sub: !h.length ? JE('先に、話を聞こう', 'Hear what they have to say first') : t.left > 0 ? JE(`下の句の札をえらぶ（あと${t.left}回）`, `Choose a lower-verse card (${count(t.left, 'try').replace('trys', 'tries')} left)`) : JE('新しい手がかりを見つけると、また<ruby>贈<rt>おく</rt></ruby>れる', 'Find a new clue to try again'), off: !can }, { t: JE('またあとで', 'Maybe later'), cls: 'sub' });
     const more = []; if (!o && !h.includes(3)) more.push(JE(`近くの「${p.look.name}」を調べる`, `look at: ${p.look.name}`)); if (!o && !h.includes(4)) more.push(JE(`${NAME[p.friend.from]}に聞く`, `ask ${NAME[p.friend.from]}`));
-    const k = await choose(items, `<div class="rp-hub"><p>${JE(`${p.name}の、心の中の上の句`, `The upper verse in the heart of ${p.name}`)}</p>${hidden(p)}<p class="cl">${JE('手がかり', 'Clues')} <b>${h.length}</b>${JE('／', ' / ')}${clues(p)}${more.length ? `<small>${JE('ほかにも：', 'You could also ')}${more.join(JE('・', ', or '))}</small>` : ''}</p></div>`);
+    if (todo().length && p === gossip()) more.push(JE('村のお手伝いをして、うわさを聞く', 'help out in the village and hear some gossip')); const k = await choose(items, `<div class="rp-hub"><p>${JE(`${p.name}の、心の中の上の句`, `The upper verse in the heart of ${p.name}`)}</p>${hidden(p)}<p class="cl">${JE('手がかり', 'Clues')} <b>${h.length}</b>${JE('／', ' / ')}${clues(p)}${more.length ? `<small>${JE('ほかにも：', 'You could also ')}${more.join(JE('・', ', or '))}</small>` : ''}</p></div>`);
     if (k < T) { await say(p.topics[k].lines); addClue(p, k + o); continue; }
     if (k > T) return false;
     const n = await pickCard(p); if (!n) continue;
@@ -389,8 +389,16 @@ function boardLines() {
   return lines.map((l, i) => { const [, who] = l[1].match(/^(?:【|\[From the )(.+?)(?:より】|\])/) || [], k = KING[who]; if (k && solved(k)) { n[k] = (n[k] || 0) + 1; return ['', JE(`【${who}より】`, `[From the ${who}] `) + now[k][n[k] - 1]]; } return all && i === lines.length - 1 ? ['me', now.me, 'happy'] : l; });
 }
 async function board() { setMode('talk'); X.turn(X.me, REGION.board.x, REGION.board.z - .5); await say(boardLines()); if (!G.seen.includes(REGION.board.id)) { G.seen.push(REGION.board.id); toast(gain('wise')); } leave(); }
+// お手伝いのお礼：村の人が来て、まだ歌がそろっていない人のうわさ（story の rumor）を話してくれる。うわさは手帳に残る。歌の答えは言わない
+const gossip = () => PEOPLE.find(p => !solved(p.id) && !G.rumors.includes(p.id));
+async function reward(d) {
+  const a = X.people.get(d.by), q = gossip(), u = q ? null : asks()[0]; a.mood = 'happy'; await X.visit(d.by); setMode('talk'); await X.meet(d.by); await say([[d.by, d.thanks, 'happy']]);
+  if (q) { G.rumors.push(q.id); save(); await say([['', JE(`お礼に、「${q.name}」のうわさを聞かせてくれた。`, `In return, you hear some gossip about ${q.name}.`)], ['', q.rumor]]); toast(JE(`<b>うわさを聞いた</b>「${q.name}」のことを、手帳に書きとめた`, `<b>You heard some gossip</b>It is noted in your notebook: ${q.name}`), 3.6); }
+  else if (u) await say([['', JE(`「${u.name}」が、歌のことでなやんでいるそうだ。`, `It seems ${u.name} is troubled by a poem.`)]]);
+  leave(); X.backHome(d.by).catch(trap);
+}
 async function help(d) {
-  setMode('cut'); const T = REGION.deedText[d.kind]; X.me.to = null; X.turn(X.me, d.x, d.z); X.me.act = ['flower', 'well', 'logs', 'sapling'].includes(d.kind) ? 'dig' : 'work'; for (let i = 0; i < 3; i++) { await X.wait(.32 / FAST); d.kind === 'rubble' ? rustle(.3, 500, .16) : rustle(.12, 2600, .22); } X.deed(d.id); G.deeds.push(d.id); X.me.act = 'cheer'; X.me.mood = 'happy'; toast(`${T[1]}<span class="perk">${gain(T[2])}${JE('　幸福度＋', ' Happiness +')}${DEED}</span>`); await X.wait(.9 / FAST); X.me.act = 'idle'; X.me.mood = ''; setMode('walk'); hud(); save();
+  setMode('cut'); const T = REGION.deedText[d.kind]; X.me.to = null; X.turn(X.me, d.x, d.z); X.me.act = ['flower', 'well', 'logs', 'sapling'].includes(d.kind) ? 'dig' : 'work'; for (let i = 0; i < 3; i++) { await X.wait(.32 / FAST); d.kind === 'rubble' ? rustle(.3, 500, .16) : rustle(.12, 2600, .22); } X.deed(d.id); G.deeds.push(d.id); X.me.act = 'cheer'; X.me.mood = 'happy'; toast(`${T[1]}<span class="perk">${gain(T[2])}${JE('　幸福度＋', ' Happiness +')}${DEED}</span>`); save(); await X.wait(1.5 / FAST); X.me.act = 'idle'; await reward(d); X.me.mood = ''; hud(); save();
 }
 const high = d => REGION.deedText[d.kind][3] || { well: 2.2, rubble: 1.15, flower: 1.15 }[d.kind];   // 目印の高さ
 function spots() {
@@ -415,12 +423,12 @@ function openBook(t = tab, p = null) { if (!p && mode !== 'walk') return; bookBa
 function closeBook(v = 0) { if ($('rp-book').hidden) return; $('rp-book').hidden = true; voice.stop(); const p = pick; pick = null; setMode(p ? 'talk' : 'walk'); if (p) free(v); else if (v !== 'quit') { hud(); save(); } }
 const pickCard = p => { openBook('card', p); return hold(null); };
 function tabs() { $('rp-tabs').innerHTML = ''; $('rp-tabs').hidden = !!pick; TABS.forEach(([k, n]) => { const b = el('button', k === tab ? 'on' : '', n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === tab); b.addEventListener('click', () => { tab = k; sel = 0; play('tap', .15); tabs(); page(); }); $('rp-tabs').append(b); }); $('rp-book-t').innerHTML = pick ? JE(`${pick.name}に、どの札を<ruby>贈<rt>おく</rt></ruby>る？`, `Which card for ${pick.name}?`) : JE('旅の手帳', 'Travel Notebook'); }
-const clueList = p => heard(p.id).map(i => { const c = clue(p, i); return `<li><b>${c[0]}</b><span>${c[1]}</span></li>`; }).join('');
+const clueList = p => (G.rumors.includes(p.id) ? `<li><b>${JE('うわさ', 'Gossip')}</b><span>${p.rumor}</span></li>` : '') + heard(p.id).map(i => { const c = clue(p, i); return `<li><b>${c[0]}</b><span>${c[1]}</span></li>`; }).join('');
 function page() {
   const b = $('rp-page'), c = tab === 'card'; $('rp-find').hidden = !c; b.className = `pg-${tab}`; b.scrollTop = 0; $('rp-pickinfo').hidden = !pick; $('rp-sheet').hidden = true;
   if (c) { cards(); return; }
   if (tab === 'clue') {
-    const list = [...PEOPLE, ...ALL.filter(p => !PEOPLE.includes(p))].filter(p => heard(p.id).length || G.hello.includes(p.id)); b.innerHTML = list.length ? '' : JE('<p class="none">まだ手がかりがありません。<br>村の人と話したり、物を調べたりすると、ここに書きとめます。</p>', '<p class="none">No clues yet.<br>Talk to the people here and look at things, and what you find will be noted down.</p>');
+    const list = [...PEOPLE, ...ALL.filter(p => !PEOPLE.includes(p))].filter(p => heard(p.id).length || G.hello.includes(p.id) || G.rumors.includes(p.id)); b.innerHTML = list.length ? '' : JE('<p class="none">まだ手がかりがありません。<br>村の人と話したり、物を調べたりすると、ここに書きとめます。</p>', '<p class="none">No clues yet.<br>Talk to the people here and look at things, and what you find will be noted down.</p>');
     list.sort((x, y) => solved(x.id) - solved(y.id)).forEach(p => { const s = SONGS[p.uta]; b.append(el('section', solved(p.id) ? 'ok' : '', `<h3>${p.name}${solved(p.id) ? `<em>${JE('歌がそろった', 'Poem complete')}</em>` : `<em>${JE('手がかり', 'Clues')} ${heard(p.id).length}${JE('／', ' / ')}${clues(p)}</em>`}</h3>${solved(p.id) ? `<p class="uta" lang="ja">${strip(s.up)}${strip(s.low)}<small>${s.name}</small></p>` : `${hidden(p)}<ul>${clueList(p)}</ul>`}`)); });
   }
   if (tab === 'zukan') {
@@ -559,7 +567,7 @@ function boot() { document.body.classList.add('game-active'); $('start-section')
 function redo(s, ch) {
   const r = REGIONS[ch - 1], ids = [...r.people, ...sides(r)].map(p => p.id), less = (k, n) => { s.stats[k] = Math.max(0, s.stats[k] - n); };
   s.jump = REGIONS.map(q => q.id).filter(n => unlocked(n, s)); less('trust', ids.filter(id => s.solved.includes(id)).length); less('wise', r.people.filter(p => (s.clues[p.id] || []).includes(3)).length + (s.seen.includes(r.board.id) ? 1 : 0)); r.deeds.forEach(d => { if (s.deeds.includes(d.id)) less(r.deedText[d.kind][2], 1); });
-  s.solved = s.solved.filter(id => !ids.includes(id)); s.hello = s.hello.filter(id => !ids.includes(id)); ids.forEach(id => { delete s.clues[id]; delete s.tries[id]; delete s.stars[id]; }); s.deeds = s.deeds.filter(id => !r.deeds.some(d => d.id === id)); s.seen = s.seen.filter(q => ![`p${ch}`, `a${ch}`, r.board.id].includes(q));
+  s.solved = s.solved.filter(id => !ids.includes(id)); s.hello = s.hello.filter(id => !ids.includes(id)); ids.forEach(id => { delete s.clues[id]; delete s.tries[id]; delete s.stars[id]; }); s.deeds = s.deeds.filter(id => !r.deeds.some(d => d.id === id)); s.rumors = (s.rumors || []).filter(id => !ids.includes(id)); s.seen = s.seen.filter(q => ![`p${ch}`, `a${ch}`, r.board.id].includes(q));
 }
 // 途中の章から、はじめて旅に出る人へ
 const RECAP = [

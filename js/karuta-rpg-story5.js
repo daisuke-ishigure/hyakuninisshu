@@ -23,7 +23,7 @@ export const REGION5 = {
     '……よく来たのう。'] },
 
   people: [
-    { id: 'peacock', kind: 'peacock', name: '虚栄の王きらら', uta: 9, need: null, goal: '西の町のクジャク、虚栄の王と話す',
+    { id: 'peacock', kind: 'peacock', name: '虚栄の王きらら', uta: 9, rumor: '雨の日は、だれにも会わないそうだ。まどから庭をながめて、ため息をついているらしい。', need: null, goal: '西の町のクジャク、虚栄の王と話す',
       lock: [['peacock', '見てはならぬ！ 今は、したくの最中であーる！', 'angry']],
       hello: [
         ['peacock', '止まるのであーる！ わたしを見るときは、まず、ほめるのであーる！', 'angry'],
@@ -46,7 +46,7 @@ export const REGION5 = {
       gain: '都に、虹がかかった',
       idle: ['しわを一本、見つけた。よく笑ったしるしだと、思うことにしたのであーる。', '「こだま」に、おわびの手紙を書いたのであーる。返事は「おーい」であった。'] },
 
-    { id: 'elephant', kind: 'elephant', name: '富の王たわら', uta: 84, need: 'peacock', goal: '東の町のゾウ、富の王と話す',
+    { id: 'elephant', kind: 'elephant', name: '富の王たわら', uta: 84, rumor: '小さいころは、とてもまずしかったそうだ。それなのに、そのころの話をするときだけ、うれしそうに笑うらしい。', need: 'peacock', goal: '東の町のゾウ、富の王と話す',
       lock: [['elephant', 'さわらないでほしいなあ。今、かぞえているところなんだなあ。', 'sad']],
       hello: [
         ['elephant', '九万八千七百……ええと。ああ、また、わからなくなったなあ。', 'sad'],
@@ -69,7 +69,7 @@ export const REGION5 = {
       gain: 'たからの倉が開いた',
       idle: ['かぞえるのは、やめたんだなあ。友だちの数だけ、おぼえておくんだなあ。', 'おにぎり、半分にしたのに、おなかが、いっぱいになったんだなあ。'] },
 
-    { id: 'tiger', kind: 'tiger', name: '征服王いかずち', uta: 99, need: 'elephant', goal: '南西の町のトラ、征服王と話す',
+    { id: 'tiger', kind: 'tiger', name: '征服王いかずち', uta: 99, rumor: 'こわい顔でどなるのに、けがをした兵士がいると、こっそり見に来るそうだ。夜は、おそくまで明かりがついているらしい。', need: 'elephant', goal: '南西の町のトラ、征服王と話す',
       lock: [['tiger', '軍議の最中である！ 下がれ！', 'angry']],
       hello: [
         ['tiger', '何者だ！ 敵か、味方か！ 今すぐ答えよ！', 'angry'],
@@ -92,7 +92,7 @@ export const REGION5 = {
       gain: '明日の戦が、とりやめになった',
       idle: ['はじめて、ぐっすりねむった。よろいを着て寝るものでは、ないな。', '「敵か、味方か」のほかに、「友だちか」と聞くことにした。'] },
 
-    { id: 'crane', kind: 'crane', name: '橋守のちとせ', uta: 77, need: 'tiger', goal: 'まん中の川べりのツル、橋守の「ちとせ」と話す',
+    { id: 'crane', kind: 'crane', name: '橋守のちとせ', uta: 77, rumor: '橋がこわれてからも、毎朝、川を見に来るそうだ。岩で分かれた水が、その先でどうなるのかを、じっと見ているらしい。', need: 'tiger', goal: 'まん中の川べりのツル、橋守の「ちとせ」と話す',
       lock: [['crane', '橋は、通れません。……もう、ずっと。', 'sad']],
       hello: [
         ['crane', 'ようこそ、おわたりを。……と、言いたいところですが、橋がございません。', 'sad'],
@@ -115,7 +115,7 @@ export const REGION5 = {
       gain: '三人の王が、かんむりを置いた',
       idle: ['ようこそ、おわたりを！ ……ああ、この言葉を、何年ぶりに言えたでしょう。', '三人とも、また、すべって転びました。ええ、同じ場所で。'] },
 
-    { id: 'oldking', kind: 'goat', name: 'なぞの老人', uta: 100, need: 'crane', goal: '橋をわたって、北の古い御殿で、なぞの老人と話す',
+    { id: 'oldking', kind: 'goat', name: 'なぞの老人', uta: 100, rumor: '北の古い御殿のあたりで、見かけた人がいるそうだ。草のはえた屋根を見上げて、長いあいだ立っていたらしい。', need: 'crane', goal: '橋をわたって、北の古い御殿で、なぞの老人と話す',
       lock: [['oldking', '……まだじゃ。', 'sad']],
       hello: [
         ['oldking', '来たか。……ここは、わしの家じゃった。むかし、わしは、この国の王だったのじゃ。', 'sad'],
@@ -153,7 +153,7 @@ export const REGION5 = {
 
   // kind：lamp 石どうろう（優しさ）・cloth 三色の布（知恵）・fence 戦のさく（勇気）
   deeds: [
-    { id: 'n5', kind: 'lamp', x: 4.9, z: 9.6 }, { id: 'd5', kind: 'cloth', x: 7.7, z: 5.3 }, { id: 'b5', kind: 'fence', x: -6.7, z: 9.0 },
+    { id: 'n5', kind: 'lamp', x: 4.9, z: 9.6, by: 'c0', thanks: '明かりだ！ 兄ちゃんが夜に歩いても、これなら道がわかるね。' }, { id: 'd5', kind: 'cloth', x: 7.7, z: 5.3, by: 'c1', thanks: '三つの色が、一まいになるなんて。妹にも、見せてあげたいわ。' }, { id: 'b5', kind: 'fence', x: -6.7, z: 9.0, by: 'c2', thanks: 'このさくで、何度も服をやぶいたんだ。ぬいてくれて、助かったよ。' },
   ],
   deedText: {
     lamp: ['石どうろうに火をともす', '小さな火が、ともった。夜道を歩く人が、もう、まよわない。', 'kind', 1.9],

@@ -193,6 +193,14 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   function aim() { if (cam.mode === 'follow' && me) follow(); else if (cam.mode === 'talk') talkCam(cam.who); else if (cam.mode === 'over') overview(); wide(cam.mode === 'over'); }
   // 話すときの立ち位置：カメラから見て、主人公は左の手前、相手は右。二人とも、顔がこちらに見える向き
   async function meet(id) { const p = people.get(id); people.forEach(q => { q.to = null; }); p.speed = 0; p.rest0 = p.face; camera2.talk(id); talkView(p); const [x, z] = stand(p, cam.yaw); await walk('me', x, z, 3.4, true); me.x = x; me.z = z; me.face = cam.yaw + .92; p.face = cam.yaw - .62; }
+  // 村の人が、主人公のところへ歩いてくる（お手伝いのお礼）。通れる道がなければ、すぐ近くにあらわれる。backHome で元の所へ
+  const clear = (a, b) => ![0, .25, .5, .75, 1].some(t => stuck(lerp(a[0], b[0], t), lerp(a[1], b[1], t), .3));
+  async function visit(id) {
+    const p = people.get(id), d = Math.hypot(p.x - me.x, p.z - me.z), a0 = Math.atan2(p.x - me.x, p.z - me.z), at = (a, r) => [me.x + Math.sin(a) * r, me.z + Math.cos(a) * r]; p.to = null; p.rest = null;
+    const A = Array.from({ length: 16 }, (_, i) => a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .393), a = A.find(q => clear(at(q, 1.5), at(q, 4))) ?? A.find(q => !stuck(...at(q, 1.5), .3)) ?? a0, far = clear(at(a, 1.5), at(a, 4)) ? 4 : 1.6;
+    if (d > 2) { if (!(d < 7 && clear([p.x, p.z], at(a, 1.5)))) { [p.x, p.z] = at(a, far); p.h.position.set(p.x, 0, p.z); puff(p.x, p.z, 8); } await walk(p, ...at(a, 1.5), 3.6); } turn(p, me.x, me.z); turn(me, p.x, p.z);
+  }
+  async function backHome(id) { const p = people.get(id), h = p.home; if (clear([p.x, p.z], h)) { await walk(p, h[0], h[1], 2.2); return; } await wait(1.2); puff(p.x, p.z, 8); [p.x, p.z] = h; p.h.position.set(p.x, 0, p.z); }
   function part() { const p = cam.who; if (p) p.face = p.ry; camera2.follow(); }
 
   /* ── 動き ── */
@@ -332,5 +340,5 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   setHero('panda'); restore({ solved: [], deeds: [], happy: 0, pos: null });
   function dispose() { cancel(); const geos = new Set(), mt = new Set(); scene.traverse(o => { if (o.geometry) geos.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => mt.add(m)); if (o.isInstancedMesh) o.dispose(); }); geos.forEach(q => q.dispose()); mt.forEach(m => { ['map', 'emissiveMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); [wet, noiseT, scene.environment].forEach(t => t.dispose()); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } renderer.renderLists.dispose(); }
   act.home = k => act.seat(k, ...land.home[k]); act.settle = k => here.settle(k);
-  return { decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, gift: giftT, share, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
+  return { decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, visit, backHome, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, gift: giftT, share, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
 }
