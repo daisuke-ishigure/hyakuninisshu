@@ -17,7 +17,7 @@
     pro: { ja: 'karuta-taisen-pro.html', en: 'karuta-taisen-pro_en.html' },
   };
   const LV = {
-    ja: { easy: 'やさしい', normal: 'ふつう', hard: 'つよい', master: '鬼' },
+    ja: { easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい', master: '鬼' },
     en: { easy: 'Easy', normal: 'Normal', hard: 'Hard', master: 'Oni' },
   };
   const TAGS = { ja: '#百人一首 #かるた #時雨の百人一首', en: '#HyakuninIsshu #karuta' };

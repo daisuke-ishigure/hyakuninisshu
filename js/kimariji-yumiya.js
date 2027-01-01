@@ -687,7 +687,7 @@ function updateBowReady() {
   });
 }
 
-// ねらいの補助線（やさしい：画面の端まで、ふつう：短く、つよい：なし）
+// ねらいの補助線（やさしい：画面の端まで、ふつう：短く、むずかしい：なし）
 function updateAimGuide() {
   const guide = document.getElementById('aim-guide');
   const len = DIFFICULTIES[state.difficulty].guide;

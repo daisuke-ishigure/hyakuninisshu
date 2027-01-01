@@ -7,7 +7,7 @@
    ?debug で window.HB（テスト用）、?debug&fast=8 で時間を8倍速にできる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import * as C from './hyakunin-baseball-core.js?20261226-41';
+import * as C from './hyakunin-baseball-core.js?20270101-11';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
@@ -168,11 +168,11 @@ const T = EN ? {
   total: '計', avgP: x => `${x}秒`, avgB: x => `${x}秒`, outcome: { win: 'あなたの勝ち！', lose: 'あなたの負け…', draw: '引き分け' }, score: (a, b, me, cpu) => `${me} ${a} − ${b} ${cpu}`,
   stats: ['ホームラン', 'ヒット', 'ゴロ・フライ', '三振', '打つ：正解率', '打つ：平均', '投げる：平均', 'うばったアウト'],
   rec: (l, r) => `${l}の成績：${r.w}勝 ${r.l}敗 ${r.d}分`, missed: 'まちがえた歌（タップで歌のページへ）', noMiss: 'まちがえた歌はありません。お見事！',
-  diffLabel: { easy: '初級', normal: '中級', hard: '上級' },
+  diffLabel: { easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' },
   diffHint: { easy: 'あなたがバッターのときの時間が長め（1.3倍）。相手もゆっくり。', normal: 'ふつうの時間。', hard: 'あなたがバッターのときの時間が短め（0.85倍）。相手も速くて正確。' },
   recStart: (l, r) => `${l}の成績：<b>${r.w}</b>勝 <b>${r.l}</b>敗 <b>${r.d}</b>分`, noRec: l => `${l}は、まだ試合をしていません。`,
   within: x => `${x}秒以内`, rowIn: t => `${t}秒以内に正解`, rowAt: t => `${t}秒で正解`, rowNg: 'まちがい・投げ遅れ',
-  timeNote: (l, k, sc, mn, mx, pm) => `${l}で、あなたがバッターのときの表です。ピッチャーが答えにかかった時間の${k}倍が、バッターの時間です${sc !== 1 ? `（${l}は、さらに${sc}倍）` : ''}。ただし${mn}秒より短く、${mx}秒より長くはなりません。それより遅い正解はゴロでアウトです。あなたがピッチャーのときは、相手バッターの時間はどの難易度でも中級と同じで、${pm}秒で投げ遅れ（不正解）です。`,
+  timeNote: (l, k, sc, mn, mx, pm) => `「${l}」で、あなたがバッターのときの表です。ピッチャーが答えにかかった時間の${k}倍が、バッターの時間です${sc !== 1 ? `（「${l}」は、さらに${sc}倍）` : ''}。ただし${mn}秒より短く、${mx}秒より長くはなりません。それより遅い正解はゴロでアウトです。あなたがピッチャーのときは、相手バッターの時間はどの難易度でも「ふつう」と同じで、${pm}秒で投げ遅れ（不正解）です。`,
   noWebgl: 'この端末では3Dの画面を表示できません。', weakIn: n => `このうち${n}首が、あなたの苦手札です（オレンジの枠）。`, weakTag: '苦手札',
   swapped: n => `別の${n}首に入れ替えました。`, quitAsk: '試合をやめますか？', loading: '歌を読み込み中…', loadErr: '読み込みに失敗しました。ページを読み込み直してください。',
 };
@@ -1907,7 +1907,7 @@ async function batterInsert(power) {
   return true;   // 当たる音はインサートの中で鳴らした
 }
 
-// ホームランチャレンジ（ホームラン級の当たりのとき）：ボールが飛んでいる間（初級6秒・中級4秒・上級3秒。D().hrFlight）に3問。
+// ホームランチャレンジ（ホームラン級の当たりのとき）：ボールが飛んでいる間（やさしい6秒・ふつう4秒・むずかしい3秒。D().hrFlight）に3問。
 // 時間は3問で通し（答えている間だけボールが進み、残りの時間が減る）。全問正解でホームラン、まちがい・時間切れはフェンス直撃のヒット、
 // 1問も正解できなければ打ち上げただけで外野フライのアウト。返り値は 'homerun'・'hit'・'flyout'
 async function homerunChallenge(pb, before) {
@@ -2353,7 +2353,7 @@ function showStart() {
   const r = readJSON(REC_KEY, {})[opt.diff];
   $('hb-record').innerHTML = r ? T.recStart(DL(), r) : T.noRec(DL());
 }
-// 「ピッチャーの速さとバッターの時間」の表：初級・中級・上級のボタンで切り替えて表示する（表示だけ。難易度の設定は変えない）。
+// 「ピッチャーの速さとバッターの時間」の表：やさしい・ふつう・むずかしいのボタンで切り替えて表示する（表示だけ。難易度の設定は変えない）。
 // 難易度を選び直すと、表もその難易度に合わせる
 let timeTab = 'normal';
 function showTimeTable() {

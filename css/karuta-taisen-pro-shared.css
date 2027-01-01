@@ -1425,3 +1425,11 @@ main.main_about-main {
     box-sizing: border-box;
   }
 }
+
+/* スマホの幅でも「むずかしい」まで1行におさめる */
+@media (max-width: 420px) {
+  .difficulty-btn {
+    padding: 8px 10px;
+    margin: 0 2px;
+  }
+}

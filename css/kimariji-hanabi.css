@@ -918,6 +918,17 @@ canvas {
   font-size: 11px;
   color: #777;
 }
+
+/* スマホの幅でも「むずかしい」まで1行におさめる */
+.diff-btn {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .diff-btn {
+    padding: 8px 12px;
+    margin: 0 3px;
+  }
+}
 /*# sourceMappingURL=kimariji-hanabi.css.map */
 /* ゲーム終了後の画面（js の showResultScreen）：遊び方の説明と設定を隠し、結果とボタンだけにする（決まり字弓矢と同じ） */
 #start-section.showing-result .intro-body > .rules-list,

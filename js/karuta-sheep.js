@@ -2,7 +2,7 @@
    進み方：お話（毎回。スキップできる。「もう一度遊ぶ」のときは出さない）→ 出題 → 正解なら呪文が飛び、だんだん眠くなる／まちがえるとお守りが減るか、連続が0に戻る → 目標の数だけ続けて正解すると、ぐっすり眠る。
    難しさ・お話・せりふは js/karuta-sheep-core.js、3D は js/karuta-sheep-scene.js、キャラクターの形は js/karuta-sheep-figure.js、
    出題パネルは js/karuta-sheep-quiz.js、20首を選ぶ画面は js/poem-set.js、先に見て覚える画面は js/poem-study.js（どちらも共通部品）。?debug で window.HY（テスト用）。 */
-import * as C from './karuta-sheep-core.js?20261229-10';
+import * as C from './karuta-sheep-core.js?20270101-11';
 import { createScene } from './karuta-sheep-scene.js?20261229-10';
 import { createQuiz } from './karuta-sheep-quiz.js?20261229-12';
 import { createTalk } from './karuta-sheep-talk.js?20261229-10';

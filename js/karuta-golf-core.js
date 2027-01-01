@@ -23,9 +23,9 @@ export const CONFIG = {
   maxOver: 4,                  // パー＋この数を打っても入らなければ、そのホールは終わり
   difficulty: {
     // limit：答える時間（秒）。cpu：相手の正しさ・答えの速さ（秒）・風や傾きを読む強さ（read 0〜1）
-    easy:   { label: '初級', limit: 8, wind: [0.5, 3.5], cpu: { acc: 0.72, min: 3.0, max: 6.4, read: 0.35 } },
-    normal: { label: '中級', limit: 6, wind: [1.0, 5.0], cpu: { acc: 0.86, min: 1.8, max: 3.8, read: 0.6 } },
-    hard:   { label: '上級', limit: 4, wind: [1.5, 6.5], cpu: { acc: 0.95, min: 1.0, max: 2.2, read: 0.85 } },
+    easy:   { label: 'やさしい', limit: 8, wind: [0.5, 3.5], cpu: { acc: 0.72, min: 3.0, max: 6.4, read: 0.35 } },
+    normal: { label: 'ふつう', limit: 6, wind: [1.0, 5.0], cpu: { acc: 0.86, min: 1.8, max: 3.8, read: 0.6 } },
+    hard:   { label: 'むずかしい', limit: 4, wind: [1.5, 6.5], cpu: { acc: 0.95, min: 1.0, max: 2.2, read: 0.85 } },
   },
 };
 

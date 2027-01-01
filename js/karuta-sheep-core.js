@@ -7,7 +7,7 @@ export const EN = typeof document !== 'undefined' && document.documentElement.la
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 export const LEVELS = {
-  easy: { name: say('かんたん', "Easy"), goal: 6, time: 15, charms: 3, rest: 2.1, accidents: [2, 4] },
+  easy: { name: say('やさしい', "Easy"), goal: 6, time: 15, charms: 3, rest: 2.1, accidents: [2, 4] },
   normal: { name: say('ふつう', "Normal"), goal: 9, time: 10, charms: 2, rest: 1.9, accidents: [3, 5, 7] },
   hard: { name: say('むずかしい', "Hard"), goal: 12, time: 6, charms: 1, rest: 1.6, accidents: [3, 5, 7, 9] },
 };

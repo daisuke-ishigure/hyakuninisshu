@@ -25,7 +25,7 @@ const TEAM = { panda: { name: say('パンダ', 'Pandas'), icon: '🐼', k: 0 }, 
 const COL = ['#d42a3c', '#2a5cc8'];
 
 /* ── 文 ── */
-const LABEL = { easy: say('初級', 'Easy'), normal: say('中級', 'Normal'), hard: say('上級', 'Hard') };
+const LABEL = { easy: say('やさしい', 'Easy'), normal: say('ふつう', 'Normal'), hard: say('むずかしい', 'Hard') };
 const T = {
   hint: { easy: say('決まった20首から出題。答える時間は8秒です。', 'Questions from a fixed set of 20 poems. 8 seconds to answer.'), normal: say('50首から出題。答える時間は6秒。相手は、あなたの作戦のくせを読みます。', 'Questions from 50 poems. 6 seconds to answer. Your opponent reads your habits.'), hard: say('100首すべてから出題。答える時間は4秒。まぎらわしい札もまざります。', 'Questions from all 100 poems. 4 seconds to answer, with similar-looking cards.') },
   lead: { kami: say('上の句を見て、下の句の札を選びます。', 'Look at the upper verse and choose its lower-verse card.'), shimo: say('下の句の札を見て、上の句を選びます。', 'Look at the lower-verse card and choose its upper verse.') },
@@ -59,7 +59,7 @@ const kamiHTML = n => red(n, opt.kmr === 'on').join('<br>'), kanaKamiHTML = n =>
 const tori = (p, n) => { if (window.FudaFace) window.FudaFace.render(p, songOf(n).torihuda, { vcenter: true, big: true }); else p.innerHTML = songOf(n).torihuda; };
 /* 体育館の壁に掲げる取り札（20首。同じ歌を2回入れない） */
 const WALL = [1, 2, 3, 5, 7, 9, 10, 13, 17, 24, 33, 35, 50, 57, 66, 77, 81, 94, 99, 100];
-/* 出題する歌：初級20首・中級50首・上級100首。苦手札 → まだ出会っていない歌 → 出会った歌 の順に入れる。苦手札はほかのゲームと共通の記録（js/karuta-analysis.js） */
+/* 出題する歌：やさしい20首・ふつう50首・むずかしい100首。苦手札 → まだ出会っていない歌 → 出会った歌 の順に入れる。苦手札はほかのゲームと共通の記録（js/karuta-analysis.js） */
 if (!Array.isArray(opt.met)) opt.met = []; opt.met = [...new Set(opt.met.filter(n => ALL.includes(n)))]; if (!opt.sets || typeof opt.sets !== 'object') opt.sets = {}; if (!opt.left || typeof opt.left !== 'object') opt.left = {};
 const KA = () => window.KarutaAnalysis, weakNums = () => { const ka = KA(); return ka && ka.weakList ? ka.weakList().map(x => Number(x.n)).filter(n => ALL.includes(n)) : []; };
 const newSet = (size, now = []) => { const weak = weakNums(), rest = ALL.filter(n => !now.includes(n) && !weak.includes(n)); return [...weak, ...C.shuffle(rest.filter(n => !opt.met.includes(n))), ...C.shuffle(rest.filter(n => opt.met.includes(n))), ...C.shuffle(now.filter(n => !weak.includes(n)))].slice(0, size); };

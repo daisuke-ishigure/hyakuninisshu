@@ -7,7 +7,7 @@
    - ピッチャーが答えにかかった時間の limitScale 倍（2倍）が、バッターの答える時間になる（速いピッチャーほど、バッターは苦しい）。
      ただし短すぎると読めないので minLimit 秒より短くはせず、maxLimit 秒より長くもしない。ピッチャーが不正解なら wrongLimit 秒。
    - バッターが正解したとき、答えた速さで結果が決まる：時間の 1/5 以内＝ホームラン級、1/3 以内＝ヒット、それより遅い＝ゴロ（守備がとって1塁へ投げてアウト）。
-     ホームラン級の当たりは「ホームランチャレンジ」：ボールが飛んでいる間（難易度の hrFlight 秒：初級6・中級4・上級3）に homerunQuestions 問（3問）。
+     ホームラン級の当たりは「ホームランチャレンジ」：ボールが飛んでいる間（難易度の hrFlight 秒：やさしい6・ふつう4・むずかしい3）に homerunQuestions 問（3問）。
      全問正解でホームラン、1問でもまちがえる・時間切れならフェンス直撃のヒット、1問も正解できなければ外野フライでアウト（'flyout'）。
      不正解・時間切れ＝三振。ヒットはランナーがみんな1つ進む。ゴロはランナーは進まない。
    - 投げる前・打つ前に作戦を選ぶ：投手は球種（PITCHES）、打者は打ち方（SWINGS）。どちらも相手の作戦を知らないまま選ぶ。
@@ -41,14 +41,14 @@ export const CONFIG = {
   maxLimit: 12,                // バッターの時間の上限（ゆっくり正解しても、まちがいより長くはならない）
   wrongLimit: 12,              // ピッチャーが不正解のとき（投げ遅れも）
   pitcherMax: 10,              // あなたがピッチャーのとき、この秒数を過ぎたら不正解（投げ遅れ）
-  // 難易度。batterScale … あなたがバッターのときの答える時間の倍率（初級は長め・上級は短め）
+  // 難易度。batterScale … あなたがバッターのときの答える時間の倍率（やさしいは長め・むずかしいは短め）
   // cpuPitcher / cpuBatter … CPU の答え方。acc＝正解する確率、min〜max＝答えるまでの秒数（この間で一様にばらつく）
   // read … CPU が相手の作戦のくせを読む強さ
   // hrFlight … ホームランチャレンジでボールが飛んでいる秒数（3問の持ち時間）。cpuHomerun … CPU がホームランチャレンジに成功する確率
   difficulty: {
-    easy:   { label: '初級', hrFlight: 6, cpuHomerun: 0.3, read: 0.3, batterScale: 1.3,  cpuPitcher: { acc: 0.6,  min: 2.5,  max: 6.0 }, cpuBatter: { acc: 0.65, min: 1.5,  max: 5.0 } },
-    normal: { label: '中級', hrFlight: 4, cpuHomerun: 0.4, read: 0.6, batterScale: 1,    cpuPitcher: { acc: 0.7,  min: 1.6,  max: 4.5 }, cpuBatter: { acc: 0.75, min: 1.0,  max: 3.2 } },
-    hard:   { label: '上級', hrFlight: 3, cpuHomerun: 0.5, read: 1, batterScale: 0.85, cpuPitcher: { acc: 0.84, min: 1.25, max: 3.6 }, cpuBatter: { acc: 0.87, min: 0.65, max: 2.6 } },
+    easy:   { label: 'やさしい', hrFlight: 6, cpuHomerun: 0.3, read: 0.3, batterScale: 1.3,  cpuPitcher: { acc: 0.6,  min: 2.5,  max: 6.0 }, cpuBatter: { acc: 0.65, min: 1.5,  max: 5.0 } },
+    normal: { label: 'ふつう', hrFlight: 4, cpuHomerun: 0.4, read: 0.6, batterScale: 1,    cpuPitcher: { acc: 0.7,  min: 1.6,  max: 4.5 }, cpuBatter: { acc: 0.75, min: 1.0,  max: 3.2 } },
+    hard:   { label: 'むずかしい', hrFlight: 3, cpuHomerun: 0.5, read: 1, batterScale: 0.85, cpuPitcher: { acc: 0.84, min: 1.25, max: 3.6 }, cpuBatter: { acc: 0.87, min: 0.65, max: 2.6 } },
   },
 };
 

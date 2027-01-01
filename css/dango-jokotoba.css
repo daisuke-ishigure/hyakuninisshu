@@ -961,3 +961,14 @@ canvas {
     bottom: 0.85rem;
   }
 }
+
+/* スマホの幅でも「むずかしい」まで1行におさめる */
+.diff-btn {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .diff-btn {
+    padding: 8px 12px;
+    margin: 0 3px;
+  }
+}

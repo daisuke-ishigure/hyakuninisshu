@@ -56,7 +56,7 @@ const T = EN ? {
     twist2: 'Double Twist Lift', twist3: 'Triple Twist Lift', twist4: 'Quad Twist Lift', lift: 'Lift', liftP: 'Pair Lift', lift1: 'One-Hand Lift', death: 'Death Spiral', pspin: 'Pair Spin', pcombo: 'Pair Combination Spin',
   },
   size: { small: 'Small', mid: 'Medium', big: 'Big', super: 'Super' },
-  prog: { junior: 'Beginner', senior: 'Intermediate', champion: 'Advanced' },
+  prog: { junior: 'Easy', senior: 'Normal', champion: 'Hard' },
   progName: { junior: 'Junior Program', senior: 'Senior Program', champion: 'Champion Program' },
   progHint: {
     carmen: {
@@ -172,7 +172,7 @@ const T = EN ? {
     twist2: 'ダブルツイストリフト', twist3: 'トリプルツイストリフト', twist4: '4回転ツイストリフト', lift: 'リフト', liftP: 'ペアリフト', lift1: '片手リフト', death: 'デススパイラル', pspin: 'ペアスピン', pcombo: 'ペアコンビネーションスピン',
   },
   size: { small: '小技', mid: '中技', big: '大技', super: '超大技' },
-  prog: { junior: '初級', senior: '中級', champion: '上級' },
+  prog: { junior: 'やさしい', senior: 'ふつう', champion: 'むずかしい' },
   progName: { junior: 'ジュニアプログラム', senior: 'シニアプログラム', champion: 'チャンピオンプログラム' },
   progHint: {
     carmen: {

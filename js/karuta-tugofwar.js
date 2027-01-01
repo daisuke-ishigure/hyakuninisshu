@@ -31,7 +31,7 @@ const EN = document.documentElement.lang === 'en', LANG = EN ? 'en' : 'ja', say 
 const TEAMS = { panda: { name: say('パンダ', 'Panda'), icon: '🐼' }, lion: { name: say('ライオン', 'Lion'), icon: '🦁' } };
 const online = () => !!(game.net && game.net.on);
 const team = () => (S().team !== 'lion' ? { me: TEAMS.panda, foe: TEAMS.lion } : { me: TEAMS.lion, foe: TEAMS.panda });
-const LABEL = EN ? { easy: 'Easy', normal: 'Normal', hard: 'Hard' } : { easy: '初級', normal: '中級', hard: '上級' };
+const LABEL = EN ? { easy: 'Easy', normal: 'Normal', hard: 'Hard' } : { easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' };
 const T = EN ? {
   diffHint: { easy: 'The opponent sometimes misses and answers slowly. 12 seconds per question.', normal: 'The opponent is often right and answers in 2 to 4 seconds. 9.5 seconds per question.', hard: 'For players who know the cards. The opponent rarely misses and answers in 1 to 2 seconds. 8 seconds per question.' },
   lead: { kami: 'Listen to the upper verse and choose its lower-verse card.', shimo: 'Listen to the lower verse and choose its upper verse.' }, lead2: 'Pull the rope while keeping your balance, and drop your opponent into the sea.',

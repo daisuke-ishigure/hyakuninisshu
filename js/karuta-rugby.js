@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as C from './karuta-rugby-core.js?20261226-41';
+import * as C from './karuta-rugby-core.js?20270101-11';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
@@ -267,7 +267,7 @@ const T = EN ? {
   stats: ['トライ', 'ゴール（キック）', '正解数', '正解率', '平均', 'タックル成功', '問題数', '最高連続正解'],
   log: '得点の記録', logRow: (min, t, k) => `${min}分　${t}　${k === 'try' ? 'トライ（5点）' : k === 'conv' ? 'ゴールキック（2点）' : 'キックのゴール（3点）'}`, noLog: '得点はありませんでした。',
   rec: (l, r) => `${l}の成績：${r.w}勝 ${r.l}敗 ${r.d}分`, missed: 'まちがえた歌（タップで歌のページへ）', noMiss: 'まちがえた歌はありません。お見事！',
-  diffLabel: { easy: '初級', normal: '中級', hard: '上級' },
+  diffLabel: { easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' },
   diffHint: { easy: '答える時間は8秒です。', normal: '答える時間は6秒です。', hard: '答える時間は4秒です。' },
   recStart: (l, r) => `${l}の成績：<b>${r.w}</b>勝 <b>${r.l}</b>敗 <b>${r.d}</b>分`, noRec: l => `${l}は、まだ試合をしていません。`,
   lead: { kami: '上の句を見て、下の句の札を選びます。', shimo: '下の句の札を見て、上の句を選びます。' },

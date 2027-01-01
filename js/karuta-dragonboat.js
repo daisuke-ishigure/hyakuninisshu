@@ -34,7 +34,7 @@ const EN = document.documentElement.lang === 'en', LANG = EN ? 'en' : 'ja', say 
 // 選んだチーム（あなた me・相手 foe）の名前と絵文字
 const TEAMS = { panda: { name: say('パンダ', 'Panda'), icon: '🐼', col: '#d42a3c' }, lion: { name: say('ライオン', 'Lion'), icon: '🦁', col: '#2a5cc8' } };
 const team = () => { const p = opt.team !== 'lion'; return { me: p ? TEAMS.panda : TEAMS.lion, foe: p ? TEAMS.lion : TEAMS.panda }; };
-const LABEL = EN ? { easy: 'Beginner', normal: 'Intermediate', hard: 'Advanced' } : { easy: '初級', normal: '中級', hard: '上級' };
+const LABEL = EN ? { easy: 'Easy', normal: 'Normal', hard: 'Hard' } : { easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' };
 const T = EN ? {
   diffHint: { easy: 'You have 12 seconds to answer. The curves are gentle.', normal: 'You have 9 seconds to answer. There are more curves, and the other team is faster.', hard: 'You have 6.5 seconds to answer. Sharp curves come one after another, and the other team is very fast.' },
   distHint: { short: 'About 1 minute', middle: 'About 1.5 to 2 minutes', long: 'About 2.5 to 3 minutes' },

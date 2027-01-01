@@ -57,9 +57,9 @@ export const CONFIG = {
   // 難易度。limit … あなたが答える時間（秒）。cpu … 守りの勝負で相手が答えるまでの秒数（min〜max でばらつく）と、正解する確率 acc
   difficulty: {
     // read … ライオンがあなたのくせを読む強さ。from 回目から読み、k 倍の重みで、よく使う作戦に勝つ手を選ぶ
-    easy:   { label: '初級', limit: 8, cpu: { acc: 0.78, min: 2.8, max: 5.6 }, read: { from: 2, k: 1 } },
-    normal: { label: '中級', limit: 6, cpu: { acc: 0.92, min: 1.6, max: 3.2 }, read: { from: 2, k: 2 } },
-    hard:   { label: '上級', limit: 4, cpu: { acc: 0.97, min: 1.0, max: 2.0 }, read: { from: 1, k: 3.5 } },
+    easy:   { label: 'やさしい', limit: 8, cpu: { acc: 0.78, min: 2.8, max: 5.6 }, read: { from: 2, k: 1 } },
+    normal: { label: 'ふつう', limit: 6, cpu: { acc: 0.92, min: 1.6, max: 3.2 }, read: { from: 2, k: 2 } },
+    hard:   { label: 'むずかしい', limit: 4, cpu: { acc: 0.97, min: 1.0, max: 2.0 }, read: { from: 1, k: 3.5 } },
   },
 };
 

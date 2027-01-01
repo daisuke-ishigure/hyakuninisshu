@@ -9,8 +9,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as C from './karuta-golf-core.js?20261226-41';
-import * as X from './karuta-golf-dracon.js?20261226-41';
+import * as C from './karuta-golf-core.js?20270101-11';
+import * as X from './karuta-golf-dracon.js?20270101-11';
 import { wireQuit, closeQuit } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
@@ -88,7 +88,7 @@ const T = {
   result: (a, b, pa, pb) => `あなた ${a}打（${pa}）　相手 ${b}打（${pb}）`,
   stats: ['正解', '正解率', '平均の時間', 'ナイスショット', 'パット', '最高の連続正解', '問題', 'バーディー以上'],
   rec: (l, r) => `${l}の成績：${r.w}勝 ${r.l}敗 ${r.d}分`, missed: 'まちがえた歌（タップで歌のページへ）', noMiss: 'まちがえた歌はありません。お見事！',
-  diffLabel: { easy: '初級', normal: '中級', hard: '上級' },
+  diffLabel: { easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' },
   diffHint: { easy: '答える時間は8秒。風は弱めです。', normal: '答える時間は6秒です。', hard: '答える時間は4秒。風が強めです。' },
   charaHint: { panda: '相手はライオンです。', lion: '相手はパンダです。' },
   recStart: (l, r) => `${l}の成績：<b>${r.w}</b>勝 <b>${r.l}</b>敗 <b>${r.d}</b>分`, noRec: l => `${l}は、まだ回っていません。`,
