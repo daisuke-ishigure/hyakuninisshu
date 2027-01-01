@@ -49,6 +49,12 @@ function loopGeo() {   // 手に持ったたすき：輪のまま、細長くた
   for (let i = 0; i < N; i++) { const a = i / N * TAU; pts.push(v3(Math.sin(a) * (.035 + .05 * (1 - Math.cos(a)) / 2), -.29 + Math.cos(a) * .3, 0)); nor.push(v3(Math.sin(a), Math.cos(a), 0)); }
   LOOP = ribbon(pts, nor, .1, 1); LOOP.rotateY(Math.PI / 2); return LOOP;
 }
+let FLAT = null;
+// 道に落ちたたすき：平らに広がった輪（選手の布を使う）
+export function dropSash(f) {
+  if (!FLAT) { const N = 40, pts = [], nor = []; for (let i = 0; i < N; i++) { const a = i / N * TAU, r = 1 + .16 * Math.sin(a * 3 + .6); pts.push(v3(Math.cos(a) * .36 * r, .012 + .022 * (1 + Math.sin(a * 5)), Math.sin(a) * .2 * r)); nor.push(v3(0, 1, 0)); } FLAT = ribbon(pts, nor, .1, 1); }
+  const m = new THREE.Mesh(FLAT, f.sash.material); m.castShadow = true; return m;
+}
 /* 羊・しか・うさぎ：頭（顔・目・まゆ・耳・角）としっぽを、RPG の動物のものにつけかえる */
 function dress(f, kind, skin) {
   const a = animal(kind, { hue: 1 }), head = f.head; [...head.children].forEach(c => head.remove(c)); [...a.head.children].forEach(c => head.add(c));   // hue … うさぎの手ぬぐいを外すため
@@ -116,6 +122,7 @@ function target(f, act, c, t) {
     if (c.acc === 'side') { P[0] += .2; P[16] = .24 + st * .05; P[7] = .12; P[9] = .5; P[11] = 1.95; P[17] = 1.25; P[15] = 1; P[13] = .06; }   // 横腹：手で右の横腹をおさえて、体をまげる
     if (c.acc === 'cramp') { P[3] = P[3] * .28 + .08; P[5] = .1; P[2] += Math.max(0, Math.sin(f.ph * TAU + 2)) * .06; P[0] += .26; P[16] = .1 + st * .17; P[7] = -.42; P[9] = .1; P[11] = .25; P[8] *= .6; P[10] = .75; P[15] = 1; P[13] = .16; }   // 足がつる：右足がのびたまま、引きずる
     if (c.acc === 'shoe') { P[16] = st * .15; P[2] += Math.max(0, st) * .05; P[5] += .15; P[9] = P[10] = .6; P[11] = P[12] = .9; P[15] = .85; P[13] = .2; }   // 靴がぬげる：はだしの足をかばって、ひょこひょこ走る
+    if (c.acc === 'tasuki') { P[0] += .12; P[7] = -.5; P[11] = 1.9; P[17] = .9; P[13] = .28; P[15] = 1; }   // たすきが落ちた：胸に手をあてて、あわてる
     if (c.trip) { const w = Math.sin(t * 15), q = c.trip; P[0] += (.5 + w * .1) * q; P[16] = Math.sin(t * 8) * .24 * q; P[8] = lerp(P[8], -1.5 + Math.sin(t * 17) * 1.1, q); P[10] = lerp(P[10], 1.15, q); P[12] = lerp(P[12], .3, q); if (act !== 'give') { P[7] = lerp(P[7], -1.5 + Math.cos(t * 17) * 1.1, q); P[9] = lerp(P[9], 1.1, q); P[11] = lerp(P[11], .3, q); } P[15] = Math.max(P[15], q); P[13] = -.15; }   // 転びそうになって、うでをふり回す
     if (c.fast) { P[0] = .4 + hill * .6; P[2] = .07 + Math.sin(t * 31) * .012; P[1] = st * -.34; P[3] = P[3] * 1.35 + .25; P[4] = P[4] * 1.35 + .25; [0, 1].forEach(i => { const sw = Math.cos((f.ph + i * .5 + .02) * TAU); P[7 + i] = -.12 + sw * 1.5; P[9 + i] = .24; P[11 + i] = 1.5 - sw * .45; }); P[13] = -.08; P[15] = 0; }   // スーパーダッシュ：前かがみで、うでを前後に大きくふり、足は目に見えない速さで回る
     if (c.banzai) { const q = c.banzai; [[0, .02], [7, -2.8 + st * .1], [8, -2.8 - st * .1], [9, .42], [10, .42], [11, .1], [12, .1], [13, -.16], [15, 0], [16, st * .04], [17, 0]].forEach(([i, v]) => { P[i] = lerp(P[i], v, q); }); }   // ゴール：両うでを高く上げて、万歳
@@ -131,6 +138,8 @@ function target(f, act, c, t) {
   if (act === 'cheer') { const j = Math.abs(Math.sin(t * 5.4 + f.t)); P[2] = j * .26; P[3] = P[4] = (1 - j) * .35; P[5] = P[6] = (1 - j) * .7; P[7] = P[8] = -2.65 - j * .2; P[9] = P[10] = .45; P[11] = P[12] = .2; }
   if (act === 'knees') { const b = Math.sin(t * 5 + f.t) * .05; P[0] = .85 + b; P[3] = P[4] = .75; P[5] = P[6] = .7; P[7] = P[8] = -.95; P[9] = P[10] = .12; P[11] = P[12] = .25; P[13] = .1; P[15] = .7; }   // 走り終えて、ひざに手をつく
   if (act === 'wear') { const b = Math.sin(t * 11); P[0] = .62 + b * .03; P[3] = 1.5; P[4] = 1.05; P[5] = 1.95; P[6] = 2.1; P[7] = -.75 + b * .12; P[8] = -.95 - b * .12; P[9] = .02; P[10] = -.12; P[11] = .35; P[12] = .45; P[13] = .25; P[15] = .7; }   // しゃがんで靴をはく
+  if (act === 'pick') { P[0] = 1.25; P[3] = 1.25; P[4] = .75; P[5] = 1.5; P[6] = 1.6; P[7] = -1.25; P[8] = .35; P[9] = .05; P[10] = .3; P[11] = .05; P[12] = .6; P[13] = .25; P[15] = .7; }   // しゃがんで、右手で落ちたたすきを拾う
+  if (act === 'don') { const b = Math.sin(t * 12) * .08; P[0] = .02; P[7] = -2.75 + b; P[8] = -2.6 - b; P[9] = P[10] = .25; P[11] = P[12] = .45; P[13] = -.05; P[15] = .4; }   // 両うでを上げて、たすきを頭からかける
   if (act === 'bow') { P[0] = .95; P[7] = P[8] = .1; P[13] = .2; }
   return P;
 }

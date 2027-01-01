@@ -5,10 +5,10 @@
    中継所でたすきをわたすと、レースを止めて地図（middle）を出し、そのうしろで次の区間の景色に入れかえる。最後の区間の終わりが goal → 結果。
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。
    ?debug で window.EK（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
-import * as C from './karuta-ekiden-core.js?20261231-01';
-import { createScene, kindOf } from './karuta-ekiden-scene.js?20261231-02';
-import { line, talk } from './karuta-ekiden-lines.js?20261231-01';
-import { ekidenMap, legLine } from './karuta-ekiden-map.js?20261231-01';
+import * as C from './karuta-ekiden-core.js?20270101-01';
+import { createScene, kindOf } from './karuta-ekiden-scene.js?20270101-01';
+import { line, talk } from './karuta-ekiden-lines.js?20270101-01';
+import { ekidenMap, legLine } from './karuta-ekiden-map.js?20270101-01';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
@@ -66,7 +66,7 @@ function noise(dur, { vol = .2, at = 0, freq = 1200, q = .8, to = null, attack =
 const SND = {
   select: () => tone(1320, .05, { vol: .08 }), tick: () => tone(1760, .03, { vol: .06 }), ok: () => { tone(988, .07, { vol: .09 }); tone(1319, .07, { vol: .09, at: .07 }); tone(1976, .14, { vol: .07, at: .14 }); }, ng: () => tone(160, .3, { vol: .12 }),
   dash: k => noise(.7, { vol: .25 + k * .3, freq: 500, to: 2400, q: .7, attack: .12 }), pass: () => { [659, 880, 1175].forEach((f, i) => tone(f, .09, { type: 'triangle', vol: .14, at: i * .07 })); }, gun: () => { noise(.22, { vol: 1.2, freq: 1500, q: .3, attack: .002 }); tone(140, .16, { type: 'sine', vol: .5, to: 60 }); }, super: () => { [523, 784, 1047, 1568].forEach((f, i) => tone(f, .12, { type: 'triangle', vol: .13, at: i * .05 })); noise(1.1, { vol: .5, freq: 700, to: 3600, q: .5, attack: .2 }); },
-  pant: () => { for (let i = 0; i < 5; i++) noise(.2, { vol: .16, freq: i % 2 ? 900 : 1500, q: 1.4, at: .25 + i * .3, attack: .07 }); }, acc: k => { if (k === 'shoe') { noise(.12, { vol: .5, freq: 700, q: 1 }); tone(520, .12, { type: 'triangle', vol: .12, to: 240 }); [.32, .52].forEach(a => noise(.07, { vol: .35, freq: 420, q: 1.2, at: a })); } else { tone(420, .16, { type: 'triangle', vol: .16, to: 300 }); tone(300, .26, { type: 'triangle', vol: .16, at: .18, to: 180 }); } },
+  pant: () => { for (let i = 0; i < 5; i++) noise(.2, { vol: .16, freq: i % 2 ? 900 : 1500, q: 1.4, at: .25 + i * .3, attack: .07 }); }, acc: k => { if (k === 'shoe') { noise(.12, { vol: .5, freq: 700, q: 1 }); tone(520, .12, { type: 'triangle', vol: .12, to: 240 }); [.32, .52].forEach(a => noise(.07, { vol: .35, freq: 420, q: 1.2, at: a })); } else if (k === 'tasuki') { noise(.4, { vol: .4, freq: 2600, to: 700, q: .6, attack: .06 }); tone(620, .3, { type: 'triangle', vol: .13, to: 210 }); noise(.1, { vol: .25, freq: 360, q: 1, at: .5 }); } else { tone(420, .16, { type: 'triangle', vol: .16, to: 300 }); tone(300, .26, { type: 'triangle', vol: .16, at: .18, to: 180 }); } },
   hand: h => { if (h === 'good') { [784, 988, 1319].forEach((f, i) => tone(f, .1, { type: 'triangle', vol: .13, at: i * .06 })); } else if (h === 'slow') { tone(440, .1, { type: 'triangle', vol: .1 }); tone(392, .16, { type: 'triangle', vol: .1, at: .14 }); } else { tone(300, .5, { type: 'triangle', vol: .14, to: 620 }); noise(.3, { vol: .3, freq: 500, q: .8, at: .3 }); } }, foot: v => noise(.05, { vol: v, freq: 380, q: 1 }),
 };
 const buzz = p => { try { if (navigator.vibrate && opt.vol !== 'off') navigator.vibrate(p); } catch (e) { /* 振動がなくても遊べる */ } };
@@ -134,6 +134,15 @@ function stepChat(now) {
   cheer(m.acc ? 'crowdAcc' : 'crowd');
 }
 
+/* 中継カメラ：何秒かに一度、上空・正面・せり合いのカットを短くはさむ（視点は scene の shot）。
+   アクシデント・スーパーダッシュ・中継所・ゴールの見せ場では使わず、途中でそれらが起きたら scene.view が元の視点に切りかえる */
+function stepCam(now) {
+  const m = R.teams[0]; if (!game.camAt) { game.camAt = now + 1600 * SPEED; return; } if (scene.shooting) { game.camAt = now + (5500 + Math.random() * 3000) * SPEED; return; }
+  if (now < game.camAt || m.acc || m.fix < 1 || m.state === 'hold' || m.state === 'miss' || m.state === 'boost' && m.zone === 0) return; const left = (game.k + 1) * C.LEG_LEN - m.s; if (left < 26 || m.s - game.k * C.LEG_LEN < 5) return;   // 中継所の近くでは始めない
+  const gapTo = i => Math.abs(R.teams[i].s - m.s), foes = [1, 2, 3, 4].filter(i => R.teams[i].end == null && gapTo(i) < 26).sort((a, b) => gapTo(a) - gapTo(b)), close = foes.length && gapTo(foes[0]) < 3.2, list = [...(foes.length ? ['sky'] : []), 'front', ...(close ? ['duel'] : [])].filter((k, i, a) => a.length === 1 || k !== game.camLast);
+  const kind = !game.camLast && foes.length ? 'sky' : close && list.includes('duel') && Math.random() < .6 ? 'duel' : list[Math.floor(Math.random() * list.length)]; game.camLast = kind; scene.shot(kind, kind === 'sky' ? 3.8 : 3.2, foes.length && gapTo(foes[0]) < 6 ? foes[0] : 0); if (kind === 'duel' && !popAt) pop('デッドヒート！', 'gold');
+}
+
 /* ── 1レースのようす ── */
 let R = null, asking = null, lastTick = 0; const game = { live: false, qs: [], q: 0, answers: [], rank: 5, passes: 0, accs: 0, hands: [], handed: false, done: false, foot: 0, k: 0, turn: false, hold: false };   // k … いま何番目の区間か、turn … 中継所をすぎて地図を待っている、hold … 絵を止めている
 const atHalf = () => !!R.half && game.k === R.half - 1, isLast = () => game.k === R.legs - 1 || atHalf();   // atHalf … 往路の最後の区間、isLast … 終わりがゴールの区間
@@ -162,7 +171,7 @@ function wrongs(n) {
 function ask(q, acc = null) {
   scene.rush(0); $('ek-lines').className = ''; const n = game.qs[q], others = wrongs(n); game.q = q; asking = { n }; lastTick = 0; text('ek-role', `${T.role[S().dir]}　${q % C.PER_LEG + 1}／${C.PER_LEG}首`); $('ek-msg').innerHTML = ''; $('ek-bar').innerHTML = C.ZONES.map((z, i) => `<i style="--w:${((z.to - (i ? C.ZONES[i - 1].to : 0)) * 100).toFixed(2)}%">${z.label}</i>`).join('') + '<b></b>'; $('ek-bar').classList.remove('stop');
   showQuestion(n); renderChoices(C.shuffle([n, ...others])); panel(true); if (window.FudaFace) window.FudaFace.fit($('ek-choices')); { const a = asking; yomi.read(n, REV(), () => game.qs[q + 1]).then(() => { a.heard = gnow(); }); } scene.view(acc ? 'hurt' : q && rankOf(0) === 1 ? 'lead' : 'chase'); $('ek-quiz').classList.toggle('acc', !!acc);
-  if (acc) { game.accs++; game.reply = null; say(0, acc, 2600); cheer('crowdAcc', 2200); SND.acc(acc); buzz([50, 40, 50]); pop(`${C.ACC.types[acc].name}！`, 'bad big'); $('ek-msg').innerHTML = `<b class="ng">${C.ACC.types[acc].name}！</b>　${acc === 'shoe' ? '正解すると、早くはき直せる' : '正解すると立て直せる'}`; }
+  if (acc) { game.accs++; game.reply = null; say(0, acc, 2600); cheer('crowdAcc', 2200); SND.acc(acc); buzz([50, 40, 50]); pop(`${C.ACC.types[acc].name}！`, 'bad big'); $('ek-msg').innerHTML = `<b class="ng">${C.ACC.types[acc].name}！</b>　${{ shoe: '正解すると、早くはき直せる', tasuki: '正解すると、早くかけ直せる' }[acc] || '正解すると立て直せる'}`; }
   else if (q % C.PER_LEG === C.PER_LEG - 1) $('ek-msg').innerHTML = isLast() ? `<b class="ok">${atHalf() ? '往路の' : ''}最後の1首！</b>　ゴールまであと少し` : '<b class="ok">たすきの1首！</b>　速く正解して、スムーズにつなごう';
 }
 function pick(n) { if (asking && game.live && pausedAt == null) settle(n); }
@@ -172,9 +181,9 @@ function settle(n) {
   if (ok) {
     SND.ok(); SND.dash(k - 1); buzz(z === 0 ? [30, 20, 60] : 35); scene.burst([70, 40, 26, 14, 8][z]); const sup = z === 0;
     if (sup) { SND.super(); scene.rush(1); $('ek-lines').className = 'on'; setTimeout(() => { scene && scene.rush(.25); }, 2200 / SPEED); setTimeout(() => { $('ek-lines').className = ''; }, 2600 / SPEED); }
-    pop(`${acc ? `<small>${acc === 'shoe' ? 'いそいで はき直す！' : '立て直した！'}</small>` : ''}${Z.name}！`, sup ? 'super' : z === 1 ? 'gold' : z < 4 ? 'green' : ''); $('ek-msg').innerHTML = `<b class="ok">正解！</b>　${acc ? C.ACC.types[acc].fixed : `${time.toFixed(1)}秒で答えた`}`;
+    pop(`${acc ? `<small>${{ shoe: 'いそいで はき直す！', tasuki: 'いそいで かけ直す！' }[acc] || '立て直した！'}</small>` : ''}${Z.name}！`, sup ? 'super' : z === 1 ? 'gold' : z < 4 ? 'green' : ''); $('ek-msg').innerHTML = `<b class="ok">正解！</b>　${acc ? C.ACC.types[acc].fixed : `${time.toFixed(1)}秒で答えた`}`;
   } else { SND.ng(); SND.pant(); buzz([30, 30, 30]); pop(`${n == null ? '時間切れ' : 'まちがい'}…　${acc ? '走りがみだれた' : '息があがった'}`, 'bad'); $('ek-msg').innerHTML = `<b class="ng">${n == null ? '時間切れ' : 'まちがい'}</b>　緑のふちの札が正解`; }
-  say(0, ok ? (acc ? `${acc}Ok` : z === 0 ? 'super' : m.streak >= 3 && Math.random() < .6 ? 'streak' : z === 1 ? 'dash' : z < 4 ? 'ok' : 'safe') : acc ? (acc === 'shoe' ? 'shoeNg' : 'accNg') : n == null ? 'late' : 'ng', ok && z === 0 ? 2400 : 1900); game.reply = null; if (!ok) cheer('crowdNg'); else if (z === 0) { cheer('crowdSuper', 2200); cheer('crowdSuper', 2200); } if (ok && z === 0 && m.fix >= 1) scene.view('super');
+  say(0, ok ? (acc ? `${acc}Ok` : z === 0 ? 'super' : m.streak >= 3 && Math.random() < .6 ? 'streak' : z === 1 ? 'dash' : z < 4 ? 'ok' : 'safe') : acc ? (C.stops(acc) ? `${acc}Ng` : 'accNg') : n == null ? 'late' : 'ng', ok && z === 0 ? 2400 : 1900); game.reply = null; if (!ok) cheer('crowdNg'); else if (z === 0) { cheer('crowdSuper', 2200); cheer('crowdSuper', 2200); } if (ok && z === 0 && m.fix >= 1) scene.view('super');
   text('ek-combo', m.streak >= 2 ? `${m.streak}連続正解　もっと加速！` : ''); if (m.streak >= 2) again($('ek-combo'));
 }
 function stepTimer() {
@@ -201,7 +210,7 @@ function hud(now) {
 
 /* ── レース ── */
 async function playRace() {
-  ++run; stepWaits(); asking = null; yomi.stop(); hush(); $('ek-says').innerHTML = ''; R = net ? C.newRace(S().diff, S().course, { seed: net.seed + net.round * 7919, remote: net.on }) : C.newRace(opt.diff, opt.course); R.frac = 0; carry = 0;  Object.assign(game, { live: false, qs: S().set.slice(R.first, R.first + R.legs).flatMap((a, i) => C.shuffle([...a], net ? C.seeded(net.seed + net.round, `leg${i}`) : Math.random)), q: 0, answers: [], rank: 1, rankAt: 0, passes: 0, accs: 0, hands: [], handed: false, done: false, names: false, relay: -1, said: -1, shoeing: false, chatAt: 0, reply: null, k: 0, turn: false, hold: false });
+  ++run; stepWaits(); asking = null; yomi.stop(); hush(); $('ek-says').innerHTML = ''; R = net ? C.newRace(S().diff, S().course, { seed: net.seed + net.round * 7919, remote: net.on }) : C.newRace(opt.diff, opt.course); R.frac = 0; carry = 0;  Object.assign(game, { live: false, qs: S().set.slice(R.first, R.first + R.legs).flatMap((a, i) => C.shuffle([...a], net ? C.seeded(net.seed + net.round, `leg${i}`) : Math.random)), q: 0, answers: [], rank: 1, rankAt: 0, passes: 0, accs: 0, hands: [], handed: false, done: false, names: false, relay: -1, said: -1, shoeing: null, chatAt: 0, camAt: 0, camLast: '', reply: null, k: 0, turn: false, hold: false });
   ['ek-call', 'ek-pop', 'ek-choices', 'ek-msg', 'ek-combo'].forEach(i => { $(i).innerHTML = ''; delete $(i).dataset.t; }); $('ek-call').className = ''; $('ek-result').classList.add('hidden'); $('ek-question').classList.add('empty'); panel(false); C.nameTeams(S().team); buildHud(); yomi.load(game.qs[0]);
   await quiet((async () => {
     await middle(0, () => { scene.setup(S().team, R.first, R.legs); scene.view('intro', true); }); if (net) await netReady(); playFile('applause', .35);
@@ -280,7 +289,7 @@ async function netJoin() {
   if (!SONGS || joining) return; const box = $('ek-word'), word = box.value.trim().slice(0, 50), err = $('ek-word-err'); err.textContent = ''; if (!word) { err.textContent = '合言葉を入れてください。'; box.focus(); return; }
   initAudio(); SND.select(); $('ek-wait-msg').textContent = 'つないでいます…'; $('ek-invite').hidden = true; $('ek-wait').showModal(); const me = joining = { cancel() { } }, fail = why => { if (joining !== me) return; joining = null; $('ek-wait').close(); err.textContent = NET_T.fail[why] || NET_T.fail.error; };
   try {
-    netMod = netMod || await import('./karuta-ekiden-net.js?20261231-01'); if (joining !== me) return;
+    netMod = netMod || await import('./karuta-ekiden-net.js?20270101-01'); if (joining !== me) return;
     const room = await netMod.enter(word, opt, { start: s => { if (joining === me) netStart(s); else s.leave(); }, wait: () => { if (joining === me) { $('ek-wait-msg').textContent = `合言葉「${word}」で、相手を待っています… あなたは${opt.team === 'lion' ? 'ライオン' : 'パンダ'}です。`; $('ek-invite').hidden = false; } }, state: k => { if (online()) showNet(k === 'away' ? 'away' : ''); }, fail });
     if (joining === me) me.cancel = room.cancel; else if (!net) room.cancel();
   } catch (e) { console.error(e); fail('error'); }
@@ -321,12 +330,12 @@ function frame(now) {
   const dt = g * (near && !REDUCED && !net ? .5 : R.live && left > 4 && !net ? C.clamp(left / 3, 2, 8) : 1); if (R.live) carry += online() ? Math.min(raw, 90) : dt;   // オンライン対戦では、止まっていた分も追いつかせる
   while (carry >= C.DT && R.live) { carry -= C.DT; events(C.step(R)); if (asking && m.state === 'think' && m.tq >= R.L.limit) settle(null); } if (!R.live) carry = 0; R.frac = carry;
   if (game.hold) return;
-  if (game.live && m.fix < 1) game.shoeing = true; else if (game.shoeing) { game.shoeing = false; if (m.state !== 'miss') say(0, 'shoeOn', 1500); if (m.state === 'boost' && m.zone === 0) scene.view('super'); }
+  if (game.live && m.fix < 1) game.shoeing = m.acc || 'shoe'; else if (game.shoeing) { const w = game.shoeing; game.shoeing = null; if (m.state !== 'miss') say(0, `${w}On`, 1500); if (m.state === 'boost' && m.zone === 0) scene.view('super'); }
   if (near && !last && !game.handed) {   // 中継所の手前：次の走者が呼ぶ。もたつき・転びそうなときは、走者がさけぶ
     const step = game.k * 2 + (d > 0 ? 1 : 0); if (game.said !== step) { game.said = step; if (d <= 0) { say('next', 'call'); cheer('crowdRelay'); if (m.hand === 'trip') say(0, 'trip', 2600); } else if (m.hand === 'slow') say(0, 'slow', 2200); }
   }
   if (near && last && game.said !== 'goal' && d > -5.5) { game.said = 'goal'; say(0, rankOf(0) === 1 ? 'banzai' : 'arrive', 5000); cheer('crowd', 1500); }   // 1位なら、万歳してテープを切る
-  if (game.live && !near && !game.turn && !game.done) stepChat(gn);
+  if (game.live && !near && !game.turn && !game.done) { stepChat(gn); stepCam(gn); }
   if (game.live) { if (game.answers.length || asking) stepTimer(); if (!game.done) { game.foot += Math.abs(m.v) * dt; if (game.foot > 1.05) { game.foot = 0; SND.foot(.12); } } if (game.turn && !game.handed && d > pass) handOver(); if (game.turn && d > pass + (net ? 3.2 : 8)) { quiet(nextLeg()); return; } }
   hud(gn); $('ek-mini').hidden = !game.live || near || game.turn || game.done; ambStep(true); stepView(); scene.draw(dt || g, R, view.cur, gn, real);
 }

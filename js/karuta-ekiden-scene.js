@@ -3,9 +3,9 @@
    1チームに選手は2体。区間ごとに交代で走り、中継所の線の前後で、たすきをわたす。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order } from './karuta-ekiden-core.js?20261231-01';
-import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, TALL } from './karuta-ekiden-figure.js?20261231-01';
-import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20261231-01';
+import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order, stops } from './karuta-ekiden-core.js?20270101-01';
+import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, dropSash, TALL } from './karuta-ekiden-figure.js?20270101-01';
+import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270101-01';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FOES = ['', '', 'sheep', 'deer', 'rabbit'];   // 1番のチームは、あなたが選ばなかったほう（パンダかライオン）
@@ -37,24 +37,28 @@ export function createScene(canvas, { reduced = false } = {}) {
   const clearPuff = () => { for (let k = 0; k < N; k++) { pv[k].life = 0; pp[k * 3 + 1] = -999; } };
 
   /* ── 選手 ── */
-  let teams = [], allies = [], clock = 0, W = 1, H = 1; const cam = { yaw: 2.5, el: .2, dist: 6, yawTo: 2.5, elTo: .2, distTo: 6, look: v3(), init: false, gap: 0, up: 0 }, S = { mode: 'intro', view: '', party: null };
+  let teams = [], allies = [], clock = 0, W = 1, H = 1; const cam = { yaw: 2.5, el: .2, dist: 6, yawTo: 2.5, elTo: .2, distTo: 6, look: v3(), init: false, gap: 0, up: 0 }, S = { mode: 'intro', view: '', party: null, shot: null };
   // 一度作った選手は、次のレースでも使う（n … 同じチームの何体目か）
   const pool = new Map(); function runner(T, kind, n) { const k = `${T.id},${kind},${n}`; let f = pool.get(k); if (!f) { f = makeRunner(T, kind); f.root.rotation.order = 'YXZ'; pool.set(k, f); } Object.assign(f, { P: null, off: null, act: '', sadNow: 0, blinkEnd: 0, blinkAt: 0 }); f.eyes.visible = true; f.lids.visible = false; f.root.visible = true; scene.add(f.root); return f; }
   function setup(me, first, legs) {   // me … 'panda' か 'lion'
     course = { first, legs, half: legs === 10 ? 5 : 0 }; legK = -1; teams.forEach(t => { dropShoe(t); if (t.tape) t.tape.dispose(); }); [...teams.flatMap(t => t.run), ...allies].forEach(f => scene.remove(f.root)); allies = [];
-    teams = TEAMS.map((T, i) => { const kind = kindOf(i, me), run = [0, 1].map(n => runner(T, kind, n)); return { i, T, kind, run, lane: LANE[i], s: 0, at: 0, shoe: null, bare: false, acc: null, tape: null, cut: false }; }); cam.init = false; S.mode = 'intro'; S.view = ''; S.party = null; clearPuff(); world(0);
+    teams = TEAMS.map((T, i) => { const kind = kindOf(i, me), run = [0, 1].map(n => runner(T, kind, n)); return { i, T, kind, run, lane: LANE[i], s: 0, at: 0, shoe: null, bare: false, acc: null, tape: null, cut: false }; }); cam.init = false; S.mode = 'intro'; S.view = ''; S.party = null; S.shot = null; clearPuff(); world(0);
   }
   const R = { call: 24, hand: 15, reach: 7, pass: 1.4, wear: 9, stop: 9 }, put = (f, s, lane, yaw = 0) => { const u = s - base; land.at(u, lane, 0, f.root.position); f.root.rotation.set(-land.grade(u) * Math.cos(yaw), land.turn(u) + yaw, 0); };
   // 次の走者の位置（中継所の線から）：前の走者が来るのに合わせて走り出し、たすきを受けとる所でちょうど前にいる
   const nextAt = (d, P) => { if (d < -4) return 0; if (d < P) { const u = (d + 4) / (P + 4); return (P + .82) * u * u * (2 - u); } return d + .82 * (1 - sm(P, P + 6, d)); };
   /* 靴がぬげる：足もとから靴が飛んで、道にころがる。立て直すと消える */
   function dropShoe(t) { if (t.shoe) { scene.remove(t.shoe.g); t.shoe = null; } t.bare = false; }
-  function throwShoe(t, f) { dropShoe(t); const g = new THREE.Group(); f.shoeParts.forEach(o => { const c = o.clone(); c.visible = true; g.add(c); }); f.legs[0].foot.getWorldPosition(g.position); g.rotation.copy(f.root.rotation); scene.add(g); const to = land.at(t.at - .35 - .95 - base, t.lane - .06, .06), k = .55; t.shoe = { g, t: 0, k, to, v: to.clone().sub(g.position).divideScalar(k).setY((to.y - g.position.y) / k + 4.5 * k), s: t.at }; t.bare = true; }   // 少しうしろに落ちる
-  function stepShoe(t, dt) { const q = t.shoe; if (!q || q.t >= q.k) return; q.t += dt; if (q.t >= q.k) { q.g.position.copy(q.to); q.g.rotation.set(0, q.g.rotation.y, 1.45); return; } q.v.y -= 9 * dt; q.g.position.addScaledVector(q.v, dt); q.g.rotation.x -= dt * 9; }
+  function throwShoe(t, f, sash) { dropShoe(t); const g = new THREE.Group(); if (sash) { g.add(dropSash(f)); f.torso.getWorldPosition(g.position); g.position.y += .2; } else { f.shoeParts.forEach(o => { const c = o.clone(); c.visible = true; g.add(c); }); f.legs[0].foot.getWorldPosition(g.position); } g.rotation.copy(f.root.rotation); scene.add(g); const to = land.at(t.at - .35 - (sash ? 1.4 : .95) - base, t.lane - .06, sash ? .02 : .06), k = sash ? .7 : .55; t.shoe = { g, t: 0, k, to, v: to.clone().sub(g.position).divideScalar(k).setY((to.y - g.position.y) / k + 4.5 * k), sash, grade: land.grade(t.at - base) }; t.bare = !sash; }   // 少しうしろに落ちる。sash … 靴ではなく、たすき
+  function stepShoe(t, dt) { const q = t.shoe; if (!q || q.t >= q.k) return; q.t += dt; if (q.t >= q.k) { q.g.position.copy(q.to); if (q.sash) q.g.rotation.set(-q.grade, q.g.rotation.y, 0); else q.g.rotation.set(0, q.g.rotation.y, 1.45); return; } q.v.y -= 9 * dt; q.g.position.addScaledVector(q.v, dt); if (q.sash) q.g.rotation.x = -1.3 * (1 - q.t / q.k) + Math.sin(q.t * 16) * .3; else q.g.rotation.x -= dt * 9; }
   /* 走っている姿。靴がぬげているあいだは、止まる → ふりむいて取りにもどる → しゃがんではく → 前を向く */
   function runner1(f, t, m, s, lane, c, dt) {
     if (m.fix >= 1) { put(f, s, lane); return pose(f, c.act || 'run', c, clock, dt); }
     const p = m.fix, yaw = Math.PI * (sm(SHOE.back - .06, SHOE.back + .06, p) + sm(SHOE.on, SHOE.up + .08, p)), Z = SHOE; put(f, s, lane, yaw); if (p > Z.on - .08 && t.bare) dropShoe(t);
+    if (m.acc === 'tasuki') {   // たすき：取りにもどる → 拾う → 頭からかける → 前を向く
+      const got = p > .55, on = p > .77; if (got && t.shoe) dropShoe(t);
+      return pose(f, p < Z.back ? 'run' : p < Z.stoop ? 'jog' : p < .62 ? 'pick' : p < Z.up ? 'don' : 'wait', { ...c, bare: false, acc: p < Z.back ? 'tasuki' : null, sad: 0, tired: false, effort: 0, v: Math.abs(m.v), sash: on, hold: got && !on ? 0 : null }, clock, dt);
+    }
     const o = { ...c, bare: t.bare, acc: null, sad: 0, tired: false, effort: 0, v: Math.abs(m.v) }; pose(f, p < Z.back ? 'run' : p < Z.stoop ? 'jog' : p < Z.up ? 'wear' : 'wait', p < Z.back ? { ...o, acc: 'shoe' } : o, clock, dt);
   }
   function runners(race, dt, ms) {
@@ -84,7 +88,7 @@ export function createScene(canvas, { reduced = false } = {}) {
       t.next = d < P && bs != null && b.root.visible ? b : null; t.prev = d >= P && as != null && a.root.visible ? a : null;
       { const f = as != null && t.s === as ? a : b; if (!t.fx) t.fx = makeFx(t.T.color); if (t.fx.g.parent !== f.root) f.root.add(t.fx.g); t.fx.step(fast && live, clock, dt);
         if (fast && t.on && live && !reduced && Math.random() < dt * (t.i ? 12 : 40)) puff(land.at(t.s - .5 - base, t.lane + (Math.random() - .5) * .5, .06), v3((Math.random() - .5) * 1.6, .9 + Math.random(), .6), .6, '#e9e2d2', 1.5);   // けむり
-        const fresh = m.acc !== t.acc; if (fresh) { if (m.acc === 'shoe' && t.on) throwShoe(t, f); else if (!m.acc) dropShoe(t); t.acc = m.acc; } stepShoe(t, dt);
+        const fresh = m.acc !== t.acc; if (fresh) { if (stops(m.acc) && t.on) throwShoe(t, f, m.acc === 'tasuki'); else if (!m.acc) dropShoe(t); t.acc = m.acc; } stepShoe(t, dt);
         // 息があがったとき：白い息と汗
         if (t.on && !reduced && (m.state === 'miss' || m.acc) && Math.random() < dt * (t.i ? 5 : 12)) { const u = t.s - base, p = land.at(u + .1, t.lane, 1.12); if (m.state === 'miss' && Math.sin(clock * 9) > 0) puff(p, v3((Math.random() - .5) * .3, .35, m.v * .75), .55, '#ffffff', -.3); else { p.y += .3; puff(p, v3((Math.random() - .5) * 2.2, 1.6, m.v * .6), .5, '#7fd0f5', 6); } } }
       if (t.on && live && m.state === 'boost' && Math.random() < dt * (t.i ? 6 : m.zone === 0 ? 70 : 26) && !reduced) { const p = land.at(t.s - .5 - base, t.lane + (Math.random() - .5) * .7, .15 + Math.random() * 1.1); puff(p, v3(0, .25, 1.2), .5, t.i ? '#ffffff' : Math.random() < .5 ? '#ffd84a' : '#ff9ac0'); }
@@ -98,7 +102,7 @@ export function createScene(canvas, { reduced = false } = {}) {
       blinkStep(f, ms); });
   }
   // ゴールのあと、チームのみんなが集まって喜ぶ
-  function half() { teams.forEach(t => { dropShoe(t); if (t.tape) t.tape.dispose(); t.tape = null; t.cut = false; t.acc = null; }); allies.forEach(f => scene.remove(f.root)); allies = []; S.party = null; S.mode = 'set'; clearPuff(); }   // 復路のスタートの前に、往路のゴールのようすを片づける
+  function half() { teams.forEach(t => { dropShoe(t); if (t.tape) t.tape.dispose(); t.tape = null; t.cut = false; t.acc = null; }); allies.forEach(f => scene.remove(f.root)); allies = []; S.party = null; S.shot = null; S.mode = 'set'; clearPuff(); }   // 復路のスタートの前に、往路のゴールのようすを片づける
   function party() { const line = (land.idx - course.first + 1) * LEG_LEN; S.party = { line, s: line + R.pass + R.stop - .35 }; const t = teams[0]; allies = [2, 3, 4, 5].map(n => runner(t.T, t.kind, n)); t.lane = 0; view('party'); }
   const me = () => land.at(teams[0].s - base, teams[0].lane, .7);
   // スーパーダッシュ：カメラの画角を広げて、スピード感を出す
@@ -108,15 +112,33 @@ export function createScene(canvas, { reduced = false } = {}) {
 
   /* ── カメラ ── yaw は、走る向きのうしろが 0、前からが π。先頭のときは前から、追うときはうしろから見る */
   const VIEWS = { intro: [2.62, .2, 6.6], set: [2.3, .12, 5.2], chase: [.36, .33, 6.6], lead: [2.72, .2, 5.4], hurt: [2.3, .4, 5.6], super: [2.28, .1, 4.7], relay: [2.05, .15, 5], after: [2.6, .2, 5.6], goal: [2.75, .17, 6], party: [2.85, .2, 7] }, focus = v3(), tmp = v3();
-  function view(name, cut = false) { const v = VIEWS[name]; if (!v) return; if (S.view !== name) { S.view = name; [cam.yawTo, cam.elTo, cam.distTo] = v; } if (cut) cam.init = false; }
+  // 視点をかえる。中継カメラ（shot）の間も、ふだんの視点（chase・lead）は裏で選んでおく。ほかの視点になったら、中継カメラをやめる
+  function view(name, cut = false) { const v = VIEWS[name]; if (!v) return; if (S.shot && (cut || name !== 'chase' && name !== 'lead')) endShot(); if (S.view !== name) { S.view = name; [cam.yawTo, cam.elTo, cam.distTo] = v; } if (cut) cam.init = false; }
+  /* 中継カメラ：ときどき短い間だけ、ほかの所からうつす。テレビのように、ぱっと切りかえる。
+     sky … 上空から近くのチーム全体、front … 走ってくる選手を正面から（うしろの集団も入る）、duel … せり合う相手（rival）と自分を、ななめ前から */
+  function shot(kind, sec, rival = 0) { S.shot = { kind, sec, t: 0, rival, off: null, lane: 0, dist: 0 }; }
+  function endShot() { S.shot = null; cam.init = false; }
+  function frameShot(rect, dt) {
+    const q = S.shot, m = teams[0], ar = rect.w / rect.h, first = q.off == null, u = reduced ? .5 : Math.min(1, q.t / q.sec), k = first ? 1 : 1 - Math.exp(-dt * 3); q.t += dt;
+    const gap = m.s - m.at; cam.gap += (gap - cam.gap) * Math.min(1, dt * 5); const my = m.at + cam.gap, near = teams.filter(t => t.i && t.on); let off, lane, dist, yaw, el, half;
+    if (q.kind === 'sky') { const ds = near.map(t => t.s - my).filter(d => Math.abs(d) < 26), a = Math.min(0, ...ds), b = Math.max(0, ...ds); off = (a + b) / 2; lane = 0; dist = clamp(10 + (b - a) * .95, 13, 34) * (1.1 - u * .15); yaw = .5 - u * .3; el = .95; half = 22; }
+    else { const r = q.rival ? teams[q.rival] : null, d = r && r.on && Math.abs(r.s - my) < 7 ? r.s - my : 0, rl = d || r && r.on ? r.lane : m.lane; lane = (m.lane + rl) / 2; if (q.kind === 'duel') { off = d / 2; dist = 5 + Math.abs(d) * .9; yaw = 2.35 + u * .4; el = .3; half = 22; } else { off = Math.max(0, d); dist = 9.4 - u * 1.2; yaw = 3.02; el = .13; half = 17; } }
+    q.off = first ? off : q.off + (off - q.off) * k; q.lane = first ? lane : q.lane + (lane - q.lane) * k; q.dist = first ? dist : q.dist + (dist - q.dist) * k;
+    cam.yaw = yaw; cam.el = el; place(my + q.off - base, q.lane, .86, q.dist * (ar < 1 ? 1.2 : 1), half + (ar < 1 ? 3 : 0), rect); if (q.t >= q.sec) endShot();
+  }
   function frameCam(rect, dt) {
-    const m = teams[0]; if (!m) return; const ar = rect.w / rect.h, k = 1 - Math.exp(-dt * 2.6); if (!cam.init) { cam.yaw = cam.yawTo; cam.el = cam.elTo; cam.dist = cam.distTo; }
+    const m = teams[0]; if (!m) return; { const r = S.shot && S.shot.kind === 'sky' ? 20 : 10, c = sun.shadow.camera; if (c.right !== r) { Object.assign(c, { left: -r, right: r, top: r, bottom: -r }); c.updateProjectionMatrix(); } }   // 上空からのときは、影の範囲も広げる
+    if (S.shot) return frameShot(rect, dt); const ar = rect.w / rect.h, k = 1 - Math.exp(-dt * 2.6); if (!cam.init) { cam.yaw = cam.yawTo; cam.el = cam.elTo; cam.dist = cam.distTo; }
     cam.yaw += (cam.yawTo - cam.yaw) * k; cam.el += (cam.elTo - cam.el) * k; cam.dist += (cam.distTo - cam.dist) * k; { const up = S.view === 'chase' ? .55 : 0; cam.up = cam.init ? cam.up + (up - cam.up) * k : up; }   // 追うときは少し上を見て、空と景色を入れる
     // 走者についていく点。たすきをわたして走者がかわるときの位置の差（gap）だけを、なめらかにつなぐ
-    const back = Math.cos(cam.yaw), gap = m.s - m.at; cam.gap = cam.init ? cam.gap + (gap - cam.gap) * Math.min(1, dt * 5) : gap; const s = m.at + cam.gap - base; land.at(s + back * (ar < 1 ? .55 : 1.5) + (S.view === 'relay' ? .45 : 0), m.lane * .8, .86 + cam.up, focus); cam.look.copy(focus); cam.init = true; if (rush > .5 && !reduced) { cam.look.y += Math.sin(clock * 47) * .012; cam.look.x += Math.sin(clock * 39) * .012; }
-    const dist = cam.dist * (ar < 1 ? 1.12 : 1), a = land.turn(s) + cam.yaw; tmp.set(-Math.sin(a), 0, -Math.cos(a)); camera.position.copy(cam.look).addScaledVector(tmp, Math.cos(cam.el) * dist);
+    const back = Math.cos(cam.yaw), gap = m.s - m.at; cam.gap = cam.init ? cam.gap + (gap - cam.gap) * Math.min(1, dt * 5) : gap; const s = m.at + cam.gap - base; cam.init = true; place(s, m.lane * .8, .86 + cam.up, cam.dist * (ar < 1 ? 1.12 : 1), (ar < 1 ? 25 : 22) + rush * 11, rect, back * (ar < 1 ? .55 : 1.5) + (S.view === 'relay' ? .45 : 0));
+  }
+  // カメラを置く：道のりが s の所から dist はなれて見る。half … 画角の半分（度）、fwd … 見る点を前へずらす長さ
+  function place(s, lane, high, dist, half, rect, fwd = 0) {
+    const back = Math.cos(cam.yaw); land.at(s + fwd, lane, high, focus); cam.look.copy(focus); if (rush > .5 && !reduced && !S.shot) { cam.look.y += Math.sin(clock * 47) * .012; cam.look.x += Math.sin(clock * 39) * .012; }
+    const a = land.turn(s) + cam.yaw; tmp.set(-Math.sin(a), 0, -Math.cos(a)); camera.position.copy(cam.look).addScaledVector(tmp, Math.cos(cam.el) * dist);
     const sc = s - back * Math.cos(cam.el) * dist; camera.position.y = Math.max(lerp(cam.look.y, land.Y(sc) + .86, .75) + Math.sin(cam.el) * dist, land.Y(sc) + .7);   // 坂では、カメラのいる所の道の高さに合わせる
-    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad((ar < 1 ? 25 : 22) + rush * 11)) * H / rect.h)); camera.aspect = W / H; camera.setViewOffset(W, H, W / 2 - (rect.x + rect.w / 2), H / 2 - (rect.y + rect.h / 2), W, H); camera.updateProjectionMatrix(); camera.lookAt(cam.look); camera.updateMatrixWorld();
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(half)) * H / rect.h)); camera.aspect = W / H; camera.setViewOffset(W, H, W / 2 - (rect.x + rect.w / 2), H / 2 - (rect.y + rect.h / 2), W, H); camera.updateProjectionMatrix(); camera.lookAt(cam.look); camera.updateMatrixWorld();
     sky.position.copy(camera.position); land.back.position.set(camera.position.x, cam.look.y, camera.position.z); sun.target.position.copy(cam.look); sun.position.copy(cam.look).add(SUN);
   }
   // 頭の上の名札の位置（画面の px）。うしろや遠すぎるときは null
@@ -125,8 +147,8 @@ export function createScene(canvas, { reduced = false } = {}) {
   // カメラに近すぎる相手と、アップの場面（スーパーダッシュ・アクシデント）で自分の手前に重なる相手は、描かない
   const _me = v3(), _ln = v3();
   function hideNear() {
-    const c = camera.position, close = S.view === 'super' || S.view === 'hurt'; land.at(teams[0].s - .35 - base, teams[0].lane, .9, _me); _ln.copy(_me).sub(c); const len = _ln.length(); _ln.divideScalar(len);
-    teams.forEach(t => { if (t.i) t.run.forEach(f => { if (!f.root.visible) return; tmp.copy(f.root.position); tmp.y += .9; tmp.sub(c); const d = tmp.length(), along = tmp.dot(_ln), off = Math.sqrt(Math.max(0, d * d - along * along)); if (d < 2.7 || (close || t.held && S.view === 'chase') && along < len - .3 && off < .95) { f.root.visible = false; if (close && t.i) t.on = false; } }); });
+    const c = camera.position, close = !S.shot && (S.view === 'super' || S.view === 'hurt'); land.at(teams[0].s - .35 - base, teams[0].lane, .9, _me); _ln.copy(_me).sub(c); const len = _ln.length(); _ln.divideScalar(len);
+    teams.forEach(t => { if (t.i) t.run.forEach(f => { if (!f.root.visible) return; tmp.copy(f.root.position); tmp.y += .9; tmp.sub(c); const d = tmp.length(), along = tmp.dot(_ln), off = Math.sqrt(Math.max(0, d * d - along * along)); if (d < (S.shot && S.shot.kind !== 'sky' ? 4.2 : 2.7) || (close || t.held && !S.shot && S.view === 'chase') && along < len - .3 && off < .95) { f.root.visible = false; if (close && t.i) t.on = false; } }); });
   }
   // 沿道の応援：画面に入っている動物を1ぴき選び、頭の上の位置を返す
   function fan(rect, taken) {
@@ -141,10 +163,10 @@ export function createScene(canvas, { reduced = false } = {}) {
   let slow = 0, seen = 0, level = 0;   // 重い端末では、絵の細かさと影を少しずつ落とす
   function pace(ms, force) { seen++; if (!force && (seen < 50 || ms > 200)) return; slow = Math.max(0, slow + (ms > 25 ? 1 : -.6)); if ((force || slow > 45) && level < 4) { level++; slow = 0; seen = 0; if (level === 2) { sun.castShadow = false; } else { ratio = Math.max(.8, ratio * .8); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); } } }
   return {
-    setup, half, world(k) { world(k); clearPuff(); seen = 0; }, view, burst, confetti, party, rush: setRush, tag, tagOf, fan, at3, camera, get teams() { return teams; }, get land() { return land; }, set mode(m) { S.mode = m; }, get level() { return level; }, lower() { pace(0, true); }, gl: renderer.getContext(), get info() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
+    setup, half, world(k) { world(k); clearPuff(); seen = 0; }, view, shot, get shooting() { return S.shot && S.shot.kind; }, burst, confetti, party, rush: setRush, tag, tagOf, fan, at3, camera, get teams() { return teams; }, get land() { return land; }, set mode(m) { S.mode = m; }, get level() { return level; }, lower() { pace(0, true); }, gl: renderer.getContext(), get info() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
     size(w, h) { W = w; H = h; renderer.setSize(w, h, false); },
     draw(dt, race, rect, ms, real) {
-      clock += dt; rush += (rushTo - rush) * Math.min(1, dt * 5); runners(race, dt, ms); stepPuff(dt); const my = teams[0].s - base, front = Math.cos(cam.yaw) < 0; land.crowd.forEach(g => { const { half, s } = g.userData, d = s - my; g.visible = Math.abs(d) < 34 || (front ? d < 0 && d > -85 : d > 0 && d < 85); g.position.y = reduced ? 0 : Math.max(0, Math.sin(clock * 7 + half * Math.PI + s)) * .09; });
+      clock += dt; rush += (rushTo - rush) * Math.min(1, dt * 5); runners(race, dt, ms); stepPuff(dt); const my = teams[0].s - base, front = Math.cos(cam.yaw) < 0; land.crowd.forEach(g => { const { half, s } = g.userData, d = s - my; g.visible = Math.abs(d) < (S.shot ? 60 : 34) || (front ? d < 0 && d > -85 : d > 0 && d < 85); g.position.y = reduced ? 0 : Math.max(0, Math.sin(clock * 7 + half * Math.PI + s)) * .09; });
       pace(real); frameCam(rect, dt); hideNear();   // pace は画面の大きさを変えることがあり、絵が消えるので、描く前に呼ぶ
       renderer.render(scene, camera);
     },

@@ -14,8 +14,9 @@ export const ZONES = [
 export const zoneOf = (t, limit) => { const i = ZONES.findIndex(z => t / limit <= z.to); return i < 0 ? ZONES.length - 1 : i; };
 /* アクシデント：歌に入るときに、たまに起きる（どのチームも同じ割合。前に起きてから rest 首の間は起きず、must 首続けて起きなければ必ず起きる）。走りが think 倍の速さになり、その歌に正解すれば立て直す。まちがえると、よろける時間が slip 秒にのびる */
 export const ACC = { rate: .2, rest: 4, must: 9, think: .84, slip: 2.5, types: {
-  side: { name: '横腹がいたい', foe: 'は横腹がいたい', fixed: '横腹のいたみが取れた' }, cramp: { name: '足がつった', foe: 'は足がつった', fixed: '足が元にもどった' }, shoe: { name: '靴がぬげた', foe: 'の靴がぬげた', fixed: 'いそいで靴をはき直す' } } };
-/* 靴がぬげたとき：止まる → 取りにもどる → しゃがんではく → 走り出す。fix（0〜1）が進みぐあいで、sec 秒かかる。正解すると ok 倍、まちがえると ng 倍の速さで進む */
+  side: { name: '横腹がいたい', foe: 'は横腹がいたい', fixed: '横腹のいたみが取れた' }, cramp: { name: '足がつった', foe: 'は足がつった', fixed: '足が元にもどった' }, shoe: { name: '靴がぬげた', foe: 'の靴がぬげた', fixed: 'いそいで靴をはき直す' }, tasuki: { name: 'たすきを落とした', foe: 'がたすきを落とした', fixed: 'いそいでたすきをかけ直す' } } };
+export const stops = acc => acc === 'shoe' || acc === 'tasuki';   // 立ち止まって直すアクシデント（進みぐあいは fix と SHOE）
+/* 靴がぬげたとき・たすきを落としたとき（たすきは、拾って、かけ直す）：止まる → 取りにもどる → しゃがんではく → 走り出す。fix（0〜1）が進みぐあいで、sec 秒かかる。正解すると ok 倍、まちがえると ng 倍の速さで進む */
 export const SHOE = { sec: 2.5, ok: 1.7, ng: .65, back: .14, stoop: .4, on: .7, up: .84, speed: -2 };
 /* たすきのわたし方：区間の3首目の答えで決まる。v … わたす間の速さ、pass … 中継所の線から何メートルでわたるか */
 export const HANDS = { good: { v: 1.1, pass: 1.4, name: 'スムーズ', mark: '◎' }, slow: { v: .9, pass: 4, name: 'もたついた', mark: '△' }, trip: { v: .74, pass: 3.2, name: '転びそうになった', mark: '×' } };
@@ -86,7 +87,7 @@ function makePlan(race, t) {
 const KEEP = ['n', 'begun', 's', 'v', 'q', 'state', 'tq', 'k', 'slip', 'streak', 'zone', 'acc', 'accQ', 'fix', 'hand'];
 function begin(race, t) {   // 次の歌に入る
   t.state = 'think'; t.begun = t.n; t.tq = 0; t.k = 1; t.plan = null; t.zone = null; t.acc = null;
-  if (t.q && t.q - t.accQ >= ACC.rest && (t.rnd() < ACC.rate || t.q - Math.max(0, t.accQ) >= ACC.must)) { t.accQ = t.q; const slope = slopeAt(race, t.s), r = t.rnd(); t.acc = slope < 1 && r < .6 ? 'cramp' : slope > 1 && r < .6 ? 'shoe' : ['side', 'cramp', 'shoe'][Math.floor(t.rnd() * 3)]; t.fix = t.acc === 'shoe' ? 0 : 1; }   // 上り坂では足がつりやすく、下り坂では靴がぬげやすい
+  if (t.q && t.q - t.accQ >= ACC.rest && (t.rnd() < ACC.rate || t.q - Math.max(0, t.accQ) >= ACC.must)) { t.accQ = t.q; const slope = slopeAt(race, t.s), r = t.rnd(); t.acc = slope < 1 && r < .6 ? 'cramp' : slope > 1 && r < .6 ? 'shoe' : ['side', 'cramp', 'shoe', 'tasuki', 'tasuki'][Math.floor(t.rnd() * 5)]; t.fix = stops(t.acc) ? 0 : 1; }   // 上り坂では足がつりやすく、下り坂では靴がぬげやすい
   if (t.remote) t.snap = Object.fromEntries(KEEP.map(k => [k, t[k]])); else if (t.i) makePlan(race, t);
 }
 /* 答える。ok が false なら、まちがいか時間切れ */

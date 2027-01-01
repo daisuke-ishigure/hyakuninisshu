@@ -3,8 +3,8 @@
    色だけの物は、近くどうしを1つの形にまとめて軽くする（bag）。景色は区間がかわるたびに作り直し、前のものは dispose で消す。 */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LEG_LEN, LEGS, TEAMS } from './karuta-ekiden-core.js?20261231-01';
-import { canvasTex, tapeMap, TAPE } from './karuta-ekiden-figure.js?20261231-01';
+import { LEG_LEN, LEGS, TEAMS } from './karuta-ekiden-core.js?20270101-01';
+import { canvasTex, tapeMap, TAPE } from './karuta-ekiden-figure.js?20270101-01';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const ROAD = 4.6, FROM = -100, TO = LEG_LEN + 100, L = LEG_LEN;
