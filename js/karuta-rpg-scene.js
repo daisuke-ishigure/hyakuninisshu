@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, palm } from './karuta-rpg-figure.js?20270101-15';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20270101-15';
-import { land1 } from './karuta-rpg-land1.js?20270101-15';
-import { land2 } from './karuta-rpg-land2.js?20270101-15';
-import { land3 } from './karuta-rpg-land3.js?20270101-16';
-import { land4 } from './karuta-rpg-land4.js?20270101-15';
-import { land5 } from './karuta-rpg-land5.js?20270101-15';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, makeHalf, palm } from './karuta-rpg-figure.js?20270101-18';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20270101-18';
+import { land1 } from './karuta-rpg-land1.js?20270101-18';
+import { land2 } from './karuta-rpg-land2.js?20270101-18';
+import { land3 } from './karuta-rpg-land3.js?20270101-18';
+import { land4 } from './karuta-rpg-land4.js?20270101-18';
+import { land5 } from './karuta-rpg-land5.js?20270101-18';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -212,7 +212,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   function hold(p, sec = .6) { if (!bowl.kind) return; if (!bowl.g) { bowl.g = makeGift(bowl.kind); scene.add(bowl.g); } if (!p) { bowl.g.visible = false; bowl.who = bowl.put = null; bowl.key = ''; return; } if (!bowl.g.visible) bowl.key = ''; bowl.g.visible = true; bowl.who = p.x === undefined || !p.f ? null : p; bowl.put = bowl.who ? null : p; bowl.sec = sec; }
   const bowlFull = v => { bowl.full = v; const f = bowl.g && bowl.g.getObjectByName('food'); if (f) f.visible = v; };
   const busy = p => p === me && ['work', 'dig', 'cheer'].includes(p.act);   // お手伝いの間は、しまっておく（地面には置かない）
-  const carry = p => (p.reach || bowl.who === p && !busy(p) ? (p.sip ? 'sip' : 'hold') : null);
+  const carry = p => (p.reach || p.snack || bowl.who === p && !busy(p) ? (p.sip ? 'sip' : 'hold') : null);
   function bowlStep(dt) {
     if (!bowl.who && !bowl.put) return; const p = bowl.who, down = p && busy(p), key = p ? p.id + (down ? '-' : '') : 'put'; const to = bA;
     if (p && !down) { p.h.updateWorldMatrix(true, true); palm(p.f, -1, to); palm(p.f, 1, bB); to.add(bB).multiplyScalar(.5); to.y += LIFT[bowl.kind]; const a = p.ry0 ?? p.ry; to.x += Math.sin(a) * .02; to.z += Math.cos(a) * .02; }
@@ -232,7 +232,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
       let da = p.face - p.ry0; if (p.ry0 === undefined) { p.ry0 = p.ry; da = 0; } da = Math.atan2(Math.sin(da), Math.cos(da)); p.ry0 += da * (1 - Math.exp(-dt * 12)); p.h.rotation.y = p.ry0; p.h.position.set(p.x, p.x > 20 ? hill(p.x, p.z) : 0, p.z); p.f.root.position.y = (p.f.up || 0);
       const mv = p.speed > .25; let ac = mv ? 'walk' : p.act !== 'idle' ? p.act : cam.mode === 'talk' && cam.who === p && p.rest !== 'sit' ? 'idle' : p.rest === 'party' ? (p.talking ? 'talk' : party(p, dt)) : p.rest || 'idle'; let look = p.rest === 'party' && !mv && p.act === 'idle' && !p.talking && p.pt ? p.pt.look : p.look; if (!mv && p !== me && cam.mode === 'follow' && me) { const dx = me.x - p.x, dz = me.z - p.z; if (Math.hypot(dx, dz) < 3.2 && !p.rest) { const a = Math.atan2(dx, dz) - p.ry0; look = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9); } }
       pose(p.f, ac, p.mood, clock, dt, { speed: clamp(p.speed / 4.3, .35, 1.1), phase: p.phase, talking: p.talking, look, since: p.since, wait: p.id === 'cat', carry: carry(p) });
-    }); bowlStep(dt);
+    }); bowlStep(dt); snackStep();
     // 村の人：ときどき、少し歩く
     if (cam.mode === 'follow') story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis || p.to || env.fest && p.rest === 'party') return; p.idle = (p.idle ?? rnd(2, 7)) - dt; if (p.idle < 0 && me && Math.hypot(me.x - p.x, me.z - p.z) > 2) { p.idle = rnd(4, 9); const x = p.home[0] + rnd(-1.2, 1.2), z = p.home[1] + rnd(-.9, .9); if (![.25, .5, .75, 1].some(t => stuck(lerp(p.x, x, t), lerp(p.z, z, t), .5))) p.to = { x, z, speed: 1.1 }; } });
     done.forEach(j => j.ok());
@@ -300,6 +300,24 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     if (bowl.who !== a) hold(a, .4); turn(a, b.x, b.z); turn(b, a.x, a.z); await go(x1, z1); b.reach = true; await wait(.35 / quickT); hold(b, .7 / quickT); await wait(.8 / quickT); b.reach = false; await wait(.25 / quickT); a.face = fa; b.face = fb; await go(x0, z0);
   }
   async function sip(id) { const p = people.get(id); p.sip = true; await wait(1.5 / quickT); bowlFull(false); p.sip = false; await wait(.35 / quickT); }
+  /* おにぎりを半分こする：take 手に持つ → split 割って、片方を手わたす → eat ふたりで食べる */
+  let snack = null; const sA = V(), sB = V();
+  const noSnack = () => { if (snack) { scene.remove(snack.leaf); snack.half.forEach(h => scene.remove(h.g)); [snack.a, snack.b].forEach(p => { if (p) p.snack = p.sip = false; }); snack = null; } };
+  const hands = (p, v) => { p.h.updateWorldMatrix(true, true); palm(p.f, -1, v); palm(p.f, 1, sB); return v.add(sB).multiplyScalar(.5); };
+  function snackStep() {
+    if (!snack) return; const at = (g, p, up, off, pass) => { hands(p, sA); const y = p.ry0 ?? p.ry; sA.x += Math.cos(y) * off; sA.z -= Math.sin(y) * off; sA.y += up; if (p === snack.b) { sA.x += Math.sin(y) * .05; sA.z += Math.cos(y) * .05; } if (pass) { hands(snack.a, g.position); g.position.y += up + Math.sin(pass.k * Math.PI) * .05; const u = pass.k; const y2 = snack.a.ry0 ?? snack.a.ry; g.position.x += Math.cos(y2) * pass.off; g.position.z -= Math.sin(y2) * pass.off; g.position.lerp(sA, u); } else g.position.copy(sA); g.rotation.set(p.sip ? -.2 : 0, y, 0, 'YXZ'); };
+    at(snack.leaf, snack.a, .055, 0); snack.half.forEach((h, i) => { const s = i ? 1 : -1, o = s * .055 * snack.open; if (i && snack.k > 0) at(h.g, snack.b, .06, .06 * snack.b.f.size, snack.k < 1 ? { k: snack.k, off: o } : null); else at(h.g, snack.a, .055, o + (i ? 0 : .05 * snack.k)); h.g.scale.setScalar(Math.max(.001, snack.size)); });
+  }
+  const share = {
+    take() { noSnack(); const leaf = makeGift('onigiri'); leaf.getObjectByName('food').visible = false; snack = { a: me, b: null, leaf, half: [-1, 1].map(s => ({ g: makeHalf(s) })), open: 0, k: 0, size: 1 }; me.snack = true; scene.add(leaf, ...snack.half.map(h => h.g)); snackStep(); },
+    async split(id) {
+      const q = snack, b = q.b = people.get(id), x0 = me.x, z0 = me.z, fa = me.face, fb = b.face, d = Math.hypot(x0 - b.x, z0 - b.z) || 1, D = .52 * (me.f.size + b.f.size), ease = t => t * t * (3 - 2 * t);
+      await tween(.5 / quickT, t => { q.open = ease(t); }); for (let i = 0; i < 6; i++) fx.add(V().copy(q.leaf.position).add(V(rnd(-.03, .03), .1, rnd(-.03, .03))), V(rnd(-.2, .2), rnd(.3, .6), rnd(-.2, .2)), { life: .7, size: .03, color: '#ffffff', g: 2.4 }); await wait(.7 / quickT);
+      turn(me, b.x, b.z); turn(b, x0, z0); const go = (x, z) => { const p = [me.x, me.z]; return tween(.45 / quickT, t => { me.x = lerp(p[0], x, t); me.z = lerp(p[1], z, t); }); };
+      await go(b.x + (x0 - b.x) / d * D, b.z + (z0 - b.z) / d * D); b.snack = true; await wait(.35 / quickT); await tween(.7 / quickT, t => { q.k = ease(t); }); q.k = 1; await wait(.3 / quickT); me.face = fa; b.face = fb; await go(x0, z0);
+    },
+    async eat() { const q = snack; for (const s of [.66, 0]) { q.a.sip = q.b.sip = true; await wait(1 / quickT); const s0 = q.size; await tween(.25 / quickT, t => { q.size = lerp(s0, s, t); }); q.a.sip = q.b.sip = false; await wait(.55 / quickT); } noSnack(); },
+  };
   let quickT = 1; const giftT = { hold: id => hold(id && people.get(id)), pass, sip, put: (x, z) => hold({ x, z }, .7), full: bowlFull, fast: v => { quickT = v; }, get who() { return bowl.who && bowl.who.id; } };
   function restore({ solved, deeds: dd, happy, pos, songs = [], kings = [], gift = false }) {
     decrees(kings);
@@ -307,12 +325,12 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     people.forEach(p => { if (p !== me) Object.assign(p, { mood: '', act: 'idle', rest: null, to: null, talking: false, look: 0 }); }); Object.keys(story.extra || {}).forEach(k => show(people.get(k), false));
     Object.entries(land.home).forEach(([k, [x, z, r]]) => act.seat(k, x, z, r)); here.reset(n, pos); if (songT) songT.set(n === story.people.length, songs);
     solved.forEach(k => { bloom(k, true); const p = people.get(k); p.mood = 'happy'; p.rest = null; here.settle(k); }); story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); [p.x, p.z] = p.home; show(p, n >= c.at); p.mood = n ? 'happy' : 'sad'; }); dd.forEach(id => deeds[id] && deeds[id].done(true)); setHappy(happy, true); env.night = env.nightTo = env.dusk = env.duskTo = 0;
-    const s = pos || story.start; Object.assign(me, { x: s.x, z: s.z, ry: s.ry || 0, face: s.ry || 0, act: 'idle', mood: '' }); people.forEach(p => { p.reach = p.sip = false; }); hold(null); bowlFull(true); if (gift) hold(me); collide(me); camera2.follow(); setEnv(); camera2.cut();
+    const s = pos || story.start; Object.assign(me, { x: s.x, z: s.z, ry: s.ry || 0, face: s.ry || 0, act: 'idle', mood: '' }); people.forEach(p => { p.reach = p.sip = false; }); hold(null); noSnack(); bowlFull(true); if (gift) hold(me); collide(me); camera2.follow(); setEnv(); camera2.cut();
   }
   if (here.ready) here.ready();
   const dim = o => o.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) m.material.envMapIntensity = .45; }); dim(scene);
   setHero('panda'); restore({ solved: [], deeds: [], happy: 0, pos: null });
   function dispose() { cancel(); const geos = new Set(), mt = new Set(); scene.traverse(o => { if (o.geometry) geos.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => mt.add(m)); if (o.isInstancedMesh) o.dispose(); }); geos.forEach(q => q.dispose()); mt.forEach(m => { ['map', 'emissiveMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); [wet, noiseT, scene.environment].forEach(t => t.dispose()); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } renderer.renderLists.dispose(); }
   act.home = k => act.seat(k, ...land.home[k]); act.settle = k => here.settle(k);
-  return { decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, gift: giftT, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
+  return { decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, gift: giftT, share, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
 }

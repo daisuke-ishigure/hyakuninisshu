@@ -4,9 +4,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order, stops } from './karuta-ekiden-core.js?20270101-15';
-import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, tapeMat, dropSash, TALL } from './karuta-ekiden-figure.js?20270101-15';
+import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, tapeMat, dropSash, TALL } from './karuta-ekiden-figure.js?20270101-18';
 import { makeGala } from './karuta-ekiden-gala.js?20270101-15';
-import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270101-15';
+import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270101-18';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FOES = ['', '', 'sheep', 'deer', 'rabbit'];   // 1番のチームは、あなたが選ばなかったほう（パンダかライオン）

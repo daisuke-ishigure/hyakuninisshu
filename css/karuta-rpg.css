@@ -149,6 +149,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .rp-hidden b { color: #9c2b36; }
 .rp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .rp-opt { min-height: 46px; padding: 6px 10px; border: 1px solid #c9a878; border-radius: 4px; background: #fff; color: #33291f; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.rp-opt rt, .rp-give rt, #rp-book-t rt { color: inherit; font-size: 10px; font-weight: 500; line-height: 1.1; }
 .rp-opt small { display: block; font-size: 11px; font-weight: 500; }
 .rp-opt.done { background: #f1ebdf; color: #7b6a55; }
 .rp-opt.main { border-color: #9c2b36; background: #9c2b36; color: #fff; }

@@ -331,6 +331,14 @@ function finish(f, kind, [ex, ey], es) {
 export function makeGift(kind) {
   const g = kind === 'onigiri' ? onigiri() : kind === 'cloth' ? fukin() : bowl(); g.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) m.material.envMapIntensity = .45; }); return g;
 }
+// 半分に割ったおにぎり。s … -1 左、1 右。ふたつを同じ所に置くと、ひとつのおにぎりになる。割れ目に、うめぼしが見える
+export function makeHalf(s) {
+  const g = new THREE.Group(), P = [[s * .016, 0], [s * .098, 0], [s * .016, .15]], R = [.008, .05, .022], q = new THREE.Shape();
+  P.forEach((p, i) => { const to = k => { const o = P[k], d = Math.hypot(o[0] - p[0], o[1] - p[1]); return [p[0] + (o[0] - p[0]) * R[i] / d, p[1] + (o[1] - p[1]) * R[i] / d]; }, A = to((i + 2) % 3), B = to((i + 1) % 3); if (i) q.lineTo(...A); else q.moveTo(...A); q.quadraticCurveTo(p[0], p[1], ...B); });
+  put(g, new THREE.ExtrudeGeometry(q, { depth: .05, bevelEnabled: true, bevelThickness: .022, bevelSize: .016, bevelSegments: 5, curveSegments: 8 }), cloth('#fbf9f0'), 0, .024, -.025);
+  put(g, new THREE.BoxGeometry(.038, .085, .103), cloth('#1f2a22'), s * .0195, .049, 0); ball(g, cloth('#c23a3f'), s * .004, .1, 0, .009, .02, .02);
+  g.traverse(m => { if (m.isMesh) m.material.envMapIntensity = .45; }); return g;
+}
 function onigiri() {
   const g = new THREE.Group(), leaf = cloth('#c9b06a'), rib = cloth('#a88c48'), food = group(g); food.name = 'food';
   const L = new THREE.PlaneGeometry(.36, .2, 16, 6), a = L.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i) / .18, y = a.getY(i); a.setY(i, y * Math.sqrt(1 - Math.min(1, Math.abs(x)) ** 3.2 * .92)); a.setZ(i, x * x * .035 + (y / .1) ** 2 * .012); } L.computeVertexNormals();

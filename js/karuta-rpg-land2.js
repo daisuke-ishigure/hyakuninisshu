@@ -2,8 +2,8 @@
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。
    uGrow … 稲の実り、uPlum … つる草のほどけぐあい（0 おおわれている → 1 紅葉したつるが少し残る）。 */
 import * as THREE from 'three';
-import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-15';
-import { merge } from './karuta-rpg-figure.js?20270101-15';
+import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-18';
+import { merge } from './karuta-rpg-figure.js?20270101-18';
 
 const PATHS = [
   [[[0, 30], [0, 12], [.4, 6], [0, 1], [0, -4], [0, -9.6]], 1.8], [[[-.5, 1], [-5, 1.8], [-8, 2.6], [-10.4, 2.5]], 1.3], [[[-1, -1], [-5.6, -4.4], [-11.6, -5.6], [-14.6, -5.7]], 1.2],

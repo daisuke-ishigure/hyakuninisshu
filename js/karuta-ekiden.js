@@ -6,7 +6,7 @@
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。
    ?debug で window.EK（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
 import * as C from './karuta-ekiden-core.js?20270101-15';
-import { createScene, kindOf } from './karuta-ekiden-scene.js?20270101-15';
+import { createScene, kindOf } from './karuta-ekiden-scene.js?20270101-18';
 import { line, talk } from './karuta-ekiden-lines.js?20270101-15';
 import { ekidenMap, legLine } from './karuta-ekiden-map.js?20270101-15';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';

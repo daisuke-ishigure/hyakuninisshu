@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { makeFigure as base, mats, makeMats, canvasTex, blinkStep, NUMS } from './karuta-basketball-figure.js?20261226-05';
 import { browSad } from './karuta-dragonboat-figure.js?20261223-11';
-import { animal } from './karuta-rpg-figure.js?20270101-15';
+import { animal } from './karuta-rpg-figure.js?20270101-18';
 export { makeMats, canvasTex, blinkStep };
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;

@@ -1515,7 +1515,7 @@ export const TEXT = {
   "富の王がたからの倉を開き、都の人たちと、おにぎりを分け合った。": "The King of Riches opened his treasure house and shared rice balls with the people of the city.",
   "……ひとりで食べると、味がしなかったんだなあ。": "...It didn’t taste of anything when I ate alone.",
   "倉を、開けるんだなあ。橋も、井戸も、直せるだけ直すんだなあ！": "I’m opening the treasure house. Bridges, wells, we’ll mend all we can!",
-  "はい、おにぎり。半分こしよう。": "Here, a rice ball. Let’s go halves.",
+  "倉のお米で、おにぎりをにぎってもらったよ。はい、半分こ。": "They made us a rice ball with rice from your storehouse. Here, let’s go halves.",
   "……うう。このしょっぱさ、なつかしいんだなあ。": "...Oh. So salty. I remember this.",
   "あとは「いかずち」だなあ。むかし、いちばん大きいおにぎりを、いつも、こっちにくれたんだなあ。": "That leaves Ikazuchi. He always gave me the biggest rice ball, you know.",
   "南西の赤い町で、あしたの戦のしたくをしているんだなあ。どうか、止めてほしいんだなあ。": "He’s in the red town to the southwest, getting ready for tomorrow’s battle. Please, won’t you stop him?",

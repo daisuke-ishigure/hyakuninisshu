@@ -63,7 +63,7 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-rpg.css?20270101-15">
+  <link rel="stylesheet" href="css/karuta-rpg.css?20270101-18">
   <!-- three.js（3D の村・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -112,7 +112,7 @@
             </div>
           </div>
           <div id="rp-cloud" aria-live="polite" hidden></div>
-          <p class="rp-lead">動物たちの話から、<br class="br-sp">心にねむる上の句を推理しよう。<br>正しい下の句を贈ると、<br class="br-sp">荒れた村に緑と笑顔がもどります。</p>
+          <p class="rp-lead">動物たちの話から、<br class="br-sp">心にねむる上の句を推理しよう。<br>正しい下の句を<ruby>贈<rt>おく</rt></ruby>ると、<br class="br-sp">荒れた村に緑と笑顔がもどります。</p>
           <p class="rp-device-note">最終章まで、全五章（25首）と、「百首の旅」（75首）が遊べます。百首すべての歌が、物語に出てきます。<br>スマホでは動きがかくつくことがあります。<br>※読手（音声）：槇藤寛子</p>
 
           <h2 class="rp-h2">章をえらぶ</h2>
@@ -123,7 +123,7 @@
           <ol class="rp-steps">
             <li><b>話を聞く</b>村の動物は、それぞれ上の句を一つ、心に持っています。どの歌かは、本人にもわかりません。話の中の手がかりをさがしましょう。</li>
             <li><b>推理する</b>近くの物を調べたり、助けた仲間に聞いたりすると、手がかりがふえます。見つけた手がかりは、手帳に残ります。</li>
-            <li><b>歌を贈る</b>その村の20枚の札から、合う下の句をえらんで贈ります。正しければ歌がそろい、その人と村が変わります。</li>
+            <li><b>歌を<ruby>贈<rt>おく</rt></ruby>る</b>その村の20枚の札から、合う下の句をえらんで<ruby>贈<rt>おく</rt></ruby>ります。正しければ歌がそろい、その人と村が変わります。</li>
           </ol>
 
           <h2 class="rp-h2">操作</h2>
@@ -140,11 +140,11 @@
           <h2 class="rp-h2">くわしいルール</h2>
           <ul class="rules-list">
             <li>下の句の札は、はじめから100枚全部を持っています。まちがえても、なくなりません。</li>
-            <li>札を贈れる回数には限りがあります。なくなったら、新しい手がかりを見つけると、また贈れます。</li>
-            <li>似ている歌を贈ると、どこがちがうかを話してくれます。それも手がかりになります。</li>
+            <li>札を<ruby>贈<rt>おく</rt></ruby>れる回数には限りがあります。なくなったら、新しい手がかりを見つけると、また<ruby>贈<rt>おく</rt></ruby>れます。</li>
+            <li>似ている歌を<ruby>贈<rt>おく</rt></ruby>ると、どこがちがうかを話してくれます。それも手がかりになります。</li>
             <li>札をえらぶときは、今いる村の歌の札（20枚）だけがならびます。「候補を半分にする」を押すと、10枚にへります。知恵が上がると、5枚、3枚までへらせます。</li>
             <li>手帳の「下の句」では、100枚全部を見られます。下の句の言葉や歌人の名前でさがせます。</li>
-            <li>どの村でも、村の5首がそろうと、「百首の旅」が始まります。青い「歌」の印の動物が、短い相談をしてきます。歌を贈るたびに、「歌の木」に花がさきます。先に次の章へ進んでも、地図からいつでももどれます。百首すべてそろえると、特別な結びの場面が見られます。</li>
+            <li>どの村でも、村の5首がそろうと、「百首の旅」が始まります。青い「歌」の印の動物が、短い相談をしてきます。歌を<ruby>贈<rt>おく</rt></ruby>るたびに、「歌の木」に花がさきます。先に次の章へ進んでも、地図からいつでももどれます。百首すべてそろえると、特別な結びの場面が見られます。</li>
             <li>候補をへらさずに1回で当てると、星が3つつきます。</li>
             <li>朱色の「次」は次に会う人、緑の「手」はいちばん近いお手伝いの場所です。画面の外にあるときは、矢印が方向をさします。</li>
             <li>がれきをどけたり、花に水をやったりすると、主人公の力と村の幸福度が上がります。力が上がると、できることがふえます。</li>
@@ -246,7 +246,7 @@
   </footer>
 
   <script src="js/fuda-face.js?20261226-01"></script>
-  <script type="module" src="js/karuta-rpg.js?20270101-16" onerror="document.getElementById('rp-load').textContent='読み込めませんでした。ページを開き直してください。'"></script>
+  <script type="module" src="js/karuta-rpg.js?20270101-18" onerror="document.getElementById('rp-load').textContent='読み込めませんでした。ページを開き直してください。'"></script>
 </body>
 
 </html>

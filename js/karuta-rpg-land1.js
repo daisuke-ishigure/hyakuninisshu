@@ -1,8 +1,8 @@
 /* 百人一首 3D RPG（karuta-rpg.html）第1章「国境の村」の景色。共通のしくみは js/karuta-rpg-scene.js、部品は js/karuta-rpg-kit.js。
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。建物や物は、南がわ（手前）に人が立てるように置く。 */
 import * as THREE from 'three';
-import { V, clamp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-15';
-import { merge } from './karuta-rpg-figure.js?20270101-15';
+import { V, clamp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-18';
+import { merge } from './karuta-rpg-figure.js?20270101-18';
 
 const PATHS = [   // 道（地面の絵・草をはやさない所）。[点…]、はば
   [[[-15, -4], [-15, 0], [-11, 2.2], [-5, 2.6], [0, 1.6], [6, 1.4], [12, 3.2], [14.5, 6.4], [24, 7.6]], 1.5],
