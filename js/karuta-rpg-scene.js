@@ -10,7 +10,7 @@ import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, p
 import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20270101-15';
 import { land1 } from './karuta-rpg-land1.js?20270101-15';
 import { land2 } from './karuta-rpg-land2.js?20270101-15';
-import { land3 } from './karuta-rpg-land3.js?20270101-15';
+import { land3 } from './karuta-rpg-land3.js?20270101-16';
 import { land4 } from './karuta-rpg-land4.js?20270101-15';
 import { land5 } from './karuta-rpg-land5.js?20270101-15';
 

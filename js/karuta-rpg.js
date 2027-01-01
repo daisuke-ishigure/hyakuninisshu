@@ -15,7 +15,7 @@ import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-11';
 import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-11';
 import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-11';
 import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-11';
-import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20270101-15';
+import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20270101-16';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';
