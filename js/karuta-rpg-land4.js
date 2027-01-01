@@ -118,7 +118,8 @@ export const land4 = {
       flow(sec = 4) { return tween(sec, t => { U.uGrow.value = lerp(.06, 1, t); const z = lerp(-12.4, 36, U.uGrow.value); if (z < 13) for (let i = 0; i < 2; i++) fx.add(V(cx(z) + rnd(-1, 1), .05, z), V(rnd(-.6, .6), rnd(.6, 1.6), rnd(.5, 2)), { life: .6, size: .18, color: '#eefaff', a: .8, g: 4 }); }); },
       mist: v => { mistTo = v; }, stakes(fast) { stakeG.visible = true; const set = t => stakes.forEach((q, i) => { q.position.y = lerp(-1.2, .16, smooth(i * .05, .35 + i * .05, t)); }); if (fast) { set(1); return null; } return tween(3.4, set); }, fish: on => { fishOn = on; if (!on) fish.forEach(f => { f.g.visible = false; }); },
       bird() { cuckoo.g.visible = true; return tween(2.6, t => { cuckoo.g.position.set(lerp(10.5, 19, t), lerp(3.2, 6.6, t), lerp(-11, -22, t)); cuckoo.g.rotation.y = 2.4; cuckoo.g.scale.setScalar(1.5 * Math.max(.01, 1 - smooth(.72, 1, t))); }).then(() => { cuckoo.g.visible = false; }); },   // 遠くへ、小さくなって消える
-      moonShot: tall => { const c = [12.2, .7, -4], l = [11.8, 5.5, -12], k = tall ? 1 / 1.3 : 1; return [c.map((v, n) => l[n] + (v - l[n]) * k), l]; },   // ふたりの後ろから、月を見上げる birds: on => { birds = on; if (!on) flock.forEach(b => { b.g.visible = false; }); },
+      moonShot: tall => { const c = [12.2, .7, -4], l = [11.8, 5.5, -12], k = tall ? 1 / 1.3 : 1; return [c.map((v, n) => l[n] + (v - l[n]) * k), l]; },   // ふたりの後ろから、月を見上げる
+      birds: on => { birds = on; if (!on) flock.forEach(b => { b.g.visible = false; }); },
       leaves: on => { leaves = on; },
       sprout(fast) { sprout.visible = true; axe.visible = false; if (fast) { sprout.scale.setScalar(1); flower(1); return null; } return tween(2.2, t => { sprout.scale.setScalar(Math.max(.01, t < .8 ? t / .8 * 1.08 : 1.08 - (t - .8) / .2 * .08)); flower(t); }); },
       plant(on) { plant.visible = on; }, festival(on) { env.fest = on; },

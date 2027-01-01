@@ -11,7 +11,7 @@ import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTe
 import { land1 } from './karuta-rpg-land1.js?20270101-23';
 import { land2 } from './karuta-rpg-land2.js?20270101-23';
 import { land3 } from './karuta-rpg-land3.js?20270101-23';
-import { land4 } from './karuta-rpg-land4.js?20270101-23';
+import { land4 } from './karuta-rpg-land4.js?20270102-01';
 import { land5 } from './karuta-rpg-land5.js?20270101-23';
 
 export const CANCEL = Symbol('cancel');
