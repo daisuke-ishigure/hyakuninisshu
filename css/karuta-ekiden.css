@@ -17,6 +17,8 @@ main { display: block; padding: 0; }
 .diff-label { margin-bottom: 7px; color: #555; font-size: 13px; font-weight: bold; text-align: center; }
 .diff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
 .mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
+.diff-row[data-opt="course"] .mode-btn { margin: 0 4px; padding: 7px 10px; line-height: 1.35; }
+.mode-btn small { display: block; font-size: 11px; }
 .mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
 .mode-btn:hover:not(.selected) { transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
 .ek-hint { min-height: 1.6em; margin: 4px 0 0; color: #666; font-size: 12px; line-height: 1.6; text-align: center; }

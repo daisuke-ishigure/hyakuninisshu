@@ -87,7 +87,7 @@
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-ekiden.css?20270101-15">
+  <link rel="stylesheet" href="css/karuta-ekiden.css?20270101-20">
   <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
   <!-- three.js（3D の道・町・選手）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
@@ -140,9 +140,9 @@
           <div class="diff-section">
             <p class="diff-label">走る区間</p>
             <div class="diff-row" data-opt="course">
-              <button type="button" class="mode-btn" data-v="full">全10区間</button>
-              <button type="button" class="mode-btn" data-v="out">往路</button>
-              <button type="button" class="mode-btn" data-v="back">復路</button>
+              <button type="button" class="mode-btn" data-v="out">往路<small>15首・約4分</small></button>
+              <button type="button" class="mode-btn" data-v="back">復路<small>15首・約4分</small></button>
+              <button type="button" class="mode-btn" data-v="full">全10区間<small>30首・約8分</small></button>
             </div>
             <p class="ek-hint" id="ek-course-hint"></p>
           </div>
@@ -344,7 +344,7 @@
   <script src="js/fuda-face.js?20261226-01"></script>
   <!-- 苦手札の記録（ほかのゲームと共通） -->
   <script src="js/karuta-analysis.js?20270101-15"></script>
-  <script type="module" src="js/karuta-ekiden.js?20270101-18"></script>
+  <script type="module" src="js/karuta-ekiden.js?20270101-20"></script>
 </body>
 
 </html>
