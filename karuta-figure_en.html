@@ -200,7 +200,7 @@
             </div>
           </div>
 
-          <p class="fg-device-note">Music plays during the game, so play somewhere you can use sound. On smartphones, the animation may be choppy.</p>
+          <p class="fg-device-note">This game is set to music, so play it somewhere you can have the sound on. On smartphones, the animation may be choppy.</p>
           <p class="fg-record" id="fg-record"></p>
           <button id="fg-study-btn" class="fg-btn" type="button" disabled>Study the 20 poems first</button>
           <p class="fg-study-sub">↑︎ You can also switch the poems here.</p>
@@ -210,7 +210,7 @@
           <!-- 合言葉でオンライン対戦（js/karuta-figure.js の netJoin。通信は js/karuta-baseball-net.js） -->
           <div id="fg-online">
             <h2 class="fg-h2">Play online with a password</h2>
-            <p>Enter the same password as your friend and you skate the same music at the same time. The music, program, cards and 20 poems follow the settings of whoever enters first. The second player gets the other skater.</p>
+            <p>Enter the same password as your friend and you both skate to the same music at the same time. Whoever enters first sets the music, the program, the cards and the 20 poems. The second player gets the other skater.</p>
             <div class="fg-word-row">
               <input type="text" id="fg-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="Password" placeholder="Password (e.g. chihayafuru)">
               <button id="fg-join" class="fg-btn main" type="button" disabled>Play with a password</button>
@@ -219,19 +219,19 @@
           </div>
 
           <h2 class="fg-h2">How to Play</h2>
-          <p class="fg-you">A question comes up before each element. Look at the upper verse and pick its lower-verse card from 3. Get 1 right for a small element, 2 in a row for a medium one, 3 for a big one and 4 for a super element.</p>
-          <p class="fg-you">A wrong answer resets your streak, and the next question comes 2.5 seconds later. The faster you answer, the more points you get.</p>
+          <p class="fg-you">A question comes up before each element. Choose the lower verse that matches the upper verse from 3 cards. One right answer gives you a small element, 2 in a row a medium one, 3 a big one and 4 a super element.</p>
+          <p class="fg-you">A wrong answer ends your streak, and the next question comes 2.5 seconds later. Faster answers are worth more points.</p>
 
           <h2 class="fg-h2">Detailed Rules</h2>
           <ul class="rules-list">
-            <li>When time runs out, your streak so far decides the element. A quad axel with 3 right becomes a triple; with none, you fall.</li>
-            <li>The Ina Bauer gets better with each right answer in a row (up to 3).</li>
-            <li>Speed bonus: 1 point for a right answer within 2 seconds, 0.5 within 4 seconds. Each fall or loss of balance costs 1 point.</li>
-            <li>Questions come from a fixed set of 20 poems. “Switch to 20 different poems” changes them, with your weak cards first.</li>
-            <li>Poems you miss are saved as weak cards, shared with these games: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/karuta-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>, <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a>, <a href="/karuta-dragonboat_en.html">Hyakunin Isshu Karuta Dragon Boat Race</a>, <a href="/karuta-snowboard_en.html">Hyakunin Isshu Karuta Snowboarding</a>, <a href="/karuta-tugofwar_en.html">Hyakunin Isshu Karuta Sea Tug-of-War</a>, <a href="/karuta-basketball_en.html">Hyakunin Isshu Karuta Basketball</a>, <a href="/karuta-sheep_en.html">Hyakunin Isshu: The Sheep’s Goodnight Mission</a>, <a href="/karuta-ekiden_en.html">Hyakunin Isshu Karuta Ekiden</a>, <a href="/karuta-tennis_en.html">Hyakunin Isshu Octopus Tennis</a>, <a href="/karuta-snake_en.html">Hyakunin Isshu Snake Charmer</a>, <a href="/karuta-soccer_en.html">Hyakunin Isshu Karuta Soccer</a>, <a href="/karuta-takoage_en.html">Hyakunin Isshu Kite Flying</a>.</li>
-            <li>Each piece has its own programs. Records are kept per piece and program, only in this browser.</li>
-            <li>In Pairs, the panda and the lion skate one program together. With too few right answers, throw jumps and twist lifts lose rotations. Your streak sets the level of lifts, death spirals and pair spins.</li>
-            <li>In an online match, if your opponent loses connection and does not return, a robot takes over. Online matches are not counted in your record. Choose a password that others are unlikely to use.</li>
+            <li>When time runs out, your streak at that moment decides the element. A quad axel with only 3 right becomes a triple, and with none right, you fall.</li>
+            <li>Your Ina Bauer gets better with each right answer in a row, up to 3.</li>
+            <li>You get a bonus of 1 point for answering within 2 seconds and 0.5 within 4. Each fall or loss of balance costs 1 point.</li>
+            <li>All the questions come from the same 20 poems. “Switch to 20 different poems” changes them, and your weak cards go in first.</li>
+            <li>Poems you miss are saved as weak cards. They are used by these games too: <a href="/karuta-taisen_en.html">Hyakunin Isshu Online Battle (robot matches)</a>, <a href="/karuta-taisen-pro_en.html">Competitive Karuta Game (with Penalty Cards, robot matches)</a>, <a href="/karuta_en.html">Karuta Game</a>, <a href="/kimariji_en.html">Karuta Quiz</a>, <a href="/kimariji-yumiya_en.html">Kimariji Yumiya</a>, <a href="/kimariji-hanabi_en.html">Kimariji Fireworks</a>, <a href="/karuta-bowling_en.html">Karuta Bowling</a>, <a href="/karuta-mahjong_en.html">Hyakunin Isshu Mahjong</a>, <a href="/karuta-baseball_en.html">Hyakunin Isshu Karuta Baseball</a>, <a href="/karuta-rugby_en.html">Hyakunin Isshu Karuta Rugby</a>, <a href="/karuta-dragonboat_en.html">Hyakunin Isshu Karuta Dragon Boat Race</a>, <a href="/karuta-snowboard_en.html">Hyakunin Isshu Karuta Snowboarding</a>, <a href="/karuta-tugofwar_en.html">Hyakunin Isshu Karuta Sea Tug-of-War</a>, <a href="/karuta-basketball_en.html">Hyakunin Isshu Karuta Basketball</a>, <a href="/karuta-sheep_en.html">Hyakunin Isshu: The Sheep’s Goodnight Mission</a>, <a href="/karuta-ekiden_en.html">Hyakunin Isshu Karuta Ekiden</a>, <a href="/karuta-tennis_en.html">Hyakunin Isshu Octopus Tennis</a>, <a href="/karuta-snake_en.html">Hyakunin Isshu Snake Charmer</a>, <a href="/karuta-soccer_en.html">Hyakunin Isshu Karuta Soccer</a>, <a href="/karuta-takoage_en.html">Hyakunin Isshu Kite Flying</a>.</li>
+            <li>Each piece of music has its own programs. Records are kept for each one, only in this browser.</li>
+            <li>In Pairs, the panda and the lion skate together. Without enough right answers, throw jumps and twist lifts lose rotations. Your streak sets the level of lifts, death spirals and pair spins.</li>
+            <li>In an online match, if your opponent drops out and doesn’t come back, a robot takes over. Online matches don’t count toward your record. Pick a password other people are unlikely to use.</li>
             <li>On a computer, you can also use the number keys <kbd>1</kbd>–<kbd>3</kbd>.</li>
           </ul>
         </div>
