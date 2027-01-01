@@ -3,10 +3,10 @@
    1チームに選手は2体。区間ごとに交代で走り、中継所の線の前後で、たすきをわたす。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order, stops } from './karuta-ekiden-core.js?20270101-15';
+import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order, stops } from './karuta-ekiden-core.js?20270101-22';
 import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, tapeMat, dropSash, TALL } from './karuta-ekiden-figure.js?20270101-18';
 import { makeGala } from './karuta-ekiden-gala.js?20270101-15';
-import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270101-18';
+import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270101-22';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FOES = ['', '', 'sheep', 'deer', 'rabbit'];   // 1番のチームは、あなたが選ばなかったほう（パンダかライオン）
@@ -70,9 +70,9 @@ export function createScene(canvas, { reduced = false } = {}) {
   function runner1(f, t, m, s, lane, c, dt) {
     if (m.fix >= 1) { put(f, s, lane); return pose(f, c.act || 'run', c, clock, dt); }
     const p = m.fix, yaw = Math.PI * (sm(SHOE.back - .06, SHOE.back + .06, p) + sm(SHOE.on, SHOE.up + .08, p)), Z = SHOE; put(f, s, lane, yaw); if (p > Z.on - .08 && t.bare) dropShoe(t);
-    if (m.acc === 'tasuki') {   // たすき：取りにもどる → 拾う → 頭からかける → 前を向く
-      const got = p > .55, on = p > .77; if (got && t.shoe) dropShoe(t);
-      return pose(f, p < Z.back ? 'run' : p < Z.stoop ? 'jog' : p < .62 ? 'pick' : p < Z.up ? 'don' : 'wait', { ...c, bare: false, acc: p < Z.back ? 'tasuki' : null, sad: 0, tired: false, effort: 0, v: Math.abs(m.v), sash: on, hold: got && !on ? 0 : null }, clock, dt);
+    if (m.acc === 'tasuki') {   // たすき：取りにもどる → 拾う → 前を向く。受けとった走者（c.wear）は、拾ったら頭からかける。わたす前の走者は、手に持ったまま走る
+      const got = p > .55, on = c.wear && p > .77; if (got && t.shoe) dropShoe(t); if (on) t.worn = true;
+      return pose(f, p < Z.back ? 'run' : p < Z.stoop ? 'jog' : p < .62 ? 'pick' : p < Z.up && c.wear ? 'don' : 'wait', { ...c, bare: false, acc: p < Z.back ? 'tasuki' : null, sad: 0, tired: false, effort: 0, v: Math.abs(m.v), sash: on, hold: got && !on ? 0 : null }, clock, dt);
     }
     const o = { ...c, bare: t.bare, acc: null, sad: 0, tired: false, effort: 0, v: Math.abs(m.v) }; pose(f, p < Z.back ? 'run' : p < Z.stoop ? 'jog' : p < Z.up ? 'wear' : 'wait', p < Z.back ? { ...o, acc: 'shoe' } : o, clock, dt);
   }
@@ -87,15 +87,16 @@ export function createScene(canvas, { reduced = false } = {}) {
       } else {
         const inn = sm(-R.call, -R.call + 13, d), edge = (t.lane >= 0 ? 1 : -1) * (ROAD - .35);
         const fum = m.hand === 'slow' && d > -4 ? 1 : 0, trip = m.hand === 'trip' ? (goal ? 0 : sm(-9, -4, d) * (1 - sm(P + .5, P + 5, d))) : 0;   // fum … たすきがもたつく、trip … 転びそうになる
+        if (d < P) { t.far = P; t.worn = false; } else t.far = Math.max(d, (t.far || P) + (m.fix < 1 ? dt * 4 : 0));   // far … わたし終えた走者が進んだ所（受けとった走者がたすきを取りにもどっても、いっしょにもどらない）
         if (d < P || (goal && !(d > P))) { as = pos; const h = !goal && d >= -R.hand; runner1(a, t, m, as - .35, t.lane, { act: !goal && d > -R.reach ? 'give' : 'run', v: m.v, effort: eff, sad: slip, sash: !h, hold: h ? 0 : null, hill, ...hurt, fumble: fum, trip, banzai: goal ? sm(-5.5, -3, d) * t.hi : 0 }, dt); }
         else if (d < 60 || goal) {   // わたし終えた走者：道のわきへよけて止まる（ゴールのあとは、1位なら喜び、ほかはひざに手をつく）
-          const e = Math.min(1, (d - P) / 12), k = t.lane >= 0 ? 1 : -1, out = goal && !t.i ? 0 : e * Math.max(0, 3.8 - Math.abs(t.lane)); as = line + P + R.stop * (1 - (1 - e) * (1 - e)); put(a, as - .35, t.lane + k * out); pose(a, e < .9 ? 'jog' : goal && t.i === top && (S.party && !t.i || clock - t.cutAt < 5.5) ? 'cheer' : 'knees', { v: V0 * (1 - e), effort: 0, sash: goal, hill: 0, trip: e < .5 ? trip : 0, banzai: goal ? t.hi : 0 }, clock, dt);
+          const e = Math.min(1, (t.far - P) / 12), k = t.lane >= 0 ? 1 : -1, out = goal && !t.i ? 0 : e * Math.max(0, 3.8 - Math.abs(t.lane)); as = line + P + R.stop * (1 - (1 - e) * (1 - e)); put(a, as - .35, t.lane + k * out); pose(a, e < .9 ? 'jog' : goal && t.i === top && (S.party && !t.i || clock - t.cutAt < 5.5) ? 'cheer' : 'knees', { v: V0 * (1 - e), effort: 0, sash: goal, hill: 0, trip: e < .5 ? trip : 0, banzai: goal ? t.hi : 0 }, clock, dt);
         }
         if (!goal && d > -80) {
           const n = nextAt(d, P); bs = line + n; if (d < P) put(b, bs - .35 + (1 - inn) * (2 + t.i * .9), lerp(edge, t.lane + (d < P ? -.42 : -.42 * (1 - sm(0, 7, d - P))), inn), d < -4 ? Math.PI * (1 - sm(-7, -4, d)) : 0);
           if (d < -4) pose(b, inn > 0 && inn < 1 ? 'jog' : d > -R.call ? 'call' : 'wait', { v: 3, look: 0 }, clock, dt);
           else if (d < P) pose(b, 'jog', { v: 2 + (d + 4) * .45, effort: 0, reach: true, hill, fumble: fum, trip: trip * .35 }, clock, dt);
-          else runner1(b, t, m, bs - .35, t.lane - .42 * (1 - sm(0, 7, d - P)), { v: m.v, effort: eff, sad: slip, sash: d > P + R.wear, hold: d <= P + R.wear ? 0 : null, hill, ...hurt, trip: trip * .8 }, dt);
+          else runner1(b, t, m, bs - .35, t.lane - .42 * (1 - sm(0, 7, d - P)), { v: m.v, effort: eff, sad: slip, wear: true, sash: t.worn || d > P + R.wear, hold: !t.worn && d <= P + R.wear ? 0 : null, hill, ...hurt, trip: m.fix < 1 ? 0 : trip * .8 }, dt);
         }
         t.s = d < P || goal ? as : bs;
       }

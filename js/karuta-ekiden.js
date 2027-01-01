@@ -5,10 +5,10 @@
    中継所でたすきをわたすと、レースを止めて地図（middle）を出し、そのうしろで次の区間の景色に入れかえる。最後の区間の終わりが goal → 結果。
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。
    ?debug で window.EK（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
-import * as C from './karuta-ekiden-core.js?20270101-15';
-import { createScene, kindOf } from './karuta-ekiden-scene.js?20270101-18';
-import { line, talk } from './karuta-ekiden-lines.js?20270101-15';
-import { ekidenMap, legLine } from './karuta-ekiden-map.js?20270101-15';
+import * as C from './karuta-ekiden-core.js?20270101-22';
+import { createScene, kindOf } from './karuta-ekiden-scene.js?20270101-22';
+import { line, talk } from './karuta-ekiden-lines.js?20270101-22';
+import { ekidenMap, legLine } from './karuta-ekiden-map.js?20270101-22';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';
@@ -172,7 +172,7 @@ function wrongs(n) {
 function ask(q, acc = null) {
   scene.rush(0); $('ek-lines').className = ''; const n = game.qs[q], others = wrongs(n); game.q = q; asking = { n }; lastTick = 0; text('ek-role', L10(`${T.role[S().dir]}　${q % C.PER_LEG + 1}／${C.PER_LEG}首`, `${T.role[S().dir]}　${q % C.PER_LEG + 1}/${C.PER_LEG}`)); $('ek-msg').innerHTML = ''; $('ek-bar').innerHTML = C.ZONES.map((z, i) => `<i style="--w:${((z.to - (i ? C.ZONES[i - 1].to : 0)) * 100).toFixed(2)}%">${z.label}</i>`).join('') + '<b></b>'; $('ek-bar').classList.remove('stop');
   showQuestion(n); renderChoices(C.shuffle([n, ...others])); panel(true); if (window.FudaFace) window.FudaFace.fit($('ek-choices')); { const a = asking; yomi.read(n, REV(), () => game.qs[q + 1]).then(() => { a.heard = gnow(); }); } scene.view(acc ? 'hurt' : q && rankOf(0) === 1 ? 'lead' : 'chase'); $('ek-quiz').classList.toggle('acc', !!acc);
-  if (acc) { game.accs++; game.reply = null; say(0, acc, 2600); cheer('crowdAcc', 2200); SND.acc(acc); buzz([50, 40, 50]); pop(`${C.ACC.types[acc].name}！`, 'bad big'); $('ek-msg').innerHTML = `<b class="ng">${C.ACC.types[acc].name}！</b>　${{ shoe: L10('正解すると、早くはき直せる', 'Answer correctly to put it back on faster'), tasuki: L10('正解すると、早くかけ直せる', 'Answer correctly to put it back on faster') }[acc] || L10('正解すると立て直せる', 'Answer correctly to recover')}`; }
+  if (acc) { game.accs++; game.reply = null; say(0, acc, 2600); cheer('crowdAcc', 2200); SND.acc(acc); buzz([50, 40, 50]); pop(`${C.ACC.types[acc].name}！`, 'bad big'); $('ek-msg').innerHTML = `<b class="ng">${C.ACC.types[acc].name}！</b>　${acc === 'shoe' ? L10('正解すると、早くはき直せる', 'Answer correctly to put it back on faster') : L10('正解すると立て直せる', 'Answer correctly to recover')}`; }
   else if (q % C.PER_LEG === C.PER_LEG - 1) $('ek-msg').innerHTML = isLast() ? `<b class="ok">${atHalf() ? L10('往路の', 'Outward leg: ') : ''}${L10(`最後の1首！`, `last poem!`)}</b>　${L10(`ゴールまであと少し`, `The finish is close`)}` : L10('<b class="ok">たすきの1首！</b>　速く正解して、スムーズにつなごう', '<b class="ok">The sash poem!</b>　Answer fast for a smooth handover');
 }
 function pick(n) { if (asking && game.live && pausedAt == null) settle(n); }
@@ -182,7 +182,7 @@ function settle(n) {
   if (ok) {
     SND.ok(); SND.dash(k - 1); buzz(z === 0 ? [30, 20, 60] : 35); scene.burst([70, 40, 26, 14, 8][z]); const sup = z === 0;
     if (sup) { SND.super(); scene.rush(1); $('ek-lines').className = 'on'; setTimeout(() => { scene && scene.rush(.25); }, 2200 / SPEED); setTimeout(() => { $('ek-lines').className = ''; }, 2600 / SPEED); }
-    pop(`${acc ? `<small>${{ shoe: L10('いそいで はき直す！', 'Shoe back on, quick!'), tasuki: L10('いそいで かけ直す！', 'Sash back on, quick!') }[acc] || L10('立て直した！', 'Recovered!')}</small>` : ''}${Z.name}！`, sup ? 'super' : z === 1 ? 'gold' : z < 4 ? 'green' : ''); $('ek-msg').innerHTML = `<b class="ok">${L10(`正解！`, `Correct!`)}</b>　${acc ? C.ACC.types[acc].fixed : L10(`${time.toFixed(1)}秒で答えた`, `Answered in ${time.toFixed(1)}s`)}`;
+    pop(`${acc ? `<small>${acc === 'shoe' ? L10('いそいで はき直す！', 'Shoe back on, quick!') : L10('立て直した！', 'Recovered!')}</small>` : ''}${Z.name}！`, sup ? 'super' : z === 1 ? 'gold' : z < 4 ? 'green' : ''); $('ek-msg').innerHTML = `<b class="ok">${L10(`正解！`, `Correct!`)}</b>　${acc ? C.ACC.types[acc].fixed : L10(`${time.toFixed(1)}秒で答えた`, `Answered in ${time.toFixed(1)}s`)}`;
   } else { SND.ng(); SND.pant(); buzz([30, 30, 30]); pop(`${n == null ? L10('時間切れ', 'Time’s up') : L10('まちがい', 'Wrong')}…　${acc ? L10('走りがみだれた', 'Losing your stride') : L10('息があがった', 'Out of breath')}`, 'bad'); $('ek-msg').innerHTML = `<b class="ng">${n == null ? L10('時間切れ', 'Time’s up') : L10('まちがい', 'Wrong')}</b>　${L10(`緑のふちの札が正解`, `The green-framed card is the answer`)}`; }
   say(0, ok ? (acc ? `${acc}Ok` : z === 0 ? 'super' : m.streak >= 3 && Math.random() < .6 ? 'streak' : z === 1 ? 'dash' : z < 4 ? 'ok' : 'safe') : acc ? (C.stops(acc) ? `${acc}Ng` : 'accNg') : n == null ? 'late' : 'ng', ok && z === 0 ? 2400 : 1900); game.reply = null; if (!ok) cheer('crowdNg'); else if (z === 0) { cheer('crowdSuper', 2200); cheer('crowdSuper', 2200); } if (ok && z === 0 && m.fix >= 1) scene.view('super');
   text('ek-combo', m.streak >= 2 ? L10(`${m.streak}連続正解　もっと加速！`, `${m.streak} in a row　Even faster!`) : ''); if (m.streak >= 2) again($('ek-combo'));
@@ -232,7 +232,7 @@ async function middle(k, swap) {
 /* たすきが次の走者の手にわたった。わたり方は、3首目の答えで決まる（core の HANDS） */
 function handOver() {
   const l = LEG(), r = rankOf(0), h = R.teams[0].hand, big = { good: L10('ナイスリレー！', 'Nice handover!'), slow: L10('もたついた…', 'Fumbled…'), trip: L10('あぶない！', 'Watch out!') }[h], sub = { good: L10(`${teamName(0)}のたすきが${l.id + 1}区へ　${r}位`, `${teamName(0)}’s sash goes on to leg ${l.id + 1}　${C.ord(r)}`), slow: L10(`なんとか${l.id + 1}区へつながった　${r}位`, `Made it to leg ${l.id + 1}　${C.ord(r)}`), trip: L10(`転びそうになったけれど、つながった　${r}位`, `Almost fell, but passed it on　${C.ord(r)}`) }[h];
-  game.handed = true; game.hands.push(h); hush('next'); if (h === 'good') { hush(0); say('prev', 'good', 1300); const tok = run; setTimeout(() => { if (tok === run && R) { hush('prev'); say(0, 'goodGet', 1500); } }, 1000 / SPEED); } else say(0, `${h}Get`, 2200); SND.hand(h); playFile(h === 'good' ? 'big-applause' : 'middle-applause', .7); buzz(h === 'good' ? [40, 40, 80] : [80, 40, 40]); if (h === 'good') { scene.burst(40); scene.confetti(); } call(big, `relay ${h}`, 2200, sub).catch(() => { });
+  game.handed = true; game.hands.push(h); hush('next'); if (h === 'good') { hush(0); say('prev', 'good', 1300); const tok = run; setTimeout(() => { if (tok === run && R && R.teams[0].fix >= 1) { hush('prev'); say(0, 'goodGet', 1500); } }, 1000 / SPEED); } else say(0, `${h}Get`, 2200); SND.hand(h); playFile(h === 'good' ? 'big-applause' : 'middle-applause', .7); buzz(h === 'good' ? [40, 40, 80] : [80, 40, 40]); if (h === 'good') { scene.burst(40); scene.confetti(); } call(big, `relay ${h}`, 2200, sub).catch(() => { });
 }
 /* オンライン対戦の区間の切りかえ：レースは止めずに、地図を短く出して、その間に景色を入れかえる */
 async function coverLeg(k) {
@@ -276,6 +276,10 @@ async function goal() {
   game.live = false; game.hold = true; for (let i = 0; i < 60 * 400 && R.teams.some(t => t.end == null); i++) C.step(R);   // まだ走っているチームのゴールまでを計算する
   record(); showResult();
 }
+// 自分のチームがたすきを落とした（at … before わたす直前、after 受けとった直後）
+function dropped(at) {
+  game.reply = null; game.dropAt = at; $('ek-call').innerHTML = ''; $('ek-call').className = ''; $('ek-combo').innerHTML = ''; delete $('ek-combo').dataset.t; say(0, 'tasuki', 2600); cheer('crowdAcc', 2200); SND.acc('tasuki'); buzz([50, 40, 50]); scene.rush(0); $('ek-lines').className = ''; scene.view('hurt'); pop(`${C.ACC.types.tasuki.name}！`, 'bad big');
+}
 // 近くの相手にアクシデントが起きたら知らせる（自分の知らせが出ているときは出さない）
 function foeAcc(i, acc) { say(i, acc, 2400); if (popAt || game.turn || game.done || Math.abs(R.teams[i].s - R.teams[0].s) > 30) return; pop(`${teamName(i)}${C.ACC.types[acc].foe}！`, 'foe'); }
 /* ── 合言葉のオンライン対戦 ── 通信は js/karuta-ekiden-net.js。2人とも同じ30首を、それぞれの速さで解く。レースは止めない。
@@ -297,7 +301,7 @@ async function netJoin() {
   if (!SONGS || joining) return; const box = $('ek-word'), word = box.value.trim().slice(0, 50), err = $('ek-word-err'); err.textContent = ''; if (!word) { err.textContent = L10('合言葉を入れてください。', 'Please enter a password.'); box.focus(); return; }
   initAudio(); SND.select(); $('ek-wait-msg').textContent = L10('つないでいます…', 'Connecting…'); $('ek-invite').hidden = true; $('ek-wait').showModal(); const me = joining = { cancel() { } }, fail = why => { if (joining !== me) return; joining = null; $('ek-wait').close(); err.textContent = NET_T.fail[why] || NET_T.fail.error; };
   try {
-    netMod = netMod || await import('./karuta-ekiden-net.js?20270101-15'); if (joining !== me) return;
+    netMod = netMod || await import('./karuta-ekiden-net.js?20270101-22'); if (joining !== me) return;
     const room = await netMod.enter(word, opt, { start: s => { if (joining === me) netStart(s); else s.leave(); }, wait: () => { if (joining === me) { $('ek-wait-msg').textContent = `${L10(`合言葉「${word}」で、相手を待っています… あなたは`, `Waiting for an opponent with the password “${word}”… You are the `)}${opt.team === 'lion' ? L10('ライオン', 'Lion') : L10('パンダ', 'Panda')}${L10('です。', '.')}`; $('ek-invite').hidden = false; } }, state: k => { if (online()) showNet(k === 'away' ? 'away' : ''); }, fail });
     if (joining === me) me.cancel = room.cancel; else if (!net) room.cancel();
   } catch (e) { console.error(e); fail('error'); }
@@ -306,7 +310,7 @@ async function netAgain() {   // もう一度：2人とも押したら始める
   const b = $('ek-again'), N = net, label = b.textContent; b.disabled = true; b.textContent = L10('相手の返事を待っています…', 'Waiting for your opponent’s reply…'); N.L.send('r'); while (net === N && N.on && !N.again) await new Promise(r => setTimeout(r, 100));
   b.disabled = false; b.textContent = label; if (net !== N) return; if (!N.on) { b.hidden = true; return; } N.again = false; playRace();
 }
-function events(ev) { ev.forEach(e => { if (e.go != null) { backGo(e.go); return; } if (e.cpu && !says[e.cpu]) { const z = R.teams[e.cpu].zone; if (!e.ok) say(e.cpu, 'foeNg', 1500); else if (z === 0) say(e.cpu, 'foeSuper', 1400); else if (Math.random() < .5) say(e.cpu, 'foeOk', 1400); } if (e.team && (e.leg === R.legs || e.leg === R.half)) say(e.team, 'foeGoal', 2200); if (e.ask === 0) ask(e.q, e.acc); else if (e.ask && e.acc) foeAcc(e.ask, e.acc); if (e.team === 0 && e.leg) { asking = null; if (game.turn) { game.turn = false; game.k++; if (!game.handed) game.hands.push('trip'); }   /* オンライン対戦で長くタブを離れ、まとめて2区間進んだとき */ if (e.leg === R.legs) quiet(goal()); else if (e.leg === R.half) quiet(outGoal()); else { game.turn = true; game.handed = false; } } }); }
+function events(ev) { ev.forEach(e => { if (e.go != null) { backGo(e.go); return; } if (e.cpu && !says[e.cpu]) { const z = R.teams[e.cpu].zone; if (!e.ok) say(e.cpu, 'foeNg', 1500); else if (z === 0) say(e.cpu, 'foeSuper', 1400); else if (Math.random() < .5) say(e.cpu, 'foeOk', 1400); } if (e.team && (e.leg === R.legs || e.leg === R.half)) say(e.team, 'foeGoal', 2200); if (e.drop === 0) dropped(e.at); else if (e.drop) foeAcc(e.drop, 'tasuki'); if (e.ask === 0) ask(e.q, e.acc); else if (e.ask && e.acc) foeAcc(e.ask, e.acc); if (e.team === 0 && e.leg) { asking = null; if (game.turn) { game.turn = false; game.k++; if (!game.handed) game.hands.push('trip'); }   /* オンライン対戦で長くタブを離れ、まとめて2区間進んだとき */ if (e.leg === R.legs) quiet(goal()); else if (e.leg === R.half) quiet(outGoal()); else { game.turn = true; game.handed = false; } } }); }
 function record() {
   game.answers.forEach(a => { if (!opt.met.includes(a.n)) opt.met.push(a.n); }); save(); const ka = KA(); if (ka && ka.record && game.answers.length) ka.record({ took: game.answers.filter(a => a.ok).map(a => a.n), lost: game.answers.filter(a => !a.ok).map(a => a.n) });   // 苦手札：ほかのゲームと共通
   game.best = false; if (net) return;   // オンライン対戦は、成績に数えない
@@ -333,19 +337,19 @@ function frame(now) {
   if (!looping) return; requestAnimationFrame(frame); const real = now - (lastReal || now); lastReal = now; if (document.hidden || pausedAt != null) return; const gn = gnow(), raw = (gn - (lastG || gn)) / 1000, g = Math.max(0, Math.min(.1 * SPEED, raw)); lastG = gn; stepWaits(); if (!R) return;
   if (game.hold && !net) return;
   // たすきをわたす所は、全部のチームをいっしょにゆっくり動かす（順位やタイムには影響しない。復路のスタートを長く待つときは、早送りする。オンライン対戦では、時計を相手と合わせるため、ゆっくりにしない）
-  const m = R.teams[0], next = (game.k + 1) * C.LEG_LEN, d = m.s - next, last = isLast(), pass = C.passOf(m), near = R.live && !game.hold && (game.turn ? !game.handed || d < pass + 2.4 : d > (isLast() ? -11 : -7)) && !game.done; if (near && game.relay !== game.k) { game.relay = game.k; panel(false); scene.view(last ? 'goal' : 'relay'); if (last) scene.shot('finish', 99); text('ek-combo', ''); scene.rush(0); $('ek-lines').className = ''; }
+  const m = R.teams[0], next = (game.k + 1) * C.LEG_LEN, d = m.s - next, last = isLast(), pass = C.passOf(m), near = R.live && !game.hold && (game.turn ? !game.handed || d < pass + 2.4 : d > (isLast() ? -11 : -7) || game.relay === game.k) && !game.done; if (near && game.relay !== game.k) { game.relay = game.k; panel(false); scene.view(last ? 'goal' : 'relay'); if (last) scene.shot('finish', 99); text('ek-combo', ''); scene.rush(0); $('ek-lines').className = ''; }
   const left = C.holdLeft(R, 0); if (R.live && left && left < 1.3 && game.said !== 'ready') { game.said = 'ready'; call(L10('用意', 'Set'), 'intro', 1300).catch(() => { }); }
   if (last && near && d > -1.1 && !game.slow) game.slow = gn; const tapeSlow = game.slow && gn - game.slow < 1500 && !REDUCED && !net && rankOf(0) === 1;   // 1位でテープを切る瞬間は、スローモーションにする
-  const dt = g * (tapeSlow ? .2 : near && !REDUCED && !net ? .5 : R.live && left > 4 && !net ? C.clamp(left / 3, 2, 8) : 1); if (R.live) carry += online() ? Math.min(raw, 90) : dt;   // オンライン対戦では、止まっていた分も追いつかせる
+  const dt = g * (tapeSlow ? .2 : near && !REDUCED && !net && m.fix >= 1 ? .5 : R.live && left > 4 && !net ? C.clamp(left / 3, 2, 8) : 1); if (R.live) carry += online() ? Math.min(raw, 90) : dt;   // オンライン対戦では、止まっていた分も追いつかせる
   while (carry >= C.DT && R.live) { carry -= C.DT; events(C.step(R)); if (asking && m.state === 'think' && m.tq >= R.L.limit) settle(null); } if (!R.live) carry = 0; R.frac = carry;
   if (game.hold) return;
-  if (game.live && m.fix < 1) game.shoeing = m.acc || 'shoe'; else if (game.shoeing) { const w = game.shoeing; game.shoeing = null; if (m.state !== 'miss') say(0, `${w}On`, 1500); if (m.state === 'boost' && m.zone === 0) scene.view('super'); }
+  if (game.live && m.fix < 1) game.shoeing = m.acc || 'shoe'; else if (game.shoeing) { const w = game.shoeing, sash = w === 'tasuki'; game.shoeing = null; if (sash || m.state !== 'miss') say(0, sash && game.dropAt === 'before' ? 'tasukiGet' : `${w}On`, 1500); if (sash) scene.view('relay'); else if (m.state === 'boost' && m.zone === 0) scene.view('super'); }
   if (near && !last && !game.handed) {   // 中継所の手前：次の走者が呼ぶ。もたつき・転びそうなときは、走者がさけぶ
     const step = game.k * 2 + (d > 0 ? 1 : 0); if (game.said !== step) { game.said = step; if (d <= 0) { say('next', 'call'); cheer('crowdRelay'); if (m.hand === 'trip') say(0, 'trip', 2600); } else if (m.hand === 'slow') say(0, 'slow', 2200); }
   }
   if (near && last && game.said !== 'goal' && d > -5.5) { game.said = 'goal'; say(0, rankOf(0) === 1 ? 'banzai' : 'arrive', 5000); cheer('crowd', 1500); }   // 1位なら、万歳してテープを切る
   if (game.live && !near && !game.turn && !game.done) { stepChat(gn); stepCam(gn); }
-  if (game.live) { if (game.answers.length || asking) stepTimer(); if (!game.done) { game.foot += Math.abs(m.v) * dt; if (game.foot > 1.05) { game.foot = 0; SND.foot(.12); } } if (game.turn && !game.handed && d > pass) handOver(); if (game.turn && d > pass + (net ? 3.2 : 8)) { quiet(nextLeg()); return; } }
+  if (game.live) { if (game.answers.length || asking) stepTimer(); if (!game.done) { game.foot += Math.abs(m.v) * dt; if (game.foot > 1.05) { game.foot = 0; SND.foot(.12); } } if (game.turn && !game.handed && d > pass) handOver(); if (game.turn && m.fix >= 1 && d > pass + (net ? 3.2 : 8)) { quiet(nextLeg()); return; } }
   if (!last) game.slow = 0; hud(gn); $('ek-mini').hidden = !game.live || near || game.turn || game.done; ambStep(true); stepView(); scene.draw(dt || g, R, view.cur, gn, real);
 }
 

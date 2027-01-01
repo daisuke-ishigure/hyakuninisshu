@@ -15,11 +15,12 @@ export const ZONES = [
   { to: .24, k: .56, name: L10('スーパーダッシュ', 'Super Dash'), label: L10('スーパー', 'Super') }, { to: .42, k: .35, name: L10('ダッシュ', 'Dash'), label: L10('ダッシュ', 'Dash') }, { to: .6, k: .26, name: L10('スピードアップ', 'Speed Up'), label: L10('アップ', 'Fast') }, { to: .8, k: .18, name: L10('少しスピードアップ', 'A Little Faster'), label: L10('少し', 'A little') }, { to: 1, k: .1, name: L10('ぎりぎりセーフ', 'Just Made It'), label: L10('ぎりぎり', 'Just') },
 ];
 export const zoneOf = (t, limit) => { const i = ZONES.findIndex(z => t / limit <= z.to); return i < 0 ? ZONES.length - 1 : i; };
-/* アクシデント：歌に入るときに、たまに起きる（どのチームも同じ割合。前に起きてから rest 首の間は起きず、must 首続けて起きなければ必ず起きる）。走りが think 倍の速さになり、その歌に正解すれば立て直す。まちがえると、よろける時間が slip 秒にのびる */
-export const ACC = { rate: .2, rest: 4, must: 9, think: .84, slip: 2.5, types: {
+/* アクシデント：歌に入るときに、たまに起きる（どのチームも同じ割合。前に起きてから rest 首の間は起きず、must 首続けて起きなければ必ず起きる）。走りが think 倍の速さになり、その歌に正解すれば立て直す。まちがえると、よろける時間が slip 秒にのびる。
+   たすきを落とすのだけは別で、中継所でわたす直前（線の before メートル手前）か、受けとった直後（わたった所から after メートル先）にしか起きない。起きやすさ（drop）も、拾う早さも、区間の3首目の答え（HANDS）で決まる */
+export const ACC = { rate: .2, rest: 4, must: 9, think: .84, slip: 2.5, drop: { good: .15, slow: .3, trip: .4 }, gap: 3, before: 6, after: 2.8, types: {
   side: { name: L10('横腹がいたい', 'Side stitch'), foe: L10('は横腹がいたい', ' has a side stitch'), fixed: L10('横腹のいたみが取れた', 'The side stitch is gone') }, cramp: { name: L10('足がつった', 'Leg cramp'), foe: L10('は足がつった', ' has a leg cramp'), fixed: L10('足が元にもどった', 'The leg is fine again') }, shoe: { name: L10('靴がぬげた', 'Lost a shoe'), foe: L10('の靴がぬげた', ' lost a shoe'), fixed: L10('いそいで靴をはき直す', 'Hurrying to put the shoe back on') }, tasuki: { name: L10('たすきを落とした', 'Dropped the sash'), foe: L10('がたすきを落とした', ' dropped the sash'), fixed: L10('いそいでたすきをかけ直す', 'Hurrying to put the sash back on') } } };
 export const stops = acc => acc === 'shoe' || acc === 'tasuki';   // 立ち止まって直すアクシデント（進みぐあいは fix と SHOE）
-/* 靴がぬげたとき・たすきを落としたとき（たすきは、拾って、かけ直す）：止まる → 取りにもどる → しゃがんではく → 走り出す。fix（0〜1）が進みぐあいで、sec 秒かかる。正解すると ok 倍、まちがえると ng 倍の速さで進む */
+/* 靴がぬげたとき・たすきを落としたとき（たすきは、拾って、かけ直す）：止まる → 取りにもどる → しゃがんではく → 走り出す。fix（0〜1）が進みぐあいで、sec 秒かかる。正解すると ok 倍、まちがえると ng 倍の速さで進む（たすきは、3首目の答えが good なら ok 倍、trip なら ng 倍） */
 export const SHOE = { sec: 2.5, ok: 1.7, ng: .65, back: .14, stoop: .4, on: .7, up: .84, speed: -2 };
 /* たすきのわたし方：区間の3首目の答えで決まる。v … わたす間の速さ、pass … 中継所の線から何メートルでわたるか */
 export const HANDS = { good: { v: 1.1, pass: 1.4, name: L10('スムーズ', 'Smooth'), mark: '◎' }, slow: { v: .9, pass: 4, name: L10('もたついた', 'Fumbled'), mark: '△' }, trip: { v: .74, pass: 3.2, name: L10('転びそうになった', 'Almost fell'), mark: '×' } };
@@ -79,7 +80,7 @@ export const seeded = (seed, id) => makeRng(mix(seed, id));
 export const nameTeams = me => { [TEAMS[0].name, TEAMS[1].name] = me === 'lion' ? [L10('ライオン', 'Lion'), L10('パンダ', 'Panda')] : [L10('パンダ', 'Panda'), L10('ライオン', 'Lion')]; };   // チーム名は動物の名前。自分が選ばなかったほうが 1番
 const FIRST = TEAMS[0].id; export function asGuest(on) { if ((TEAMS[0].id !== FIRST) !== on) [TEAMS[0], TEAMS[1]] = [TEAMS[1], TEAMS[0]]; }
 export function newRace(level, course = 'full', { seed = null, remote = false } = {}) {
-  const { first, legs } = COURSES[course]; return { level, L: LEVELS[level], first, legs, half: legs === 10 ? 5 : 0, back: false, t: 0, n: 0, live: false, chase: seed == null, goal: legs * LEG_LEN, teams: TEAMS.map((T, i) => ({ i, T, rnd: seed == null ? Math.random : seeded(seed, T.id), remote: remote && i === 1, ans: {}, snap: null, lag: 0, n: 0, begun: 0, s: 0, v: 0, q: 0, state: 'lead', tq: 0, k: 1, slip: 0, streak: 0, plan: null, zone: null, acc: null, accQ: -9, fix: 1, hand: null, times: [], end: null })) };
+  const { first, legs } = COURSES[course]; return { level, L: LEVELS[level], first, legs, half: legs === 10 ? 5 : 0, back: false, t: 0, n: 0, live: false, chase: seed == null, goal: legs * LEG_LEN, teams: TEAMS.map((T, i) => ({ i, T, rnd: seed == null ? Math.random : seeded(seed, T.id), remote: remote && i === 1, ans: {}, snap: null, lag: 0, n: 0, begun: 0, s: 0, v: 0, q: 0, state: 'lead', tq: 0, k: 1, slip: 0, streak: 0, plan: null, zone: null, acc: null, accQ: -9, fix: 1, hand: null, drop: null, times: [], end: null })) };
 }
 export const legIdx = s => Math.floor(s / LEG_LEN + 1e-9);   // このレースの何番目の区間か（0から）
 const endOf = q => Math.floor(q / PER_LEG) * LEG_LEN + LEAD + (q % PER_LEG + 1) * SEG;
@@ -87,18 +88,26 @@ function makePlan(race, t) {
   const [a, b] = race.L.time, r = (t.rnd() + t.rnd()) / 2, leg = race.first + Math.floor(t.q / PER_LEG) + 1, behind = race.chase ? clamp((race.teams[0].s - t.s) / V0, -20, 20) : 0, good = t.T.best.includes(leg) ? .92 : 1;
   t.plan = { at: clamp((a + (b - a) * r) * t.T.power * good * (1 - clamp(behind * CHASE.time, -CHASE.max, CHASE.max)), 1.2, race.L.limit - .3), ok: t.rnd() < race.L.ok + clamp(behind * CHASE.ok, -CHASE.okMax, CHASE.okMax * .5) };
 }
-const KEEP = ['n', 'begun', 's', 'v', 'q', 'state', 'tq', 'k', 'slip', 'streak', 'zone', 'acc', 'accQ', 'fix', 'hand'];
+const KEEP = ['n', 'begun', 's', 'v', 'q', 'state', 'tq', 'k', 'slip', 'streak', 'zone', 'acc', 'accQ', 'fix', 'hand', 'drop'];
 function begin(race, t) {   // 次の歌に入る
   t.state = 'think'; t.begun = t.n; t.tq = 0; t.k = 1; t.plan = null; t.zone = null; t.acc = null;
-  if (t.q && t.q - t.accQ >= ACC.rest && (t.rnd() < ACC.rate || t.q - Math.max(0, t.accQ) >= ACC.must)) { t.accQ = t.q; const slope = slopeAt(race, t.s), r = t.rnd(); t.acc = slope < 1 && r < .6 ? 'cramp' : slope > 1 && r < .6 ? 'shoe' : ['side', 'cramp', 'shoe', 'tasuki', 'tasuki'][Math.floor(t.rnd() * 5)]; t.fix = stops(t.acc) ? 0 : 1; }   // 上り坂では足がつりやすく、下り坂では靴がぬげやすい
+  if (t.q && t.q - t.accQ >= ACC.rest && (t.rnd() < ACC.rate || t.q - Math.max(0, t.accQ) >= ACC.must)) { t.accQ = t.q; const slope = slopeAt(race, t.s), r = t.rnd(); t.acc = slope < 1 && r < .6 ? 'cramp' : slope > 1 && r < .6 ? 'shoe' : ['side', 'cramp', 'shoe'][Math.floor(t.rnd() * 3)]; t.fix = stops(t.acc) ? 0 : 1; }   // 上り坂では足がつりやすく、下り坂では靴がぬげやすい
   if (t.remote) t.snap = Object.fromEntries(KEEP.map(k => [k, t[k]])); else if (t.i) makePlan(race, t);
 }
 /* 答える。ok が false なら、まちがいか時間切れ */
 export function answer(race, i, ok) {
   const t = race.teams[i]; if (t.state !== 'think') return 0;
-  t.zone = ok ? zoneOf(t.tq, race.L.limit) : null; if (t.q % PER_LEG === PER_LEG - 1) t.hand = !ok ? 'trip' : t.zone <= 2 ? 'good' : 'slow';
+  t.zone = ok ? zoneOf(t.tq, race.L.limit) : null; if (t.q % PER_LEG === PER_LEG - 1) {
+    t.hand = !ok ? 'trip' : t.zone <= 2 ? 'good' : 'slow'; const leg = (t.q + 1) / PER_LEG, r = t.rnd(), w = t.rnd();   // 次の走者がいる中継所だけ（ゴールでは落とさない）
+    t.drop = leg !== race.legs && leg !== race.half && t.q - t.accQ >= ACC.gap && r < ACC.drop[t.hand] ? (w < .5 ? 'before' : 'after') : null;
+  }
   if (ok) { t.streak++; t.k = boostOf(t.zone, t.streak); t.state = 'boost'; if (t.fix >= 1) t.acc = null; } else { t.streak = 0; t.k = PACE.after; t.slip = t.acc ? ACC.slip : PACE.slip; t.state = 'miss'; }
   return t.k;
+}
+/* たすきを落とす所まで来たか。手前で落とすはずが、答えるのが遅くて通りすぎていたら、受けとった直後に落とす */
+function dropSash(t, ev) {
+  const line = (Math.floor((t.q - 1) / PER_LEG) + 1) * LEG_LEN, lead = t.state === 'lead', d = t.s - (lead ? line : endOf(t.q)); if (t.drop === 'before' && (lead || d > -2.5)) t.drop = 'after';
+  if (t.drop === 'before' ? d < -ACC.before : !lead || d < passOf(t) + ACC.after) return; ev.push({ drop: t.i, at: t.drop }); t.acc = 'tasuki'; t.accQ = lead ? t.q - 1 : t.q; t.fix = 0; t.drop = null;
 }
 export const slopeAt = (race, s) => { const k = clamp(legIdx(s), 0, race.legs - 1), l = LEGS[race.first + k]; return l.slope ? l.slope((s - k * LEG_LEN) / LEG_LEN) : 1; };
 function stepTeam(race, t, ev) {
@@ -106,7 +115,8 @@ function stepTeam(race, t, ev) {
   t.n++; const now = t.n * DT;
   if (t.state === 'hold') { if (now < t.times[race.half - 1]) return; t.state = 'lead'; ev.push({ go: t.i }); }   // 復路のスタートを待っている
   if (t.state === 'think') { t.tq = (t.n - t.begun) * DT; if (t.plan && t.tq >= t.plan.at) { answer(race, t.i, t.plan.ok); ev.push({ cpu: t.i, ok: t.state === 'boost' }); } }
-  const fixing = t.fix < 1; if (fixing) { t.fix += DT / SHOE.sec * (t.state === 'boost' ? SHOE.ok : t.state === 'miss' ? SHOE.ng : 1); if (t.fix >= 1) { t.fix = 1; t.acc = null; } }
+  if (t.drop && t.fix >= 1 && t.state !== 'think') dropSash(t, ev);
+  const fixing = t.fix < 1; if (fixing) { const sash = t.acc === 'tasuki'; t.fix += DT / SHOE.sec * ((sash ? t.hand === 'good' : t.state === 'boost') ? SHOE.ok : (sash ? t.hand === 'trip' : t.state === 'miss') ? SHOE.ng : 1); if (t.fix >= 1) { t.fix = 1; t.acc = null; } }
   const slip = !fixing && t.slip > 0; if (slip) { t.slip -= DT; if (t.slip <= 0) t.acc = null; } const hurt = t.state === 'think' && t.acc ? ACC.think : 1, hand = t.state === 'lead' && t.q ? (HANDS[t.hand] || HANDS.good).v : 1;
   const dash = t.i && !t.remote && now < DASH.sec ? DASH.k + t.i * .012 : 1;   // 相手は、はじめに少し飛び出す（追いぬく相手が前にいるように）
   const want = V0 * slopeAt(race, t.s) * (t.state === 'boost' || t.state === 'miss' ? (slip ? PACE.slipV : t.k) : dash * hurt * hand); const go = !fixing ? want : t.fix > SHOE.back && t.fix < SHOE.stoop ? SHOE.speed : 0; t.v += (go - t.v) * (1 - Math.exp(-DT * (fixing ? 12 : 6)));
@@ -116,7 +126,7 @@ function stepTeam(race, t, ev) {
   t.q++; if (t.q % PER_LEG) { begin(race, t); ev.push({ ask: t.i, q: t.q, acc: t.acc }); return; }
   const leg = t.q / PER_LEG, at = now - DT * (t.s - line) / Math.max(1e-6, t.s - before); t.times[leg - 1] = at; t.state = 'lead'; t.k = 1; if (leg === race.legs) { t.end = at; t.state = 'out'; } else if (leg === race.half) t.state = 'rest'; ev.push({ leg, team: t.i, at });
 }
-/* 1コマ進める。起きたこと：{ leg（終わった区間の順番 1〜）, team, at }、{ ask: 番号, q, acc }（次の歌に入った。acc はアクシデント）、{ cpu, ok } */
+/* 1コマ進める。起きたこと：{ leg（終わった区間の順番 1〜）, team, at }、{ ask: 番号, q, acc }（次の歌に入った。acc はアクシデント）、{ cpu, ok }、{ drop: 番号, at }（たすきを落とした。at は before か after） */
 export function step(race) {
   const ev = []; if (!race.live) return ev;
   race.n++; race.t = race.n * DT; race.teams.forEach(t => { stepTeam(race, t, ev); t.lag *= .93; }); return ev;
@@ -133,7 +143,7 @@ export function dropRemote(race) { const t = race.teams[1]; if (!t.remote) retur
 export const rested = race => race.teams.every(t => t.state === 'rest');
 export function restart(race) {
   const h = race.half, n = Math.ceil(Math.min(...race.teams.map(t => t.times[h - 1])) / DT - 1e-9); race.back = true; race.n = n; race.t = n * DT;
-  race.teams.forEach(t => Object.assign(t, { n, begun: n, s: h * LEG_LEN, v: 0, k: 1, lag: 0, slip: 0, acc: null, fix: 1, hand: null, zone: null, state: 'hold' }));
+  race.teams.forEach(t => Object.assign(t, { n, begun: n, s: h * LEG_LEN, v: 0, k: 1, lag: 0, slip: 0, acc: null, fix: 1, hand: null, drop: null, zone: null, state: 'hold' }));
 }
 export const holdLeft = (race, i) => { const t = race.teams[i]; return t.state === 'hold' ? Math.max(0, t.times[race.half - 1] - t.n * DT) : 0; };   // スタートまで、あと何秒（ゲームの秒）
 const still = t => t.state === 'rest' || t.state === 'hold';

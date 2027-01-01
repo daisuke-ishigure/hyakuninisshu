@@ -19,7 +19,7 @@ export const LINES_EN = {
   side: ['Ow, my side…', 'My side hurts…!', 'I ate too much rice…', 'A stitch… ouch…', 'Too much mochi…'],
   cramp: ['My leg cramped!', 'Ow, my leg…!', 'My leg won’t move…!', 'Ow, my calf!', 'My leg is a stick…'],
   shoe: ['Ah, my shoe!', 'Wait, my shoe came off!', 'What, I’m barefoot!?', 'There goes my shoe!', 'My lace was undone…!'],
-  tasuki: ['Ah, the sash!', 'I dropped the sash!', 'Oh no, the sash!', 'Wait, our precious sash!', 'It slipped right off!'], tasukiOk: ['Quick, put it back on!', 'Got the sash!', 'Back on in no time!', 'It’s everyone’s sash!'], tasukiNg: ['The sash is tangled…!', 'It’s inside out…!', 'My arm won’t fit…!'], tasukiOn: ['There, it’s back on!', 'I won’t drop it again!', 'Sash on, let’s go!', 'I’ll pass this on!'],
+  tasuki: ['Ah, the sash!', 'I dropped the sash!', 'Oh no, the sash!', 'Wait, our precious sash!', 'It slipped right off!'], tasukiGet: ['Got it back!', 'I can still pass it!', 'This time for sure!', 'I won’t drop it again!'], tasukiOn: ['There, it’s back on!', 'I won’t drop it again!', 'Sash on, let’s go!', 'I’ll pass this on!'],
   sideOk: ['The pain is gone!', 'I’m fine now!', 'Deep breaths did it!', 'My side is better!'], crampOk: ['My leg is better!', 'Yes, I can run!', 'A good stretch!', 'I’m OK now!'], shoeOk: ['Quick, put it on!', 'Tie it tight!', 'Almost on!', 'Tap, tap the heel!'],
   accNg: ['Ugh, it won’t go away…', 'It still hurts…', 'Hang in there…', 'Oh dear…'], shoeNg: ['The lace is tangled…!', 'Left shoe or right…?', 'It won’t go on…!'], shoeOn: ['There, it’s on!', 'It won’t come off again!', 'Shoe on, let’s go!', 'Now to catch up!'],
   pass: ['See you!', 'Caught up!', 'I passed them!', 'Sorry, going ahead!', 'Passing everyone!', 'Onward, onward!'],

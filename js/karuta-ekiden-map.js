@@ -1,8 +1,8 @@
 /* 百人一首 かるた駅伝の地図。東京から芦ノ湖までの往復の道を、かんたんな絵にしたもの（中継所の並びと、海・山のおおよその位置は本物に合わせてある）。
    const map = ekidenMap(el, { big, face }) … el の中に SVG を作る。big … 地名と区間の番号を出す大きい地図、face … あなたの印の絵文字
    map.update({ first, legs, pos, leg }) … pos はチームごとの「スタートからの区間の数」（1.5 なら2番目の区間の真ん中）、leg はいまの区間（1〜10） */
-import { LEGS, TEAMS, clamp } from './karuta-ekiden-core.js?20270101-15';
-import { L10 } from './karuta-ekiden-core.js?20270101-15';
+import { LEGS, TEAMS, clamp } from './karuta-ekiden-core.js?20270101-22';
+import { L10 } from './karuta-ekiden-core.js?20270101-22';
 
 const STOPS = [[L10('東京', 'Tokyo'), 322, 40, 'end', -9, -6], [L10('鶴見', 'Tsurumi'), 286, 84, 'end', -10, 2], [L10('戸塚', 'Totsuka'), 246, 116, 'middle', 0, -11], [L10('平塚', 'Hiratsuka'), 176, 127, 'middle', 0, -11], [L10('小田原', 'Odawara'), 112, 139, 'middle', 6, -12], [L10('芦ノ湖', 'Lake Ashi'), 56, 116, 'middle', 6, -15]];
 const WAY = ['M322 40 C316 58 300 66 286 84', 'M286 84 C280 102 262 104 246 116', 'M246 116 C230 134 200 131 176 127', 'M176 127 C154 128 134 134 112 139', 'M112 139 C98 141 98 126 88 128 C78 130 82 118 72 121 C64 123 62 116 56 116'];
