@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeRunner, makeMats, pose } from './karuta-ekiden-figure.js?20270101-23';
+import { makeRunner, makeMats, pose } from './karuta-ekiden-figure.js?20270102-02';
 import { makeOctopus, makeRacket, canvasTex, EXTENT, RIM, R_C, RACKET_PTS } from './karuta-tennis-octopus.js?20261230-37';
 import { COURT, HOME, PLAYER_Z, STAND, side } from './karuta-tennis-core.js?20270101-15';
 import { L10 } from './karuta-tennis-core.js?20270101-15';

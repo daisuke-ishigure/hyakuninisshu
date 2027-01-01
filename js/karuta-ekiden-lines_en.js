@@ -27,6 +27,8 @@ export const LINES_EN = {
   slow: ['Huh, it won’t pass…', 'Grab it, grab it!', 'The sash is tangled…!', 'Hand a bit further!'], trip: ['Whoa, whoa, whoa…!', 'I’m falling!', 'At least take the sash!', 'Waaah!'],
   good: ['The rest is yours!', 'Over to you!', 'Go!', 'The sash is yours!', 'Run your heart out!'], goodGet: ['Leave it to me!', 'Nice run!', 'Got it!', 'Perfect pass!', 'You can rest now!'],
   slowGet: ['Phew, finally got it', 'S-sorry to keep you!', 'Glad we made it', 'I’ll win it back!'], tripGet: ['A-are you OK!?', 'That was close…!', 'The sash is safe!', 'You brought it here!'],
+  careRun: ['Huff, huff, huff…', 'Not one more step…', 'I gave it my all…', 'Phew, phew…', 'My legs are jelly…'], careTowel: ['Great work!', 'You ran so well!', 'Sit down and rest', 'Here’s a towel!', 'You were so cool!'], careTrip: ['Glad you didn’t fall', 'Are you hurt?', 'You held on so well!'],
+  careWater: ['Here, some water!', 'Drink it slowly', 'Just a sip first', 'Water for you!'], careOk: ['Ahh, that’s better!', 'Thank you, team!', 'I feel great again!', 'Now it’s my turn to cheer!', 'Water tastes so good!'],
   call: ['Over here!', 'You can do it!', 'Almost there!', 'I’m right here!', 'Final sprint!', 'Waiting for the sash!', 'Reach out!'],
   banzai: ['The finish!', 'Banzai!', 'I see the tape!', 'I made it!', 'Team, we finished!'], arrive: ['The finish!', 'Almost there…!', 'I see the tape!', 'I’ll run to the end!', 'Team, here’s the finish!'],
   win: ['Yes! We won!', 'Thank you, team!', 'We’re the champions!', 'It’s like a dream!', 'We won it together!'],

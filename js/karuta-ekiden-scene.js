@@ -4,9 +4,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order, stops } from './karuta-ekiden-core.js?20270101-22';
-import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, tapeMat, dropSash, TALL } from './karuta-ekiden-figure.js?20270101-23';
-import { makeGala } from './karuta-ekiden-gala.js?20270101-15';
-import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270101-23';
+import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, tapeMat, dropSash, TALL } from './karuta-ekiden-figure.js?20270102-02';
+import { makeGala } from './karuta-ekiden-gala.js?20270102-02';
+import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270102-02';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FOES = ['', '', 'sheep', 'deer', 'rabbit'];   // 1番のチームは、あなたが選ばなかったほう（パンダかライオン）
@@ -56,7 +56,7 @@ export function createScene(canvas, { reduced = false } = {}) {
   // 一度作った選手は、次のレースでも使う（n … 同じチームの何体目か）
   const pool = new Map(); function runner(T, kind, n) { const k = `${T.id},${kind},${n}`; let f = pool.get(k); if (!f) { f = makeRunner(T, kind); f.root.rotation.order = 'YXZ'; pool.set(k, f); } Object.assign(f, { P: null, off: null, act: '', sadNow: 0, blinkEnd: 0, blinkAt: 0 }); f.eyes.visible = true; f.lids.visible = false; f.root.visible = true; scene.add(f.root); return f; }
   function setup(me, first, legs) {   // me … 'panda' か 'lion'
-    course = { first, legs, half: legs === 10 ? 5 : 0 }; legK = -1; teams.forEach(t => { dropShoe(t); if (t.tape) t.tape.dispose(); }); [...teams.flatMap(t => t.run), ...allies].forEach(f => scene.remove(f.root)); allies = [];
+    setCare(false);     course = { first, legs, half: legs === 10 ? 5 : 0 }; legK = -1; teams.forEach(t => { dropShoe(t); if (t.tape) t.tape.dispose(); }); [...teams.flatMap(t => t.run), ...allies].forEach(f => scene.remove(f.root)); allies = [];
     teams = TEAMS.map((T, i) => { const kind = kindOf(i, me), run = [0, 1].map(n => runner(T, kind, n)); return { i, T, kind, run, lane: LANE[i], s: 0, at: 0, shoe: null, bare: false, acc: null, tape: null, cut: false }; }); cam.init = false; S.mode = 'intro'; S.view = ''; S.party = null; S.shot = null; clearPuff(); world(0);
   }
   const R = { call: 24, hand: 15, reach: 7, pass: 1.4, wear: 9, stop: 9 }, put = (f, s, lane, yaw = 0) => { const u = s - base; land.at(u, lane, 0, f.root.position); f.root.rotation.set(-land.grade(u) * Math.cos(yaw), land.turn(u) + yaw, 0); };
@@ -77,6 +77,7 @@ export function createScene(canvas, { reduced = false } = {}) {
     const o = { ...c, bare: t.bare, acc: null, sad: 0, tired: false, effort: 0, v: Math.abs(m.v) }; pose(f, p < Z.back ? 'run' : p < Z.stoop ? 'jog' : p < Z.up ? 'wear' : 'wait', p < Z.back ? { ...o, acc: 'shoe' } : o, clock, dt);
   }
   function runners(race, dt, ms) {
+    if (care) { stepCare(dt, ms); return; }
     const L = LEG_LEN, my = race.teams[0].s; const top = order(race)[0];
     teams.forEach(t => {
       const m = race.teams[t.i], pos = m.s + (m.lag || 0) + m.v * (race.live ? race.frac || 0 : 0), fast = m.state === 'boost' && m.zone === 0 && m.fix >= 1, hurt = { acc: m.acc, bare: false, tired: m.state === 'miss', fast }, j = clamp(Math.round(pos / L), 0, race.legs), d = pos - j * L, line = j * L, mid = j > 0 && j === race.half, goal = j === race.legs || mid && !race.back, from = j === 0 || mid && race.back, P = goal ? R.pass : passOf(m), a = t.run[(j + 1) % 2], b = t.run[j % 2], live = race.t > 0 && m.state !== 'hold', eff = clamp((m.v / V0 - .94) / .45, 0, 1.2), slip = m.slip > 0 ? 1 : 0, hill = land.grade(clamp(pos - base, 0, L)), near = q => { const u = q - base; return u > -92 && u < TO - 6 && Math.abs(q - my) < 90; };
@@ -90,7 +91,7 @@ export function createScene(canvas, { reduced = false } = {}) {
         if (d < P) { t.far = P; t.worn = false; } else t.far = Math.max(d, (t.far || P) + (m.fix < 1 ? dt * 4 : 0));   // far … わたし終えた走者が進んだ所（受けとった走者がたすきを取りにもどっても、いっしょにもどらない）
         if (d < P || (goal && !(d > P))) { as = pos; const h = !goal && d >= -R.hand; runner1(a, t, m, as - .35, t.lane, { act: !goal && d > -R.reach ? 'give' : 'run', v: m.v, effort: eff, sad: slip, sash: !h, hold: h ? 0 : null, hill, ...hurt, fumble: fum, trip, banzai: goal ? sm(-5.5, -3, d) * t.hi : 0 }, dt); }
         else if (d < 60 || goal) {   // わたし終えた走者：道のわきへよけて止まる（ゴールのあとは、1位なら喜び、ほかはひざに手をつく）
-          const e = Math.min(1, (t.far - P) / 12), k = t.lane >= 0 ? 1 : -1, out = goal && !t.i ? 0 : e * Math.max(0, 3.8 - Math.abs(t.lane)); as = line + P + R.stop * (1 - (1 - e) * (1 - e)); put(a, as - .35, t.lane + k * out); pose(a, e < .9 ? 'jog' : goal && t.i === top && (S.party && !t.i || clock - t.cutAt < 5.5) ? 'cheer' : 'knees', { v: V0 * (1 - e), effort: 0, sash: goal, hill: 0, trip: e < .5 ? trip : 0, banzai: goal ? t.hi : 0 }, clock, dt);
+          const e = Math.min(1, (t.far - P) / 12), k = t.lane >= 0 ? 1 : -1, out = goal && !t.i ? 0 : e * Math.max(0, 3.8 - Math.abs(t.lane)); as = line + P + R.stop * (1 - (1 - e) * (1 - e)); put(a, as - .35, t.lane + k * out); t.pa = { s: as - .35, lane: t.lane + k * out, k }; pose(a, e < .9 ? 'jog' : goal && t.i === top && (S.party && !t.i || clock - t.cutAt < 5.5) ? 'cheer' : 'knees', { v: V0 * (1 - e), effort: 0, sash: goal, hill: 0, trip: e < .5 ? trip : 0, banzai: goal ? t.hi : 0 }, clock, dt);
         }
         if (!goal && d > -80) {
           const n = nextAt(d, P); bs = line + n; if (d < P) put(b, bs - .35 + (1 - inn) * (2 + t.i * .9), lerp(edge, t.lane + (d < P ? -.42 : -.42 * (1 - sm(0, 7, d - P))), inn), d < -4 ? Math.PI * (1 - sm(-7, -4, d)) : 0);
@@ -115,6 +116,35 @@ export function createScene(canvas, { reduced = false } = {}) {
     if (S.party) allies.forEach((f, i) => { const q = [[1.15, -.25], [-1.15, -.25], [2.1, .15], [-2.1, .15]][i], k = Math.sign(q[0]), e = sm(R.pass + 6, R.pass + 11.5, race.teams[0].s - S.party.line); put(f, S.party.s + q[1], lerp(k * 5.6, q[0], e), -k * (Math.PI / 2 * (1 - e) + .22)); pose(f, e > .02 && e < .97 ? 'jog' : 'cheer', { v: 3 }, clock, dt);   // 道の両わきから、かけよる
       blinkStep(f, ms); });
   }
+  /* ── 走り終えたランナーの介抱 ── たすきをわたしたあと、地図が出る前の短い場面（レースは止めておく）。道のわきで座りこんだ走者 a に、仲間が1人はタオルをかけて背中をさすり、1人は水を飲ませる。
+     t … 始まってからの秒。下の CARE の時刻で進む：着く → 座りこむ → タオル → 水をわたす → 元気になる */
+  const CARE = { arrive: 1.1, sit: 1.6, towel: 1.9, draped: 2.4, give: 3.0, drink: 3.3, fine: 4.6 }; let care = null, kit = null;
+  function careKit() {   // タオル（手に持つ形と、肩にかかった形）と、水のボトル
+    if (kit) return kit; const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .95, map: canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#4aa3e0'; [.06, .13, .84, .91].forEach(y => g.fillRect(0, h * y, w, h * .035)); }) });
+    const wrap = new THREE.Mesh(new THREE.LatheGeometry([[.15, .49], [.25, .47], [.33, .41], [.375, .31], [.39, .18], [.4, .05]].map(([x, y]) => new THREE.Vector2(x, y)), 36, .5, Math.PI * 2 - 1), m), cloth = new THREE.Mesh(new THREE.PlaneGeometry(.72, .46, 8, 1), m), bottle = new THREE.Group(); wrap.scale.z = .86;
+    const part = (r0, r1, h, y, c, o = {}) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 16), new THREE.MeshPhysicalMaterial({ color: c, roughness: .2, clearcoat: .6, ...o })); q.position.y = y; q.castShadow = true; bottle.add(q); }; part(.05, .05, .17, 0, '#58b7ee'); part(.051, .051, .07, 0, '#ffffff'); part(.022, .05, .04, .105, '#58b7ee'); part(.025, .025, .035, .14, '#f4f4f4');
+    wrap.castShadow = cloth.castShadow = true; return kit = { wrap, cloth, bottle };
+  }
+  function setCare(on) {
+    if (!on) { if (care) { care.help.forEach(f => scene.remove(f.root)); [kit.wrap, kit.cloth, kit.bottle].forEach(o => o.removeFromParent()); care = null; cam.init = false; } return; }
+    const t = teams[0], a = t.prev, k = careKit(); if (!a || !t.pa) return; teams.forEach(dropShoe); clearPuff(); S.shot = null; const yaw = -.85, s = t.pa.s + 1.5, lane = t.pa.k * 3.3, F = [Math.sin(yaw) * t.pa.k, Math.cos(yaw)], Q = [Math.cos(yaw) * t.pa.k, -Math.sin(yaw)];   // F … 走者の前、Q … その左（どちらも [横, 道のり]）
+    const spot = (q, f) => { const x = Q[0] * q + F[0] * f, z = Q[1] * q + F[1] * f; return { s: s + z, lane: lane + x, yaw: Math.atan2(-x, -z) }; };
+    care = { t: 0, a, s, lane, yaw: yaw * t.pa.k, from: t.pa, k: t.pa.k, help: [2, 3].map(n => runner(t.T, t.kind, n)), at: [spot(.86, -.12), spot(-.9, .12)] }; scene.add(k.cloth, k.bottle); k.wrap.visible = false; a.torso.add(k.wrap);
+  }
+  const _h = v3(), _w = v3();
+  function stepCare(dt, ms) {
+    const c = care, t = c.t += dt, T = CARE, team = teams[0], { wrap, cloth, bottle } = kit, wp = (o, out) => o.getWorldPosition(out); teams.forEach(q => { q.on = false; q.next = null; q.run.forEach(f => { f.root.visible = false; }); });
+    const a = c.a, go = sm(0, T.arrive, t); a.root.visible = true; team.prev = a; put(a, lerp(c.from.s, c.s, go), lerp(c.from.lane, c.lane, go), c.yaw * sm(.5, 1.5, t));
+    pose(a, t < T.arrive ? 'jog' : t < T.sit ? 'knees' : t < T.drink ? 'sit' : t < T.fine ? 'drink' : 'fine', { v: 2, effort: 0, tired: t < T.arrive, trip: t < T.arrive ? .35 : 0, sash: false }, clock, dt); blinkStep(a, ms);
+    c.help.forEach((f, i) => { const p = c.at[i], glad = sm(T.fine, T.fine + .5, t), e = sm(.1 + i * .25, 1.5 + i * .25, t), run = e < .96; put(f, p.s + (1 - e) * (i ? 3.4 : 1.2) + (p.s - c.s) * glad * .42, lerp(c.k * 5.2, p.lane, e) + (p.lane - c.lane) * glad * .42, run ? lerp(-c.k * Math.PI / 2, p.yaw, e) : lerp(p.yaw, c.yaw, glad * .65)); f.root.visible = true; pose(f, run ? 'jog' : glad > .2 ? 'cheer' : i && t < T.give + .2 ? 'offer' : 'tend', { v: 3, carry: true, sash: false, calm: t > T.fine - .3 }, clock, dt); blinkStep(f, ms); f.root.updateWorldMatrix(true, true); });
+    a.root.updateWorldMatrix(true, true); const h = c.help[0], d = sm(T.towel, T.draped, t); cloth.visible = d < .8; wrap.visible = !cloth.visible; { const q = sm(.8, 1, d); wrap.scale.set(.9 + q * .1, 1, .78 + q * .08); }
+    if (cloth.visible) { wp(h.arms[0].hand, _h).add(wp(h.arms[1].hand, _w)).multiplyScalar(.5); _h.y -= .16 * (1 - d); wp(a.torso, _w); _w.y += .34; cloth.position.copy(_h).lerp(_w, d); cloth.position.y += Math.sin(d * Math.PI) * .16; cloth.rotation.set(-.9 * d, h.root.rotation.y, 0, 'YXZ'); }
+    wp(c.help[1].arms[0].hand, _h); wp(a.arms[0].hand, _w); const g = sm(T.give, T.drink, t), sip = sm(T.drink, T.drink + .25, t) * (1 - sm(T.fine - .2, T.fine, t)); bottle.position.copy(_h).lerp(_w, g); bottle.position.y += .05; if (sip) { wp(a.head, _h); const r = a.root.rotation.y; _h.x += Math.sin(r) * .46; _h.z += Math.cos(r) * .46; _h.y += .02; bottle.position.lerp(_h, sip); } bottle.visible = t < T.fine + .1; bottle.rotation.set(-1.9 * sip, a.root.rotation.y, 0, 'YXZ');
+    if (!reduced && t > .2 && t < T.fine && Math.random() < dt * 9) { wp(a.head, _h); _h.y += .25; puff(_h, v3((Math.random() - .5) * 1.6, 1.3, (Math.random() - .5) * 1.6), .5, '#7fd0f5', 6); }   // 汗
+    if (!reduced && t > T.fine && !c.glad) { c.glad = true; wp(a.head, _h); for (let i = 0; i < 26; i++) { const q = i / 26 * 6.28; puff(_h, v3(Math.cos(q) * 1.5, 1.5 + Math.random() * 1.4, Math.sin(q) * 1.5), .9, ['#ffd84a', '#ff9ac0', '#ffffff'][i % 3], 3.2); } }   // 元気がもどった
+  }
+  function careCam(rect) { const c = care, ar = rect.w / rect.h; cam.yaw = (2.3 - .3 * sm(0, 6, c.t)) * c.k; cam.el = .2; place(c.s - base, c.lane, ar < 1 ? .8 : .86, ar < 1 ? 5.6 : 4.4, ar < 1 ? 21 : 19, rect); }
+
   // ゴールのあと、チームのみんなが集まって喜ぶ
   function half() { teams.forEach(t => { dropShoe(t); if (t.tape) t.tape.dispose(); t.tape = null; t.cut = false; t.acc = null; }); allies.forEach(f => scene.remove(f.root)); allies = []; S.party = null; S.shot = null; S.mode = 'set'; clearPuff(); }   // 復路のスタートの前に、往路のゴールのようすを片づける
   function party() { const line = (land.idx - course.first + 1) * LEG_LEN; S.party = { line, s: line + R.pass + R.stop - .35 }; const t = teams[0]; allies = [2, 3, 4, 5].map(n => runner(t.T, t.kind, n)); t.lane = 0; view('gala'); }
@@ -142,7 +172,7 @@ export function createScene(canvas, { reduced = false } = {}) {
     cam.yaw = yaw; cam.el = el; place(my + q.off - base, q.lane, .86, q.dist * (ar < 1 ? 1.2 : 1), half + (ar < 1 ? 3 : 0), rect); if (q.t >= q.sec) endShot();
   }
   function frameCam(rect, dt) {
-    const m = teams[0]; if (!m) return; { const r = S.shot && S.shot.kind === 'sky' ? 20 : 10, c = sun.shadow.camera; if (c.right !== r) { Object.assign(c, { left: -r, right: r, top: r, bottom: -r }); c.updateProjectionMatrix(); } }   // 上空からのときは、影の範囲も広げる
+    const m = teams[0]; if (!m) return; if (care) { careCam(rect); return; } { const r = S.shot && S.shot.kind === 'sky' ? 20 : 10, c = sun.shadow.camera; if (c.right !== r) { Object.assign(c, { left: -r, right: r, top: r, bottom: -r }); c.updateProjectionMatrix(); } }   // 上空からのときは、影の範囲も広げる
     if (S.shot) return frameShot(rect, dt); const ar = rect.w / rect.h, k = 1 - Math.exp(-dt * 2.6); if (!cam.init) { cam.yaw = cam.yawTo; cam.el = cam.elTo; cam.dist = cam.distTo; }
     cam.yaw += (cam.yawTo - cam.yaw) * k; cam.el += (cam.elTo - cam.el) * k; cam.dist += (cam.distTo - cam.dist) * k; { const up = S.view === 'chase' ? .55 : S.view === 'gala' ? 1.5 : 0; cam.up = cam.init ? cam.up + (up - cam.up) * k : up; }   // 追うときは少し上を見て、空と景色を入れる
     // 走者についていく点。たすきをわたして走者がかわるときの位置の差（gap）だけを、なめらかにつなぐ
@@ -162,6 +192,7 @@ export function createScene(canvas, { reduced = false } = {}) {
   // カメラに近すぎる相手と、アップの場面（スーパーダッシュ・アクシデント）で自分の手前に重なる相手は、描かない
   const _me = v3(), _ln = v3();
   function hideNear() {
+    if (care) return;
     const c = camera.position, close = !S.shot && (S.view === 'super' || S.view === 'hurt'); land.at(teams[0].s - .35 - base, teams[0].lane, .9, _me); _ln.copy(_me).sub(c); const len = _ln.length(); _ln.divideScalar(len);
     teams.forEach(t => { if (t.i) t.run.forEach(f => { if (!f.root.visible) return; tmp.copy(f.root.position); tmp.y += .9; tmp.sub(c); const d = tmp.length(), along = tmp.dot(_ln), off = Math.sqrt(Math.max(0, d * d - along * along)); if (d < (S.shot && S.shot.kind !== 'sky' ? 4.2 : 2.7) || (close || t.held && !S.shot && S.view === 'chase') && along < len - .3 && off < .95) { f.root.visible = false; if (close && t.i) t.on = false; } }); });
   }
@@ -171,14 +202,14 @@ export function createScene(canvas, { reduced = false } = {}) {
     if (!list.length) return null; const q = list[Math.floor(Math.random() * list.length)]; return land.at(q[0], q[1], 1.62);
   }
   const at3 = v => { tmp.copy(v); return project(); };
-  // 吹き出しの位置：who … 'next' 待っている次の走者、'prev' わたし終えた走者、'a0'〜'a3' 優勝して集まった仲間
-  function tagOf(who) { const t = teams[0], f = who[0] === 'a' ? allies[+who[1]] : t && t[who]; if (!f) return null; tmp.copy(f.root.position); tmp.y += (TALL[t.kind] || 1.78) + (S.party ? .25 : 0); return project(); }
+  // 吹き出しの位置：who … 'next' 待っている次の走者、'prev' わたし終えた走者、'a0'〜'a3' 優勝して集まった仲間、'h0'・'h1' 介抱する仲間
+  function tagOf(who) { const t = teams[0], f = who[0] === 'a' ? allies[+who[1]] : who[0] === 'h' ? care && care.help[+who[1]] : t && t[who]; if (!f) return null; tmp.copy(f.root.position); tmp.y += (TALL[t.kind] || 1.78) + (S.party ? .25 : 0) - (care && care.t > CARE.arrive ? .45 : 0); return project(); }
   function project() { const far = tmp.distanceTo(camera.position); tmp.project(camera); return tmp.z > 1 || far > 40 ? null : { x: (tmp.x + 1) / 2 * W, y: (1 - tmp.y) / 2 * H, far }; }
 
   let slow = 0, seen = 0, level = 0;   // 重い端末では、絵の細かさと影を少しずつ落とす
   function pace(ms, force) { seen++; if (!force && (seen < 50 || ms > 200)) return; slow = Math.max(0, slow + (ms > 25 ? 1 : -.6)); if ((force || slow > 45) && level < 4) { level++; slow = 0; seen = 0; if (level === 2) { sun.castShadow = false; } else { ratio = Math.max(.8, ratio * .8); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); } } }
   return {
-    setup, half, world(k) { world(k); clearPuff(); seen = 0; }, view, shot, get shooting() { return S.shot && S.shot.kind; }, burst, confetti, party, celebrate, rush: setRush, tag, tagOf, fan, at3, camera, get teams() { return teams; }, get land() { return land; }, set mode(m) { S.mode = m; }, get level() { return level; }, lower() { pace(0, true); }, gl: renderer.getContext(), get info() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
+    setup, half, world(k) { setCare(false); world(k); clearPuff(); seen = 0; }, care: setCare, view, shot, get shooting() { return S.shot && S.shot.kind; }, burst, confetti, party, celebrate, rush: setRush, tag, tagOf, fan, at3, camera, get teams() { return teams; }, get land() { return land; }, set mode(m) { S.mode = m; }, get level() { return level; }, lower() { pace(0, true); }, gl: renderer.getContext(), get info() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
     size(w, h) { W = w; H = h; renderer.setSize(w, h, false); },
     draw(dt, race, rect, ms, real) {
       clock += dt; rush += (rushTo - rush) * Math.min(1, dt * 5); runners(race, dt, ms); stepGoal(race, dt, ms); stepPuff(dt); const my = teams[0].s - base, front = Math.cos(cam.yaw) < 0; land.crowd.forEach(g => { const { half, s } = g.userData, d = s - my; g.visible = Math.abs(d) < (S.shot ? 60 : 34) || (front ? d < 0 && d > -85 : d > 0 && d < 85); g.position.y = reduced ? 0 : Math.max(0, Math.sin(clock * 7 + half * Math.PI + s)) * .09; });

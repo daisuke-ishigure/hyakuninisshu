@@ -259,5 +259,6 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 @keyframes ek-slam { from { opacity: 0; transform: scale(3.4) rotate(-14deg); } }
 @keyframes ek-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-7%) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { #ek-gala .rays, #ek-gala .word b { animation: none; } #ek-gala .flash { display: none; } }
+#ek-call.care .big { font-size: clamp(26px, 6.4vw, 48px); text-shadow: 0 3px 0 #1c8a49, 0 6px 14px rgba(0, 20, 50, .6); } #ek-call.care .sub { position: absolute; bottom: 4%; } #ek-call.care .sub small { display: block; font-size: .8em; font-weight: 400; } .low #ek-call.care .sub { bottom: 2%; padding-block: 2px; } .low #ek-call.care .sub small { display: inline; margin-left: .8em; }   /* 走り終えたランナーの介抱 */
 /* 英語版 */
 .ek-missed .en, .ek-study-en { display: block; color: #4a4a4a; font-size: 14px; line-height: 1.45; }

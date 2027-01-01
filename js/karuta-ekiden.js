@@ -2,12 +2,12 @@
    ほかのファイル：ルールとレースの計算・区間のテーマ js/karuta-ekiden-core.js、3D js/karuta-ekiden-scene.js、景色 js/karuta-ekiden-land.js、オンライン対戦の通信 js/karuta-ekiden-net.js、選手 js/karuta-ekiden-figure.js、地図 js/karuta-ekiden-map.js、吹き出しの台詞 js/karuta-ekiden-lines.js。歌は js/hyakunin.json。
    出題パネル・設定・先に見て覚える・苦手札は、ほかの3Dゲーム（かるた海上綱引きなど）と同じ作り（それらのファイルは使わない・変えない）。
    流れ：startGame → playRace（地図 → スタート）。レースは frame() が core の step で進め、次の歌に入ったら ask、答えたら settle。
-   中継所でたすきをわたすと、レースを止めて地図（middle）を出し、そのうしろで次の区間の景色に入れかえる。最後の区間の終わりが goal → 結果。
+   中継所でたすきをわたすと、レースを止めて、走り終えたランナーの介抱（care）を見せてから、地図（middle）を出し、そのうしろで次の区間の景色に入れかえる。最後の区間の終わりが goal → 結果。
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。
    ?debug で window.EK（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
 import * as C from './karuta-ekiden-core.js?20270101-22';
-import { createScene, kindOf } from './karuta-ekiden-scene.js?20270101-23';
-import { line, talk } from './karuta-ekiden-lines.js?20270101-22';
+import { createScene, kindOf } from './karuta-ekiden-scene.js?20270102-02';
+import { line, talk } from './karuta-ekiden-lines.js?20270102-02';
 import { ekidenMap, legLine } from './karuta-ekiden-map.js?20270101-22';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
@@ -111,8 +111,8 @@ async function call(big, cls, ms, sub = '') {
 }
 let popAt = 0; function pop(t, cls = '') { $('ek-pop').innerHTML = `<span class="${cls}">${t}</span>`; popAt = gnow() + 1250 * SPEED; }
 
-/* ── 吹き出し ── who … チームの番号、'next' 次の走者、'prev' わたし終えた走者、'a0'〜 優勝して集まった仲間、'c0'・'c1' 沿道の応援。key … js/karuta-ekiden-lines.js の場面の名前 */
-const says = {}, WHO = [0, 'next', 'prev', 'a0', 'a1', 'a2', 'a3', 1, 2, 3, 4, 'c0', 'c1'], fanOf = w => typeof w === 'string' && w[0] === 'c';
+/* ── 吹き出し ── who … チームの番号、'next' 次の走者、'prev' わたし終えた走者、'a0'〜 優勝して集まった仲間、'h0'・'h1' 介抱する仲間、'c0'・'c1' 沿道の応援。key … js/karuta-ekiden-lines.js の場面の名前 */
+const says = {}, WHO = [0, 'next', 'prev', 'a0', 'a1', 'a2', 'a3', 'h0', 'h1', 1, 2, 3, 4, 'c0', 'c1'], fanOf = w => typeof w === 'string' && w[0] === 'c';
 const put = (who, t, ms, at = null) => { says[who] = { t, until: gnow() + ms * SPEED, fresh: true, at }; }, say = (who, key, ms = 1900) => put(who, line(key, kindOf(typeof who === 'number' ? who : 0, S().team), LEG().id), ms);
 function cheer(key, ms = 1700) { const w = !says.c0 ? 'c0' : !says.c1 ? 'c1' : null, at = w && scene.fan(view.cur, fanAt()); if (at) put(w, line(key, '', 0), ms, at); return !!at; }   // 沿道から声がかかる
 const fanAt = () => ['c0', 'c1'].filter(w => says[w]).map(w => scene.at3(says[w].at)).filter(Boolean);
@@ -211,7 +211,7 @@ function hud(now) {
 
 /* ── レース ── */
 async function playRace() {
-  ++run; stepWaits(); asking = null; yomi.stop(); hush(); $('ek-says').innerHTML = ''; R = net ? C.newRace(S().diff, S().course, { seed: net.seed + net.round * 7919, remote: net.on }) : C.newRace(opt.diff, opt.course); R.frac = 0; carry = 0;  Object.assign(game, { live: false, qs: S().set.slice(R.first, R.first + R.legs).flatMap((a, i) => C.shuffle([...a], net ? C.seeded(net.seed + net.round, `leg${i}`) : Math.random)), q: 0, answers: [], rank: 1, rankAt: 0, passes: 0, accs: 0, hands: [], handed: false, done: false, names: false, relay: -1, said: -1, shoeing: null, chatAt: 0, camAt: 0, camLast: '', reply: null, k: 0, turn: false, hold: false });
+  ++run; stepWaits(); asking = null; yomi.stop(); hush(); $('ek-says').innerHTML = ''; R = net ? C.newRace(S().diff, S().course, { seed: net.seed + net.round * 7919, remote: net.on }) : C.newRace(opt.diff, opt.course); R.frac = 0; carry = 0;  Object.assign(game, { live: false, qs: S().set.slice(R.first, R.first + R.legs).flatMap((a, i) => C.shuffle([...a], net ? C.seeded(net.seed + net.round, `leg${i}`) : Math.random)), q: 0, answers: [], rank: 1, rankAt: 0, passes: 0, accs: 0, hands: [], handed: false, done: false, names: false, relay: -1, said: -1, shoeing: null, chatAt: 0, camAt: 0, camLast: '', reply: null, k: 0, turn: false, hold: false, care: false }); skipCare = null;
   ['ek-call', 'ek-pop', 'ek-choices', 'ek-msg', 'ek-combo'].forEach(i => { $(i).innerHTML = ''; delete $(i).dataset.t; }); $('ek-call').className = ''; $('ek-result').classList.add('hidden'); $('ek-question').classList.add('empty'); panel(false); C.nameTeams(S().team); buildHud(); yomi.load(game.qs[0]);
   await quiet((async () => {
     await middle(0, () => { galaOff(); scene.setup(S().team, R.first, R.legs); scene.view('intro', true); }); if (net) await netReady(); playFile('applause', .35);
@@ -240,9 +240,18 @@ async function coverLeg(k) {
   await new Promise(res => requestAnimationFrame(() => setTimeout(res, 30))); if (tok !== run) throw CANCEL; const t0 = performance.now(); game.k = k; scene.world(k); scene.view(rankOf(0) === 1 ? 'lead' : 'chase', true); await wait(Math.max(300, 1100 - (performance.now() - t0))); el.classList.add('hidden'); game.hold = false; say(0, legKey());
 }
 const legKey = () => (game.k === R.legs - 1 ? 'last' : Math.random() < .5 ? 'place' : 'leg');
+/* 走り終えたランナーの介抱（scene の care）。画面をさわるか、Enter・スペースで飛ばせる。オンライン対戦では、レースを止められないので出さない */
+let skipCare = null;
+async function care() {
+  const tok = run, l = LEG(), trip = R.teams[0].hand === 'trip'; let on = true; game.care = true; hush(); popAt = 0; $('ek-pop').innerHTML = ''; scene.care(true);
+  const show = async () => { const at = async (ms, f) => { await wait(ms); if (on) f(); }; call(L10('おつかれさま！', 'Well done!'), 'relay care', 6400, L10(`${l.id}区を走りきった<small>画面をさわると、次へ</small>`, `Leg ${l.id} complete<small>Tap to skip</small>`)).catch(() => { }); await at(200, () => say('prev', 'careRun', 1700)); await at(1500, () => say('h0', trip ? 'careTrip' : 'careTowel', 1700)); await at(1100, () => { hush('prev'); say('h1', 'careWater', 1600); }); await at(1900, () => { hush(); say('prev', 'careOk', 1900); playFile('middle-applause', .4); }); await wait(1700); };
+  try { await Promise.race([show(), new Promise(res => { skipCare = res; })]); if (tok !== run) throw CANCEL; } finally { on = false; if (tok === run) { skipCare = null; game.care = false; hush(); $('ek-call').innerHTML = ''; $('ek-call').className = ''; } }
+}
+const endCare = e => { if (!skipCare || pausedAt != null || quitOpen() || e.target.closest && e.target.closest('button, dialog')) return; e.preventDefault(); SND.select(); skipCare(); };
+$('game-section').addEventListener('pointerdown', endCare); document.addEventListener('keydown', e => { if (!e.repeat && ['Enter', 'Space'].includes(e.code)) endCare(e); });
 async function nextLeg() {   // たすきをわたして少し走ったら、地図を出して次の区間へ
   game.turn = false; if (net) { scene.rush(0); $('ek-lines').className = ''; $('ek-call').innerHTML = ''; $('ek-call').className = ''; yomi.load(game.qs[(game.k + 1) * C.PER_LEG]); await coverLeg(game.k + 1); return; }
-  R.live = false; scene.rush(0); $('ek-lines').className = ''; const k = game.k + 1; $('ek-call').innerHTML = ''; $('ek-call').className = ''; yomi.load(game.qs[k * C.PER_LEG]);
+  R.live = false; scene.rush(0); $('ek-lines').className = ''; const k = game.k + 1; $('ek-call').innerHTML = ''; $('ek-call').className = ''; yomi.load(game.qs[k * C.PER_LEG]); await care();
   await middle(k, () => { game.k = k; scene.world(k); scene.view(rankOf(0) === 1 ? 'lead' : 'chase', true); }); R.live = true; pop(L10(`${LEG().id}区　${LEG().course}`, `Leg ${LEG().id}　${LEG().course}`), 'big2'); say(0, legKey());
 }
 /* 全10区間：往路のゴール（芦ノ湖）。5チームともゴールしたら、復路は、往路1位からゴールタイムの差だけ間をあけてスタートする */
@@ -348,9 +357,9 @@ function frame(now) {
     const step = game.k * 2 + (d > 0 ? 1 : 0); if (game.said !== step) { game.said = step; if (d <= 0) { say('next', 'call'); cheer('crowdRelay'); if (m.hand === 'trip') say(0, 'trip', 2600); } else if (m.hand === 'slow') say(0, 'slow', 2200); }
   }
   if (near && last && game.said !== 'goal' && d > -5.5) { game.said = 'goal'; say(0, rankOf(0) === 1 ? 'banzai' : 'arrive', 5000); cheer('crowd', 1500); }   // 1位なら、万歳してテープを切る
-  if (game.live && !near && !game.turn && !game.done) { stepChat(gn); stepCam(gn); }
+  if (game.live && !near && !game.turn && !game.done && !game.care) { stepChat(gn); stepCam(gn); }
   if (game.live) { if (game.answers.length || asking) stepTimer(); if (!game.done) { game.foot += Math.abs(m.v) * dt; if (game.foot > 1.05) { game.foot = 0; SND.foot(.12); } } if (game.turn && !game.handed && d > pass) handOver(); if (game.turn && m.fix >= 1 && d > pass + (net ? 3.2 : 8)) { quiet(nextLeg()); return; } }
-  if (!last) game.slow = 0; hud(gn); $('ek-mini').hidden = !game.live || near || game.turn || game.done; ambStep(true); stepView(); scene.draw(dt || g, R, view.cur, gn, real);
+  if (!last) game.slow = 0; hud(gn); $('ek-mini').hidden = !game.live || near || game.turn || game.done || game.care; ambStep(true); stepView(); scene.draw(dt || g, R, view.cur, gn, real);
 }
 
 /* ── スタート画面・開始・終了 ── */
