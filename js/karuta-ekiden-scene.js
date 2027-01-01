@@ -3,9 +3,10 @@
    1チームに選手は2体。区間ごとに交代で走り、中継所の線の前後で、たすきをわたす。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order, stops } from './karuta-ekiden-core.js?20270101-01';
-import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, dropSash, TALL } from './karuta-ekiden-figure.js?20270101-01';
-import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270101-01';
+import { LEG_LEN, V0, TEAMS, SHOE, passOf, holdLeft, order, stops } from './karuta-ekiden-core.js?20270101-15';
+import { makeRunner, makeMats, canvasTex, blinkStep, pose, makeFx, makeTape, tapeMat, dropSash, TALL } from './karuta-ekiden-figure.js?20270101-15';
+import { makeGala } from './karuta-ekiden-gala.js?20270101-15';
+import { buildLand, gateWords, ROAD, TO } from './karuta-ekiden-land.js?20270101-15';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FOES = ['', '', 'sheep', 'deer', 'rabbit'];   // 1番のチームは、あなたが選ばなかったほう（パンダかライオン）
@@ -18,7 +19,7 @@ export function createScene(canvas, { reduced = false } = {}) {
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfe4f2, 55, 210); { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); }
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 900); makeMats();
   const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false })); sky.renderOrder = -10; scene.add(sky);
-  const hemi = new THREE.HemisphereLight(0xe6f2ff, 0x9a8f7c, .75), sun = new THREE.DirectionalLight(0xffefd2, 2.4), SUN = v3(-7, 11, -5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 44 }); scene.add(hemi, sun, sun.target);
+  const hemi = new THREE.HemisphereLight(0xe6f2ff, 0x9a8f7c, .75), sun = new THREE.DirectionalLight(0xffefd2, 2.4), SUN = v3(-7, 11, -5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 44 }); scene.add(hemi, sun, sun.target); const RIM = new THREE.SpotLight(0xffd98a, 0, 34, .5, .6, 0); scene.add(RIM, RIM.target);   // RIM … 1位の演出で、選手を照らす
 
   /* ── 区間の景色を入れかえる ── k … このレースの何番目の区間か */
   let land = null, base = 0, course = { first: 0, legs: 1, half: 0 }, legK = -1;
@@ -26,8 +27,22 @@ export function createScene(canvas, { reduced = false } = {}) {
     if (land && land.idx === course.first + k && legK === k) return; if (land) { scene.remove(land.group, land.back); land.dispose(); }
     legK = k; base = k * LEG_LEN; land = buildLand(course.first + k, { ends: gateWords(course.first, course.legs, k), last: k === course.legs - 1 || k + 1 === course.half }); scene.add(land.group, land.back); const S = land.S;
     if (sky.material.map) sky.material.map.dispose(); sky.material.map = canvasTex(16, 512, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); [[0, S.sky[0]], [.36, S.sky[1]], [.49, S.sky[2]], [.53, S.sky[3]], [1, S.sky[3]]].forEach(([p, c]) => q.addColorStop(p, c)); g.fillStyle = q; g.fillRect(0, 0, w, h); }); sky.material.needsUpdate = true;
+    gala.clear(); S0.gala = S0.dark = 0; S0.cuts = 0; S0.cutAt = -99; staffs.forEach(f => scene.remove(f.root)); if (land.tape) { if (!staffs.length) staffs = [-1, 1].map(k => Object.assign(makeRunner({ id: 'staff', name: '', color: '#d6142f' }, 'sheep'), { side: k })); staffs.forEach(f => { f.root.rotation.order = 'YXZ'; f.off = f.P = null; f.act = ''; f.root.visible = true; scene.add(f.root); }); }
     scene.fog.color.set(S.fog[0]); scene.fog.near = S.fog[1]; scene.fog.far = S.fog[2]; sun.color.set(S.sun[0]); sun.intensity = S.sun[1]; SUN.set(...S.sun[2]); hemi.color.set(S.hemi[0]); hemi.groundColor.set(S.hemi[1]); hemi.intensity = S.hemi[2];
   }
+
+  /* ── ゴール ── staffs … テープのはしを持つ羊（道の両わき）。S0 … cuts 何チームがテープを切ったか、cutAt その時刻、gala 1位の演出の残り秒、dark 空の暗さ（0〜1） */
+  let staffs = []; const S0 = { cuts: 0, cutAt: -99, gala: 0, dark: 0 }, gala = makeGala(scene, (s, side, y, out) => land.at(LEG_LEN + s, side, y, out), { reduced }), NIGHT = new THREE.Color(0x141a3c), _fog = new THREE.Color();
+  function stepGoal(race, dt, ms) {
+    gala.step(dt); S0.gala = Math.max(0, S0.gala - dt); S0.dark += ((S0.gala > 0 ? 1 : 0) - S0.dark) * Math.min(1, dt * (S0.gala > 0 ? 3.2 : 1.1)); if (S0.dark < .004) S0.dark = 0;
+    { const k = S0.dark, L = land.S; sky.material.color.setRGB(1 - .86 * k, 1 - .85 * k, 1 - .66 * k); scene.fog.color.copy(_fog.set(L.fog[0]).lerp(NIGHT, k * .93)); sun.intensity = L.sun[1] * (1 - .8 * k); hemi.intensity = L.hemi[2] * (1 - .62 * k); RIM.intensity = 5.5 * k; if (k) { const u = teams[0].s - base; land.at(u + 7, 5, 8, RIM.position); land.at(u, 0, .8, RIM.target.position); } }
+    if (!land.tape) return; const line = base + LEG_LEN, left = teams.filter(t => !t.cut), gone = clock - S0.cutAt, coming = Math.min(99, ...left.map(t => line - t.at));
+    const on = !S0.cuts || left.length > 0 && (coming < 1.5 || coming < 7 && gone > .35 || gone > (S0.cuts === 1 ? 2.8 : .7)); land.tape.visible = on; land.tape.material = tapeMat(!S0.cuts);
+    if (on) { const p = land.tape.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(clock * 5 + x * 1.9) * .045 * (1 - (x / 3) ** 2)); } p.needsUpdate = true; }   // 風でゆれる
+    staffs.forEach(f => { const c = camera.position; put(f, line - .02, f.side * 3.46, -f.side * Math.PI / 2); f.root.visible = Math.hypot(f.root.position.x - c.x, f.root.position.z - c.z) > 2.4; pose(f, on ? 'tape' : 'cheer', { look: on ? f.side * clamp((coming - 2) * .12, 0, .8) * (coming < 40 ? 1 : 0) : 0, sash: false }, clock, dt); blinkStep(f, ms); });
+  }
+  // 1位でゴールしたときの派手な演出。sec … 続ける秒数
+  function celebrate(sec, on) { S0.gala = sec; gala.start(sec, on); }
 
   /* 正解の加速の光・紙ふぶき */
   const N = 260, pp = new Float32Array(N * 3).fill(-999), pc = new Float32Array(N * 3), pv = Array.from({ length: N }, () => ({ v: v3(), life: 0, g: 0 })), pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3));
@@ -62,7 +77,7 @@ export function createScene(canvas, { reduced = false } = {}) {
     const o = { ...c, bare: t.bare, acc: null, sad: 0, tired: false, effort: 0, v: Math.abs(m.v) }; pose(f, p < Z.back ? 'run' : p < Z.stoop ? 'jog' : p < Z.up ? 'wear' : 'wait', p < Z.back ? { ...o, acc: 'shoe' } : o, clock, dt);
   }
   function runners(race, dt, ms) {
-    const L = LEG_LEN, my = race.teams[0].s; let tapeOn = !teams[0].cut; const top = order(race)[0];
+    const L = LEG_LEN, my = race.teams[0].s; const top = order(race)[0];
     teams.forEach(t => {
       const m = race.teams[t.i], pos = m.s + (m.lag || 0) + m.v * (race.live ? race.frac || 0 : 0), fast = m.state === 'boost' && m.zone === 0 && m.fix >= 1, hurt = { acc: m.acc, bare: false, tired: m.state === 'miss', fast }, j = clamp(Math.round(pos / L), 0, race.legs), d = pos - j * L, line = j * L, mid = j > 0 && j === race.half, goal = j === race.legs || mid && !race.back, from = j === 0 || mid && race.back, P = goal ? R.pass : passOf(m), a = t.run[(j + 1) % 2], b = t.run[j % 2], live = race.t > 0 && m.state !== 'hold', eff = clamp((m.v / V0 - .94) / .45, 0, 1.2), slip = m.slip > 0 ? 1 : 0, hill = land.grade(clamp(pos - base, 0, L)), near = q => { const u = q - base; return u > -92 && u < TO - 6 && Math.abs(q - my) < 90; };
       t.hi = goal ? clamp((t.hi || 0) + (t.i === top ? 1 : -1) * dt * 5, 0, 1) : 0;   // ゴールで万歳するのは、1位のチームだけ（0〜1。競り合いで順位が入れかわっても、なめらかに上げ下げする）
@@ -93,17 +108,15 @@ export function createScene(canvas, { reduced = false } = {}) {
         if (t.on && !reduced && (m.state === 'miss' || m.acc) && Math.random() < dt * (t.i ? 5 : 12)) { const u = t.s - base, p = land.at(u + .1, t.lane, 1.12); if (m.state === 'miss' && Math.sin(clock * 9) > 0) puff(p, v3((Math.random() - .5) * .3, .35, m.v * .75), .55, '#ffffff', -.3); else { p.y += .3; puff(p, v3((Math.random() - .5) * 2.2, 1.6, m.v * .6), .5, '#7fd0f5', 6); } } }
       if (t.on && live && m.state === 'boost' && Math.random() < dt * (t.i ? 6 : m.zone === 0 ? 70 : 26) && !reduced) { const p = land.at(t.s - .5 - base, t.lane + (Math.random() - .5) * .7, .15 + Math.random() * 1.1); puff(p, v3(0, .25, 1.2), .5, t.i ? '#ffffff' : Math.random() < .5 ? '#ffd84a' : '#ff9ac0'); }
       // ゴールのテープ：切った走者の胸にかかってなびき、少しすると道に落ちる。あなたの前にゴールしたチームがいても、テープは張り直される
-      if (goal && land.tape && d > .12 && !t.cut) { t.cut = true; t.cutAt = clock; if (t.on && d < 3) { t.tape = makeTape(); a.root.add(t.tape.g); } }
+      if (goal && land.tape && d > .12 && !t.cut) { t.cut = true; t.cutAt = clock; const first = !S0.cuts++; S0.cutAt = clock; if (first && t.i && t.on) { gala.fountain(2.4); gala.popper(3, -4.2); gala.popper(3, 4.2); } if (t.on && d < 3) { t.tape = makeTape(first); a.root.add(t.tape.g); } }
       if (t.tape) { const fall = t.tape.age > 1.5; if (fall && t.tape.g.parent === a.root) scene.attach(t.tape.g); if (t.tape.age < 4) t.tape.step(dt, fall); }
-      if (t.i ? t.cut && d < 1 && my < line - 1.5 : t.cut) tapeOn = false;
     });
-    if (land.tape) land.tape.visible = tapeOn;
     if (S.party) allies.forEach((f, i) => { const q = [[1.15, -.25], [-1.15, -.25], [2.1, .15], [-2.1, .15]][i], k = Math.sign(q[0]), e = sm(R.pass + 6, R.pass + 11.5, race.teams[0].s - S.party.line); put(f, S.party.s + q[1], lerp(k * 5.6, q[0], e), -k * (Math.PI / 2 * (1 - e) + .22)); pose(f, e > .02 && e < .97 ? 'jog' : 'cheer', { v: 3 }, clock, dt);   // 道の両わきから、かけよる
       blinkStep(f, ms); });
   }
   // ゴールのあと、チームのみんなが集まって喜ぶ
   function half() { teams.forEach(t => { dropShoe(t); if (t.tape) t.tape.dispose(); t.tape = null; t.cut = false; t.acc = null; }); allies.forEach(f => scene.remove(f.root)); allies = []; S.party = null; S.shot = null; S.mode = 'set'; clearPuff(); }   // 復路のスタートの前に、往路のゴールのようすを片づける
-  function party() { const line = (land.idx - course.first + 1) * LEG_LEN; S.party = { line, s: line + R.pass + R.stop - .35 }; const t = teams[0]; allies = [2, 3, 4, 5].map(n => runner(t.T, t.kind, n)); t.lane = 0; view('party'); }
+  function party() { const line = (land.idx - course.first + 1) * LEG_LEN; S.party = { line, s: line + R.pass + R.stop - .35 }; const t = teams[0]; allies = [2, 3, 4, 5].map(n => runner(t.T, t.kind, n)); t.lane = 0; view('gala'); }
   const me = () => land.at(teams[0].s - base, teams[0].lane, .7);
   // スーパーダッシュ：カメラの画角を広げて、スピード感を出す
   let rush = 0, rushTo = 0; const setRush = v => { rushTo = v; };
@@ -111,15 +124,16 @@ export function createScene(canvas, { reduced = false } = {}) {
   function confetti(v = V0 * .8) { for (let i = 0; i < 120; i++) { const p = land.at(teams[0].s - base + (v ? 1 : -2.5) + Math.random() * 5, (Math.random() - .5) * 6, 3 + Math.random() * 2.4); puff(p, v3((Math.random() - .5) * .8, -.3, v), 3 + Math.random() * 1.5, ['#e2417a', '#ffd84a', '#1f6fd6', '#1f9150', '#fff'][i % 5], .35); } }
 
   /* ── カメラ ── yaw は、走る向きのうしろが 0、前からが π。先頭のときは前から、追うときはうしろから見る */
-  const VIEWS = { intro: [2.62, .2, 6.6], set: [2.3, .12, 5.2], chase: [.36, .33, 6.6], lead: [2.72, .2, 5.4], hurt: [2.3, .4, 5.6], super: [2.28, .1, 4.7], relay: [2.05, .15, 5], after: [2.6, .2, 5.6], goal: [2.75, .17, 6], party: [2.85, .2, 7] }, focus = v3(), tmp = v3();
+  const VIEWS = { intro: [2.62, .2, 6.6], set: [2.3, .12, 5.2], chase: [.36, .33, 6.6], lead: [2.72, .2, 5.4], hurt: [2.3, .4, 5.6], super: [2.28, .1, 4.7], relay: [2.05, .15, 5], after: [2.6, .2, 5.6], goal: [2.75, .17, 6], party: [2.85, .2, 7], gala: [2.95, .02, 9.2] }, focus = v3(), tmp = v3();
   // 視点をかえる。中継カメラ（shot）の間も、ふだんの視点（chase・lead）は裏で選んでおく。ほかの視点になったら、中継カメラをやめる
-  function view(name, cut = false) { const v = VIEWS[name]; if (!v) return; if (S.shot && (cut || name !== 'chase' && name !== 'lead')) endShot(); if (S.view !== name) { S.view = name; [cam.yawTo, cam.elTo, cam.distTo] = v; } if (cut) cam.init = false; }
+  function view(name, cut = false) { const v = VIEWS[name]; if (!v) return; if (S.shot && (cut || S.shot.kind !== 'finish' && name !== 'chase' && name !== 'lead')) endShot(); if (S.view !== name) { S.view = name; [cam.yawTo, cam.elTo, cam.distTo] = v; } if (cut) cam.init = false; }
   /* 中継カメラ：ときどき短い間だけ、ほかの所からうつす。テレビのように、ぱっと切りかえる。
-     sky … 上空から近くのチーム全体、front … 走ってくる選手を正面から（うしろの集団も入る）、duel … せり合う相手（rival）と自分を、ななめ前から */
+     sky … 上空から近くのチーム全体、front … 走ってくる選手を正面から（うしろの集団も入る）、duel … せり合う相手（rival）と自分を、ななめ前から、finish … ゴールの線の先に置いたカメラ。テープと、それを持つ羊と、走ってくる選手を正面から（テープを切って少しすると、ふだんの視点にもどる） */
   function shot(kind, sec, rival = 0) { S.shot = { kind, sec, t: 0, rival, off: null, lane: 0, dist: 0 }; }
   function endShot() { S.shot = null; cam.init = false; }
   function frameShot(rect, dt) {
-    const q = S.shot, m = teams[0], ar = rect.w / rect.h, first = q.off == null, u = reduced ? .5 : Math.min(1, q.t / q.sec), k = first ? 1 : 1 - Math.exp(-dt * 3); q.t += dt;
+    const q = S.shot; if (q.kind === 'finish') { const ar = rect.w / rect.h, half = ar < 1 ? 26 : 20; q.t += dt; cam.yaw = 2.98; cam.el = .13; cam.gap = teams[0].s - teams[0].at; if (teams[0].cut && q.sec > 90) q.sec = q.t + (S0.cuts === 1 ? .42 : 1.1); place(LEG_LEN, 0, 1.12, clamp(3.95 / Math.tan(THREE.MathUtils.degToRad(half)) / ar, 8, 14), half, rect); if (q.t >= q.sec) endShot(); return; }
+    const m = teams[0], ar = rect.w / rect.h, first = q.off == null, u = reduced ? .5 : Math.min(1, q.t / q.sec), k = first ? 1 : 1 - Math.exp(-dt * 3); q.t += dt;
     const gap = m.s - m.at; cam.gap += (gap - cam.gap) * Math.min(1, dt * 5); const my = m.at + cam.gap, near = teams.filter(t => t.i && t.on); let off, lane, dist, yaw, el, half;
     if (q.kind === 'sky') { const ds = near.map(t => t.s - my).filter(d => Math.abs(d) < 26), a = Math.min(0, ...ds), b = Math.max(0, ...ds); off = (a + b) / 2; lane = 0; dist = clamp(10 + (b - a) * .95, 13, 34) * (1.1 - u * .15); yaw = .5 - u * .3; el = .95; half = 22; }
     else { const r = q.rival ? teams[q.rival] : null, d = r && r.on && Math.abs(r.s - my) < 7 ? r.s - my : 0, rl = d || r && r.on ? r.lane : m.lane; lane = (m.lane + rl) / 2; if (q.kind === 'duel') { off = d / 2; dist = 5 + Math.abs(d) * .9; yaw = 2.35 + u * .4; el = .3; half = 22; } else { off = Math.max(0, d); dist = 9.4 - u * 1.2; yaw = 3.02; el = .13; half = 17; } }
@@ -129,7 +143,7 @@ export function createScene(canvas, { reduced = false } = {}) {
   function frameCam(rect, dt) {
     const m = teams[0]; if (!m) return; { const r = S.shot && S.shot.kind === 'sky' ? 20 : 10, c = sun.shadow.camera; if (c.right !== r) { Object.assign(c, { left: -r, right: r, top: r, bottom: -r }); c.updateProjectionMatrix(); } }   // 上空からのときは、影の範囲も広げる
     if (S.shot) return frameShot(rect, dt); const ar = rect.w / rect.h, k = 1 - Math.exp(-dt * 2.6); if (!cam.init) { cam.yaw = cam.yawTo; cam.el = cam.elTo; cam.dist = cam.distTo; }
-    cam.yaw += (cam.yawTo - cam.yaw) * k; cam.el += (cam.elTo - cam.el) * k; cam.dist += (cam.distTo - cam.dist) * k; { const up = S.view === 'chase' ? .55 : 0; cam.up = cam.init ? cam.up + (up - cam.up) * k : up; }   // 追うときは少し上を見て、空と景色を入れる
+    cam.yaw += (cam.yawTo - cam.yaw) * k; cam.el += (cam.elTo - cam.el) * k; cam.dist += (cam.distTo - cam.dist) * k; { const up = S.view === 'chase' ? .55 : S.view === 'gala' ? 1.5 : 0; cam.up = cam.init ? cam.up + (up - cam.up) * k : up; }   // 追うときは少し上を見て、空と景色を入れる
     // 走者についていく点。たすきをわたして走者がかわるときの位置の差（gap）だけを、なめらかにつなぐ
     const back = Math.cos(cam.yaw), gap = m.s - m.at; cam.gap = cam.init ? cam.gap + (gap - cam.gap) * Math.min(1, dt * 5) : gap; const s = m.at + cam.gap - base; cam.init = true; place(s, m.lane * .8, .86 + cam.up, cam.dist * (ar < 1 ? 1.12 : 1), (ar < 1 ? 25 : 22) + rush * 11, rect, back * (ar < 1 ? .55 : 1.5) + (S.view === 'relay' ? .45 : 0));
   }
@@ -163,10 +177,10 @@ export function createScene(canvas, { reduced = false } = {}) {
   let slow = 0, seen = 0, level = 0;   // 重い端末では、絵の細かさと影を少しずつ落とす
   function pace(ms, force) { seen++; if (!force && (seen < 50 || ms > 200)) return; slow = Math.max(0, slow + (ms > 25 ? 1 : -.6)); if ((force || slow > 45) && level < 4) { level++; slow = 0; seen = 0; if (level === 2) { sun.castShadow = false; } else { ratio = Math.max(.8, ratio * .8); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); } } }
   return {
-    setup, half, world(k) { world(k); clearPuff(); seen = 0; }, view, shot, get shooting() { return S.shot && S.shot.kind; }, burst, confetti, party, rush: setRush, tag, tagOf, fan, at3, camera, get teams() { return teams; }, get land() { return land; }, set mode(m) { S.mode = m; }, get level() { return level; }, lower() { pace(0, true); }, gl: renderer.getContext(), get info() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
+    setup, half, world(k) { world(k); clearPuff(); seen = 0; }, view, shot, get shooting() { return S.shot && S.shot.kind; }, burst, confetti, party, celebrate, rush: setRush, tag, tagOf, fan, at3, camera, get teams() { return teams; }, get land() { return land; }, set mode(m) { S.mode = m; }, get level() { return level; }, lower() { pace(0, true); }, gl: renderer.getContext(), get info() { return { ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
     size(w, h) { W = w; H = h; renderer.setSize(w, h, false); },
     draw(dt, race, rect, ms, real) {
-      clock += dt; rush += (rushTo - rush) * Math.min(1, dt * 5); runners(race, dt, ms); stepPuff(dt); const my = teams[0].s - base, front = Math.cos(cam.yaw) < 0; land.crowd.forEach(g => { const { half, s } = g.userData, d = s - my; g.visible = Math.abs(d) < (S.shot ? 60 : 34) || (front ? d < 0 && d > -85 : d > 0 && d < 85); g.position.y = reduced ? 0 : Math.max(0, Math.sin(clock * 7 + half * Math.PI + s)) * .09; });
+      clock += dt; rush += (rushTo - rush) * Math.min(1, dt * 5); runners(race, dt, ms); stepGoal(race, dt, ms); stepPuff(dt); const my = teams[0].s - base, front = Math.cos(cam.yaw) < 0; land.crowd.forEach(g => { const { half, s } = g.userData, d = s - my; g.visible = Math.abs(d) < (S.shot ? 60 : 34) || (front ? d < 0 && d > -85 : d > 0 && d < 85); g.position.y = reduced ? 0 : Math.max(0, Math.sin(clock * 7 + half * Math.PI + s)) * .09; });
       pace(real); frameCam(rect, dt); hideNear();   // pace は画面の大きさを変えることがあり、絵が消えるので、描く前に呼ぶ
       renderer.render(scene, camera);
     },

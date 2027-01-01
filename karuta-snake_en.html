@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Snake Charmer – Free 3D Game | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A free 3D Hyakunin Isshu game where you play the flute and make a snake dance. Choose the lower verse that completes each poem, and the snake rises from its basket and dances to the music.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://hyakuninisshu.com/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Hyakunin Isshu Games",
+      "item": "https://hyakuninisshu.com/introduction-app_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hyakunin Isshu Snake Charmer",
+      "item": "https://hyakuninisshu.com/karuta-snake_en.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Snake Charmer",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "A free 3D Hyakunin Isshu game where you play the flute and make a snake dance. Choose the lower verse that completes each poem, and the snake rises from its basket and dances to the music.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Daisuke Ishigure",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/karuta-snake_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_snake_en.webp?20270101-12"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Snake Charmer – Free 3D Game">
+  <meta property="og:description" content="A free 3D Hyakunin Isshu game where you play the flute and make a snake dance. Choose the lower verse that completes each poem, and the snake rises from its basket and dances to the music.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_snake_en.webp?20270101-12">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-snake_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Snake Charmer – Free 3D Game">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-snake_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-snake.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-snake_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-snake.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 札の表：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-snake.css?20270101-15">
+  <!-- three.js（3D の蛇と蛇使い）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-02" alt="Games" class="icon" width="70" height="22"></a>
+      <a href="karuta-snake.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Games</a></li>
+              <li>Snake Charmer</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Snake Charmer</h1>
+          <img class="sn-hero" id="sn-hero" src="img/karuta-snake-title.webp?20270101-02" alt="A panda snake charmer playing the flute at a palace by night, and a cobra dancing out of its basket" width="1200" height="600" fetchpriority="high">
+          <p class="sn-lead">Play the flute, and a snake peeks out of its basket.<br>Choose the lower verse from 3 cards, and it starts to dance.<br>Keep answering correctly for wilder and wilder dances.</p>
+
+          <div class="sn-set">
+            <p class="sn-set-t">20 poems this time</p>
+            <p class="sn-hint" id="sn-setnow">Choosing poems…</p>
+            <button id="sn-study-btn" class="sn-btn" type="button" disabled>Study these 20 poems</button>
+            <button id="sn-new" class="sn-link" type="button" disabled>Switch to 20 different poems</button>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Difficulty</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">Easy</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal</button>
+              <button type="button" class="mode-btn" data-v="hard">Hard</button>
+            </div>
+            <p class="sn-hint" id="sn-diff-hint"></p>
+          </div>
+          <button id="sn-start" class="action-btn" type="button" disabled>Start the game</button>
+          <p class="sn-hint" id="sn-load" role="status"></p>
+          <p class="sn-record" id="sn-record"></p>
+          <p class="sn-record">Dances found: <span id="sn-start-dances"></span></p>
+          <div class="diff-section">
+            <p class="diff-label">Snake charmer</p>
+            <div class="diff-row" data-opt="me">
+              <button type="button" class="mode-btn" data-v="panda">Panda</button>
+              <button type="button" class="mode-btn" data-v="lion">Lion</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Music</p>
+            <div class="diff-row" data-opt="bgm">
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+              <button type="button" class="mode-btn" data-v="low">Low</button>
+              <button type="button" class="mode-btn" data-v="mid">Medium</button>
+              <button type="button" class="mode-btn" data-v="high">High</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Sound effects</p>
+            <div class="diff-row" data-opt="se">
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+              <button type="button" class="mode-btn" data-v="low">Low</button>
+              <button type="button" class="mode-btn" data-v="mid">Medium</button>
+              <button type="button" class="mode-btn" data-v="high">High</button>
+            </div>
+          </div>
+
+          <p class="sn-device-note">This game is best with the sound on. The snake dances to the music.<br>On smartphones, the animation may be choppy.</p>
+
+          <h2 class="sn-h2">How to Play</h2>
+          <p class="sn-you">Look at the upper verse and choose the card with the lower verse that completes it, from 3 cards. Get it right and the snake stretches out of its basket and dances. Get it wrong and your flute goes off-key, which startles the snake.</p>
+          <p class="sn-you">There are 20 poems, and each comes up once. You can see which ones before you start, under “Study these 20 poems”.</p>
+          <p class="sn-you">Keep answering correctly and drums join the music and the dancing gets wilder. At 5, 10 and 15 in a row you will see special dances.</p>
+
+          <h2 class="sn-h2">Detailed Rules</h2>
+          <ul class="rules-list">
+            <li>The wrong cards also come from the 20 poems you studied.</li>
+            <li>You have 20 seconds on Easy, 10 on Normal and 8 on Hard. On Hard, the upper verse appears one letter at a time.</li>
+            <li>The faster you answer, the more points you get. There are also bonus points for answering several in a row and for getting every question right.</li>
+            <li>The snake’s mood gets better when you are right and drops a little when you are wrong. Miss several in a row and it hides in its basket. You never lose points, and it comes back out with your next correct answer.</li>
+            <li>There are 9 dances in all. Dances you have seen are kept on the results screen.</li>
+            <li>When you answer correctly, things from the poem, such as autumn leaves, the moon, snow or waves, appear on the stage.</li>
+            <li>Once in a while, a surprise happens after a correct answer. There are 5 kinds, and they do not affect your score.</li>
+            <li>Tap the screen to skip a dance or a “correct” message.</li>
+            <li>On a computer, you can also choose cards with the <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> keys.</li>
+            <li>When you have played to the end, you can retry just the poems you missed.</li>
+            <li>The 20 poems stay the same until you switch them. Your weak cards are a little more likely to be chosen, and poems you have already seen are less likely.</li>
+            <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards”. This record is shared with the other games.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（js/karuta-snake-scene.js が #sn-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="sn-canvas"></canvas>
+      <div id="sn-top">
+        <div class="sn-now"><span id="sn-count"></span><span id="sn-score"></span></div>
+        <div id="sn-mood"></div>
+        <div class="sn-tools"><button type="button" id="sn-sound">Sound on</button><button type="button" id="sn-quit">Quit</button></div>
+      </div>
+      <p id="sn-streak" aria-hidden="true"></p>
+      <p id="sn-theme" lang="ja" aria-hidden="true"></p>
+      <div id="sn-call" aria-live="polite"></div>
+      <p id="sn-say" aria-hidden="true"><span></span></p>
+      <!-- 上の句（答えると、下の句も出る） -->
+      <div id="sn-ask" class="away" lang="ja"><p id="sn-kami"></p><p id="sn-shimo"></p></div>
+      <!-- 札 -->
+      <div id="sn-quiz" class="away">
+        <div class="sn-time"><div id="sn-bar" aria-hidden="true"><i></i></div><span id="sn-timer"></span></div>
+        <div id="sn-msg" aria-live="polite"></div>
+        <div id="sn-choices"></div>
+      </div>
+      <!-- 結果 -->
+      <div id="sn-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sn-result-title">
+        <div class="sn-result-in">
+          <h2 id="sn-result-title">Your Results</h2>
+          <div id="sn-result-body"></div>
+          <div class="sn-result-btns">
+            <button type="button" class="sn-btn main" id="sn-retry">Retry the ones you missed</button>
+            <button type="button" class="sn-btn" id="sn-again">Play again</button>
+            <button type="button" class="sn-btn" id="sn-next">Study 20 different poems</button>
+            <button type="button" class="sn-btn" id="sn-back">Back to the first screen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 予習 -->
+    <dialog id="sn-study" aria-labelledby="sn-study-title">
+      <h2 id="sn-study-title">This game’s 20 poems</h2>
+      <div id="sn-tabs" role="tablist"><button type="button" role="tab" data-tab="list">List</button><button type="button" role="tab" data-tab="one">One by one</button><button type="button" role="tab" data-tab="drill">Recall practice</button></div>
+      <div id="sn-study-body" tabindex="0">
+        <div id="sn-hides"><button type="button" class="sn-btn" data-hide="hideKami" aria-pressed="false">Hide upper verses</button><button type="button" class="sn-btn" data-hide="hideShimo" aria-pressed="false">Hide lower verses</button></div>
+        <p id="sn-swap-msg" class="sn-hint" role="status"></p>
+        <div id="sn-study-list"></div>
+        <button id="sn-swap" class="sn-link" type="button">Switch to 20 different poems</button>
+      </div>
+      <div class="sn-result-btns">
+        <button type="button" class="sn-btn main" id="sn-study-start">Start with these 20</button>
+        <button type="button" class="sn-btn" id="sn-study-close">Close</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261226-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20270101-15"></script>
+  <script type="module" src="js/karuta-snake.js?20270101-15"></script>
+</body>
+
+</html>

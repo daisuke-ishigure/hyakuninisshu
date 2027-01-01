@@ -104,7 +104,7 @@ export const TEXT = {
   "あの子、なきながら言ったの。「待っていると聞いたら、すぐに帰ってくるよ」って。": "He was crying. He said, “If I hear you’re waiting for me, I’ll come right back.”",
   "「待っていると聞いたら、すぐに帰ってくるよ」": "“If I hear you are waiting, I will come right back”",
   "松の木": "Pine Tree",
-  "太いみきに、古い札がかかっている。": "An old tag hangs on the thick trunk.",
+  "木の根もとに、古い札が落ちている。": "An old wooden tag is lying at the foot of the tree.",
   "「いなばの国へ行くお役人が、見送りの人たちによんだ歌」と書いてある。山の名前が出てくるみたいだ。": "“Given to those who came to see him off, by an official bound for Inaba,” it says. There must be a mountain’s name in the poem.",
   "場所": "Place",
   "「いなば」の国へ行く役人が、見送りの人によんだ": "By an official leaving for Inaba, to those seeing him off",

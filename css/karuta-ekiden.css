@@ -242,3 +242,20 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* ── 走者の吹き出し ── */
 #ek-says { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; } #ek-says p { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; } #ek-says span { position: relative; display: block; padding: 4px 11px; border: 2px solid var(--c, #333); border-radius: 14px; background: #fff; color: #222; font-size: 13px; font-weight: 700; line-height: 1.4; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 20, 50, .3); }
 #ek-says span::after { content: ""; position: absolute; left: calc(50% + var(--t, 0px)); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid var(--c, #333); border-bottom: 0; } #ek-says .mine { z-index: 2; } #ek-says .mine span { border-color: #b82343; font-size: 16px; font-weight: 900; } #ek-says .mine span::after { border-top-color: #b82343; } #ek-says .pop span { animation: ek-say .25s cubic-bezier(.3, 1.6, .5, 1); } #ek-says .fan span { padding: 2px 9px; border: 1px solid #777; background: #fffbe6; font-size: 12px; } #ek-says .fan span::after { border-width: 5px; border-top: 6px solid #777; border-bottom: 0; margin-left: -5px; } @keyframes ek-say { 0% { scale: .5; opacity: .2; } }
+
+/* ── 1位でゴールしたときの派手な演出 ── 光の筋・画面の光・金の文字（js/karuta-ekiden.js の gala）。花火と金の噴水は 3D（js/karuta-ekiden-gala.js） */
+#ek-gala { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; overflow: hidden; padding-top: 4px; text-align: center; transition: opacity .6s; }
+#ek-gala.on { display: flex; } #ek-gala.out { opacity: 0; }
+#ek-gala .rays { position: absolute; left: 50%; top: 34%; width: 260vmax; height: 260vmax; margin: -130vmax; background: repeating-conic-gradient(rgba(255, 214, 90, .3) 0 7deg, transparent 7deg 18deg); -webkit-mask: radial-gradient(circle, #000 4%, transparent 32%); mask: radial-gradient(circle, #000 4%, transparent 32%); animation: ek-rays 26s linear infinite, ek-in-fade .5s .25s both; }
+#ek-gala .flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, #fffdf0, rgba(255, 214, 90, .85) 60%, rgba(255, 180, 40, .6)); animation: ek-flash .9s ease-out both; }
+#ek-gala .word { position: relative; margin: 0; font-size: clamp(64px, 23vw, 168px); font-weight: 900; line-height: 1.12; white-space: nowrap; } #ek-gala .word.en { font-size: clamp(48px, 15vw, 120px); }
+#ek-gala .word b { display: inline-block; background: linear-gradient(#fffbe0 12%, #ffd84a 42%, #f09a12 58%, #ffe98a 82%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #a3121f) drop-shadow(0 0 1px #a3121f) drop-shadow(0 6px 12px rgba(0, 0, 0, .55)); animation: ek-slam .55s calc(.18s + var(--i) * .11s) cubic-bezier(.2, 1.5, .4, 1) both, ek-hop 1.3s calc(1.5s + var(--i) * .11s) ease-in-out infinite; }
+#ek-gala .sub { position: relative; margin: 2px 0 0; padding: 4px 18px; border: 2px solid #ffd84a; border-radius: 99px; background: #a3121f; color: #fff; font-size: clamp(16px, 4.4vw, 26px); font-weight: 900; animation: ek-in .45s .75s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes ek-rays { to { transform: rotate(360deg); } }
+@keyframes ek-in-fade { from { opacity: 0; } }
+@keyframes ek-flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes ek-slam { from { opacity: 0; transform: scale(3.4) rotate(-14deg); } }
+@keyframes ek-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-7%) scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { #ek-gala .rays, #ek-gala .word b { animation: none; } #ek-gala .flash { display: none; } }
+/* 英語版 */
+.ek-missed .en, .ek-study-en { display: block; color: #4a4a4a; font-size: 14px; line-height: 1.45; }

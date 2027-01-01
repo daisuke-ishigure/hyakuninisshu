@@ -5,7 +5,7 @@
    記録 G：ch いまいる章、jump えらんで始めた章（前の章が終わっていなくても行ける）、solved そろった歌の人（全部の章）、clues 人ごとに見つけた手がかり、tries 贈れる回数など、deeds 手伝ったこと、stats 主人公の力。1つ進むたびに保存する。
    英語版（karuta-rpg_en.html）も、このファイルで動く。物語の文は js/karuta-rpg-en.js の訳に置きかえ（localize）、画面の文は JE(日本語, 英語)。札と歌は日本語のまま、英文をそえる。記録は日本語版と共通。
    ?debug で window.RP（テスト用） */
-import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20261227-11';
+import { REGION1, STATS, THEME, WORLD, NOTES1 } from './karuta-rpg-story.js?20270101-15';
 import { REGION2, NOTES2 } from './karuta-rpg-story2.js?20261227-11';
 import { REGION3, NOTES3 } from './karuta-rpg-story3.js?20261227-11';
 import { REGION4, NOTES4 } from './karuta-rpg-story4.js?20261227-11';
@@ -15,15 +15,16 @@ import { ASKS5, ASKNOTES5, GRAND } from './karuta-rpg-asks5.js?20261227-11';
 import { ASKS4, ASKNOTES4 } from './karuta-rpg-asks4.js?20261227-11';
 import { ASKS3, ASKNOTES3 } from './karuta-rpg-asks3.js?20261227-11';
 import { ASKS2, ASKNOTES2 } from './karuta-rpg-asks2.js?20261227-11';
-import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20261227-11';
+import { createScene, CANCEL, LANDS } from './karuta-rpg-scene.js?20270101-15';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { gameVoice } from './game-voice.js?20261226-01';
+import { cloudSave } from './game-cloud-save.js?20270101-15';
 
 const $ = id => document.getElementById(id), el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const DEBUG = new URLSearchParams(location.search).has('debug'), FAST = DEBUG ? Number(new URLSearchParams(location.search).get('fast')) || 1 : 1, REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 英語版：物語の文を、先に英語へ置きかえる。関数（人数などで文が変わるもの）は、返す文を置きかえる。数字は # として引く */
-const EN = document.documentElement.lang === 'en', JE = (ja, en) => (EN ? en : ja), T_EN = EN ? await import('./karuta-rpg-en.js?20261227-11') : null, JP = /[ぁ-んァ-ヶ一-龠]/;
+const EN = document.documentElement.lang === 'en', JE = (ja, en) => (EN ? en : ja), T_EN = EN ? await import('./karuta-rpg-en.js?20270101-15') : null, JP = /[ぁ-んァ-ヶ一-龠]/;
 function tr(t) { if (!JP.test(t)) return t; const D = T_EN.TEXT; if (t in D) return D[t]; const N = t.match(/\d+/g) || [], e = D[t.replace(/\d+/g, '#')]; if (e) { let i = 0; return e.replace(/#/g, () => N[i++]); } if (DEBUG) console.warn('訳がない：', t); return t; }
 function localize(v) { if (typeof v === 'string') return tr(v); if (typeof v === 'function') return (...a) => localize(v(...a)); if (Array.isArray(v)) { v.forEach((q, i) => { v[i] = localize(q); }); return v; } if (v && typeof v === 'object') Object.keys(v).forEach(k => { v[k] = localize(v[k]); }); return v; }
 if (EN) localize([REGION1, REGION2, REGION3, REGION4, REGION5, STATS, THEME, WORLD, NOTES1, NOTES2, NOTES3, NOTES4, NOTES5, ASKS1, ASKS2, ASKS3, ASKS4, ASKS5, ASKNOTES1, ASKNOTES2, ASKNOTES3, ASKNOTES4, ASKNOTES5, GRAND]);
@@ -32,13 +33,13 @@ const REGIONS = [REGION1, REGION2, REGION3, REGION4, REGION5], ASKS = { 1: ASKS1
 const person = id => ALL.find(p => p.id === id), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const NAME = { me: '', elder: REGION1.elder.name }; MAIN.forEach(p => { NAME[p.id] = p.name; }); REGIONS.forEach(r => Object.entries(r.extra || {}).forEach(([k, e]) => { NAME[k] = e.name; })); SIDE.forEach(p => { p.name = /^c\d/.test(p.who) ? REGIONS[p.ch - 1].crowd[+p.who.slice(1)].name : NAME[p.who]; }); enter(1);
 
-/* ── 記録（この端末のブラウザだけ） ── */
+/* ── 記録（この端末のブラウザ。Google でログインすると、クラウドにも入り、ほかの機器で続けられる：js/game-cloud-save.js） ── */
 const KEY = 'karuta-rpg-save', OPT = 'karuta-rpg-opt';
 const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } };
 const opt = Object.assign({ vol: 'mid' }, read(OPT, {})), VOL = { off: 0, low: .25, mid: .55, high: .95 }; if (!(opt.vol in VOL)) opt.vol = 'mid';
 const fresh = hero => ({ v: 1, hero, ch: 1, jump: [], solved: [], hello: [], clues: {}, tries: {}, deeds: [], seen: [], stars: {}, stats: { kind: 0, wise: 0, brave: 0, trust: 0, learn: 0 }, pos: null, ended: false });
 let G = null; function loadSave() { const s = read(KEY, null); if (!s || s.v !== 1 || !['panda', 'lion'].includes(s.hero)) return null; const g = Object.assign(fresh(s.hero), s); g.solved = ALL.map(p => p.id).filter(id => g.solved.includes(id)); g.jump = REGIONS.map(r => r.id).filter(n => [].concat(g.jump).includes(n)); g.ch = REGIONS[g.ch - 1] && unlocked(g.ch, g) ? g.ch : 1; g.deeds = REGIONS.flatMap(r => r.deeds).map(d => d.id).filter(id => g.deeds.includes(id)); g.stats = Object.assign(fresh('panda').stats, g.stats); return g; }
-const save = () => { if (!G) return; const m = X.me; G.pos = { x: +m.x.toFixed(2), z: +m.z.toFixed(2), ry: +m.face.toFixed(2) }; write(KEY, G); };
+const save = () => { if (!G) return; const m = X.me; G.pos = { x: +m.x.toFixed(2), z: +m.z.toFixed(2), ry: +m.face.toFixed(2) }; write(KEY, G); cloud.touch(); };
 const level = id => G.stats[id], rank = id => STATS.find(s => s.id === id).tiers.filter(t => level(id) >= t[0]).length, perk = id => rank(id) > 0;
 const done = (r, g = G) => r.people.every(p => g.solved.includes(p.id)), unlocked = (ch, g = G) => ch === 1 || g.jump.includes(ch) || (done(REGIONS[ch - 2], g) && unlocked(ch - 1, g));   // 前の章の5首がそろうと、次の章へ行ける。タイトルでえらんで始めた章にも行ける
 const whole = () => REGIONS.slice(0, REGION.id).every(r => done(r)), begun = (ch, g = G) => g.seen.includes(`p${ch}`) || [...REGIONS[ch - 1].people, ...sides(REGIONS[ch - 1])].some(p => g.solved.includes(p.id) || g.hello.includes(p.id)) || REGIONS[ch - 1].deeds.some(d => g.deeds.includes(d.id));   // whole … ここまでの章が全部終わっている、begun … その章を始めている
@@ -148,11 +149,11 @@ async function talk(id) { $('rp-toast').classList.remove('on');
   else { if (!G.hello.includes(id)) { await (p.gift ? deliver(p) : say(p.hello)); G.hello.push(id); save(); } if (await hub(p)) return; }
   leave();
 }
-// 物をとどける：さし出す → 手わたす →（若菜汁・おにぎりは、食べて、そばに置く。ふきんは、持ったまま話す）
+// 物をとどける：さし出す → 手わたす →（若菜汁は、飲んで、からのお椀を手に持ったまま話す。おにぎりも、食べて、竹の皮のつつみを手に持ったまま話す。ふきんも、持ったまま話す）
 async function deliver(p) {
-  const a = X.people.get(p.id), H = p.hello, eat = async () => { hush(); a.mood = 'happy'; await X.gift.sip(p.id); }, down = async () => { hush(); X.gift.put(a.x + .62, a.z + .1); await X.wait(.75 / FAST); };
+  const a = X.people.get(p.id), H = p.hello, eat = async () => { hush(); a.mood = 'happy'; await X.gift.sip(p.id); };
   if (X.gift.who !== 'me') X.gift.hold('me'); await say(H.slice(0, 1)); hush(); await X.gift.pass('me', p.id); play('kozutsumi', .25, 1);
-  if (p.gift === 'soup') { await eat(); await say(H.slice(1, 2)); await down(); } else { await say(H.slice(1, 2)); if (p.gift === 'onigiri') { await eat(); await down(); } }
+  if (p.gift === 'soup') { await eat(); await say(H.slice(1, 2)); } else { await say(H.slice(1, 2)); if (p.gift === 'onigiri') await eat(); }
   await say(H.slice(2));
 }
 // 物をあずかる：n 番目のせりふから手に持って話し、最後に手わたす
@@ -473,15 +474,16 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 const MOVE = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 addEventListener('keydown', e => {
   if (!playing || quitOpen() || reading()) return; const go = ['Enter', 'Space', 'KeyZ'].includes(e.code), typing = e.target.tagName === 'INPUT';
-  if (e.code === 'Escape') { if (!$('rp-sheet').hidden) { $('rp-sheet').hidden = true; } else if (mode === 'book') closeBook(0); return; } if (typing) { if (e.code === 'Enter') e.target.blur(); return; }
-  if (mode === 'walk') { if (MOVE[e.code]) { e.preventDefault(); keys.add(e.code); X.me.to = null; tapGo = null; } else if (go && !e.repeat && e.target.tagName !== 'BUTTON') { e.preventDefault(); interact(); } else if (!e.repeat && e.code === 'KeyM') openBook('map'); else if (!e.repeat && (e.code === 'KeyB' || e.code === 'KeyC')) openBook(e.code === 'KeyC' ? 'card' : 'clue'); return; }
+  if (e.code === 'Escape') { if (!$('rp-sheet').hidden) { $('rp-sheet').hidden = true; } else if (mode === 'book') closeBook(0); else closeOver(); return; }
+  if (mode === 'over') { if (e.code === 'KeyV' && !e.repeat) { e.preventDefault(); closeOver(); } return; } if (typing) { if (e.code === 'Enter') e.target.blur(); return; }
+  if (mode === 'walk') { if (MOVE[e.code]) { e.preventDefault(); keys.add(e.code); X.me.to = null; tapGo = null; } else if (go && !e.repeat && e.target.tagName !== 'BUTTON') { e.preventDefault(); interact(); } else if (!e.repeat && e.code === 'KeyV') openOver(); else if (!e.repeat && e.code === 'KeyM') openBook('map'); else if (!e.repeat && (e.code === 'KeyB' || e.code === 'KeyC')) openBook(e.code === 'KeyC' ? 'card' : 'clue'); return; }
   if (wake && wake.press && go) { e.preventDefault(); if (!e.repeat) wake.press(); return; }
   if (wake && !$('rp-menu').hidden && mode === 'talk' && ['ArrowUp', 'ArrowDown'].includes(e.code)) { e.preventDefault(); const bs = [...$('rp-menu').querySelectorAll('button:not(:disabled)')], i = bs.indexOf(document.activeElement); bs[(i + (e.code === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); }
   if (wake && !$('rp-menu').hidden && mode === 'talk' && /^Digit[1-9]$/.test(e.code)) { const b = $('rp-menu').querySelectorAll('.rp-list button')[+e.code[5] - 1]; if (b && !b.disabled) b.click(); }
 });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); dropStick(); });
 talkBox.addEventListener('click', e => { if (wake && wake.press && !e.target.closest('button')) wake.press(); });
-$('rp-act').addEventListener('click', () => interact()); $('rp-book-btn').addEventListener('click', () => openBook()); $('rp-close').addEventListener('click', () => closeBook(0)); $('rp-goal').addEventListener('click', () => openBook('map')); $('rp-song').addEventListener('click', e => { const h = $('rp-song').classList.contains('hear'); if (!wake || $('rp-song-next').hidden || !h && e.target !== $('rp-song-next')) return; if (!h) stopVoice(); free(); }); $('rp-end-ok').addEventListener('click', () => free());
+$('rp-act').addEventListener('click', () => interact()); $('rp-book-btn').addEventListener('click', () => openBook()); $('rp-over-btn').addEventListener('click', openOver); $('rp-over').addEventListener('click', closeOver); $('rp-close').addEventListener('click', () => closeBook(0)); $('rp-goal').addEventListener('click', () => openBook('map')); $('rp-song').addEventListener('click', e => { const h = $('rp-song').classList.contains('hear'); if (!wake || $('rp-song-next').hidden || !h && e.target !== $('rp-song-next')) return; if (!h) stopVoice(); free(); }); $('rp-end-ok').addEventListener('click', () => free());
 $('rp-q').addEventListener('input', () => cards());
 function volume() { write(OPT, opt); $('rp-sound').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4z"/><path d="${opt.vol === 'off' ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.6 9a4.2 4.2 0 0 1 0 6M18.2 6.6a7.6 7.6 0 0 1 0 10.8'}"/></svg>`; $('rp-sound').setAttribute('aria-label', opt.vol === 'off' ? JE('音を出す', 'Sound on') : JE('音を消す', 'Sound off')); if (master) master.gain.value = VOL[opt.vol]; if (opt.vol === 'off') stopVoice(); }
 $('rp-sound').addEventListener('click', () => { opt.vol = opt.vol === 'off' ? opt.back || 'mid' : (opt.back = opt.vol, 'off'); if (opt.vol !== 'off') audio(); volume(); });
@@ -509,7 +511,21 @@ function pin(m, wx, y0, wz, pad) {
   m.hidden = false; m.className = off ? 'far' : ''; return { x, y, off };
 }
 const move = (m, q) => { m.style.transform = `translate(${q.x}px, ${q.y}px)`; };
+/* ── 全体を見る ── 村全体を上から見て、人の名前と、次に行く所・相談・お手伝いの場所を出す（モード 'over'）。画面をさわるか「もどる」で、元の視点へ */
+let overPins = [];
+function openOver() {
+  if (mode !== 'walk') return; X.me.to = null; setMode('over'); play('tap', .2); X.camera.over(); const t = target(), A = new Set(asks().map(p => p.who)), list = [{ k: 'me', x: X.me.x, z: X.me.z, y: 1.9, t: JE('あなた', 'You') }], g = t ? null : gate();
+  if (t) { const p = X.people.get(t.id); list.push({ k: 'next', x: p.x, z: p.z, y: 2, t: `<b>${JE('次', 'Next')}</b>${p.name || person(t.id).name}` }); } else if (g) list.push({ k: 'next', x: g.x, z: g.z, y: 2, t: `<b>${JE('次', 'Next')}</b>` });
+  A.forEach(id => { const p = X.people.get(id); list.push({ k: 'ask', x: p.x, z: p.z, y: 2, t: `<b>${JE('歌', 'Poem')}</b>${p.name || ''}` }); });
+  todo().forEach(d => list.push({ k: 'help', x: d.x, z: d.z, y: 1.2, t: `<b>${JE('手', 'Help')}</b>` }));
+  PEOPLE.forEach(q => { const p = X.people.get(q.id); if (p && p.vis && !(t && t.id === q.id) && !A.has(q.id)) list.push({ k: solved(q.id) ? 'ok' : 'who', x: p.x, z: p.z, y: 2, t: q.name }); });
+  $('rp-over').hidden = false; const b = $('rp-over-pins'); b.innerHTML = ''; overPins = list.map(o => { const e = el('span', o.k, `<u>${o.t}</u>`); b.append(e); return { ...o, e, w: 0 }; }); overPins.forEach(o => { o.w = o.e.firstChild.offsetWidth; o.h = o.e.firstChild.offsetHeight; }); $('rp-over-t').textContent = named(REGION); $('rp-over-x').focus({ preventScroll: true });
+}
+function closeOver() { if (mode !== 'over') return; $('rp-over').hidden = true; X.camera.follow(); setMode('walk'); hud(); }
+// 名前どうしが重なるときは、あとの名前を消して、点だけを残す
+function overStep() { const put = [], w = sec.clientWidth; overPins.forEach(o => { const s = X.screen(o.x, o.y, o.z), x = clamp(s.x, o.w / 2 + 4, w - o.w / 2 - 4), r = [x - o.w / 2, s.y - o.h - 8, x + o.w / 2, s.y - 6], hit = put.some(q => r[0] < q[2] + 2 && r[2] > q[0] - 2 && r[1] < q[3] && r[3] > q[1]); o.e.classList.toggle('dot', hit); if (!hit) put.push(r); o.e.style.transform = `translate(${s.x}px, ${s.y}px)`; o.e.firstChild.style.marginLeft = `${x - s.x}px`; }); }
 function marks() {
+  if (mode === 'over') overStep();
   const m = $('rp-mark'), v = $('rp-help'), a = $('rp-act'), w = sec.clientWidth, h = sec.clientHeight;
   if (mode !== 'walk') { m.hidden = v.hidden = $('rp-asks').hidden = true; return; }
   const n = spots(); if ((n && n.label) !== (near && near.label)) { a.hidden = !n; if (n) $('rp-act').innerHTML = n.label; } near = n; if (n && !a.hidden) { const s = X.screen(...n.y); const e = Math.max(80, a.offsetWidth / 2 + 6); a.style.left = `${clamp(s.x, e, w - e)}px`; a.style.top = `${clamp(s.y, 150, h - 20)}px`; } if (!n) a.hidden = true;
@@ -524,7 +540,7 @@ function marks() {
 
 /* ── はじめる・やめる・次の章へ ── */
 function build() { if (X) X.dispose(); X = createScene(cv, { story: REGION, mobile: matchMedia('(pointer: coarse)').matches, reduced: REDUCED, onStep: () => rustle(.05, 900 + Math.random() * 500, .07) }); X.gift.fast(FAST); if (DEBUG) window.RP = dbg(); }
-const hideAll = () => ['rp-song', 'rp-end', 'rp-book', 'rp-pick'].forEach(k => { $(k).hidden = true; });
+const hideAll = () => ['rp-over', 'rp-song', 'rp-end', 'rp-book', 'rp-pick'].forEach(k => { $(k).hidden = true; });
 const nap = ms => new Promise((ok, ng) => setTimeout(() => (playing ? ok() : ng(CANCEL)), ms));
 // 章をうつる：画面を暗くしている間に、次の村を作る
 async function travel(ch, o = null) {   // o … 百首の結び：{ title 幕の文字, dark 暗い間にすること }
@@ -552,7 +568,7 @@ const RECAP = [
 async function recap() { setMode('cut'); X.show(X.people.get('elder'), false); X.act.seat('me', -15, .8, Math.PI); X.camera.shot([2, 11, 19], [-1, 0, -2], 3); X.camera.cut(); X.camera.shot([-8, 7, 15], [-7, .4, -2], .35); await say(RECAP); closeTalk(); }
 // cont … 記録の続きから。ch … えらんだ章（0 は、記録にある章）。again … その章を、はじめからやり直す
 async function start(cont, ch = 0, again = false) {
-  const s = cont && loadSave(); if (s && ch) { if (again) redo(s, ch); if (!unlocked(ch, s)) s.jump.push(ch); if (again || s.ch !== ch) s.pos = null; s.ch = ch; } if (X && (!s || again || X.fete)) { X.dispose(); X = null; } enter(s ? s.ch : 1); $('rp-load').textContent = JE('村を用意しています…', 'Preparing the village...'); await new Promise(r => setTimeout(r, 30)); boot(); $('rp-load').textContent = ''; closeTalk(); hideAll();
+  starting = true; const s = cont && loadSave(); if (s && ch) { if (again) redo(s, ch); if (!unlocked(ch, s)) s.jump.push(ch); if (again || s.ch !== ch) s.pos = null; s.ch = ch; } if (X && (!s || again || X.fete)) { X.dispose(); X = null; } enter(s ? s.ch : 1); $('rp-load').textContent = JE('村を用意しています…', 'Preparing the village...'); await new Promise(r => setTimeout(r, 30)); boot(); starting = false; $('rp-load').textContent = ''; closeTalk(); hideAll();
   if (s) { G = s; X.setHero(G.hero); X.restore(state(G.pos || REGION.start)); setMode('walk'); hud(); if (G.ch > 1 ? !G.seen.includes(`p${G.ch}`) : !begun(1)) { await opening(); leave(); } else { toast(JE('<b>旅の続き</b>', '<b>Welcome back</b>'), 1.8); await openAsks(); } return; }
   setMode('pickhero'); X.restore({ solved: [], deeds: [], happy: 0, pos: null }); X.heroes(true); $('rp-pick').hidden = false; let who = 0; const mark = i => { who = i; [0, 1].forEach(k => { X.people.get(`h${k}`).act = k === i ? 'wave' : 'idle'; X.people.get(`h${k}`).mood = k === i ? 'happy' : ''; $(`rp-h${k}`).classList.toggle('on', k === i); }); }; mark(0); $('rp-h0').onclick = () => { mark(0); play('tap', .2); }; $('rp-h1').onclick = () => { mark(1); play('tap', .2); }; $('rp-hgo').onclick = () => free(); await hold(null);
   $('rp-pick').hidden = true; X.heroes(false); G = fresh(who ? 'lion' : 'panda'); X.setHero(G.hero); X.restore({ solved: [], deeds: [], happy: 0, pos: null }); hud(); if (ch > 1) { G.jump = [ch]; await recap(); await travel(ch); } else { await opening(); leave(); } toast(`<b>${matchMedia('(pointer: coarse)').matches ? JE('画面を指でなぞると歩きます', 'Drag a finger on the screen to walk') : JE('矢印キーで歩きます', 'Walk with the arrow keys')}</b>${JE('近くの人や物の名前が出たら、', 'When a name appears nearby, ')}${matchMedia('(pointer: coarse)').matches ? JE('それをタップ', 'tap it') : JE('Enter かクリック', 'press Enter or click it')}`, 6);
@@ -561,10 +577,11 @@ async function prologue() {
   setMode('cut'); const e = X.people.get('elder'), P = REGION.prologue; X.show(e, false); X.act.seat('me', -15, .8, Math.PI); X.camera.shot([2, 11, 19], [-1, 0, -2], 3); X.camera.cut(); X.camera.shot([-8, 7, 15], [-7, .4, -2], .35); await say(P.slice(0, 2)); closeTalk(); X.camera.shot([-13.2, 2.1, 1.4], [-15, .9, -4.6], 2); await X.walk('me', -15, -4.9, 2.6); await say(P.slice(2, 4)); closeTalk(); X.glitter(-15, -6.1, 40, .7); play('shou', .35, 6); X.act.scroll(false); X.act.seat('elder', -13.5, -5.3, -1.1); X.show(e, true); X.puff(-13.5, -5.3, 18); X.camera.shot([-13.6, 1.8, .2], [-14.3, .85, -5], 3); await X.wait(.5); X.me.face = 1.4; await say(P.slice(4)); X.act.scroll(false); X.camera.pad(0);
 }
 function stop() {
-  if (mode !== 'pickhero' && G && mode === 'walk') save(); playing = false; stopVoice(); const w = wake; wake = null; X.cancel(); if (w) w.ng(CANCEL); closeTalk(); setMode('off'); ['rp-song', 'rp-end', 'rp-book', 'rp-pick', 'rp-fly', 'rp-act', 'rp-mark', 'rp-help', 'rp-asks', 'rp-fade'].forEach(k => { $(k).hidden = true; }); pick = null; $('rp-toast').classList.remove('on'); if (X.people.get('h0')) X.heroes(false); if (wind) wind.gain.value = 0;
-  document.body.classList.remove('game-active'); sec.classList.add('hidden'); $('start-section').classList.remove('hidden'); title();
+  if (mode !== 'pickhero' && G && mode === 'walk') save(); playing = false; stopVoice(); const w = wake; wake = null; X.cancel(); if (w) w.ng(CANCEL); closeTalk(); setMode('off'); ['rp-over', 'rp-song', 'rp-end', 'rp-book', 'rp-pick', 'rp-fly', 'rp-act', 'rp-mark', 'rp-help', 'rp-asks', 'rp-fade'].forEach(k => { $(k).hidden = true; }); pick = null; $('rp-toast').classList.remove('on'); if (X.people.get('h0')) X.heroes(false); if (wind) wind.gain.value = 0;
+  document.body.classList.remove('game-active'); sec.classList.add('hidden'); $('start-section').classList.remove('hidden'); title(); cloud.title();
 }
 function title() { const s = loadSave(), c = $('rp-continue'); c.hidden = !s; if (s) $('rp-record').innerHTML = JE(`前の旅：${hero(s.hero)}　${REGIONS[s.ch - 1].chapter}　つないだ歌 <b>${s.solved.length}</b>首${all100(s) ? '　<b>百首の旅人</b>' : ''}`, `Your journey: ${hero(s.hero)}, ${REGIONS[s.ch - 1].chapter}, <b>${s.solved.length}</b> ${s.solved.length === 1 ? 'poem' : 'poems'}`); $('rp-record').hidden = !s; $('rp-new').textContent = s ? JE('はじめから', 'Start over') : JE('旅に出る', 'Set out'); $('rp-new').classList.toggle('second', !!s); chapters(s); }
+let starting = false; const cloud = cloudSave({ key: KEY, field: 'rpg', box: $('rp-cloud'), lang: JE('ja', 'en'), busy: () => playing || starting, notice: t => toast(t, 5), applied: () => { if (X) { X.dispose(); X = null; } title(); }, about: s => (s && REGIONS[s.ch - 1] && Array.isArray(s.solved) ? JE(`${hero(s.hero)}　${REGIONS[s.ch - 1].chapter}　つないだ歌 ${s.solved.length}首`, `${hero(s.hero)}, ${REGIONS[s.ch - 1].chapter}, ${count(s.solved.length, 'poem')}`) : '') });
 /* ── 章をえらぶ・歌を先に読む ── */
 const songsOf = ch => [REGIONS[ch - 1].people, sides(REGIONS[ch - 1])].map(L => L.map(p => p.uta).sort((a, b) => a - b)), begin = (ch, again = false) => { closeReader(); start(!!loadSave(), ch, again).catch(trap); };
 function chapters(s) {
@@ -591,4 +608,4 @@ $('rp-continue').addEventListener('click', () => start(true).catch(trap)); $('rp
 let built = 0; const dbg = () => ({ get X() { return X; }, travel: n => travel(n).catch(trap), get G() { return G; }, get mode() { return mode; }, finale: () => finale().catch(trap), grand: () => grand().catch(trap), get ALL() { return ALL; }, spots, get wake() { return !!wake; }, press: () => wake && wake.press && wake.press(), free, talk: id => talk(id).catch(trap), look: id => look(person(id)).catch(trap), help: id => help(REGION.deeds.find(d => d.id === id)).catch(trap), openBook, closeBook, reader, marks, deedAt: id => REGION.deeds.find(d => d.id === id), asks, SIDE, get PEOPLE() { return PEOPLE; }, get REGION() { return REGION; }, SONGS, spots, sheet, load(g) { const w = wake; wake = null; X.cancel(); if (w) w.ng(CANCEL); $('rp-pick').hidden = true; if (X.people.get('h0')) X.heroes(false); closeTalk(); G = Object.assign(fresh(g.hero || 'panda'), g); enter(G.ch); if (X.id !== G.ch || g.solved && got() < built) { build(); layout(); } built = got(); X.setHero(G.hero); X.restore(state(G.pos)); setMode('walk'); hud(); } });
 
 title();
-Promise.all([loadSongs(), document.fonts ? Promise.race([document.fonts.load('40px "Kaisei HarunoUmi"', '宿関征服王富八重葎ごはん戦はやめたみなで分けよう虚栄いつも話そ').catch(() => {}), new Promise(r => setTimeout(r, 4000))]) : null]).then(() => { $('rp-new').disabled = $('rp-continue').disabled = false; $('rp-load').textContent = ''; chapters(loadSave()); }).catch(() => { $('rp-load').textContent = JE('歌を読み込めませんでした。ページを開き直してください。', 'The poems could not be loaded. Please reload the page.'); });
+Promise.all([loadSongs(), document.fonts ? Promise.race([document.fonts.load('40px "Kaisei HarunoUmi"', '宿関征服王富八重葎ごはん戦はやめたみなで分けよう虚栄いつも話そ').catch(() => {}), new Promise(r => setTimeout(r, 4000))]) : null, cloud.settled()]).then(() => { cloud.load(); $('rp-new').disabled = $('rp-continue').disabled = false; $('rp-load').textContent = ''; chapters(loadSave()); }).catch(() => { $('rp-load').textContent = JE('歌を読み込めませんでした。ページを開き直してください。', 'The poems could not be loaded. Please reload the page.'); });

@@ -34,6 +34,16 @@ main { display: block; padding: 0; }
 .action-btn:hover { opacity: .85; }
 .action-btn:disabled { opacity: .6; cursor: wait; }
 .rp-hint { min-height: 1.6em; margin: 0; color: #666; font-size: 13px; text-align: center; }
+/* ログイン（ほかの機器でも続きから。js/game-cloud-save.js） */
+#rp-cloud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 0 auto 16px; max-width: 34em; padding: 10px 14px; border: 1px solid #e2d6c4; border-radius: 8px; background: #fff; }
+#rp-cloud p { flex: 1 0 100%; margin: 0; color: #444; font-size: 14px; line-height: 1.7; text-align: center; text-wrap: balance; word-break: auto-phrase; }
+#rp-cloud .msg { color: #b82343; }
+#rp-cloud button { min-height: 40px; padding: 6px 18px; border: 1px solid #bbb; border-radius: 20px; background: #fff; color: #333; font: inherit; font-size: 14px; cursor: pointer; }
+#rp-cloud button:disabled { opacity: .6; cursor: wait; }
+#rp-cloud .login { display: inline-flex; align-items: center; gap: 8px; }
+#rp-cloud .sub { border-color: transparent; color: #666; font-size: 13px; text-decoration: underline; }
+#rp-cloud .pick { flex: 1 1 13em; border-color: #b82343; border-radius: 8px; color: #b82343; font-weight: 700; }
+#rp-cloud .pick small { display: block; color: #444; font-weight: 400; }
 .rp-device-note { margin: 4px auto 10px; max-width: 30em; padding: 8px 12px; border-radius: 8px; background: #f4f1ea; color: #555; font-size: 13px; line-height: 1.7; text-align: center; }
 #start-section h2.rp-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.15rem; font-weight: bold; }
 #start-section h2.rp-h2::before, #start-section h2.rp-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: url(../img/double_arrow_right.svg) center / contain no-repeat; }
@@ -199,7 +209,8 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #rp-chips button.on { border-color: #9c2b36; background: #9c2b36; color: #fff; }
 .rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 9px; }
 .rp-grid .none { grid-column: 1 / -1; }
-.rp-card { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: #33291f; font-size: 12px; font-weight: 700; line-height: 1.35; }
+/* 名前が1行でも2行でも、札の上のはしがそろうように、上から並べる（ボタンの中身は、ふつうは縦のまん中に来る） */
+.rp-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; padding: 0; border: 0; background: none; color: #33291f; font-size: 12px; font-weight: 700; line-height: 1.35; }
 .rp-card .karuta_card { width: 100%; margin: 0 0 4px; }
 .rp-card span:last-of-type { letter-spacing: 0; }
 .rp-card.ok .karuta_card { opacity: .5; }
@@ -258,14 +269,15 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 #rp-song.hear::before { opacity: 0; }
 #rp-verse { position: absolute; left: 0; right: 0; top: 0; bottom: 64px; display: flex; flex-direction: row-reverse; align-items: flex-start; justify-content: center; gap: min(20px, 2.6vw); box-sizing: border-box; padding-top: max(56px, 11vh); opacity: 0; pointer-events: none; transition: opacity .5s; }
 #rp-verse p { margin: 0; color: #fff; font-family: "Kaisei HarunoUmi", serif; font-size: min(38px, 5vh, 7.4vw); line-height: 1.75; letter-spacing: .08em; text-shadow: 0 0 10px rgba(12, 8, 20, .95), 0 0 3px rgba(12, 8, 20, .9), 0 2px 4px rgba(12, 8, 20, .8); white-space: nowrap; writing-mode: vertical-rl; opacity: 0; }
-#rp-verse p:nth-child(2), #rp-verse p:nth-child(5) { margin-top: 1.6em; }
-#rp-verse p:nth-child(3) { margin-top: 3.2em; }
+#rp-verse p:nth-child(2), #rp-verse p:nth-child(5) { margin-top: 1.6em; margin-top: round(1.6em, 1px); }
+#rp-verse p:nth-child(3) { margin-top: 3.2em; margin-top: round(3.2em, 1px); }   /* 1px 未満のずれがあると、字がにじむ */
 #rp-verse p:nth-child(4) { margin-right: min(16px, 2vw); }
 #rp-verse rt { color: rgba(255, 255, 255, .82); }
 @media (orientation: landscape) { #rp-verse { justify-content: flex-start; padding-right: max(24px, 7vw); } }
 #rp-song.hear #rp-verse { opacity: 1; }
-#rp-song.hear #rp-verse p { animation: rp-verse 1.6s var(--d) ease-out both; }
-@keyframes rp-verse { from { opacity: 0; transform: translateY(-8px); filter: blur(3px); } to { opacity: 1; } }
+/* スマホで字がぼやけて残らないように、動かすのは透明度だけにし（filter・transform は使わない）、終わったら動きも外れるようにする（backwards） */
+#rp-song.hear #rp-verse p { opacity: 1; animation: rp-verse 1.6s var(--d) ease-out backwards; }
+@keyframes rp-verse { from { opacity: 0; } to { opacity: 1; } }
 #rp-song.hear #rp-song-next { position: absolute; bottom: 16px; padding: 8px 26px; border-color: rgba(255, 246, 226, .6); background: rgba(24, 16, 26, .55); font-size: 14px; }
 #rp-song.out { opacity: 0; }
 #rp-song .stage { position: absolute; inset: 0; pointer-events: none; }
@@ -515,3 +527,19 @@ html[lang="en"] #rp-fin { font-family: "Playfair Display", serif !important; fon
   #rp-verse .en { left: 14px; bottom: 10px; width: 46%; transform: none; text-align: left; }
 }
 @media (min-width: 900px) and (min-height: 481px) { html[lang="en"] #rp-text { font-size: 18px; } html[lang="en"] .rp-opt { font-size: 15px; } }
+
+/* ── 全体を見る ── */
+#rp-over { position: absolute; inset: 0; z-index: 5; overflow: hidden; cursor: pointer; }
+#rp-over-t { position: absolute; left: 50%; top: 12px; width: max-content; max-width: calc(100% - 20px); margin: 0; padding: 6px 18px; border-radius: 4px; background: rgba(40, 30, 24, .8); color: #fff; font-size: 16px; font-weight: 700; transform: translateX(-50%); }
+#rp-over-x { position: absolute; left: 50%; bottom: 22px; padding: 11px 46px; border: 1px solid #fff; border-radius: 4px; background: #9c2b36; color: #fff; font-size: 17px; font-weight: 700; transform: translateX(-50%); }
+#rp-over-pins span { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#rp-over-pins span::after { content: ""; position: absolute; left: -5px; top: -5px; width: 6px; height: 6px; border: 2px solid #fff; border-radius: 50%; background: var(--c); }
+#rp-over-pins u { position: absolute; left: 0; bottom: 8px; display: flex; align-items: center; gap: 4px; padding: 2px 7px; border: 1px solid #fff; border-radius: 4px; background: var(--c); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.4; text-decoration: none; white-space: nowrap; transform: translateX(-50%); }
+#rp-over-pins b { padding: 0 4px; border-radius: 4px; background: #fff; color: var(--c); }
+#rp-over-pins { --c: #4b3a2c; } #rp-over-pins .me { --c: #1c4f86; z-index: 3; } #rp-over-pins .next { --c: #9c2b36; z-index: 2; } #rp-over-pins .ask { --c: #2b5a94; } #rp-over-pins .help { --c: #2c6b41; } #rp-over-pins .ok { --c: #3d7a52; }
+#rp-over-pins .who { --c: #6b5a4a; }
+#rp-over-pins .dot u { visibility: hidden; }
+#game-section[data-mode="over"] #rp-top .rp-tools, #game-section[data-mode="over"] #rp-toast { visibility: hidden; }
+#game-section:not([data-mode="walk"]) #rp-over-btn { display: none; }
+@media (max-width: 400px) { .rp-tools { gap: 4px; } .rp-tools button { padding: 0 7px; font-size: 13px; } }
+@media (max-width: 640px) { #rp-over-btn span { display: none; } }

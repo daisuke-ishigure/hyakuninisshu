@@ -3,14 +3,16 @@
    攻め：正解すると前へ進む（速いほど大きく）。まちがい・時間切れは、ボールをうばわれる。ゴール前に着くと「シュートの1首」。
    守り：正解するとボールをうばう（速いほど確実で、逆襲になる）。まちがい・時間切れは、相手が前へ進む。相手がゴール前に着くと「守りの1首」。
    結果はここの関数が決めて、プレーの見せ方は js/karuta-soccer-play.js が受けもつ。 */
+/* 英語版（*_en.html）：L10(日本語, 英語) で、ページの言語のほうを使う */
+export const EN = typeof document !== 'undefined' && document.documentElement.lang === 'en', L10 = (ja, en) => (EN ? en : ja);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 export const shuffle = (a, rnd = Math.random) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-export const ALL = Array.from({ length: 100 }, (_, i) => i + 1), CHOICES = 3, KINDS = { panda: 'パンダ', lion: 'ライオン' };
-export const ZONES = ['自陣', '中盤', '敵陣', 'ゴール前'], ZONE_U = [-.52, -.04, .4, .74];   // ZONE_U … ゴールからゴールまでを -1〜1 としたときの位置（攻める側から見て）
+export const ALL = Array.from({ length: 100 }, (_, i) => i + 1), CHOICES = 3, KINDS = { panda: L10('パンダ', 'Pandas'), lion: L10('ライオン', 'Lions') };
+export const ZONES = [L10('自陣', 'Own half'), L10('中盤', 'Midfield'), L10('敵陣', 'Attack'), L10('ゴール前', 'Box')], ZONE_U = [-.52, -.04, .4, .74];   // ZONE_U … ゴールからゴールまでを -1〜1 としたときの位置（攻める側から見て）
 export const mirror = z => [2, 1, 0, 0][z];   // その場所でボールをうばった側から見た場所
 
 /* 答えの速さ：答える時間のうち、どこまでに答えたか。0 速い・1 ふつう・2 おそい */
-export const SPEEDS = [{ to: .34, name: '最高のプレー', label: '最高' }, { to: .66, name: 'ナイスプレー', label: 'ナイス' }, { to: 1, name: 'ぎりぎりセーフ', label: 'ぎりぎり' }];
+export const SPEEDS = [{ to: .34, name: L10('最高のプレー', 'Perfect play'), label: L10('最高', 'Perfect') }, { to: .66, name: L10('ナイスプレー', 'Nice play'), label: L10('ナイス', 'Nice') }, { to: 1, name: L10('ぎりぎりセーフ', 'Just made it'), label: L10('ぎりぎり', 'Just') }];
 export const speedOf = (sec, limit) => SPEEDS.findIndex(z => sec / limit <= z.to || z.to === 1);
 
 /* 難易度。set … 出題する歌の数、limit … 答える時間（秒）、shotLimit … シュート・守りの1首の時間、near … 出だしの似た札をまぜる割合
@@ -19,13 +21,13 @@ export const speedOf = (sec, limit) => SPEEDS.findIndex(z => sec / limit <= z.to
    beat … 正解でも相手に上回られる割合（速さごと。ないときは 0）：攻めは、前へ進めないときにボールを取られる。守りは、うばえないときに相手が1つ前へ進む
    flow … 「流れ」の効きめ（ないときは 1）、wait … 「音のみ」「音なし」では、決まり字が出るまで時計を止めておく（とても短い時間なので） */
 export const LEVELS = {
-  easy: { name: 'やさしい', set: 20, limit: 14, shotLimit: 14, near: 0, push: [0, 0, .2], two: .55, goal: [.96, .82, .55], steal: [1, .92, .65], run: [.22, .72, .06], lose: [0, .06, .2, .62], pk: .5 },
-  normal: { name: 'ふつう', set: 50, limit: 10, shotLimit: 10, near: .25, push: [0, .14, .5], two: .36, goal: [.86, .58, .28], steal: [.95, .7, .38], run: [.04, .62, .34], lose: [.02, .2, .42, .84], pk: .72 },
-  hard: { name: 'むずかしい', set: 100, limit: 6.5, shotLimit: 6.5, near: .6, push: [.04, .28, .64], two: .3, goal: [.78, .46, .18], steal: [.88, .52, .24], run: [0, .42, .58], lose: [.08, .32, .6, .94], pk: .85 },
-  oni: { name: '鬼', set: 100, limit: 3.5, shotLimit: 3.5, near: .85, push: [.16, .68, .96], two: .14, goal: [.5, .12, .02], steal: [.72, .22, .03], run: [0, .15, .85], lose: [.26, .7, .94, .98], pk: .97, flow: .35, beat: [.5, .85, 1], wait: true },
+  easy: { name: L10('やさしい', 'Easy'), set: 20, limit: 14, shotLimit: 14, near: 0, push: [0, 0, .2], two: .55, goal: [.96, .82, .55], steal: [1, .92, .65], run: [.22, .72, .06], lose: [0, .06, .2, .62], pk: .5 },
+  normal: { name: L10('ふつう', 'Normal'), set: 50, limit: 10, shotLimit: 10, near: .25, push: [0, .14, .5], two: .36, goal: [.86, .58, .28], steal: [.95, .7, .38], run: [.04, .62, .34], lose: [.02, .2, .42, .84], pk: .72 },
+  hard: { name: L10('むずかしい', 'Hard'), set: 100, limit: 6.5, shotLimit: 6.5, near: .6, push: [.04, .28, .64], two: .3, goal: [.78, .46, .18], steal: [.88, .52, .24], run: [0, .42, .58], lose: [.08, .32, .6, .94], pk: .85 },
+  oni: { name: L10('鬼', 'Oni'), set: 100, limit: 3.5, shotLimit: 3.5, near: .85, push: [.16, .68, .96], two: .14, goal: [.5, .12, .02], steal: [.72, .22, .03], run: [0, .15, .85], lose: [.26, .7, .94, .98], pk: .97, flow: .35, beat: [.5, .85, 1], wait: true },
 };
 /* 試合の長さ。half … 前半・後半それぞれの秒数（プレー中だけ進む。ゴールの喜びや、ボールを置き直す間は止まる） */
-export const LENGTHS = { short: { name: '短い', half: 70 }, normal: { name: 'ふつう', half: 120 }, long: { name: '長い', half: 190 } };
+export const LENGTHS = { short: { name: L10('短い', 'Short'), half: 70 }, normal: { name: L10('ふつう', 'Normal'), half: 120 }, long: { name: L10('長い', 'Long'), half: 190 } };
 
 /* 連続正解：3つで「流れ」が来る。前へ進めない・入らない・うばえない割合がへる */
 export const FLOW = 3, flow = s => (s >= 7 ? .5 : s >= 5 ? .62 : s >= FLOW ? .78 : 1);

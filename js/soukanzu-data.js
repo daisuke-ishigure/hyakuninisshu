@@ -2,16 +2,17 @@
    ゲームに出すのは、小学5年生が聞いてすぐ分かる関係だけ（「つき合いがあった」「先祖」「歌人を助ける」などは出さない）。
    点を変えるときは KINDS の pts を、出す関係を変えるときは SKIP・CHANGE を直す（遊び方の表＝hyakunin-soukanzu.html も合わせる） */
 import { PEOPLE, LINKS } from './soukanzu-people.js?20261224-20';
+import { EN, L10, PEOPLE_EN, LABEL_EN } from './soukanzu-en.js?20270101-15';   // 英語版は、名前・紹介・関係の名前を、ここで英語に置きかえる
 
 /* 関係の種類（この順でスタンプ欄に並ぶ）。short … 札と札の間に出す1文字、deck … 1回に使う24組のうちの数 */
 export const KINDS = {
-  oya:  { name: '親子',         short: '親', color: '#c2361f', pts: 2, deck: 5, about: '父・母と、子ども' },
-  shin: { name: '兄弟・親せき', short: '族', color: '#b36200', pts: 3, deck: 4, about: '兄弟や姉妹、孫、いとこ、おじ・おば' },
-  fufu: { name: '夫婦・恋人',   short: '恋', color: '#d6336c', pts: 5, deck: 2, about: '夫婦と、恋人どうし' },
-  nushi:{ name: '仕える',       short: '仕', color: '#6b3fa0', pts: 2, deck: 4, about: '天皇や后と、そのもとで働いた人' },
-  shi:  { name: '先生と弟子',   short: '師', color: '#1f6fae', pts: 5, deck: 2, about: '歌などを教えた人と、教わった人' },
-  tomo: { name: '仲間',         short: '友', color: '#23803a', pts: 2, deck: 4, about: '友だちや、いっしょに働いた人' },
-  riv:  { name: 'ライバル',     short: '敵', color: '#3d4654', pts: 4, deck: 3, about: '競った相手や、戦った相手' },
+  oya:  { name: L10('親子', 'Parent & Child'),         short: L10('親', 'P'), color: '#c2361f', pts: 2, deck: 5, about: L10('父・母と、子ども', 'A father or mother and their child') },
+  shin: { name: L10('兄弟・親せき', 'Relatives'), short: L10('族', 'K'), color: '#b36200', pts: 3, deck: 4, about: L10('兄弟や姉妹、孫、いとこ、おじ・おば', 'Siblings, grandchildren, cousins, uncles and aunts') },
+  fufu: { name: L10('夫婦・恋人', 'Couples'),   short: L10('恋', '♥'), color: '#d6336c', pts: 5, deck: 2, about: L10('夫婦と、恋人どうし', 'Married couples and lovers') },
+  nushi:{ name: L10('仕える', 'Court Service'),       short: L10('仕', 'S'), color: '#6b3fa0', pts: 2, deck: 4, about: L10('天皇や后と、そのもとで働いた人', 'An emperor or empress and those who served them') },
+  shi:  { name: L10('先生と弟子', 'Teacher & Pupil'),   short: L10('師', 'T'), color: '#1f6fae', pts: 5, deck: 2, about: L10('歌などを教えた人と、教わった人', 'A teacher of poetry or another art, and their pupil') },
+  tomo: { name: L10('仲間', 'Friends'),         short: L10('友', 'F'), color: '#23803a', pts: 2, deck: 4, about: L10('友だちや、いっしょに働いた人', 'Friends, and people who worked together') },
+  riv:  { name: L10('ライバル', 'Rivals'),     short: L10('敵', 'R'), color: '#3d4654', pts: 4, deck: 3, about: L10('競った相手や、戦った相手', 'People who competed or fought with each other') },
 };
 export const KEYS = Object.keys(KINDS);
 export const WIN_KINDS = 5, WIN_BONUS = 5, QUICK_BONUS = 1, JOIN_BONUS = 1, SET_BONUS = { 3: 3, 4: 8 }, SET_MAX = 4, PAIRS = 24, HAND = 6;
@@ -42,11 +43,11 @@ const CHANGE = {
 /* soukanzu-people.js の LINKS にない関係を足す。式子内親王と定家：定家は1181年から内親王の家へ通い、家司のような仕事をした（ウィキペディア日本語版「式子内親王」） */
 const MORE = [[89, 97, 'nushi', '内親王と、その家に通って仕えた歌人']];
 /* 史実とは言えないが、有名な逸話。関係の種類や点には使わず、「逸話」と分かる形でひとこと添えるだけ */
-const NOTE = { '89-97': '二人が恋仲だったという逸話が残されています。' };
+const NOTE = { '89-97': L10('二人が恋仲だったという逸話が残されています。', 'There is a legend that the two were in love.') };
 const TO = { oya: 'oya', sib: 'shin', kin: 'shin', fufu: 'fufu', koi: 'fufu', nushi: 'nushi', shi: 'shi', tomo: 'tomo', riv: 'riv' };   // omoi（あこがれ）は出さない
 
 export const PERSON = {};
-for (const [n, name, yomi, , , bio, , , look] of PEOPLE) PERSON[n] = { n, name, yomi, bio, look, page: n <= 100 ? `${n}.html` : null };
+for (const [n, name, yomi, , , bio, , , look] of PEOPLE) PERSON[n] = { n, ja: name, name: EN ? PEOPLE_EN[n][0] : name, yomi, bio: EN ? PEOPLE_EN[n][1] : bio, look, page: n <= 100 ? `${n}${L10('', '_en')}.html` : null };
 
 export const LINK = new Map();
 export const linkKey = (a, b) => a < b ? a * 1000 + b : b * 1000 + a;
@@ -54,7 +55,7 @@ for (const [a, b, type, label] of [...LINKS, ...MORE]) {
   const pair = CHANGE[`${Math.min(a, b)}-${Math.max(a, b)}`], ch = pair !== undefined ? pair : CHANGE[label];
   if (ch === null || (!ch && (SKIP.has(label) || !TO[type]))) continue;
   const kind = ch ? ch[1] : TO[type], key = linkKey(a, b), sw = SWAP.has(`${Math.min(a, b)}-${Math.max(a, b)}`);
-  if (!LINK.has(key)) LINK.set(key, { key, a: sw ? b : a, b: sw ? a : b, kind, label: ch ? ch[0] : label, pts: KINDS[kind].pts, note: NOTE[`${Math.min(a, b)}-${Math.max(a, b)}`] || '' });
+  if (!LINK.has(key)) LINK.set(key, { key, a: sw ? b : a, b: sw ? a : b, kind, label: EN ? LABEL_EN[ch ? ch[0] : label] : ch ? ch[0] : label, pts: KINDS[kind].pts, note: NOTE[`${Math.min(a, b)}-${Math.max(a, b)}`] || '' });
 }
 export const ALL = [...LINK.values()];
 export const linkOf = (a, b) => LINK.get(linkKey(a, b));

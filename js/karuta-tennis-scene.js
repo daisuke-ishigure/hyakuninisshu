@@ -4,11 +4,12 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeRunner, makeMats, pose } from './karuta-ekiden-figure.js?20261230-06';
+import { makeRunner, makeMats, pose } from './karuta-ekiden-figure.js?20270101-15';
 import { makeOctopus, makeRacket, canvasTex, EXTENT, RIM, R_C, RACKET_PTS } from './karuta-tennis-octopus.js?20261230-37';
-import { COURT, HOME, PLAYER_Z, STAND, side } from './karuta-tennis-core.js?20261230-37';
+import { COURT, HOME, PLAYER_Z, STAND, side } from './karuta-tennis-core.js?20270101-15';
+import { L10 } from './karuta-tennis-core.js?20270101-15';
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, { HW, HL, NET } = COURT;
-export const KINDS = { panda: { name: 'パンダ', color: '#e2417a' }, lion: { name: 'ライオン', color: '#1e78d2' } };
+export const KINDS = { panda: { name: L10('パンダ', 'Panda'), color: '#e2417a' }, lion: { name: L10('ライオン', 'Lion'), color: '#1e78d2' } };
 
 export function createScene(canvas, { reduced = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); let ratio = Math.min(2, window.devicePixelRatio || 1); renderer.setPixelRatio(ratio); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -26,7 +27,7 @@ export function createScene(canvas, { reduced = false } = {}) {
   const wob = { x: 0, a: 0, t: 0 }; function stepNet(dt) { if (wob.a < .002) return; wob.a *= Math.exp(-dt * 2.6); wob.t += dt; const f = (g, b) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, b[i * 3 + 2] + Math.cos(wob.t * 15) * wob.a * Math.exp(-((b[i * 3] - wob.x) ** 2) * .7)); p.needsUpdate = true; }; f(netG, netBase); f(tapeG, tapeBase); }
 
   /* うしろの横断幕・パラソル・やしの木・観客（海の仲間） */
-  { const cols = ['#e8364f', '#ffb400', '#1f9d55', '#1e78d2', '#8b46c9'], board = canvasTex(2048, 128, (g, w, h) => { ['時雨の百人一首', 'たこテニス', '時雨の百人一首', 'たこテニス'].forEach((t, i) => { g.fillStyle = ['#b82343', '#fffaf0'][i % 2]; g.fillRect(i * w / 4, 0, w / 4, h); g.fillStyle = ['#fff', '#b82343'][i % 2]; g.font = '900 60px "Noto Sans JP", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, (i + .5) * w / 4, h / 2 + 4); }); });
+  { const cols = ['#e8364f', '#ffb400', '#1f9d55', '#1e78d2', '#8b46c9'], board = canvasTex(2048, 128, (g, w, h) => { ['時雨の百人一首', L10('たこテニス', 'OCTOPUS TENNIS'), '時雨の百人一首', L10('たこテニス', 'OCTOPUS TENNIS')].forEach((t, i) => { g.fillStyle = ['#b82343', '#fffaf0'][i % 2]; g.fillRect(i * w / 4, 0, w / 4, h); g.fillStyle = ['#fff', '#b82343'][i % 2]; g.font = '900 60px "Noto Sans JP", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, (i + .5) * w / 4, h / 2 + 4); }); });
     scene.add(mesh(new THREE.BoxGeometry(15, .94, .15), [std(0xffffff), std(0xffffff), std(0xffffff), std(0xffffff), std(0xffffff, { map: board }), std(0xffffff)], 0, .47, -13.4));
     const back = mesh(new THREE.BoxGeometry(15, .94, .15), [std(0xffffff), std(0xffffff), std(0xffffff), std(0xffffff), std(0xffffff, { map: board }), std(0xffffff)], 0, .47, 15.4); back.rotation.y = Math.PI; rear.add(back);
     /* 観客の向こうの山：手前の森 → 緑の山なみ → 雪をかぶった高い山。遠いほど、かすんで青い */

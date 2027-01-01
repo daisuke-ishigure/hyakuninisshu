@@ -63,7 +63,7 @@
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
   <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
-  <link rel="stylesheet" href="css/karuta-rpg.css?20261227-11">
+  <link rel="stylesheet" href="css/karuta-rpg.css?20270101-15">
   <!-- three.js（3D の村・キャラクター）。かるたラグビーと同じ版を import map で読む -->
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -111,6 +111,7 @@
               <p class="rp-hint" id="rp-load" role="status">Loading…</p>
             </div>
           </div>
+          <div id="rp-cloud" aria-live="polite" hidden></div>
           <p class="rp-lead">Each poem has been torn in two. You carry the lower verses. The upper verses are asleep in people’s hearts. Listen, work out the poem, and offer the card that completes it.</p>
           <p class="rp-device-note">Five chapters (25 poems), plus the Hundred-Poem Journey (75 poems). All one hundred poems of the Hyakunin Isshu appear in the story.<br>The cards are in Japanese, with English beneath each one, so you do not need to read Japanese to play.<br>The picture may stutter on some phones.<br>Reader: Noriko Makifuji</p>
 
@@ -150,7 +151,8 @@
             <li>Clearing rubble, watering flowers and so on raises your own strengths and the village’s Happiness. Stronger, you can do more.</li>
             <li>“Choose a chapter” lets you start a chapter even if you have not finished the one before. Your record is kept. “Redo this chapter” erases the record of that chapter only.</li>
             <li>“Read the poems” shows the 20 poems of a chapter and what they mean. During your journey, you can open it from the map in your notebook.</li>
-            <li>Your journey is saved automatically, only in the browser on this device. It is shared with the Japanese version of the game.</li>
+            <li>Your journey is saved automatically in the browser on this device. It is shared with the Japanese version of the game.</li>
+            <li>If you log in with Google, your journey is also saved online, and you can continue it on any other device where you log in with the same account. Only your progress is saved, never your name or email address. “Delete data” erases it all, together with any leaderboard records.</li>
             <li>The lands, the kings and what happens in the villages are fiction. For what the poems really say and how they came to be, see “In English” and “The true story” in your notebook.</li>
           </ul>
         </div>
@@ -164,6 +166,7 @@
         <button type="button" id="rp-goal"></button>
         <div class="rp-tools">
           <button type="button" id="rp-book-btn">Notebook</button>
+          <button type="button" id="rp-over-btn" aria-label="See the whole village from above">Overview</button>
           <button type="button" id="rp-sound"></button>
           <button type="button" id="rp-quit">Quit</button>
         </div>
@@ -172,6 +175,7 @@
       <div id="rp-mark" hidden aria-hidden="true"><i>▶</i><b>!</b></div>
       <div id="rp-help" hidden aria-hidden="true"><i>▶</i><b>+</b><span>Help</span></div>
       <div id="rp-asks" hidden aria-hidden="true"><div><i>▶</i><b lang="ja">歌</b></div><div><i>▶</i><b lang="ja">歌</b></div><div><i>▶</i><b lang="ja">歌</b></div></div>
+      <div id="rp-over" hidden><div id="rp-over-pins" aria-hidden="true"></div><p id="rp-over-t"></p><button type="button" id="rp-over-x">Back</button></div>
       <button type="button" id="rp-act" hidden></button>
       <div id="rp-stick" hidden aria-hidden="true"><i></i></div>
       <div id="rp-fly" hidden aria-hidden="true"></div>
@@ -243,7 +247,7 @@
   </footer>
 
   <script src="js/fuda-face.js?20261226-01"></script>
-  <script type="module" src="js/karuta-rpg.js?20261227-11" onerror="document.getElementById('rp-load').textContent='The game could not be loaded. Please reload the page.'"></script>
+  <script type="module" src="js/karuta-rpg.js?20270101-15" onerror="document.getElementById('rp-load').textContent='The game could not be loaded. Please reload the page.'"></script>
 </body>
 
 </html>

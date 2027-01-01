@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import { makeFigure, mats, makeMats, blinkStep, NUMS } from './karuta-basketball-figure.js?20261226-05';
 import { browSad } from './karuta-dragonboat-figure.js?20261223-11';
+import { L10 } from './karuta-snake-core.js?20270101-15';
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, sin = Math.sin, PI = Math.PI;
 const THIGH = .215, SHIN = .205, UP = .215, HAND = .8;
-export const KINDS = { panda: { name: 'パンダ', team: 0, turban: 0xd81f5c, vest: 0x7a2bb5, pants: 0xff9a1f }, lion: { name: 'ライオン', team: 1, turban: 0x1f63d6, vest: 0xb3213f, pants: 0xf6efe0 } };
+export const KINDS = { panda: { name: L10('パンダ', 'Panda'), team: 0, turban: 0xd81f5c, vest: 0x7a2bb5, pants: 0xff9a1f }, lion: { name: L10('ライオン', 'Lion'), team: 1, turban: 0x1f63d6, vest: 0xb3213f, pants: 0xf6efe0 } };
 const add = (p, geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; p.add(o); return o; };
 const cloth = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .62, sheen: .5, sheenColor: 0xffffff, sheenRoughness: .5, ...o });
 let gold = null;

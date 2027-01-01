@@ -5,8 +5,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { initFigures, makePlayer, pose, SHIRTS, FLIP } from './karuta-soccer-figure.js?20270101-01';
-import { makeStadium, HW, HL, GW, GH, BALL_R, SPOT, BOX } from './karuta-soccer-stadium.js?20270101-01';
-import { ZONE_U } from './karuta-soccer-core.js?20270101-01';
+import { makeStadium, HW, HL, GW, GH, BALL_R, SPOT, BOX } from './karuta-soccer-stadium.js?20270101-15';
+import { ZONE_U } from './karuta-soccer-core.js?20270101-15';
+import { L10 } from './karuta-soccer-core.js?20270101-15';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), one = a => a[Math.floor(Math.random() * a.length)], TAU = Math.PI * 2, GRAV = 9.2;
 export const CANCEL = Symbol('cancel');
@@ -121,7 +122,7 @@ export function createScene(canvas, { reduced = false, sound = () => {}, say = (
   const settle = async () => { live(false); if (S.busy) await S.busy.catch(() => {}); };
 
   /* ── 1つのプレー ── */
-  const SAY = { pass: 'ナイスパス！', drive: 'ドリブル突破！', onetwo: 'ワンツー！', long: 'ロングパス！', through: 'スルーパス！', solo: '一気に2人ぬいた！', cross: 'クロス！', hold: '前がふさがれている！', intercepted: 'パスをカットされた！', tackled: 'ボールをうばわれた！', steal: 'ボールをうばった！', cut: 'パスカット！', clear: '外へクリア！', fouled: 'ファウルをもらった！', foul: 'ファウルをとられた…' };
+  const SAY = { pass: L10('ナイスパス！', 'Nice pass!'), drive: L10('ドリブル突破！', 'Dribbled past!'), onetwo: L10('ワンツー！', 'One-two!'), long: L10('ロングパス！', 'Long pass!'), through: L10('スルーパス！', 'Through ball!'), solo: L10('一気に2人ぬいた！', 'Past two at once!'), cross: L10('クロス！', 'Cross!'), hold: L10('前がふさがれている！', 'The way is blocked!'), intercepted: L10('パスをカットされた！', 'The pass was cut off!'), tackled: L10('ボールをうばわれた！', 'Lost the ball!'), steal: L10('ボールをうばった！', 'Won the ball!'), cut: L10('パスカット！', 'Interception!'), clear: L10('外へクリア！', 'Cleared!'), fouled: L10('ファウルをもらった！', 'Won a free kick!'), foul: L10('ファウルをとられた…', 'Foul given away…') };
   async function tackle(D, c, { fall = true, mate = true } = {}) {   // D が c からボールをうばう
     const go = c.pos.clone().addScaledVector(c.vel, .12); await run(D, [go.clone().lerp(D.pos, Math.min(.9, 1.15 / Math.max(1.15, dist(go, D.pos))))], 6.4, { face: null }); _l.copy(ball.position).sub(D.pos).setY(0).normalize(); D.vel.copy(_l).multiplyScalar(mate ? 5 : 2.6); D.face = Math.atan2(_l.x, _l.z); act(D, mate ? 'slide' : 'toe', mate ? 1.1 : .5, { stun: mate ? 1.1 : .2 }); if (mate) { st.puff(D.pos, 12); sound('slide', .7); } await wait(.16); sound('kick', .7); S.carrier = null;
     if (fall) { c.stun = 1.45; c.vel.copy(_l).multiplyScalar(-1.2); act(c, one(['tumble', 'fallback']), 1.45); bg(wait(1.5).then(() => { c.auto = true; })); } else { c.vel.multiplyScalar(.2); c.stun = .6; c.sad = 1; bg(wait(1).then(() => { c.sad = 0; c.auto = true; })); }
@@ -131,7 +132,7 @@ export function createScene(canvas, { reduced = false, sound = () => {}, say = (
     const T = c.T, r = near(T, W(T, X(T, c.pos) * .5, Math.min(.8, U(T, c.pos) + .3)), [c])[0], pt = r.pos.clone(), mid = c.pos.clone().lerp(pt, .56); r.pose = 'call'; r.callT = S.t + 1; run(D, [mid], clamp(dist(D.pos, mid) / .62, 3, 8.2)); await kick(c, pt, { power: .62 }); S.carrier = null; c.auto = true; await fly(mid, Math.max(.4, dist(c.pos, mid) / 11), { home: D }); act(D, 'toe', .4); sound('touch', .8); c.sad = 1; bg(wait(1.2).then(() => { c.sad = 0; })); take(D);
   }
   async function out(x, T) {   // 線の外へ出たボールを、T の選手がスローイン
-    const z = clamp(ball.position.z, -HL + 3, HL - 3), at = v3(x * (HW + .15), 0, z); say('スローイン'); const p = near(T, at)[0]; await run(p, [at], 6.6); hands(p, { y: 1.5, z: .3 }); p.auto = false; p.pose = 'throwin'; p.face = v3(0, 0, z + sg(T) * 3); await wait(.45);
+    const z = clamp(ball.position.z, -HL + 3, HL - 3), at = v3(x * (HW + .15), 0, z); say(L10('スローイン', 'Throw-in')); const p = near(T, at)[0]; await run(p, [at], 6.6); hands(p, { y: 1.5, z: .3 }); p.auto = false; p.pose = 'throwin'; p.face = v3(0, 0, z + sg(T) * 3); await wait(.45);
     const r = near(T, v3(x * (HW - 4.5), 0, z + sg(T) * 1.5), [p])[0], pt = v3(x * (HW - 4.4), 0, z + sg(T) * 1.2); run(r, [pt], 5.4); act(p, 'throw', .5); await wait(.24); p.grab = false; p.pose = 'ready'; p.face = null; sound('kick', .3); await fly(pt.clone().setY(BALL_R), .55, { h: .5, home: r }); act(r, 'trap', .32); take(r); p.auto = true;
   }
   async function goTo(T, z) {   // 次の場所まで、ボールを運ぶ
@@ -166,16 +167,16 @@ export function createScene(canvas, { reduced = false, sound = () => {}, say = (
     S.scorer = S.shooter = c; S.carrier = null; S.hot = [1, .5, .18][g]; S.cam.shake = [.5, .25, .1][g]; const from = ball.position.clone(), d = dist(from, at); let t = Math.max(.26, flyT(d)); const curve = set === 'fk' ? 1.5 * Math.sign(from.x || 1) * sg(T) : how === 'header' ? 0 : rnd(-.7, .7), h = set === 'fk' ? 1.5 : how === 'header' ? .1 : g === 2 ? .5 : .16; if (set === 'fk') { t *= 1.25; [2, 3, 5, 6].forEach(i => { jump(side(D)[i], .42); act(side(D)[i], 'leap', .7); }); }
     if (!reduced && (end === 'goal' || end === 'punch' || end === 'post')) { S.slow = .5; bg(wait(t * .72).then(() => { S.slow = end === 'goal' ? .7 : 1; })); }
     c.auto = false; c.tgt.copy(c.pos); bg(wait(.4).then(() => { c.face = ball; }));
-    if (end === 'block') { const m = near(D, from.clone().lerp(at, .35))[0], bt = from.clone().lerp(at, Math.min(.45, 2.6 / d)); m.auto = false; put(m, bt.clone().setY(0).addScaledVector(_l.set(at.x - from.x, 0, at.z - from.z).normalize(), .35), { auto: false, face: from.clone() }); act(m, 'chest', .7); jump(m, .2); await fly(bt.setY(.8), dist(from, bt) / 15, {}); sound('kick', 1); say('体でブロック！', D ? 'bad' : 'gold'); st.puff(m.pos); await fly(k.pos.clone().add(v3(0, .2, -sg(T) * .5)), .9, { h: 1.4 }); act(k, 'smother', .8); hands(k, { y: .4 }); await wait(.45); k.grab.y = .92; S.rec = false; return; }
+    if (end === 'block') { const m = near(D, from.clone().lerp(at, .35))[0], bt = from.clone().lerp(at, Math.min(.45, 2.6 / d)); m.auto = false; put(m, bt.clone().setY(0).addScaledVector(_l.set(at.x - from.x, 0, at.z - from.z).normalize(), .35), { auto: false, face: from.clone() }); act(m, 'chest', .7); jump(m, .2); await fly(bt.setY(.8), dist(from, bt) / 15, {}); sound('kick', 1); say(L10('体でブロック！', 'Blocked with the body!'), D ? 'bad' : 'gold'); st.puff(m.pos); await fly(k.pos.clone().add(v3(0, .2, -sg(T) * .5)), .9, { h: 1.4 }); act(k, 'smother', .8); hands(k, { y: .4 }); await wait(.45); k.grab.y = .92; S.rec = false; return; }
     // キーパーの動き：ボールの着く場所へとぶ。入るときは、わずかにとどかないか、逆をつかれる
     const dx = at.x - k.pos.x, wrong = end === 'goal' && Math.random() < (set === 'pk' ? .55 : .25), dirX = Math.sign(dx) * (wrong ? -1 : 1) || 1, saved = end === 'catch' || end === 'punch', big = Math.abs(dx) > .75 || end !== 'catch', reachX = Math.max(0, Math.abs(dx) - 1.12) * (end === 'goal' ? .55 : 1), late = end === 'goal' ? .1 : 0, dv = .34, start = Math.max(0, t - dv + late);
     if (end !== 'over' || Math.random() < .6) bg((async () => { await wait(start); if (big) { const T3 = Math.min(dv, t); k.face = v3(k.pos.x, 0, 0); k.yaw = T ? Math.PI : 0; act(k, 'dive', 1.35, { s: (T ? -1 : 1) * dirX, p: clamp(at.y - .55, -.1, .75) }); k.drag = 5; k.vel.set(dirX * reachX / Math.max(.12, T3) * 1.25, 0, 0); k.stun = 1.35; st.puff(k.pos, 8); } else act(k, at.y > 1 ? 'leap' : 'smother', .7); })());
     const to = at.clone(); if (saved) to.z -= sg(T) * .3; await fly(to, t, { h, curve, ground: false });
     if (end === 'goal') { B.inGoal = true; B.net = 0; G.shake(.6); if (B.vel.length() > 15) B.vel.setLength(15); S.slow = reduced ? 1 : .55; return; }
-    if (end === 'catch') { sound('catch', 1); say(T ? '守りぬいた！ がっちりキャッチ' : 'キーパーがキャッチ！', T ? 'gold' : 'bad'); hands(k, { grip: true }); S.slow = 1; await wait(.8); hands(k, { y: .9 }); }
-    if (end === 'punch') { sound('punch', 1); S.slow = 1; say(T ? 'スーパーセーブ！' : 'はじき出された！', T ? 'gold' : 'bad'); await fly(v3(at.x + Math.sign(at.x) * 3.4, .2, gz + sg(T) * 2), .75, { h: 1.6 }); mode('free'); await wait(.4); }
-    if (end === 'post') { sound('post', 1); G.ring = 1; S.slow = 1; S.cam.shake = .5; say('ポスト！！', T ? 'gold' : 'bad'); await fly(v3(at.x * 1.7, .2, gz - sg(T) * 5.5), .8, { h: 1.3 }); mode('free'); await wait(.5); }
-    if (end === 'over') { say('わくの外！', T ? 'gold' : 'bad'); mode('free'); await wait(.7); }
+    if (end === 'catch') { sound('catch', 1); say(T ? L10('守りぬいた！ がっちりキャッチ', 'Held firm! Safely caught') : L10('キーパーがキャッチ！', 'Caught by the keeper!'), T ? 'gold' : 'bad'); hands(k, { grip: true }); S.slow = 1; await wait(.8); hands(k, { y: .9 }); }
+    if (end === 'punch') { sound('punch', 1); S.slow = 1; say(T ? L10('スーパーセーブ！', 'Super save!') : L10('はじき出された！', 'Pushed away!'), T ? 'gold' : 'bad'); await fly(v3(at.x + Math.sign(at.x) * 3.4, .2, gz + sg(T) * 2), .75, { h: 1.6 }); mode('free'); await wait(.4); }
+    if (end === 'post') { sound('post', 1); G.ring = 1; S.slow = 1; S.cam.shake = .5; say(L10('ポスト！！', 'Off the post!!'), T ? 'gold' : 'bad'); await fly(v3(at.x * 1.7, .2, gz - sg(T) * 5.5), .8, { h: 1.3 }); mode('free'); await wait(.5); }
+    if (end === 'over') { say(L10('わくの外！', 'Wide!'), T ? 'gold' : 'bad'); mode('free'); await wait(.7); }
     S.rec = false; S.hot = 0; c.act = null; if (end !== 'catch' || Math.random() < .6) { c.pose = one(['headhold', 'knees']); c.sad = 1; } bg(wait(1.5).then(() => { calm(c); })); await wait(.7);
   }
 
@@ -196,12 +197,12 @@ export function createScene(canvas, { reduced = false, sound = () => {}, say = (
       else if (r.play === 'clear') { const d = near(D, c.pos)[0]; await run(d, [ball.position.clone().lerp(d.pos, .25)], 6.4); act(d, 'toe', .5); sound('kick', .8); S.carrier = null; c.auto = true; const x = Math.sign(ball.position.x) || 1; await fly(v3(x * (HW + 1.3), BALL_R, ball.position.z - sg(T) * 1.5), .6, { h: .5 }); d.auto = true; await out(x, T); }
       else if (r.play === 'fouled' || r.play === 'foul') { const d = near(D, c.pos)[0]; run(c, [c.pos.clone().lerp(goalAt(T), .3)], 5.5); await wait(.35); await tackle(d, c, { mate: true }).catch(e => { throw e; }); sound('whistle', 1); S.carrier = null; mode('free'); await wait(.7); }
     }
-    if (r.next.set) { await wait(.2); setup(r.next.mine ? 0 : 1, r.next.set); const n = { corner: 'コーナーキック', fk: 'フリーキック', pk: 'ペナルティーキック' }[r.next.set]; say(n, 'big2'); await wait(.8); return; }
+    if (r.next.set) { await wait(.2); setup(r.next.mine ? 0 : 1, r.next.set); const n = { corner: L10('コーナーキック', 'Corner kick'), fk: L10('フリーキック', 'Free kick'), pk: L10('ペナルティーキック', 'Penalty kick') }[r.next.set]; say(n, 'big2'); await wait(.8); return; }
     S.mode = 'open'; S.chance = false; S.cam.mode = 'play'; const N = r.next.mine ? 0 : 1; if (r.play === 'shot' || r.play === 'cpuShot') { all().forEach(p => { if (!p.gk && p !== S.scorer) { p.auto = true; p.face = null; } }); await keeperOut(N, z); } else await goTo(N, z); S.counter = false;
   }
 
   /* ── ゴールの喜び ── */
-  const lastV = [null, null]; let lastG = null; const TITLES = { dance: 'ゆらゆらパンダダンス！', heart: '両手で、大きなハート！', roar: '勝利のおたけび！', kneeslide: 'ひざですべって大喜び！', plane: '飛行機みたいに飛んでいく！', flip: '後ろ宙返り！', punchair: 'とび上がってガッツポーズ！', circle: '全員でジャンプ！', toss: 'みんなで胴上げ！', link: '肩を組んでぐるぐる！', line: 'ならんで決めポーズ！' };
+  const lastV = [null, null]; let lastG = null; const TITLES = { dance: L10('ゆらゆらパンダダンス！', 'The wobbly panda dance!'), heart: L10('両手で、大きなハート！', 'A great big heart!'), roar: L10('勝利のおたけび！', 'A roar of victory!'), kneeslide: L10('ひざですべって大喜び！', 'Sliding on the knees!'), plane: L10('飛行機みたいに飛んでいく！', 'Flying like an airplane!'), flip: L10('後ろ宙返り！', 'A backflip!'), punchair: L10('とび上がってガッツポーズ！', 'A leap and a fist pump!'), circle: L10('全員でジャンプ！', 'Everybody jump!'), toss: L10('みんなで胴上げ！', 'Tossed in the air by the team!'), link: L10('肩を組んでぐるぐる！', 'Round and round, arm in arm!'), line: L10('ならんで決めポーズ！', 'Strike a pose!') };
   const LISTS = [['dance', 'heart', 'kneeslide', 'plane', 'flip'], ['roar', 'punchair', 'kneeslide', 'flip', 'plane']], groups = ['circle', 'toss', 'link', 'line'], other = (l, x) => one(l.filter(v => v !== x));
   function sorrow(T) { side(T).forEach((p, i) => { p.auto = false; p.path = null; p.tgt.copy(p.pos); p.sad = 1; if (!p.stun) p.pose = ['slump', 'headhold', 'knees'][i % 3]; }); }
   function toss(p, on) { if (!on) { p.act = null; p.float = false; p.y = 0; p.ghost = false; return; } p.ghost = true; p.float = true; p.act = { name: 'lying', t0: S.t, dur: Infinity, s: 1, p: 1 }; }

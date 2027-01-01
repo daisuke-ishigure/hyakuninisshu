@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex } from './karuta-soccer-figure.js?20270101-01';
+import { L10 } from './karuta-soccer-core.js?20270101-15';
 
 export const HW = 15, HL = 23, GW = 2.55, GH = 1.98, BALL_R = .17, BOX = { w: 8.2, d: 6.6 }, SMALL = { w: 4.4, d: 2.6 }, SPOT = 4.6, CSS = ['#d42a3c', '#2a5cc8'];
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
@@ -70,7 +71,7 @@ export function makeStadium(renderer, scene, { cards = [], reduced = false, low 
   const lawn = new THREE.Mesh(new THREE.PlaneGeometry(38, 56), new THREE.MeshStandardMaterial({ map: grass(low ? 36 : 52), roughness: .95, envMapIntensity: .25 })); lawn.rotation.x = -Math.PI / 2; lawn.receiveShadow = true; lawn.material.map.anisotropy = aniso; scene.add(lawn);
   const out = put(new THREE.PlaneGeometry(200, 200), std(0x8d5a44, .95), 0, -.04, 0); out.rotation.x = -Math.PI / 2;
   // 看板
-  const adTex = canvasTex(2048, 96, (g, w, h) => { g.fillStyle = '#0f1c3f'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'center'; [['時雨の百人一首', '#ffffff', '#b82343'], ['かるたサッカー', '#13264f', '#ffd65a'], ['hyakuninisshu.com', '#ffffff', '#1c6b4a'], ['百人一首で遊ぼう', '#13264f', '#ffffff']].forEach(([t, c, b], i) => { g.fillStyle = b; g.fillRect(i * 512, 0, 512, h); g.fillStyle = c; g.font = '900 54px "Noto Sans JP", sans-serif'; g.fillText(t, i * 512 + 256, h / 2 + 3, 470); }); }); adTex.wrapS = THREE.RepeatWrapping; adTex.anisotropy = aniso;
+  const adTex = canvasTex(2048, 96, (g, w, h) => { g.fillStyle = '#0f1c3f'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'center'; [['時雨の百人一首', '#ffffff', '#b82343'], [L10('かるたサッカー', 'KARUTA SOCCER'), '#13264f', '#ffd65a'], ['hyakuninisshu.com', '#ffffff', '#1c6b4a'], [L10('百人一首で遊ぼう', 'HYAKUNIN ISSHU'), '#13264f', '#ffffff']].forEach(([t, c, b], i) => { g.fillStyle = b; g.fillRect(i * 512, 0, 512, h); g.fillStyle = c; g.font = '900 54px "Noto Sans JP", sans-serif'; g.fillText(t, i * 512 + 256, h / 2 + 3, 470); }); }); adTex.wrapS = THREE.RepeatWrapping; adTex.anisotropy = aniso;
   const ads = [], ad = (w, x, z, ry) => { const t = adTex.clone(); t.repeat.set(w / 17.2, 1); t.needsUpdate = true; ads.push(t); const m = put(new THREE.PlaneGeometry(w, .8), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, color: 0xf2f2f2 }), x, .4, z); m.rotation.y = ry; }; ad(52, -HW - 2.7, 0, Math.PI / 2); ad(52, HW + 2.7, 0, -Math.PI / 2); ad(35.4, 0, -HL - 3.1, 0); ad(35.4, 0, HL + 3.1, Math.PI);
   // 観客席（すり鉢型）。ホーム側の半分がパンダ、もう半分がライオン
   const steps = [], seats = [[], []], ROWS = 10; const stand = (sx, sz, len, at) => { for (let r = 0; r < ROWS; r++) { const d = at + r * 1.02, h = .55 + r * .62, g = new THREE.BoxGeometry(sx ? 1.02 : len + r * 2, h, sx ? len + r * 2 : 1.02); g.translate(sx * d, h / 2, sz * d); steps.push(g); const n = Math.floor((len + r * 2) / 1.02); for (let i = 0; i < n; i++) { if (Math.random() < .07) continue; const u = (i - (n - 1) / 2) * 1.02 + rnd(-.09, .09), x = sx ? sx * d : u, z = sx ? u : sz * d; seats[(sx ? z > rnd(-3, 3) : sz > 0) ? 0 : 1].push({ x, y: h, z, r: Math.atan2(-sx, -sz) }); } } };

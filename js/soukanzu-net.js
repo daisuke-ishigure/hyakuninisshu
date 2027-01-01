@@ -6,8 +6,8 @@
      子→親  a:何手目:操作
    どの画面も同じ種と同じ操作の並びで、js/soukanzu-core.js を動かす。操作の順番も、早取りでだれが早かったかも、親が決める。 */
 import { joinRoom } from './karuta-baseball-net.js?20261220-02';
-import { check, claimers } from './soukanzu-core.js?20261224-20';
-import { choose, claim } from './soukanzu-cpu.js?20261224-20';
+import { check, claimers } from './soukanzu-core.js?20270101-15';
+import { choose, claim } from './soukanzu-cpu.js?20270101-15';
 
 const VER = 6, CLAIM_NET_MS = 5000, GUEST_MS = 80 * 1000, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const TURN_SEC = 60;

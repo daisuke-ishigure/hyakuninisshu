@@ -660,6 +660,9 @@ const KARUTA_FIREBASE_CONFIG = {
             await batch.commit();
         }
         await db.collection('users').doc(uid).delete();
+
+        // ゲームの続き（js/game-cloud-save.js）。ルールがまだ無い間は記録も無いので、permission-denied は無視する
+        await db.collection('gameSaves').doc(uid).delete().catch(e => { if (e.code !== 'permission-denied') throw e; });
     }
 
     // ── 写真の代わりのアイコン（uid から決まる絵文字） ─────────────────────

@@ -3,22 +3,23 @@
    ルールは js/soukanzu-core.js、相手の考え方は js/soukanzu-cpu.js、関係と点は js/soukanzu-data.js、名札の動物（名前とアイコン）は js/soukanzu-animals.js、オンラインは js/soukanzu-net.js（合言葉を使うときだけ読む）。
    席（seat）0〜3 と、画面の場所（side）0 手前・1 右・2 向かい・3 左 は別。オンラインでは、自分の席がいつも手前に来る */
 import * as THREE from 'three';
-import { KINDS, KEYS, HAND, WIN_KINDS, WIN_BONUS, QUICK_BONUS, JOIN_BONUS, SET_BONUS, SET_MAX, PERSON, ALL, linkOf } from './soukanzu-data.js?20261224-20';
-import { makeQuiz, askText, chances, WHERE } from './soukanzu-quiz.js?20261224-20';
-import * as C from './soukanzu-core.js?20261224-20';
-import * as CPU from './soukanzu-cpu.js?20261224-20';
-import { practiceSession, STEPS, LEARNED, BEFORE } from './soukanzu-practice.js?20261224-20';
-import { ANIMALS } from './soukanzu-animals.js?20261224-20';
-import { portrait } from './soukanzu-portraits.js?20261224-20';
-import { ruby } from './soukanzu-ruby.js?20261224-20';
+import { KINDS, KEYS, HAND, WIN_KINDS, WIN_BONUS, QUICK_BONUS, JOIN_BONUS, SET_BONUS, SET_MAX, PERSON, ALL, linkOf } from './soukanzu-data.js?20270101-15';
+import { makeQuiz, askText, chances, WHERE } from './soukanzu-quiz.js?20270101-15';
+import * as C from './soukanzu-core.js?20270101-15';
+import * as CPU from './soukanzu-cpu.js?20270101-15';
+import { practiceSession, STEPS, LEARNED, BEFORE } from './soukanzu-practice.js?20270101-15';
+import { ANIMALS } from './soukanzu-animals.js?20270101-15';
+import { portrait } from './soukanzu-portraits.js?20270101-15';
+import { ruby } from './soukanzu-ruby.js?20270101-15';
 import { play, soundOn, setSound, setSoundSpeed, hushSound, tileAudio, sndClack, sndSlide, sndDraw } from './soukanzu-sound.js?20261224-20';
-import { stopFx, sakura, fireworks, bolt, quickFx } from './soukanzu-fx.js?20261224-20';
+import { stopFx, sakura, fireworks, bolt, quickFx } from './soukanzu-fx.js?20270101-15';
 import { gameViewport } from './game-viewport.js?20261226-03';
+import { EN, L10 } from './soukanzu-en.js?20270101-15';
 
 const $ = id => document.getElementById(id);
 const CLAIM_MS = { easy: 2600, normal: 2000, hard: 1400 };   // 早取りを待つ時間（ヒント「あり」で、関係のある人を持っているときは2倍）
 const THEME = { spring: 0xb5374a, summer: 0x24506b, autumn: 0x9c3a1c, winter: 0x3d5a80 };
-const pts = n => `${n}点`, nm = n => PERSON[n].name, reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pts = n => L10(`${n}点`, `${n} pt${n === 1 ? '' : 's'}`), nm = n => PERSON[n].name, reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ===== 設定と記録（この端末のブラウザだけ） =====
 const opt = { level: 'easy', hint: 'half', sound: 'on', animal: 'panda', speed: 1, deck: 1, found: [], miss: [], best: 0 };   // hint … full（答えの種類も出す）・half（光るだけ）・off、miss … ふり返りでまちがえた関係
@@ -54,18 +55,26 @@ const FW = 224, FH = 314, pics = {};
 // 名前の字は、どの人も同じ大きさ（1行に6文字入る大きさ）。6文字までは1行、7文字以上は6文字ずつで改行する
 const LINE = 6, NAME = 43, PITCH = 45;
 // 印：百人一首の歌人は、白い牌に赤い「百」。ほかの歴史の人物は、青い牌に「史」
-const isPoet = n => n <= 100, MARK = { poet: { ch: '百', name: '百人一首の歌人', seal: '#c2272d', edge: '#2c7a56', bg: '#fdfaf0' }, other: { ch: '史', name: '歴史の人物', seal: '#27457f', edge: '#27457f', bg: '#cfdff5' } }, markOf = n => isPoet(n) ? MARK.poet : MARK.other;
+const isPoet = n => n <= 100, MARK = { poet: { ch: '百', name: L10('百人一首の歌人', 'Hyakunin Isshu poet'), seal: '#c2272d', edge: '#2c7a56', bg: '#fdfaf0' }, other: { ch: '史', name: L10('歴史の人物', 'historical figure'), seal: '#27457f', edge: '#27457f', bg: '#cfdff5' } }, markOf = n => isPoet(n) ? MARK.poet : MARK.other;
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// 英語版の名前：横書き。印の下の所（幅 192・高さ 100 まで）に入る、いちばん大きな字にする
+function nameLines(g, name) {
+  for (let px = 38; ; px -= 2) {
+    g.font = `700 ${px}px "Noto Sans", "Noto Sans JP", sans-serif`; const lines = ['']; name.split(' ').forEach(w => { const k = lines.length - 1, t = lines[k] ? `${lines[k]} ${w}` : w; if (!lines[k] || g.measureText(t).width <= 192) lines[k] = t; else lines.push(w); });
+    if (px <= 15 || (lines.length * px * 1.1 <= 92 && lines.every(t => g.measureText(t).width <= 192))) return { font: g.font, lines, step: px * 1.1 };
+  }
+}
 function drawFace(n) {
   const c = document.createElement('canvas'); c.width = FW; c.height = FH;
-  const g = c.getContext('2d'), name = [...nm(n)], m = markOf(n);
+  const g = c.getContext('2d'), name = [...nm(n)], m = markOf(n), en = EN && nameLines(g, nm(n));
   g.fillStyle = m.bg; g.fillRect(0, 0, FW, FH); g.lineWidth = 10; g.strokeStyle = m.edge; roundRect(g, 8, 8, FW - 16, FH - 16, 23); g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = m.seal; roundRect(g, 25, 25, 58, 58, 9); g.fill(); g.fillStyle = '#fff'; g.font = '700 46px "Noto Serif JP", serif'; g.fillText(m.ch, 54, 56);
+  const sq = EN ? 40 : 58, sx = EN ? (FW - sq) / 2 : 25, sy = EN ? 22 : 25; g.fillStyle = m.seal; roundRect(g, sx, sy, sq, sq, sq * .15); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${Math.round(sq * .79)}px "Noto Serif JP", serif`; g.fillText(m.ch, sx + sq / 2, sy + sq * .535);
   const cols = []; for (let i = 0; i < name.length; i += LINE) cols.push(name.slice(i, i + LINE));
-  const small = cols[1] && cols[1].length > 3, r = small ? 43 : 62, px = small ? 62 : 81, py = FH - 24 - r;   // 2行目が長いときだけ、顔を小さくしてよける
+  const small = !EN && cols[1] && cols[1].length > 3, r = EN ? 64 : small ? 43 : 62, px = EN ? FW / 2 : small ? 62 : 81, py = FH - 24 - r;   // 2行目が長いときだけ、顔を小さくしてよける
   g.fillStyle = '#16130f'; g.font = `700 ${NAME}px "Noto Serif JP", serif`;
-  cols.forEach((t, k) => t.forEach((ch, i) => g.fillText(ch, 180 - k * 48, 22 + PITCH * (i + .5))));
+  if (EN) { g.font = en.font; en.lines.forEach((t, i) => g.fillText(t, FW / 2, 111 + (i - (en.lines.length - 1) / 2) * en.step)); }
+  else cols.forEach((t, k) => t.forEach((ch, i) => g.fillText(ch, 180 - k * 48, 22 + PITCH * (i + .5))));
   g.save(); g.beginPath(); g.arc(px, py, r, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); if (pics[n]) g.drawImage(pics[n], px - r, py - r, r * 2, r * 2); g.restore();
   g.lineWidth = 4; g.strokeStyle = '#8a7a5a'; g.beginPath(); g.arc(px, py, r, 0, 7); g.stroke();
   return c;
@@ -81,7 +90,7 @@ async function loadPic(n) {
 async function loadPics(list) {
   const imgs = list.filter(n => !pics[n]).map(loadPic);
   const text = [...new Set('百史' + list.map(nm).join('') + KEYS.map(k => KINDS[k].name).join(''))].join('');
-  const font = document.fonts ? Promise.all([document.fonts.load('700 43px "Noto Serif JP"', text), document.fonts.load('700 40px "Noto Sans JP"', text)]).catch(() => {}) : null;
+  const font = document.fonts ? Promise.all([document.fonts.load('700 43px "Noto Serif JP"', text), EN ? document.fonts.load('700 36px "Noto Sans"') : null, document.fonts.load('700 40px "Noto Sans JP"', text)]).catch(() => {}) : null;
   await Promise.all([...imgs, Promise.race([font, new Promise(r => setTimeout(r, 4000))])]);
 }
 
@@ -186,7 +195,7 @@ function signMesh(kind) {
   if (!signMats[kind]) {
     const c = document.createElement('canvas'), k = KINDS[kind]; c.width = 384; c.height = 112; const g = c.getContext('2d');
     g.fillStyle = k.color; roundRect(g, 4, 4, 376, 104, 30); g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke();
-    g.fillStyle = '#fff'; g.font = `700 ${k.name.length > 5 ? 50 : 66}px "Noto Sans JP", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k.name, 192, 60);
+    g.fillStyle = '#fff'; g.font = `700 ${EN ? 46 : k.name.length > 5 ? 50 : 66}px "Noto Sans JP", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k.name, 192, 60);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; signMats[kind] = new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false });
   }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.92, .56), signMats[kind]), o = new THREE.Group(); o.add(m); return o;
@@ -242,7 +251,7 @@ function handToTable(id) {
   return g;
 }
 const wallPose = () => ({ p: new THREE.Vector3(0, wallTop + .4, 0), q: quat(X, Math.PI / 2), s: .62 });
-function syncWall() { wallMesh.count = st.wall.length; wallTop = Math.ceil(st.wall.length / 30) * .4; $('um-wall').innerHTML = `<ruby>山<rt>やま</rt></ruby> あと${st.wall.length}枚`; }
+function syncWall() { wallMesh.count = st.wall.length; wallTop = Math.ceil(st.wall.length / 30) * .4; $('um-wall').innerHTML = L10(`<ruby>山<rt>やま</rt></ruby> あと${st.wall.length}枚`, `Tiles left: ${st.wall.length}`); }
 function layoutTable(ms = 260) {
   st.players.forEach((p, seat) => {
     const sd = side(seat);
@@ -368,7 +377,7 @@ let press = null;                                      // 指で卓を押さえ�
 function lensHint() {                                  // はじめて場に牌がたまったとき、1回だけ知らせる
   if (opt.lensSeen || !st || C.river(st).length < 4) return;
   opt.lensSeen = 1; saveOpt();
-  toast(window.matchMedia('(hover: hover)').matches ? '卓の牌にマウスを乗せると、大きく見られます' : '卓を指で押さえると、牌を大きく見られます', 3600);
+  toast(window.matchMedia('(hover: hover)').matches ? L10('卓の牌にマウスを乗せると、大きく見られます', 'Hover over a tile on the table to see it larger') : L10('卓を指で押さえると、牌を大きく見られます', 'Press and hold on the table to see tiles larger'), 3600);
 }
 
 // ===== 画面の大きさ =====
@@ -381,7 +390,7 @@ function resize() {
   // スタンプ欄：横長の画面は卓の左の空き、縦長の画面は手牌のすぐ上に1行
   const wide = w / h > 1.3, phone = !wide && w < 600, aim = $('um-stamps'); aim.classList.toggle('side', wide);
   const name = $('um-hand-name'), low = wide && h <= 480, river = $('um-river');
-  name.innerHTML = ruby('あなたの手牌'); name.classList.toggle('low', low);
+  name.innerHTML = ruby(L10('あなたの手牌', 'Your hand')); name.classList.toggle('low', low);
   const pad = 10, bar = $('um-bar').offsetHeight + 4, top = $('um-top').offsetHeight + 4;
   let rows = 1, per = n, tile, rc, rw, hx = w / 2;
   if (phone) {
@@ -528,8 +537,8 @@ function toast(msg, ms = 1900, big = '') {
 const say = msg => { $('um-say').innerHTML = msg ? `<span>${ruby(msg)}</span>` : ''; };
 const pill = l => `<b class="sk-kind" style="--c:${KINDS[l.kind].color}">${KINDS[l.kind].name}</b>`;
 const face = n => `<img src="${portrait(n)}" alt="" width="40" height="40">`;
-const nameR = n => `<ruby>${nm(n)}<rt>${PERSON[n].yomi}</rt></ruby>`;
-const who = seat => isMe(seat) ? 'あなた' : names[seat];
+const nameR = n => EN ? nm(n) : `<ruby>${nm(n)}<rt>${PERSON[n].yomi}</rt></ruby>`;
+const who = seat => isMe(seat) ? L10('あなた', 'You') : names[seat];
 // そろえた組を、小さな顔と関係の1文字で（名札の中）
 const groupChip = g => `<span class="sk-gr">${g.m.map((n, i) => `${C.joinLinks({ m: g.m.slice(0, i) }, n).slice(0, 1).map(l => `<b style="--c:${KINDS[l.kind].color}">${KINDS[l.kind].short}</b>`).join('')}<img src="${portrait(n)}" alt="${nm(n)}" width="22" height="22">`).join('')}</span>`;
 function plates() {
@@ -537,8 +546,8 @@ function plates() {
   st.players.forEach((p, seat) => {
     const s = C.score(st, seat), sd = side(seat), el = $(`um-plate-${sd}`);
     el.classList.toggle('turn', st.turn === seat && st.phase === 'turn'); el.classList.toggle('reach', reached.has(seat));
-    el.innerHTML = `<span class="um-who"><i>${faces[seat].icon}</i><b class="um-name">${who(seat)}</b><em>${pts(s.total)}</em></span>${sd ? `<span class="sk-grs">${p.groups.length ? [...p.groups].reverse().map(groupChip).join('') : '<small>まだなし</small>'}</span>` : ''}${reached.has(seat) ? '<span class="um-reach">あと1種類</span>' : ''}`;
-    el.setAttribute('aria-label', `${who(seat)} ${pts(s.total)}。そろえた関係を見る`);
+    el.innerHTML = `<span class="um-who"><i>${faces[seat].icon}</i><b class="um-name">${who(seat)}</b><em>${pts(s.total)}</em></span>${sd ? `<span class="sk-grs">${p.groups.length ? [...p.groups].reverse().map(groupChip).join('') : L10('<small>まだなし</small>', '<small>None yet</small>')}</span>` : ''}${reached.has(seat) ? L10('<span class="um-reach">あと1種類</span>', '<span class="um-reach">1 kind to go</span>') : ''}`;
+    el.setAttribute('aria-label', L10(`${who(seat)} ${pts(s.total)}。そろえた関係を見る`, `${who(seat)}, ${pts(s.total)}. See the connections made`));
   });
 }
 function makeButtons(box, list) {
@@ -555,17 +564,17 @@ function panel(title, body, btns, must = false) {
   makeButtons($('um-panel-btns'), btns); $('um-panel').classList.remove('hidden'); b.scrollTop = 0;
 }
 const closePanel = () => { mustAnswer = false; $('um-panel').classList.add('hidden'); if (onClose) { const f = onClose; onClose = null; f(); } };
-const describe = n => `<b>${nameR(n)}</b>（${markOf(n).name}）　${ruby(PERSON[n].bio)}`;
+const describe = n => `<b>${nameR(n)}</b>${L10('（', ' (')}${markOf(n).name}${L10('）　', ') ')}${ruby(PERSON[n].bio)}`;
 
 // 関係の一覧（1行に2人）。link … 歌人の解説ページへ飛べるようにする
 const person = (n, link) => { const t = `${face(n)}<span>${nameR(n)}</span>`; return link && PERSON[n].page ? `<a href="${PERSON[n].page}" target="_blank" rel="noopener">${t}</a>` : `<span class="sk-p">${t}</span>`; };
-const tale = l => l.note ? `<p class="sk-tale"><b>逸話</b>${ruby(l.note)}</p>` : '';   // 史実とは分けて見せる
+const tale = l => l.note ? L10(`<p class="sk-tale"><b>逸話</b>${ruby(l.note)}</p>`, `<p class="sk-tale"><b>Legend</b>${ruby(l.note)}</p>`) : '';   // 史実とは分けて見せる
 const relRow = (l, { link = false, mark = '', why = '' } = {}) => `<li class="sk-rel${mark ? ` ${mark}` : ''}">${person(l.a, link)}<span class="sk-mid">${pill(l)}<small>${ruby(l.label)}</small></span>${person(l.b, link)}${why ? `<p class="sk-why">${ruby(why)}</p>` : ''}${tale(l)}</li>`;
-const relList = (links, o) => links.length ? `<ul class="sk-rels">${links.map(l => relRow(l, typeof o === 'function' ? o(l) : o)).join('')}</ul>` : '<p class="um-note">まだ関係がありません</p>';
+const relList = (links, o) => links.length ? `<ul class="sk-rels">${links.map(l => relRow(l, typeof o === 'function' ? o(l) : o)).join('')}</ul>` : L10('<p class="um-note">まだ関係がありません</p>', '<p class="um-note">No connections yet</p>');
 const linksOf = seat => st.players[seat].groups.flatMap(g => g.links);
-const breakdown = s => s.kinds || s.quick ? `<table class="um-table"><tbody>${KEYS.filter(k => s.counts[k]).map(k => `<tr><th><span style="color:${KINDS[k].color}">●</span> ${ruby(KINDS[k].name)} ×${s.counts[k]}</th><td>${s.counts[k] * KINDS[k].pts}</td></tr>`).join('')}${s.quick ? `<tr><th>早取り ×${s.quick}</th><td>+${s.quick * QUICK_BONUS}</td></tr>` : ''}${[3, 4].filter(n => s.sets[n]).map(n => `<tr><th>${n}人セット ×${s.sets[n]}</th><td>+${s.sets[n] * SET_BONUS[n]}</td></tr>`).join('')}${s.joins ? `<tr><th>つなげた人 ×${s.joins}</th><td>+${s.joins * JOIN_BONUS}</td></tr>` : ''}${s.bonus ? `<tr><th>上がりボーナス</th><td>+${s.bonus}</td></tr>` : ''}</tbody></table>` : '<p class="um-note">まだ関係がありません</p>';
-function showSeat(sd) { if (!st) return; const seat = seatAt(sd), s = C.score(st, seat); panel(`${faces[seat].icon} ${who(seat)}の関係　${pts(s.total)}`, relList(linksOf(seat)), [['閉じる', closePanel]]); }
-function showAll() { if (!st) return; panel('みんなの関係', [0, 3, 2, 1].map(sd => { const i = seatAt(sd), s = C.score(st, i); return `<h3 class="um-sub sk-all">${faces[i].icon} ${who(i)} <b>${pts(s.total)}</b>　<small>${s.kinds}種類</small></h3>${relList(linksOf(i))}`; }).join(''), [['閉じる', closePanel]]); }
+const breakdown = s => s.kinds || s.quick ? `<table class="um-table"><tbody>${KEYS.filter(k => s.counts[k]).map(k => `<tr><th><span style="color:${KINDS[k].color}">●</span> ${ruby(KINDS[k].name)} ×${s.counts[k]}</th><td>${s.counts[k] * KINDS[k].pts}</td></tr>`).join('')}${s.quick ? L10(`<tr><th>早取り ×${s.quick}</th><td>+${s.quick * QUICK_BONUS}</td></tr>`, `<tr><th>Quick grabs ×${s.quick}</th><td>+${s.quick * QUICK_BONUS}</td></tr>`) : ''}${[3, 4].filter(n => s.sets[n]).map(n => L10(`<tr><th>${n}人セット ×${s.sets[n]}</th><td>+${s.sets[n] * SET_BONUS[n]}</td></tr>`, `<tr><th>Sets of ${n} ×${s.sets[n]}</th><td>+${s.sets[n] * SET_BONUS[n]}</td></tr>`)).join('')}${s.joins ? L10(`<tr><th>つなげた人 ×${s.joins}</th><td>+${s.joins * JOIN_BONUS}</td></tr>`, `<tr><th>People added ×${s.joins}</th><td>+${s.joins * JOIN_BONUS}</td></tr>`) : ''}${s.bonus ? L10(`<tr><th>上がりボーナス</th><td>+${s.bonus}</td></tr>`, `<tr><th>Bonus for going out</th><td>+${s.bonus}</td></tr>`) : ''}</tbody></table>` : L10('<p class="um-note">まだ関係がありません</p>', '<p class="um-note">No connections yet</p>');
+function showSeat(sd) { if (!st) return; const seat = seatAt(sd), s = C.score(st, seat); panel(L10(`${faces[seat].icon} ${who(seat)}の関係　${pts(s.total)}`, `${faces[seat].icon} Connections: ${who(seat)}, ${pts(s.total)}`), relList(linksOf(seat)), [[L10('閉じる', 'Close'), closePanel]]); }
+function showAll() { if (!st) return; panel(L10('みんなの関係', 'All connections'), [0, 3, 2, 1].map(sd => { const i = seatAt(sd), s = C.score(st, i); return L10(`<h3 class="um-sub sk-all">${faces[i].icon} ${who(i)} <b>${pts(s.total)}</b>　<small>${s.kinds}種類</small></h3>${relList(linksOf(i))}`, `<h3 class="um-sub sk-all">${faces[i].icon} ${who(i)} <b>${pts(s.total)}</b> <small>${s.kinds} kind${s.kinds === 1 ? '' : 's'}</small></h3>${relList(linksOf(i))}`); }).join(''), [[L10('閉じる', 'Close'), closePanel]]); }
 
 // ===== スタンプ欄（関係の種類。WIN_KINDS 種類で上がれる） =====
 let stampKey = '';
@@ -574,12 +583,12 @@ function showStamps() {
   if (!st) return;
   const { counts, kinds } = C.score(st, me), key = KEYS.map(c => counts[c]).join(); if (key === stampKey) return;
   const old = stampKey.split(','), box = $('um-stamps'); stampKey = key;
-  box.innerHTML = `<p class="um-stamp-head">スタンプ ${kinds}/${WIN_KINDS}</p>`;
+  box.innerHTML = L10(`<p class="um-stamp-head">スタンプ ${kinds}/${WIN_KINDS}</p>`, `<p class="um-stamp-head">Stamps ${kinds}/${WIN_KINDS}</p>`);
   KEYS.forEach((c, i) => {
     const b = document.createElement('button'), n = counts[c], was = Number(old[i] || 0), K = KINDS[c]; b.type = 'button';
-    b.className = `um-stamp${n ? ' on' : ''}${n > was ? ' press' : ''}`; b.style.setProperty('--c', K.color); b.setAttribute('aria-label', `${K.name} ${n}つ`);
-    b.innerHTML = `<span>${K.name.replace(/・|と/, '<br>')}</span><b>${pts(K.pts * Math.max(1, n))}</b><span class="um-petals">${Array.from({ length: Math.min(n, 8) }, (_, k) => `<i${k >= was ? ' class="new"' : ''} style="--r:${TILT[k % 6]}deg">${PETAL}</i>`).join('')}</span>`;
-    b.addEventListener('click', () => { const l = linksOf(me).filter(x => x.kind === c); panel(`${K.name}　1つ${pts(K.pts)}`, `<p class="um-note">${ruby(K.about)}</p>${relList(l)}`, [['閉じる', closePanel]]); }); box.appendChild(b);
+    b.className = `um-stamp${n ? ' on' : ''}${n > was ? ' press' : ''}`; b.style.setProperty('--c', K.color); b.setAttribute('aria-label', L10(`${K.name} ${n}つ`, `${K.name}: ${n}`));
+    b.innerHTML = `<span>${K.name.replace(EN ? / (?=& )|(?<=& )|(?<=Court) / : /・|と/, '<br>')}</span><b>${pts(K.pts * Math.max(1, n))}</b><span class="um-petals">${Array.from({ length: Math.min(n, 8) }, (_, k) => `<i${k >= was ? ' class="new"' : ''} style="--r:${TILT[k % 6]}deg">${PETAL}</i>`).join('')}</span>`;
+    b.addEventListener('click', () => { const l = linksOf(me).filter(x => x.kind === c); panel(L10(`${K.name}　1つ${pts(K.pts)}`, `${K.name} (${pts(K.pts)} each)`), `<p class="um-note">${ruby(K.about)}</p>${relList(l)}`, [[L10('閉じる', 'Close'), closePanel]]); }); box.appendChild(b);
   });
 }
 // ヒント：選んだ人（または、いま捨てられた人）と関係のある手牌に、色の枠と関係の名前を出す
@@ -587,7 +596,7 @@ function hintFor() { if (!st || !hintOn() || ss.goal) return []; if (ask && st.p
 const linkAny = (ns, id) => ns.includes(id) ? null : ns.map(n => linkOf(n, id)).find(Boolean) || null;
 function showHints(spots) {
   const box = $('sk-hints'), ns = hintFor(); box.innerHTML = '';
-  if (ss && ss.goal && ask) { goalLeft().forEach(id => { const s = spots.get(id); if (!s || dragged(id)) return; const w = view.tile, h = w * TH, d = document.createElement('div'); d.className = 'sk-hint'; d.style.cssText = `--c:#d2570a;left:${s.p.x - w / 2 - 3}px;top:${-s.p.y - h / 2 - 3}px;width:${w + 6}px;height:${h + 6}px`; d.innerHTML = '<b>タップ</b>'; box.appendChild(d); }); return; }
+  if (ss && ss.goal && ask) { goalLeft().forEach(id => { const s = spots.get(id); if (!s || dragged(id)) return; const w = view.tile, h = w * TH, d = document.createElement('div'); d.className = 'sk-hint'; d.style.cssText = `--c:#d2570a;left:${s.p.x - w / 2 - 3}px;top:${-s.p.y - h / 2 - 3}px;width:${w + 6}px;height:${h + 6}px`; d.innerHTML = L10('<b>タップ</b>', '<b>Tap</b>'); box.appendChild(d); }); return; }
   if (!ns.length) return;
   spots.forEach((s, id) => {
     const l = linkAny(ns, id); if (!l || dragged(id)) return; const w = view.tile, h = w * TH, d = document.createElement('div');
@@ -598,7 +607,7 @@ function showHints(spots) {
 // ためている組：牌の上に、同じ色の帯と人数を出す
 function showKeeps(spots) {
   const box = $('sk-keeps'); box.innerHTML = '';
-  keeps.forEach((k, i) => k.forEach((id, j) => { const s = spots.get(id); if (!s || dragged(id)) return; const w = view.tile, h = w * TH, d = document.createElement('div'); d.className = `sk-keep k${i % 3}`; d.style.cssText = `left:${s.p.x - w / 2 - 2}px;top:${-s.p.y - h / 2 - 3}px;width:${w + 4}px;height:${h + 5}px`; d.innerHTML = j ? '' : `<b>${k.length}人</b>`; box.appendChild(d); }));
+  keeps.forEach((k, i) => k.forEach((id, j) => { const s = spots.get(id); if (!s || dragged(id)) return; const w = view.tile, h = w * TH, d = document.createElement('div'); d.className = `sk-keep k${i % 3}`; d.style.cssText = `left:${s.p.x - w / 2 - 2}px;top:${-s.p.y - h / 2 - 3}px;width:${w + 4}px;height:${h + 5}px`; d.innerHTML = j ? '' : L10(`<b>${k.length}人</b>`, `<b>${k.length}</b>`); box.appendChild(d); }));
 }
 
 // ===== プレイヤーの操作 =====
@@ -606,27 +615,27 @@ function showKeeps(spots) {
 function askMe() {
   let done; const p = new Promise(r => { done = r; }), a = ask = { done: v => { if (ask !== a) return; ask = null; picks = []; clearInterval(a.t); $('sk-clock').textContent = ''; buttons([]); $('sk-hints').innerHTML = ''; closeField(); done(v); } };
   picks = st.phase === 'turn' && picks.every(n => st.players[me].hand.includes(n)) ? picks : [];   // 相手の番の間に選んでおいた牌は、そのまま使える
-  if (ss.limit && st.phase === 'turn') { const end = Date.now() + ss.limit * 1000; a.t = setInterval(() => { const r = Math.ceil((end - Date.now()) / 1000); $('sk-clock').textContent = r <= 20 ? `あと${Math.max(0, r)}秒` : ''; if (r <= 0) { const h = st.players[me].hand; a.done(`d.${h.find(n => !keepOf(n)) ?? h[0]}`); }; }, 500); }
+  if (ss.limit && st.phase === 'turn') { const end = Date.now() + ss.limit * 1000; a.t = setInterval(() => { const r = Math.ceil((end - Date.now()) / 1000); $('sk-clock').textContent = r <= 20 ? L10(`あと${Math.max(0, r)}秒`, `${Math.max(0, r)}s left`) : ''; if (r <= 0) { const h = st.players[me].hand; a.done(`d.${h.find(n => !keepOf(n)) ?? h[0]}`); }; }, 500); }
   refreshAsk(); return p;
 }
 askMe.cancel = () => { if (ask) ask.done(null); };
 function joinable() { return picks.length !== 1 ? [] : st.players[me].groups.map((g, i) => ({ i, l: C.joinLinks(g, picks[0]) })).filter(x => x.l.length); }
 const setPts = ids => C.setLinks(C.chain(ids)).reduce((a, l) => a + l.pts, 0) + C.setBonus(ids.length);
 // 選んだ組の説明。「あり」のほかでは、点を言うと種類が分かってしまうので、考えてもらう
-const aboutPicks = n => tells() ? `${n < 3 ? '2人' : `${n}人セット`}で${pts(setPts(picks))}。` : n < 3 ? 'この2人は、何の関係かな？ 出すと分かります。' : `${n}人がつながりました。何の関係かな？`;
-const layBtn = n => n < 3 ? '2人で出す' : `${n}人セットを出す`;
+const aboutPicks = n => tells() ? `${n < 3 ? L10('2人', 'Pair') : L10(`${n}人セット`, `Set of ${n}`)}${L10(`で`, `: `)}${pts(setPts(picks))}${L10('。', '. ')}` : n < 3 ? L10('この2人は、何の関係かな？ 出すと分かります。', 'How are these two connected? Play them to find out. ') : L10(`${n}人がつながりました。何の関係かな？`, `${n} people are connected. How? `);
+const layBtn = n => n < 3 ? L10('2人で出す', 'Play the pair') : L10(`${n}人セットを出す`, `Play the set of ${n}`);
 // ===== 練習：次にすることを1つだけ出す（場面は js/soukanzu-practice.js） =====
 const goalLeft = () => ss.goal.tiles.filter(n => !picks.includes(n));
 const doGoal = () => ask && ask.done(ss.goal.act);
 function refreshGoal() {
   const g = ss.goal, t = g.say[picks.length].replace(/\[(\d+)\]/g, (_, n) => `<b>${nameR(n)}</b>`).replace('{who}', st.last ? who(st.last.from) : '').replace(/[^、。]*タップ！/, m => m.length < 12 ? `<span class="sk-nb">${m}</span>` : m.replace('タップ！', '<span class="sk-nb">タップ！</span>'));
-  say(`<b class="sk-step">練習 ${g.no}/${STEPS}</b>${t}`);
+  say(L10(`<b class="sk-step">練習 ${g.no}/${STEPS}</b>${t}`, `<b class="sk-step">Practice ${g.no}/${STEPS}</b>${t}`));
   buttons(goalLeft().length || !g.btn ? [] : [[g.btn, doGoal, `${g.win ? 'win' : 'main'} sk-go`]]); layoutHand(140);
 }
 function tapGoal(n) {
   if (!ask || picks.includes(n)) return;
   const g = ss.goal;
-  if (!g.tiles.includes(n)) { play('miss'); toast(goalLeft().length || g.win ? g.miss : `「${g.btn}」を押そう`, 2400); return; }
+  if (!g.tiles.includes(n)) { play('miss'); toast(goalLeft().length || g.win ? g.miss : L10(`「${g.btn}」を押そう`, `Press “${g.btn}”`), 2400); return; }
   if (!g.btn) { doGoal(); return; }
   picks = [...picks, n]; play('tap'); refreshAsk();
 }
@@ -635,14 +644,14 @@ function lay() { if (ask && picks.length > 1) { const h = st.players[me].hand; a
 function keep() {
   const k = [...picks]; keeps = [...keeps.map(o => o.filter(n => !k.includes(n))), k];
   const at = order.findIndex(n => k.includes(n)), rest = order.filter(n => !k.includes(n)); fresh = fresh.filter(n => !k.includes(n)); order = [...rest.slice(0, snap(rest, at)), ...k, ...rest.slice(snap(rest, at))];
-  if (!opt.keepSeen) { opt.keepSeen = 1; saveOpt(); toast('印を付けました。どれか1枚をタップすると、組ごと選べます', 2600); }
+  if (!opt.keepSeen) { opt.keepSeen = 1; saveOpt(); toast(L10('印を付けました。どれか1枚をタップすると、組ごと選べます', 'Marked. Tap any one of them to select the whole group'), 2600); }
   play('tap'); reset();
 }
 // 自分の番でないとき：選んで、ためる・ばらすだけができる
 function refreshIdle() {
   const n = picks.length, same = keeps.some(k => k.length === n && k.every(x => picks.includes(x)));
-  if (n) say(n > 1 ? `${aboutPicks(n)}自分の番に出せます` : describe(picks[0])); else say(st.turn === me ? '' : `${who(st.turn)}の番です…`);
-  buttons(n > 1 ? [['✕', reset, 'sk-x'], same ? ['ばらす', unkeep] : ['ためる', keep]] : []); layoutHand(140);
+  if (n) say(n > 1 ? L10(`${aboutPicks(n)}自分の番に出せます`, `${aboutPicks(n)}You can play them on your turn`) : describe(picks[0])); else say(st.turn === me ? '' : L10(`${who(st.turn)}の番です…`, `${who(st.turn)}’s turn…`));
+  buttons(n > 1 ? [['✕', reset, 'sk-x'], same ? [L10('ばらす', 'Unmark'), unkeep] : [L10('ためる', 'Save'), keep]] : []); layoutHand(140);
 }
 const unkeep = () => { keeps = keeps.filter(k => !k.every(x => picks.includes(x))); reset(); };
 function refreshAsk() {
@@ -650,27 +659,27 @@ function refreshAsk() {
   if (!ask) { refreshIdle(); return; }
   if (ss.goal) { refreshGoal(); return; }
   const list = [];
-  if (st.phase === 'claim') { list.push(['いらない', () => ask && ask.done('p')]); buttons(list); layoutHand(140); return; }
+  if (st.phase === 'claim') { list.push([L10('いらない', 'Not wanted'), () => ask && ask.done('p')]); buttons(list); layoutHand(140); return; }
   const win = C.canWin(st, me), h = st.players[me].hand, n = picks.length;
   if (n > 1) {
     const mine = picks.every(x => h.includes(x)), same = keeps.some(k => k.length === n && k.every(x => picks.includes(x)));
     const more = n < SET_MAX && (hintOn() ? [...h, ...(mine ? C.river(st) : [])].some(x => C.check(st, `m.${lead().join('.')}.${x}`)) : true);
-    say(`${aboutPicks(n)}${more ? hintOn() ? '光っている人もタップすると、人数がふえて点もふえます！' : 'つながる人がいれば、続けてタップ！' : mine && n < SET_MAX && !same ? '「ためる」で印を付けておくと、あとで組ごと選べます' : ''}`);
+    say(`${aboutPicks(n)}${more ? hintOn() ? L10('光っている人もタップすると、人数がふえて点もふえます！', 'Tap other glowing people too. More people means more points!') : L10('つながる人がいれば、続けてタップ！', 'If anyone else is connected, tap them too!') : mine && n < SET_MAX && !same ? L10('「ためる」で印を付けておくと、あとで組ごと選べます', '“Save” marks them as a group, so you can select them together later') : ''}`);
     list.push(['✕', reset, 'sk-x']);
-    if (same) list.push(['ばらす', unkeep]); else if (mine) list.push(['ためる', keep]);
-    list.push([layBtn(n), lay, 'main']); buttons(list); $('um-btns').querySelector('.sk-x').setAttribute('aria-label', '選び直す'); layoutHand(140); return;
+    if (same) list.push([L10('ばらす', 'Unmark'), unkeep]); else if (mine) list.push([L10('ためる', 'Save'), keep]);
+    list.push([layBtn(n), lay, 'main']); buttons(list); $('um-btns').querySelector('.sk-x').setAttribute('aria-label', L10('選び直す', 'Clear')); layoutHand(140); return;
   }
   if (n) {
     const sel = picks[0]; say(describe(sel));
     const js = joinable();
-    if (js.length) { const g = js.sort((a, b) => b.l.reduce((s, l) => s + l.pts, 0) - a.l.reduce((s, l) => s + l.pts, 0))[0]; if (hintOn()) list.push([tells() ? `つなげる<small>${KINDS[g.l[0].kind].name}</small>` : 'つなげる', () => ask && ask.done(`j.${sel}.${g.i}`), 'join']); }
-    if (!hintOn() && st.players[me].groups.length) list.push(['つなげる', () => { const g = joinable()[0]; if (g) ask.done(`j.${sel}.${g.i}`); else { play('miss'); toast('出した組の中に、関係のある人はいません'); } }]);
-    list.push(['捨てる', () => ask && ask.done(`d.${sel}`)]);
+    if (js.length) { const g = js.sort((a, b) => b.l.reduce((s, l) => s + l.pts, 0) - a.l.reduce((s, l) => s + l.pts, 0))[0]; if (hintOn()) list.push([tells() ? L10(`つなげる<small>${KINDS[g.l[0].kind].name}</small>`, `Add on<small>${KINDS[g.l[0].kind].name}</small>`) : L10('つなげる', 'Add on'), () => ask && ask.done(`j.${sel}.${g.i}`), 'join']); }
+    if (!hintOn() && st.players[me].groups.length) list.push([L10('つなげる', 'Add on'), () => { const g = joinable()[0]; if (g) ask.done(`j.${sel}.${g.i}`); else { play('miss'); toast(L10('出した組の中に、関係のある人はいません', 'No one in your played groups is connected to this person')); } }]);
+    list.push([L10('捨てる', 'Discard'), () => ask && ask.done(`d.${sel}`)]);
   } else {
     const s = C.score(st, me);
-    say(win ? `${s.kinds}種類そろいました！ 上がるとゲームは終わりで、あなたは${pts(s.total + WIN_BONUS)}、相手の一番は${pts(C.topOther(st, me))}。${ahead() ? 'いま上がれば、あなたの勝ちです！' : 'まだ負けています。続けて点をふやそう'}` : hintOn() ? 'あなたの番です。手牌を1枚タップすると、関係のある人が光ります。光った人をタップ！' : 'あなたの番です。手牌と捨て牌から、関係のある人を探そう。なければ、1枚選んで捨てます');
+    say(win ? `${s.kinds}${L10(`種類そろいました！ 上がるとゲームは終わりで、あなたは`, ` kinds collected! Going out ends the game. You would have `)}${pts(s.total + WIN_BONUS)}${L10(`、相手の一番は`, `, and the best rival has `)}${pts(C.topOther(st, me))}${L10('。', '. ')}${ahead() ? L10('いま上がれば、あなたの勝ちです！', 'Go out now and you win!') : L10('まだ負けています。続けて点をふやそう', 'You are still behind. Keep playing for more points')}` : hintOn() ? L10('あなたの番です。手牌を1枚タップすると、関係のある人が光ります。光った人をタップ！', 'Your turn. Tap a tile in your hand, and people connected to them glow. Tap one of those!') : L10('あなたの番です。手牌と捨て牌から、関係のある人を探そう。なければ、1枚選んで捨てます', 'Your turn. Look for connected people in your hand and the discards. If there are none, choose a tile to discard'));
   }
-  if (win) list.unshift(['上がる', goOut, 'win']);
+  if (win) list.unshift([L10('上がる', 'Go out'), goOut, 'win']);
   buttons(list); layoutHand(140);
 }
 const ahead = () => C.score(st, me).total + WIN_BONUS >= C.topOther(st, me);
@@ -678,15 +687,15 @@ const ahead = () => C.score(st, me).total + WIN_BONUS >= C.topOther(st, me);
 function goOut() {
   if (!ask) return; const a = ask;
   if (ahead()) { a.done('w'); return; }
-  panel('いま上がると負けです', `<p class="um-note">${ruby(`上がるとゲームは終わりです。勝つのは、点が一番高い人です。あなたは${pts(C.score(st, me).total + WIN_BONUS)}、相手の一番は${pts(C.topOther(st, me))}です。`)}</p>`, [['続ける', closePanel, 'main'], ['上がる', () => { closePanel(); a.done('w'); }]]);
+  panel(L10('いま上がると負けです', 'Going out now means you lose'), `<p class="um-note">${ruby(L10(`上がるとゲームは終わりです。勝つのは、点が一番高い人です。あなたは${pts(C.score(st, me).total + WIN_BONUS)}、相手の一番は${pts(C.topOther(st, me))}です。`, `Going out ends the game, and the highest score wins. You would have ${pts(C.score(st, me).total + WIN_BONUS)}; the best rival has ${pts(C.topOther(st, me))}.`))}</p>`, [[L10('続ける', 'Keep playing'), closePanel, 'main'], [L10('上がる', 'Go out'), () => { closePanel(); a.done('w'); }]]);
 }
 const lead = () => { const h = st.players[me].hand; return [...picks].sort((a, b) => h.includes(b) - h.includes(a)); };
 // 選んでいる人たちに、add を足す（add … 1人、または、ためている組）
 function addPick(add) {
   const all = [...new Set([...picks, ...add])], far = all.filter(n => !st.players[me].hand.includes(n)), miss = t => { play('miss'); toast(t, 1400); return false; };
-  if (!C.chain(all)) return miss(picks.length > 1 ? 'この人は、つながりません' : 'この2人の関係は見つかりません');
-  if (all.length > SET_MAX) return miss(`1つのセットは、${SET_MAX}人までです`);
-  if (far.length > 1) return miss('捨て牌は、1つのセットに1枚だけ使えます');
+  if (!C.chain(all)) return miss(picks.length > 1 ? L10('この人は、つながりません', 'This person is not connected') : L10('この2人の関係は見つかりません', 'No connection found between these two'));
+  if (all.length > SET_MAX) return miss(L10(`1つのセットは、${SET_MAX}人までです`, `A set can have up to ${SET_MAX} people`));
+  if (far.length > 1) return miss(L10('捨て牌は、1つのセットに1枚だけ使えます', 'You can use only one discard in a set'));
   picks = all; play('tap'); closeField(); refreshAsk(); return true;
 }
 // 選んでいる人をもう一度タップ：その人を外す。残りがつながらなくなるときは、選び直し
@@ -698,17 +707,17 @@ function tapHand(n) {
   if (ss.goal) { tapGoal(n); return; }
   if (ask && st.phase === 'claim') {
     const act = l => `q.${me}.${l.join('.')}`, ok = [k, [n]].find(l => C.check(st, act(l)));   // ためている組なら、組ごと出す
-    if (ok) { if (ok.length < k.length) toast('4人をこえるので、この人だけで出しました', 1500); ask.done(act(ok)); } else { play('miss'); toast('この2人の関係は見つかりません', 900); }
+    if (ok) { if (ok.length < k.length) toast(L10('4人をこえるので、この人だけで出しました', 'That would be more than 4, so only this person was selected'), 1500); ask.done(act(ok)); } else { play('miss'); toast(L10('この2人の関係は見つかりません', 'No connection found between these two'), 900); }
     return;
   }
   if (picks.includes(n)) { dropPick(n); return; }
-  if (!picks.length || (picks.length === 1 && !C.chain([...picks, ...k]))) { if (picks.length && !hintOn()) toast('この2人の関係は見つかりません', 900); picks = [...k]; play('tap'); refreshAsk(); return; }
-  if (!addPick(k) && k.length > 1) toast(`ためている${k.length}人とは、いっしょに出せません`, 1400);
+  if (!picks.length || (picks.length === 1 && !C.chain([...picks, ...k]))) { if (picks.length && !hintOn()) toast(L10('この2人の関係は見つかりません', 'No connection found between these two'), 900); picks = [...k]; play('tap'); refreshAsk(); return; }
+  if (!addPick(k) && k.length > 1) toast(L10(`ためている${k.length}人とは、いっしょに出せません`, `They cannot be played with your saved group of ${k.length}`), 1400);
 }
 function tapRiver(n) {
   if (!ask || !st || st.phase !== 'turn' || C.riverOwner(st, n) < 0) return false;
   if (ss.goal) { tapGoal(n); return true; }
-  if (!picks.length) { toast('先に、手牌から1人選んでください'); return true; }
+  if (!picks.length) { toast(L10('先に、手牌から1人選んでください', 'First choose someone from your hand')); return true; }
   if (picks.includes(n)) dropPick(n); else addPick([n]);
   return true;
 }
@@ -730,10 +739,10 @@ function showRiver() {
 let fieldOpen = false;
 function closeField() { if (fieldOpen) closePanel(); }
 function showField() {
-  const ids = st ? C.river(st) : []; if (!ids.length) { toast('まだ捨て牌がありません'); return; }
+  const ids = st ? C.river(st) : []; if (!ids.length) { toast(L10('まだ捨て牌がありません', 'No discards yet')); return; }
   const box = document.createElement('div'); box.className = 'um-grid sk-field';
   [...riverOrder].reverse().forEach(id => { const b = document.createElement('button'); b.type = 'button'; b.appendChild(tileImg(id)); mateMark(b, id); b.addEventListener('click', () => { if (meshes.has(id)) tapRiver(id); }); box.appendChild(b); });
-  panel('捨て牌', box, [['閉じる', closePanel]]); fieldOpen = true; onClose = () => { fieldOpen = false; };
+  panel(L10('捨て牌', 'Discards'), box, [[L10('閉じる', 'Close'), closePanel]]); fieldOpen = true; onClose = () => { fieldOpen = false; };
 }
 
 const spot = e => { const r = $('um-canvas').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -803,7 +812,7 @@ function keyDown(e) {
 }
 
 // ===== 動物のひとこと =====
-const LINES = { meld: ['やった！', 'そろった！', 'いただき！', 'よしっ！'], join: ['つながった！', 'まだまだ！'], trio: ['セットだ！', 'どうだ！', 'ためておいたんだ！'], claim: ['もらった！', '早取り！', 'それ、ほしかった！'], robbed: ['しまった！', 'あっ、それは…', 'くやしい〜'], reach: ['あと1種類！', 'ふっふっふ', 'もうすぐだ…'], praise: ['おみごと', 'やるね！', 'うーん…', 'なかなか！'], toss: ['これはいらない', 'うーん…', 'これでどうだ', 'えいっ'], win: ['上がり！', 'やったー！'] };
+const LINES = { meld: [L10('やった！', 'Yes!'), L10('そろった！', 'Got them!'), L10('いただき！', 'Mine!'), L10('よしっ！', 'All right!')], join: [L10('つながった！', 'Connected!'), L10('まだまだ！', 'More to come!')], trio: [L10('セットだ！', 'It’s a set!'), L10('どうだ！', 'How’s that?'), L10('ためておいたんだ！', 'I was saving these!')], claim: [L10('もらった！', 'I’ll take it!'), L10('早取り！', 'Quick grab!'), L10('それ、ほしかった！', 'I wanted that!')], robbed: [L10('しまった！', 'Oh no!'), L10('あっ、それは…', 'Ah, that one…'), L10('くやしい〜', 'So close…')], reach: [L10('あと1種類！', 'One kind to go!'), L10('ふっふっふ', 'Heh heh heh'), L10('もうすぐだ…', 'Almost there…')], praise: [L10('おみごと', 'Well done'), L10('やるね！', 'Nice one!'), L10('うーん…', 'Hmm…'), L10('なかなか！', 'Not bad!')], toss: [L10('これはいらない', 'Don’t need this'), L10('うーん…', 'Hmm…'), L10('これでどうだ', 'How about this?'), L10('えいっ', 'There!')], win: [L10('上がり！', 'I’m out!'), L10('やったー！', 'Hooray!')] };
 const bubbleEls = [];
 function bubbleEl(i) { if (bubbleEls[i]) return bubbleEls[i]; let box = $('um-bubbles'); if (!box) { box = document.createElement('div'); box.id = 'um-bubbles'; $('game-section').appendChild(box); } const b = document.createElement('div'); b.className = 'um-bubble'; box.appendChild(b); return (bubbleEls[i] = b); }
 function placeBubble(i, b) { const r = $(`um-plate-${i}`).getBoundingClientRect(), o = $('game-section').getBoundingClientRect(), cx = r.left - o.left + r.width / 2, half = b.offsetWidth / 2, x = Math.max(half + 4, Math.min(o.width - half - 4, cx)); b.style.left = `${x}px`; b.style.top = `${r.bottom - o.top + 7}px`; b.style.setProperty('--tail', `${cx - x}px`); }
@@ -831,7 +840,7 @@ async function celebrate(ev, before, my) {
   }
   const rel = l => `<div class="sk-found"><span>${face(l.a)}<i>${nameR(l.a)}</i></span><span class="sk-mid">${pill(l)}<small>${ruby(l.label)}</small></span><span>${face(l.b)}<i>${nameR(l.b)}</i></span></div>${tale(l)}`;
   el.classList.toggle('many', ev.links.length > 2);
-  el.innerHTML = `${mine ? '<div class="um-self">🌸 よくぞ発見しました！ 🌸</div>' : ''}<div class="um-poem-who">${faces[seat].icon} ${who(seat)}${quick ? ' もらった！' : ''} <b>＋${pts(gain)}</b>${quick ? `<span class="um-quick">⚡ 早取り ＋${QUICK_BONUS}点</span>` : ''}${trio ? `<span class="um-quick sk-trio">${size}人セット ＋${trio}点</span>` : ''}${ev.type === 'join' ? `<span class="um-quick sk-trio">つなげた ＋${JOIN_BONUS}点</span>` : ''}</div>${ev.links.map(rel).join('')}${newKinds.length ? `<div class="sk-new">${newKinds.map(k => `<b style="--c:${KINDS[k].color}">「${KINDS[k].name}」のスタンプ！</b>`).join('')}<small>${s.kinds >= WIN_KINDS ? '上がれます！' : `あと${WIN_KINDS - s.kinds}種類で上がり`}</small></div>` : ''}`;
+  el.innerHTML = `${mine ? L10('<div class="um-self">🌸 よくぞ発見しました！ 🌸</div>', '<div class="um-self">🌸 Well found! 🌸</div>') : ''}<div class="um-poem-who">${faces[seat].icon} ${who(seat)}${quick ? L10(' もらった！', ' took it!') : ''} <b>${L10('＋', '+')}${pts(gain)}</b>${quick ? L10(`<span class="um-quick">⚡ 早取り ＋${QUICK_BONUS}点</span>`, `<span class="um-quick">⚡ Quick grab +${QUICK_BONUS}</span>`) : ''}${trio ? L10(`<span class="um-quick sk-trio">${size}人セット ＋${trio}点</span>`, `<span class="um-quick sk-trio">Set of ${size} +${trio}</span>`) : ''}${ev.type === 'join' ? L10(`<span class="um-quick sk-trio">つなげた ＋${JOIN_BONUS}点</span>`, `<span class="um-quick sk-trio">Added on +${JOIN_BONUS}</span>`) : ''}</div>${ev.links.map(rel).join('')}${newKinds.length ? `<div class="sk-new">${newKinds.map(k => L10(`<b style="--c:${KINDS[k].color}">「${KINDS[k].name}」のスタンプ！</b>`, `<b style="--c:${KINDS[k].color}">New stamp: ${KINDS[k].name}!</b>`)).join('')}<small>${s.kinds >= WIN_KINDS ? L10('上がれます！', 'You can go out!') : L10(`あと${WIN_KINDS - s.kinds}種類で上がり`, `${WIN_KINDS - s.kinds} more kind${WIN_KINDS - s.kinds === 1 ? '' : 's'} to go out`)}</small></div>` : ''}`;
   el.classList.add('on'); plates();
   if (mine && ss.kind !== 'practice') ev.links.forEach(l => { if (!opt.found.includes(l.key)) opt.found.push(l.key); });
   await orTap(mine ? 3000 + ev.links.length * 700 : 1900 + ev.links.length * 300);
@@ -839,15 +848,15 @@ async function celebrate(ev, before, my) {
   layoutTable(280); sndClack(side(seat), .22); if (gs.length > 1) sndClack(side(seat), .3, .8); if (gs.length > 2) sndClack(side(seat), .38, .8);
   await sleep(mine ? 220 : 140); alive(my);
   const near = C.oneAway(st, seat);
-  if (near && !reached.has(seat)) { reached.add(seat); play('reach'); toast(mine ? 'あと1種類で上がり！' : `${who(seat)}は、あと1種類で上がり！`, 2000); if (!mine) setTimeout(() => { if (my === run) speak(seat, 'reach', 1800); }, 500); } else if (!near) reached.delete(seat);
+  if (near && !reached.has(seat)) { reached.add(seat); play('reach'); toast(mine ? L10('あと1種類で上がり！', 'One more kind to go out!') : L10(`${who(seat)}は、あと1種類で上がり！`, `${who(seat)} needs just one more kind to go out!`), 2000); if (!mine) setTimeout(() => { if (my === run) speak(seat, 'reach', 1800); }, 500); } else if (!near) reached.delete(seat);
   plates();
 }
 
 // ===== 1局の流れ =====
 async function showDraw(my) {   // 番の人が引いた牌
   const seat = st.turn, got = st.drew, sd = side(seat); syncWall(); plates();
-  if (!sd) { leanTo(null); fresh = [...fresh.filter(id => st.players[me].hand.includes(id)), ...got]; layoutHand(240); got.forEach((id, k) => sndDraw(0, k * .09)); if (got.length && !st.wall.length) toast('山がなくなりました。あとは手牌だけで続けます', 2400); return; }
-  leanTo(sd); say(`${who(seat)}の番です…`); think(seat, true); got.forEach((id, k) => { sndDraw(sd, k * .09); if (!meshes.has(id)) addTable(id, false, wallPose()); }); layoutTable(220); await sleep(230); alive(my);
+  if (!sd) { leanTo(null); fresh = [...fresh.filter(id => st.players[me].hand.includes(id)), ...got]; layoutHand(240); got.forEach((id, k) => sndDraw(0, k * .09)); if (got.length && !st.wall.length) toast(L10('山がなくなりました。あとは手牌だけで続けます', 'The wall is empty. Play on with the tiles in your hand'), 2400); return; }
+  leanTo(sd); say(L10(`${who(seat)}の番です…`, `${who(seat)}’s turn…`)); think(seat, true); got.forEach((id, k) => { sndDraw(sd, k * .09); if (!meshes.has(id)) addTable(id, false, wallPose()); }); layoutTable(220); await sleep(230); alive(my);
 }
 // 出せたのに出さなかった関係を覚えておく。同じ関係は、見つけやすかったほう（手牌どうし → 早取り → つなげる → 捨て牌）を残す
 const EASY = Object.keys(WHERE);
@@ -856,8 +865,8 @@ function notePassed() { chances(st, me).forEach(([l, w]) => { const o = passed.g
 function lostLinks() { const got = new Set(linksOf(me).map(l => l.key)); return [...passed.values()].filter(([l]) => !got.has(l.key)).sort((a, b) => EASY.indexOf(a[1]) - EASY.indexOf(b[1]) || b[0].pts - a[0].pts); }
 function lostHtml() {
   const l = lostLinks(), row = ([x, w]) => relRow(x, { link: true, why: WHERE[w] }), SHOW = 5;
-  if (!l.length) return '<h3 class="um-sub">出せたのに、出さなかった関係</h3><p class="um-note">ありません。全部見つけました！</p>';
-  return `<h3 class="um-sub">出せたのに、出さなかった関係（${l.length}）</h3><ul class="sk-rels">${l.slice(0, SHOW).map(row).join('')}</ul>${l.length > SHOW ? `<details class="sk-more"><summary>ほかの${l.length - SHOW}つも見る</summary><ul class="sk-rels">${l.slice(SHOW).map(row).join('')}</ul></details>` : ''}`;
+  if (!l.length) return L10('<h3 class="um-sub">出せたのに、出さなかった関係</h3><p class="um-note">ありません。全部見つけました！</p>', '<h3 class="um-sub">Connections you could have played</h3><p class="um-note">None. You found them all!</p>');
+  return `<h3 class="um-sub">${L10(`出せたのに、出さなかった関係（`, `Connections you could have played (`)}${l.length}${L10('）', ')')}</h3><ul class="sk-rels">${l.slice(0, SHOW).map(row).join('')}</ul>${l.length > SHOW ? L10(`<details class="sk-more"><summary>ほかの${l.length - SHOW}つも見る</summary><ul class="sk-rels">${l.slice(SHOW).map(row).join('')}</ul></details>`, `<details class="sk-more"><summary>See the other ${l.length - SHOW}</summary><ul class="sk-rels">${l.slice(SHOW).map(row).join('')}</ul></details>`) : ''}`;
 }
 async function playRound(my) {
   await showDraw(my);
@@ -871,7 +880,7 @@ async function playRound(my) {
     if (ev.type === 'win') break;
     if (ev.type === 'discard') {   // 卓の上へ大きく見せる（場へ置くのは、だれももらわなかったとき）
       const n = ev.tiles[0], sd = side(ev.who), g = isMe(ev.who) ? handToTable(n) : meshes.get(n); showFace(g); g.userData.flat = false; lastSpot = g; sndSlide(sd); $('sk-hints').innerHTML = '';
-      if (!sd) { fresh = []; layoutHand(); say(''); } else { if (Math.random() < .22) speak(ev.who, 'toss', 1100); const can = hintOn() && C.claimers(st).includes(me); say(ss.goal ? `${who(ev.who)}が「${nm(n)}」を捨てました` : can ? `${who(ev.who)}が捨てた「${nm(n)}」と関係のある人がいます。光った手牌をタップ！` : hintOn() ? `${who(ev.who)}が「${nm(n)}」を捨てました` : `${who(ev.who)}が捨てました。関係のある人がいれば、手牌をタップ！`); layoutTable(); }
+      if (!sd) { fresh = []; layoutHand(); say(''); } else { if (Math.random() < .22) speak(ev.who, 'toss', 1100); const can = hintOn() && C.claimers(st).includes(me); say(ss.goal ? L10(`${who(ev.who)}が「${nm(n)}」を捨てました`, `${who(ev.who)} discarded ${nm(n)}`) : can ? L10(`${who(ev.who)}が捨てた「${nm(n)}」と関係のある人がいます。光った手牌をタップ！`, `Someone in your hand is connected to ${nm(n)}, discarded by ${who(ev.who)}. Tap the glowing tile!`) : hintOn() ? L10(`${who(ev.who)}が「${nm(n)}」を捨てました`, `${who(ev.who)} discarded ${nm(n)}`) : L10(`${who(ev.who)}が捨てました。関係のある人がいれば、手牌をタップ！`, `${who(ev.who)} discarded a tile. If anyone in your hand is connected, tap them!`)); layoutTable(); }
       await tween(g, showPose(), sd ? 260 : 220, { arc: 1 }); alive(my); continue;
     }
     const from = lastSpot; lastSpot = null; say('');
@@ -889,40 +898,40 @@ function clearTable() {
 async function deal(my) {
   clearTable(); st = ss.table || C.newGame({ seed: ss.seed, deck: ss.deck, humans: ss.humans, first: ss.first });
   setScenery(); syncWall(); plates(); showStamps(); fresh = [...(st.turn === me ? st.drew : [])]; say(''); resize(); play('start');
-  $('um-poem').innerHTML = ss.goal ? `<div class="um-round-title">練習</div><div class="um-poem-en">${ruby('光っている牌をタップしていこう')}</div>` : `<div class="um-round-title">関係をさがせ！</div><div class="um-poem-en">${ruby('点が一番高い人の勝ち！')}<br>${ruby(`だれかが${WIN_KINDS}種類の関係をそろえて上がると、終わり`)}</div>`; $('um-poem').classList.add('on');
+  $('um-poem').innerHTML = ss.goal ? `<div class="um-round-title">${L10(`練習`, `Practice`)}</div><div class="um-poem-en">${ruby(L10('光っている牌をタップしていこう', 'Tap the glowing tiles'))}</div>` : `<div class="um-round-title">${L10(`関係をさがせ！`, `Find the connections!`)}</div><div class="um-poem-en">${ruby(L10('点が一番高い人の勝ち！', 'The highest score wins!'))}<br>${ruby(L10(`だれかが${WIN_KINDS}種類の関係をそろえて上がると、終わり`, `The game ends when someone collects ${WIN_KINDS} kinds and goes out`))}</div>`; $('um-poem').classList.add('on');
   hand.forEach(g => hud.remove(g)); hand.clear();      // resize が置いた手牌を、配る動きつきで置き直す
   const moves = []; for (let k = 0; k < HAND; k++) for (let i = 1; i < 4; i++) { const h = st.players[seatAt(i)].hand; if (h[k] != null) moves.push(tween(addTable(h[k], false, wallPose()), handPose(i, k, HAND), 420, { arc: 1.5, delay: (k * 3 + i) * 34 })); }
   layoutHand(700); await Promise.all(moves); await sleep(ss.goal ? 1200 : 700); alive(my); $('um-poem').classList.remove('on');
-  if (!opt.moveSeen && !ss.goal) { opt.moveSeen = 1; saveOpt(); toast('手牌は、いつでも動かせます', 3000); }
+  if (!opt.moveSeen && !ss.goal) { opt.moveSeen = 1; saveOpt(); toast(L10('手牌は、いつでも動かせます', 'You can rearrange your hand at any time'), 3000); }
 }
 // 練習の終わり。成績や、見つけた関係には入れない
 async function endPractice(my) {
   plates(); say(''); buttons([]); leanTo(null); opt.drill = 1; saveOpt();
-  play('win'); toast('できました！', 2600, 'win'); fireworks(); await orTap(2800); alive(my);
-  panel('練習は終わりです！', `<ul class="sk-learned">${LEARNED.map(t => `<li>${ruby(t)}</li>`).join('')}</ul><h3 class="um-sub">対戦の前に</h3><ul class="rules-list">${BEFORE.map(t => `<li>${ruby(t)}</li>`).join('')}</ul>`,
-    [['対戦を始める', () => launch(cpuSession()), 'main'], ['もう一度練習', ss.again], ['最初の画面に戻る', quit]], true);
+  play('win'); toast(L10('できました！', 'Well done!'), 2600, 'win'); fireworks(); await orTap(2800); alive(my);
+  panel(L10('練習は終わりです！', 'Practice complete!'), L10(`<ul class="sk-learned">${LEARNED.map(t => `<li>${ruby(t)}</li>`).join('')}</ul><h3 class="um-sub">対戦の前に</h3><ul class="rules-list">${BEFORE.map(t => `<li>${ruby(t)}</li>`).join('')}</ul>`, `<ul class="sk-learned">${LEARNED.map(t => `<li>${ruby(t)}</li>`).join('')}</ul><h3 class="um-sub">Before you play</h3><ul class="rules-list">${BEFORE.map(t => `<li>${ruby(t)}</li>`).join('')}</ul>`),
+    [[L10('対戦を始める', 'Start a game'), () => launch(cpuSession()), 'main'], [L10('もう一度練習', 'Practice again'), ss.again], [L10('最初の画面に戻る', 'Back to the title screen'), quit]], true);
 }
 // 対戦後のふり返り。点数や勝ち負けには関係しない。戻り値は、結果の画面に出す1行
 async function quiz(my) {
   const mine = linksOf(me), others = [0, 1, 2, 3].filter(i => i !== me).flatMap(linksOf), people = st.pairs.flatMap(l => [l.a, l.b]);
   const list = makeQuiz({ mine, others, lost: lostLinks().map(([l]) => l), people, miss: opt.miss }); let good = 0;
   for (let i = 0; i < list.length; i++) {
-    const { link, who: a, answer, choices } = list[i], title = `ふり返り ${i + 1}/${list.length}`;
+    const { link, who: a, answer, choices } = list[i], title = L10(`ふり返り ${i + 1}/${list.length}`, `Review ${i + 1}/${list.length}`);
     const head = `<p class="sk-ask">${face(a)}<span><b>${nameR(a)}</b>${ruby(askText(link.kind))}</span></p>`;
     const body = document.createElement('div'), box = document.createElement('div'); body.innerHTML = head; box.className = 'sk-choices'; body.appendChild(box);
     const got = await new Promise(done => {
       choices.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${face(n)}<span>${nameR(n)}</span>`; b.addEventListener('click', () => done(n)); box.appendChild(b); });
-      panel(title, body, [['飛ばす', () => done(null)]], true);
+      panel(title, body, [[L10('飛ばす', 'Skip'), () => done(null)]], true);
     });
     alive(my); if (got == null) return '';
     const ok = got === answer; if (ok) good++; play(ok ? 'meld' : 'miss');
     opt.miss = opt.miss.filter(k => k !== link.key); if (!ok) opt.miss.push(link.key); saveOpt();
     await new Promise(done => {
-      panel(title, `${head}<p class="sk-judge ${ok ? 'ok' : 'ng'}">${ok ? '⭕ 正解！' : `❌ 正解は、${nameR(answer)}`}</p>${relList([link])}`, [[i < list.length - 1 ? '次の問題' : '結果を見る', done, 'main']], true);
+      panel(title, `${head}<p class="sk-judge ${ok ? 'ok' : 'ng'}">${ok ? L10('⭕ 正解！', '⭕ Correct!') : L10(`❌ 正解は、${nameR(answer)}`, `❌ The answer is ${nameR(answer)}`)}</p>${relList([link])}`, [[i < list.length - 1 ? L10('次の問題', 'Next question') : L10('結果を見る', 'See the results'), done, 'main']], true);
     });
     alive(my);
   }
-  return list.length ? `<p class="um-note">${good === list.length ? '🎉 ' : ''}ふり返り ${list.length}問中 <b>${good}問</b>正解${good < list.length ? '。まちがえた関係は、次に出やすくなります' : '！'}</p>` : '';
+  return list.length ? `<p class="um-note">${good === list.length ? '🎉 ' : ''}${L10(`ふり返り`, `Review:`)} ${list.length}${L10(`問中`, ` questions, `)} <b>${good}${L10(`問`, ``)}</b>${L10(`正解`, ` correct`)}${good < list.length ? L10('。まちがえた関係は、次に出やすくなります', '. The ones you missed will come up more often') : L10('！', '!')}</p>` : '';
 }
 async function match(my) {
   try {
@@ -932,25 +941,25 @@ async function match(my) {
     if (st.ended === 'win' && !isMe(st.winner)) speak(st.winner, 'win', 2600);
     leanTo(null);
     play(won ? 'win' : lost ? 'bolt' : 'start');
-    if (lost) { toast('ここまでじゃ！', 2600, 'lose'); bolt(view.w / 2, view.h * .5); await sleep(1500); alive(my); play('lose'); await sleep(900); alive(my); }
-    if (won) { toast('お見事です！', 3600, 'win'); fireworks(); await orTap(3800); alive(my); }
+    if (lost) { toast(L10('ここまでじゃ！', 'It’s over!'), 2600, 'lose'); bolt(view.w / 2, view.h * .5); await sleep(1500); alive(my); play('lose'); await sleep(900); alive(my); }
+    if (won) { toast(L10('お見事です！', 'Splendid!'), 3600, 'win'); fireworks(); await orTap(3800); alive(my); }
     await sleep(400); alive(my);
     const review = await quiz(my); alive(my);
     const order = [0, 1, 2, 3].sort((a, b) => C.score(st, b).total - C.score(st, a).total || (b === st.winner) - (a === st.winner));
     const table = order.map(i => { const s = C.score(st, i); return `<section class="${isMe(i) ? 'me' : ''}"><h3>${faces[i].icon} ${who(i)} <b>${pts(s.total)}</b></h3>${breakdown(s)}</section>`; }).join('');
-    const btns = [...(ss.again ? [['もう一度', ss.again, 'main']] : []), ['最初の画面に戻る', quit]];
-    panel(won ? 'お見事です！' : lost ? 'ここまでじゃ！' : '引き分け', `<p class="um-note">${ruby(`${st.ended === 'win' ? `${who(st.winner)}の上がり` : 'だれも上がりませんでした'}${champs.length ? `。点の一番は、${champs.map(who).join('と')}です` : ''}`)}</p><p class="um-note">${mine > best ? '🎉 自己最高記録！' : `自己最高 ${pts(opt.best)}`}</p>${review}${ss.kind === 'net' && !ss.again ? '<p class="um-note">部屋を作った人が「もう一度」を押すと、続けて遊べます</p>' : ''}<div class="um-results">${table}</div><h3 class="um-sub">あなたが見つけた関係（歌人は、タップで解説ページへ）</h3>${relList(linksOf(me), { link: true })}${lostHtml()}<p class="um-met">${metText()}</p>`, btns, true);
+    const btns = [...(ss.again ? [[L10('もう一度', 'Play again'), ss.again, 'main']] : []), [L10('最初の画面に戻る', 'Back to the title screen'), quit]];
+    panel(won ? L10('お見事です！', 'Splendid!') : lost ? L10('ここまでじゃ！', 'It’s over!') : L10('引き分け', 'Draw'), `<p class="um-note">${ruby(`${st.ended === 'win' ? L10(`${who(st.winner)}の上がり`, `${who(st.winner)} went out`) : L10('だれも上がりませんでした', 'No one went out')}${champs.length ? `${L10(`。点の一番は、`, `. Top score: `)}${champs.map(who).join(L10('と', ' and '))}${L10(`です`, ``)}` : ''}`)}</p><p class="um-note">${mine > best ? L10('🎉 自己最高記録！', '🎉 New best score!') : L10(`自己最高 ${pts(opt.best)}`, `Your best: ${pts(opt.best)}`)}</p>${review}${ss.kind === 'net' && !ss.again ? L10('<p class="um-note">部屋を作った人が「もう一度」を押すと、続けて遊べます</p>', '<p class="um-note">When the person who made the room presses “Play again”, you can keep playing</p>') : ''}<div class="um-results">${table}</div><h3 class="um-sub">${L10(`あなたが見つけた関係（歌人は、タップで解説ページへ）`, `Connections you found (tap a poet for their page)`)}</h3>${relList(linksOf(me), { link: true })}${lostHtml()}<p class="um-met">${metText()}</p>`, btns, true);
   } catch (e) { if (!(e instanceof Stop)) throw e; }
 }
 
 // ===== はじめる・やめる =====
-const metText = () => { const n = ALL.filter(l => opt.found.includes(l.key)).length; return n >= ALL.length ? `🎉 ${ALL.length}の関係を、すべて見つけました！` : `これまでに見つけた関係 <b>${n}</b>/${ALL.length}`; };
+const metText = () => { const n = ALL.filter(l => opt.found.includes(l.key)).length; return n >= ALL.length ? L10(`🎉 ${ALL.length}の関係を、すべて見つけました！`, `🎉 You have found all ${ALL.length} connections!`) : L10(`これまでに見つけた関係 <b>${n}</b>/${ALL.length}`, `Connections found so far: <b>${n}</b>/${ALL.length}`); };
 function showMet() { $('um-met-text').innerHTML = metText(); $('um-met-bar').style.width = `${ALL.filter(l => opt.found.includes(l.key)).length / ALL.length * 100}%`; }
 async function launch(session) {
   ss = session; me = session.seat; const my = ++run;
-  if (session.kind === 'net') { faces = ANIMALS; names = ANIMALS.map((a, i) => a.name + (session.humans[i] ? '' : '（CPU）')); }
+  if (session.kind === 'net') { faces = ANIMALS; names = ANIMALS.map((a, i) => a.name + (session.humans[i] ? '' : L10('（CPU）', ' (CPU)'))); }
   else { const mine = ANIMALS.find(a => a.key === opt.animal) || ANIMALS[1]; faces = [mine, ...ANIMALS.filter(a => a !== mine)]; names = faces.map(a => a.name); }
-  if (!renderer) { try { initGL(); } catch (e) { console.error(e); renderer = null; alert('この端末・ブラウザでは 3D 表示（WebGL）が使えません。'); quit(); return; } requestAnimationFrame(frame); }
+  if (!renderer) { try { initGL(); } catch (e) { console.error(e); renderer = null; alert(L10('この端末・ブラウザでは 3D 表示（WebGL）が使えません。', '3D display (WebGL) is not available on this device or browser.')); quit(); return; } requestAnimationFrame(frame); }
   await loadPics(session.people || C.pickDeck(session.deck).flatMap(l => [l.a, l.b])); if (my !== run) return;
   game = { season: opt.season || seasonNow() };
   $('start-section').classList.add('hidden'); $('game-section').classList.remove('hidden'); document.body.classList.add('game-active'); window.scrollTo(0, 0); syncViewport();
@@ -977,8 +986,8 @@ function cpuSession() {
 const drillSession = () => practiceSession({ sleep, again: () => launch(drillSession()) });
 const start = () => begin($('start-btn'), cpuSession), drill = () => begin($('sk-drill-btn'), drillSession);
 async function begin(btn, make) {
-  if (btn.disabled) return; const label = btn.innerHTML; btn.disabled = true; btn.textContent = '準備中…'; tileAudio(); stopNet();
-  try { await launch(make()); } catch (e) { console.error(e); alert('データを読み込めませんでした。ページを読み込み直してください。'); quit(); } finally { btn.disabled = false; btn.innerHTML = label; }
+  if (btn.disabled) return; const label = btn.innerHTML; btn.disabled = true; btn.textContent = L10('準備中…', 'Loading…'); tileAudio(); stopNet();
+  try { await launch(make()); } catch (e) { console.error(e); alert(L10('データを読み込めませんでした。ページを読み込み直してください。', 'The data could not be loaded. Please reload the page.')); quit(); } finally { btn.disabled = false; btn.innerHTML = label; }
 }
 function quit() {
   run++; if (renderer) clearTable(); st = null; stopNet(); hushSound(); document.body.classList.remove('game-active');
@@ -997,28 +1006,28 @@ function syncViewport() { gv.sync(); resize(); }
 // ===== 先に24組を見て覚える・関係の図鑑 =====
 let book = 'deck';
 async function openStudy(kind, btn) {
-  const label = btn.innerHTML; btn.disabled = true; btn.textContent = '準備中…'; book = kind;
+  const label = btn.innerHTML; btn.disabled = true; btn.textContent = L10('準備中…', 'Loading…'); book = kind;
   try { if (kind === 'deck') await loadPics(C.pickDeck(opt.deck).flatMap(l => [l.a, l.b])); } finally { btn.disabled = false; btn.innerHTML = label; }
   renderStudy(); $('um-swap-msg').textContent = ''; document.documentElement.style.overflow = 'hidden'; $('um-study').showModal(); $('um-study-body').scrollTop = 0;
 }
 function renderStudy() {
   const list = $('um-study-list'), deck = book === 'deck'; list.textContent = '';
-  $('um-study-title').innerHTML = ruby(deck ? '使う24組を見て覚えよう' : `関係の図鑑（${ALL.length}の関係）`); $('sk-deck-only').hidden = !deck; $('um-study-start').hidden = !deck;
-  if (!deck) list.insertAdjacentHTML('beforeend', '<p class="um-note">ゲームで見つけた関係には、✓が付きます。</p>');
+  $('um-study-title').innerHTML = ruby(deck ? L10('使う24組を見て覚えよう', 'Study the 24 pairs in play') : L10(`関係の図鑑（${ALL.length}の関係）`, `All Connections (${ALL.length})`)); $('sk-deck-only').hidden = !deck; $('um-study-start').hidden = !deck;
+  if (!deck) list.insertAdjacentHTML('beforeend', L10('<p class="um-note">ゲームで見つけた関係には、✓が付きます。</p>', '<p class="um-note">Connections you have found in the game have a ✓.</p>'));
   const src = deck ? C.pickDeck(opt.deck) : ALL;
   KEYS.forEach(k => {
     const l = src.filter(x => x.kind === k); if (!l.length) return;
-    list.insertAdjacentHTML('beforeend', `<h3 class="um-sub"><span style="color:${KINDS[k].color}">●</span> ${ruby(KINDS[k].name)}　${l.length}${deck ? '組' : ''}（1つ${pts(KINDS[k].pts)}）</h3>`);
+    list.insertAdjacentHTML('beforeend', `<h3 class="um-sub"><span style="color:${KINDS[k].color}">●</span> ${ruby(KINDS[k].name)}${L10('　', ': ')}${l.length}${deck ? L10('組', ' pairs') : ''}${L10(`（1つ`, ` (each `)}${pts(KINDS[k].pts)}${L10('）', ')')}</h3>`);
     if (!deck) { list.insertAdjacentHTML('beforeend', relList(l, x => ({ link: true, mark: opt.found.includes(x.key) ? 'got' : '' }))); return; }
     const grid = document.createElement('div'); grid.className = 'um-study-grid';
-    l.forEach(x => { const c = document.createElement('div'), t = document.createElement('div'); c.className = 'um-study-card'; t.className = 'um-study-tiles'; [x.a, x.b].forEach(n => { const f = drawFace(n); f.setAttribute('aria-hidden', 'true'); t.appendChild(f); }); c.insertAdjacentHTML('beforeend', `<p class="sk-card-rel">${pill(x)} ${ruby(x.label)}</p>`); c.appendChild(t); c.insertAdjacentHTML('beforeend', [x.a, x.b].map(n => `<p class="sk-bio"><b>${PERSON[n].page ? `<a href="${PERSON[n].page}" target="_blank" rel="noopener">${nameR(n)}</a>` : nameR(n)}</b>　${ruby(PERSON[n].bio)}</p>`).join('')); grid.appendChild(c); });
+    l.forEach(x => { const c = document.createElement('div'), t = document.createElement('div'); c.className = 'um-study-card'; t.className = 'um-study-tiles'; [x.a, x.b].forEach(n => { const f = drawFace(n); f.setAttribute('aria-hidden', 'true'); t.appendChild(f); }); c.insertAdjacentHTML('beforeend', `<p class="sk-card-rel">${pill(x)} ${ruby(x.label)}</p>`); c.appendChild(t); c.insertAdjacentHTML('beforeend', [x.a, x.b].map(n => `<p class="sk-bio"><b>${PERSON[n].page ? `<a href="${PERSON[n].page}" target="_blank" rel="noopener">${nameR(n)}</a>` : nameR(n)}</b>${L10('　', '. ')}${ruby(PERSON[n].bio)}</p>`).join('')); grid.appendChild(c); });
     list.append(grid);
   });
 }
 // 別の24組に入れ替える：まだ見つけていない関係と、ふり返りでまちがえた関係が多い組み合わせを選ぶ
 async function swapDeck() {
   let best = opt.deck, top = -1; for (let i = 0; i < 24; i++) { const d = 1 + Math.floor(Math.random() * 999999), v = C.pickDeck(d).filter(l => !opt.found.includes(l.key)).length + C.deckLinks(C.pickDeck(d)).filter(l => opt.miss.includes(l.key)).length * 2 + Math.random(); if (d !== opt.deck && v > top) { top = v; best = d; } }
-  opt.deck = best; saveOpt(); await loadPics(C.pickDeck(best).flatMap(l => [l.a, l.b])); renderStudy(); const p = $('um-swap-msg'); p.textContent = ''; setTimeout(() => { p.textContent = '別の24組に入れ替えました。'; }, 80);
+  opt.deck = best; saveOpt(); await loadPics(C.pickDeck(best).flatMap(l => [l.a, l.b])); renderStudy(); const p = $('um-swap-msg'); p.textContent = ''; setTimeout(() => { p.textContent = L10('別の24組に入れ替えました。', 'Switched to 24 different pairs.'); }, 80);
 }
 
 // ===== 合言葉でオンライン対戦 =====
@@ -1026,26 +1035,26 @@ let net = null, entering = 0, inLobby = false; const word = $('sk-word'), join =
 function stopNet() { entering++; inLobby = false; if (net) { net.leave(); net = null; } if (lobbyBox.open) lobbyBox.close(); }
 word.addEventListener('input', () => { join.disabled = !word.value.trim(); }); word.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && !join.disabled) { e.preventDefault(); enter(); } });
 async function enter() {
-  tileAudio(); stopNet(); const my = entering; join.disabled = true; werr.textContent = 'つないでいます…';
+  tileAudio(); stopNet(); const my = entering; join.disabled = true; werr.textContent = L10('つないでいます…', 'Connecting…');
   const over = t => { if (my !== entering) return; stopNet(); werr.innerHTML = ruby(t); join.disabled = !word.value.trim(); };
   try {
-    const N = await import('./soukanzu-net.js?20261224-20'); if (my !== entering) return;
+    const N = await import('./soukanzu-net.js?20270101-15'); if (my !== entering) return;
     const room = await N.enterRoom(word.value, opt.level, opt.deck, {
       lobby(s) {
         if (my !== entering) return; werr.textContent = ''; join.disabled = false;
-        $('sk-lobby-body').innerHTML = `<p class="um-note">${s.host ? '同じ合言葉を、友だちにも入れてもらってください。空いた席には、コンピューターが入ります。' : '部屋を作った人が始めるのを待っています。'}</p><div class="sk-seats">${ANIMALS.map((a, i) => `<div class="${s.seats[i] ? 'in' : ''}"><i>${a.icon}</i><b>${a.name}</b><small>${i === s.me ? 'あなた' : s.seats[i] ? '参加しています' : 'CPU'}</small></div>`).join('')}</div>`;
+        $('sk-lobby-body').innerHTML = `<p class="um-note">${s.host ? L10('同じ合言葉を、友だちにも入れてもらってください。空いた席には、コンピューターが入ります。', 'Ask your friends to enter the same password. The computer fills any empty seats.') : L10('部屋を作った人が始めるのを待っています。', 'Waiting for the person who made the room to start.')}</p><div class="sk-seats">${ANIMALS.map((a, i) => `<div class="${s.seats[i] ? 'in' : ''}"><i>${a.icon}</i><b>${a.name}</b><small>${i === s.me ? L10('あなた', 'You') : s.seats[i] ? L10('参加しています', 'Joined') : 'CPU'}</small></div>`).join('')}</div>`;
         $('sk-lobby-start').hidden = !s.host; $('sk-lobby-start').disabled = s.seats.filter(Boolean).length < 2; if (!inLobby) { inLobby = true; if (document.body.classList.contains('game-active')) return; lobbyBox.showModal(); }
       },
       start(session) { if (my !== entering) return; if (lobbyBox.open) lobbyBox.close(); launch(session); },
       note(seat, k) {
-        if (my !== entering || !st) return; if (k === 'cpu') names[seat] = `${ANIMALS[seat].name}（CPU）`;
-        if (k === 'host') { ss.again = null; names = ANIMALS.map(a => `${a.name}（CPU）`); toast('部屋を作った人との通信が切れました。残りはコンピューターと続けます', 3000); } else toast(`${ANIMALS[seat].name}${k === 'away' ? 'の通信が切れています' : k === 'ok' ? 'がもどりました' : 'が抜けたので、コンピューターが代わります'}`, 2400);
+        if (my !== entering || !st) return; if (k === 'cpu') names[seat] = `${ANIMALS[seat].name}${L10('（CPU）', ' (CPU)')}`;
+        if (k === 'host') { ss.again = null; names = ANIMALS.map(a => `${a.name}${L10('（CPU）', ' (CPU)')}`); toast(L10('部屋を作った人との通信が切れました。残りはコンピューターと続けます', 'Lost the connection to the person who made the room. The computer will play the rest'), 3000); } else toast(`${ANIMALS[seat].name}${k === 'away' ? L10('の通信が切れています', ' has lost connection') : k === 'ok' ? L10('がもどりました', ' is back') : L10('が抜けたので、コンピューターが代わります', ' has left, so the computer takes over')}`, 2400);
         if (st && !st.over) plates();
       },
-      fail(w) { over({ full: 'この合言葉の部屋は、いっぱいです。別の合言葉にしてください。', playing: 'この合言葉の部屋は、対戦中です。少し待つか、別の合言葉にしてください。', version: '相手とゲームの版がちがいます。ページを読み込み直してください。', host: '部屋を作った人が抜けました。' }[w] || 'つながりませんでした。通信を確かめて、もう一度ためしてください。'); },
+      fail(w) { over({ full: L10('この合言葉の部屋は、いっぱいです。別の合言葉にしてください。', 'This room is full. Please use a different password.'), playing: L10('この合言葉の部屋は、対戦中です。少し待つか、別の合言葉にしてください。', 'A game is in progress in this room. Please wait a little or use a different password.'), version: L10('相手とゲームの版がちがいます。ページを読み込み直してください。', 'The other player has a different version of the game. Please reload the page.'), host: L10('部屋を作った人が抜けました。', 'The person who made the room has left.') }[w] || L10('つながりませんでした。通信を確かめて、もう一度ためしてください。', 'Could not connect. Check your connection and try again.')); },
     });
     if (my !== entering) room.leave(); else net = room;
-  } catch (e) { console.warn(e); over('つながりませんでした。通信を確かめて、もう一度ためしてください。'); }
+  } catch (e) { console.warn(e); over(L10('つながりませんでした。通信を確かめて、もう一度ためしてください。', 'Could not connect. Check your connection and try again.')); }
 }
 join.addEventListener('click', enter);
 $('sk-lobby-start').addEventListener('click', () => net && net.start()); $('sk-lobby-leave').addEventListener('click', stopNet); lobbyBox.addEventListener('cancel', e => { e.preventDefault(); stopNet(); });
@@ -1057,8 +1066,8 @@ document.querySelectorAll('[data-opt]').forEach(row => {
   if (!btns.some(b => b.dataset.v === opt[key])) { if (key === 'season') delete opt[key]; else opt[key] = btns[0].dataset.v; }
   btns.forEach(b => b.addEventListener('click', () => { opt[key] = b.dataset.v; saveOpt(); show(); if (key === 'sound') showSound(); })); row._show = show; show();
 });
-const showSpeed = () => { $('um-speed').innerHTML = `<span class="um-speed-name">速さ </span>×${speed}`; $('um-speed').setAttribute('aria-label', `速さ ×${speed}`); };
-const showSound = () => { const on = opt.sound !== 'off', b = $('um-sound'); setSound(on); b.innerHTML = `${on ? '🔊' : '🔇'}<i class="um-speed-name"> 音</i>`; b.setAttribute('aria-label', `音 ${on ? 'あり' : 'なし'}`); document.querySelector('[data-opt="sound"]')._show(); };
+const showSpeed = () => { $('um-speed').innerHTML = L10(`<span class="um-speed-name">速さ </span>×${speed}`, `<span class="um-speed-name">Speed </span>×${speed}`); $('um-speed').setAttribute('aria-label', L10(`速さ ×${speed}`, `Speed ×${speed}`)); };
+const showSound = () => { const on = opt.sound !== 'off', b = $('um-sound'); setSound(on); b.innerHTML = L10(`${on ? '🔊' : '🔇'}<i class="um-speed-name"> 音</i>`, `${on ? '🔊' : '🔇'}<i class="um-speed-name"> Sound</i>`); b.setAttribute('aria-label', `${L10(`音`, `Sound`)} ${on ? L10('あり', 'on') : L10('なし', 'off')}`); document.querySelector('[data-opt="sound"]')._show(); };
 showSpeed(); showSound(); showMet(); showDrill(); saveOpt();
 $('um-speed').addEventListener('click', () => { speed = opt.speed = speed === 1 ? 2 : 1; setSoundSpeed(speed); saveOpt(); showSpeed(); });
 $('um-sound').addEventListener('click', () => { opt.sound = opt.sound === 'off' ? 'on' : 'off'; saveOpt(); showSound(); if (soundOn()) tileAudio(); });
@@ -1067,8 +1076,8 @@ $('um-study-btn').addEventListener('click', e => openStudy('deck', e.currentTarg
 $('um-swap').addEventListener('click', swapDeck); $('um-study-close').addEventListener('click', () => $('um-study').close()); $('um-study-start').addEventListener('click', () => { $('um-study').close(); start(); });
 $('um-study').addEventListener('click', e => { if (e.target === $('um-study')) $('um-study').close(); });
 $('um-study').addEventListener('close', () => { if ($('um-study').open) return; $('um-study-list').textContent = ''; document.documentElement.style.overflow = ''; showMet(); });
-$('um-quit').addEventListener('click', () => panel(ss.goal ? '練習をやめますか？' : 'ゲームをやめますか？', '', [['やめる', quit, 'main'], ['閉じる', closePanel]]));
-$('um-rule').addEventListener('click', () => panel('ルール', $('sk-rule-src').innerHTML, [['閉じる', closePanel]])); $('sk-all-btn').addEventListener('click', showAll);
+$('um-quit').addEventListener('click', () => panel(ss.goal ? L10('練習をやめますか？', 'Quit the practice?') : L10('ゲームをやめますか？', 'Quit the game?'), '', [[L10('やめる', 'Quit'), quit, 'main'], [L10('閉じる', 'Close'), closePanel]]));
+$('um-rule').addEventListener('click', () => panel(L10('ルール', 'Rules'), $('sk-rule-src').innerHTML, [[L10('閉じる', 'Close'), closePanel]])); $('sk-all-btn').addEventListener('click', showAll);
 $('um-field').addEventListener('click', showField);
 [0, 1, 2, 3].forEach(i => $(`um-plate-${i}`).addEventListener('click', () => showSeat(i)));
 $('um-canvas').addEventListener('pointerdown', pointerDown); $('um-canvas').addEventListener('pointermove', pointerMove); ['pointerup', 'pointercancel'].forEach(k => $('um-canvas').addEventListener(k, pointerUp));

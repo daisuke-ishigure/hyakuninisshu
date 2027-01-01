@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Who’s Who Battle – Free 3D Tile Game of Poets and Historical Figures | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A free 3D game about how the Hyakunin Isshu poets were connected to each other and to historical figures such as Fujiwara no Michinaga, Empress Teishi and Taira no Kiyomori. Match parents and children, couples, teachers and pupils, and rivals to score. Play with friends online using a password.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://hyakuninisshu.com/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Hyakunin Isshu Games",
+      "item": "https://hyakuninisshu.com/introduction-app_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hyakunin Isshu Who’s Who Battle",
+      "item": "https://hyakuninisshu.com/hyakunin-soukanzu_en.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Who’s Who Battle",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "A free 3D game about how the Hyakunin Isshu poets were connected to each other and to historical figures such as Fujiwara no Michinaga, Empress Teishi and Taira no Kiyomori. Match parents and children, couples, teachers and pupils, and rivals to score. Play with friends online using a password.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Daisuke Ishigure",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/hyakunin-soukanzu_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_hyakunin_soukanzu_en.webp?20270101-12"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Who’s Who Battle – Free 3D Tile Game of Poets and Historical Figures">
+  <meta property="og:description" content="A free 3D game about how the Hyakunin Isshu poets were connected to each other and to historical figures such as Fujiwara no Michinaga, Empress Teishi and Taira no Kiyomori. Match parents and children, couples, teachers and pupils, and rivals to score. Play with friends online using a password.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_hyakunin_soukanzu_en.webp?20270101-12">
+  <meta property="og:url" content="https://hyakuninisshu.com/hyakunin-soukanzu_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Who’s Who Battle – Free 3D Tile Game of Poets and Historical Figures">
+  <link rel="canonical" href="https://hyakuninisshu.com/hyakunin-soukanzu_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/hyakunin-soukanzu.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/hyakunin-soukanzu_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/hyakunin-soukanzu.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <link rel="stylesheet" href="css/dango-jokotoba.css?20270101-11">
+  <link rel="stylesheet" href="css/uta-mahjong.css?20270101-11">
+  <link rel="stylesheet" href="css/hyakunin-soukanzu.css?20270101-15">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-02" alt="Games" class="icon" width="70" height="22"></a>
+      <a href="hyakunin-soukanzu.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+    <!-- スタート画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Games</a></li>
+              <li>Who’s Who Battle</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Who’s Who Battle</h1>
+          <p class="um-lead">Have fun finding out how poets and famous people in history were connected!</p>
+
+          <div class="diff-section">
+            <div class="um-met">
+              <p id="um-met-text"></p>
+              <div class="um-met-track"><div id="um-met-bar"></div></div>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Your animal</p>
+            <div class="diff-row" data-opt="animal">
+              <button type="button" class="mode-btn" data-v="lion">🦁 Lion</button>
+              <button type="button" class="mode-btn" data-v="panda">🐼 Panda</button>
+              <button type="button" class="mode-btn" data-v="cat">🐱 Cat</button>
+              <button type="button" class="mode-btn" data-v="dog">🐶 Dog</button>
+            </div>
+            <p class="um-hint">The other three are your opponents.</p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Difficulty</p>
+            <div class="diff-row" data-opt="level">
+              <button type="button" class="mode-btn" data-v="easy">Easy</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal</button>
+              <button type="button" class="mode-btn" data-v="hard">Hard</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Hints</p>
+            <div class="diff-row" data-opt="hint">
+              <button type="button" class="mode-btn" data-v="full">Full</button>
+              <button type="button" class="mode-btn" data-v="half">Some</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+            <p class="um-hint">“Full” makes connected people glow and shows the kind of connection. “Some” only makes them glow, so think about how they are connected before you play them.</p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Season</p>
+            <div class="diff-row" data-opt="season">
+              <button type="button" class="mode-btn" data-v="spring">Spring</button>
+              <button type="button" class="mode-btn" data-v="summer">Summer</button>
+              <button type="button" class="mode-btn" data-v="autumn">Autumn</button>
+              <button type="button" class="mode-btn" data-v="winter">Winter</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Sound</p>
+            <div class="diff-row" data-opt="sound">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+
+          <!-- 練習（js/soukanzu-practice.js）。初めての人には大きく出す -->
+          <div id="sk-drill">
+            <p>New here? Start with the practice!</p>
+            <button id="sk-drill-btn" class="um-btn" type="button">Practice (about 2 minutes)</button>
+          </div>
+          <button id="um-study-btn" class="um-btn" type="button">Study the 24 pairs first</button>
+          <p class="um-study-sub">↑ You can also switch the people here</p>
+          <button id="start-btn" class="action-btn" type="button">Start</button>
+          <p class="sk-center"><button id="sk-book-btn" class="um-btn" type="button">All connections</button></p>
+
+          <!-- 合言葉でオンライン対戦（js/soukanzu-net.js） -->
+          <div id="sk-online">
+            <h2 class="um-h2">Play Online with a Password</h2>
+            <p>Up to 4 people who enter the same password can play together. The computer fills any empty seats.</p>
+            <div class="sk-word-row">
+              <input type="text" id="sk-word" maxlength="50" autocomplete="off" enterkeyhint="go" aria-label="Password" placeholder="Password (e.g. chihayaburu)">
+              <button id="sk-join" class="um-btn main" type="button" disabled>Enter</button>
+            </div>
+            <p id="sk-word-err" role="status"></p>
+          </div>
+
+          <h2 class="um-h2">How to Play</h2>
+          <!-- まず3つだけ。残りは「くわしいルール」にたたんでおく。数は js/soukanzu-data.js と合わせる -->
+          <ol class="sk-steps">
+            <li><b>Choose</b>Tap a tile in your hand, then tap someone connected to that person.</li>
+            <li><b>Play</b>Press “Play the pair” to score. Sets of 3 or 4 people played together also earn a bonus.</li>
+            <li><b>Discard</b>Last, choose a tile you don’t need and press “Discard”.</li>
+          </ol>
+          <p class="sk-goal">The game ends when someone goes out or the wall of tiles runs out. <b>The highest score wins.</b></p>
+          <ul class="sk-marks">
+            <li><b class="poet">百</b>A Hyakunin Isshu poet (white tile)</li>
+            <li><b class="other">史</b>Another historical figure (blue tile)</li>
+          </ul>
+          <details class="sk-more">
+            <summary>Detailed rules</summary>
+            <h3 class="um-sub">How to score more</h3>
+            <ul class="rules-list">
+              <li>Keep choosing connected people to make a set of 3 or 4. Played all at once, a set of 3 earns +3 points and a set of 4 earns +8.</li>
+              <li>You can also add connected people to a group you have already played. Press “Add on” to get the points for the connection, +1.</li>
+              <li>You can use one discarded tile from any player in each set. Choose a tile in your hand, then tap the discard.</li>
+              <li>Right after another player discards, you can take that tile even when it is not your turn: tap a connected tile in your hand (a quick grab). You get +1 point.</li>
+            </ul>
+            <h3 class="um-sub">Arranging your hand</h3>
+            <ul class="rules-list">
+              <li>You can rearrange your hand at any time by dragging tiles with a finger or the mouse, even on someone else’s turn.</li>
+              <li>“Save” marks people you want to play together. Tap any one of them to select the whole group.</li>
+              <li>On your turn, you draw until you have 7 tiles in your hand.</li>
+            </ul>
+            <h3 class="um-sub">After the game</h3>
+            <ul class="rules-list">
+              <li>There are 3 review questions about connections from the game, including ones you could have played but didn’t. They do not affect your score or the result. Press “Skip” to end the review.</li>
+              <li>The results screen shows the connections you found, and also those you could have played.</li>
+              <li>Connections you got wrong will come up more often in later games (against the computer).</li>
+            </ul>
+            <h3 class="um-sub">How the game ends</h3>
+            <ul class="rules-list">
+              <li>There are 7 kinds of connection. When you have collected 5 of them, you can press “Go out”. You get +5 points and the game ends.</li>
+              <li>Even if you go out, you lose if your score is lower. When you are behind, you can keep playing for more points instead.</li>
+              <li>The connections other players have made are shown on the table and on the name plates at the top. Tap a name plate to see more.</li>
+            </ul>
+          </details>
+
+          <section class="um-box">
+            <h2 class="um-h2">Connections and Points</h2>
+            <!-- ゲーム中の「ルール」ボタンにも同じものを出す。点は js/soukanzu-data.js の KINDS と合わせる -->
+            <div id="sk-rule-src">
+              <table class="um-table"><tbody>
+                <tr><th><span style="color:#c2361f">●</span> Parent &amp; Child</th><td>A father or mother and their child</td><td>2</td></tr>
+                <tr><th><span style="color:#b36200">●</span> Relatives</th><td>Siblings, grandchildren, cousins, uncles and aunts</td><td>3</td></tr>
+                <tr><th><span style="color:#d6336c">●</span> Couples</th><td>Married couples and lovers</td><td>5</td></tr>
+                <tr><th><span style="color:#6b3fa0">●</span> Court Service</th><td>An emperor or empress and those who served them</td><td>2</td></tr>
+                <tr><th><span style="color:#1f6fae">●</span> Teacher &amp; Pupil</th><td>A teacher of poetry or another art, and their pupil</td><td>5</td></tr>
+                <tr><th><span style="color:#23803a">●</span> Friends</th><td>Friends, and people who worked together</td><td>2</td></tr>
+                <tr><th><span style="color:#3d4654">●</span> Rivals</th><td>People who competed or fought with each other</td><td>4</td></tr>
+                <tr><th>Quick grab</th><td>A person taken right after being discarded (each time)</td><td>1</td></tr>
+                <tr><th>Set of 3</th><td>3 connected people played together</td><td>3</td></tr>
+                <tr><th>Set of 4</th><td>4 connected people played together</td><td>8</td></tr>
+                <tr><th>Add on</th><td>A person added to a group you have played (each)</td><td>1</td></tr>
+                <tr><th>Going out</th><td>Collecting 5 kinds and going out</td><td>5</td></tr>
+              </tbody></table>
+              <p class="um-note">You also score for the second and later connections of the same kind. If scores are tied, the player who went out wins.</p>
+            </div>
+          </section>
+          <p class="um-hint">The connections you have found and your results are saved only in the browser on this device.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（3Dの卓は js/hyakunin-soukanzu.js が #um-canvas に描く。見た目は css/uta-mahjong.css と共通） -->
+    <section id="game-section" class="hidden">
+      <canvas id="um-canvas"></canvas>
+      <div id="um-top">
+        <div class="um-info">
+          <span id="um-wall"></span><span id="sk-clock"></span>
+          <div class="um-tools">
+            <button type="button" id="sk-all-btn">All connections</button>
+            <button type="button" id="um-rule">Rules</button>
+            <button type="button" id="um-sound"></button>
+            <button type="button" id="um-speed"></button>
+            <button type="button" id="um-quit">Quit</button>
+          </div>
+        </div>
+        <div class="um-seats">
+          <button type="button" class="um-plate" id="um-plate-3"></button>
+          <button type="button" class="um-plate" id="um-plate-2"></button>
+          <button type="button" class="um-plate" id="um-plate-1"></button>
+        </div>
+      </div>
+      <div id="um-stamps"></div>
+      <div id="um-river">
+        <button type="button" id="um-field">Discards</button>
+        <div id="um-river-list"></div>
+      </div>
+      <div id="um-hand-name"></div>
+      <div id="sk-keeps" aria-hidden="true"></div>
+      <div id="sk-hints" aria-hidden="true"></div>
+      <div id="um-bar">
+        <button type="button" class="um-plate" id="um-plate-0"></button>
+        <div id="um-say" aria-live="polite"></div>
+        <div id="um-btns"></div>
+      </div>
+      <div id="um-lens-cap"></div>
+      <canvas id="um-fx"></canvas>
+      <div id="um-poem"></div>
+      <div id="um-toast" role="status"></div>
+      <div id="um-panel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="um-panel-title">
+        <div class="um-panel-in">
+          <h2 id="um-panel-title"></h2>
+          <div id="um-panel-body"></div>
+          <div id="um-panel-btns"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に24組を見て覚える・関係の図鑑（中身は、開いたときに js/hyakunin-soukanzu.js が入れる） -->
+    <dialog id="um-study" aria-labelledby="um-study-title">
+      <h2 id="um-study-title"></h2>
+      <div id="um-study-body" tabindex="0">
+        <div id="sk-deck-only">
+          <p class="um-note">These are the 48 people in the game. Besides the pairs shown here, others are connected too.</p>
+          <button id="um-swap" class="um-btn" type="button">Switch to 24 different pairs</button>
+          <p id="um-swap-msg" class="um-hint" role="status"></p>
+        </div>
+        <div id="um-study-list"></div>
+      </div>
+      <div class="um-study-btns">
+        <button type="button" class="um-btn main" id="um-study-start">I’m ready, start!</button>
+        <button type="button" class="um-btn" id="um-study-close">Close</button>
+      </div>
+    </dialog>
+
+    <!-- 合言葉の部屋 -->
+    <dialog id="sk-lobby" aria-label="Players">
+      <h2>Players</h2>
+      <div id="sk-lobby-body"></div>
+      <div class="um-study-btns">
+        <button type="button" class="um-btn main" id="sk-lobby-start">Start with these players</button>
+        <button type="button" class="um-btn" id="sk-lobby-leave">Leave the room</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+
+  <script type="module" src="js/hyakunin-soukanzu.js?20270101-15"></script>
+</body>
+
+</html>

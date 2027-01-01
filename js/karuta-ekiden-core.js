@@ -4,40 +4,43 @@
    まちがい・時間切れは、息があがって少しの間おそくなる。アクシデント（ACC）と、3首目の答えで変わるたすきのわたし方（HANDS）もある。坂では、全部のチームが同じだけ速さが変わる（slope）。
    相手のチームも同じ計算で走り、「何秒で答えるか・合っているか」だけを乱数で決める。大きく離れたときだけ、答える速さを少し変えて差がつきすぎないようにする（CHASE）。
    順位は、ゴールまでの累積タイムで決まる。 */
+/* 英語版（*_en.html）：L10(日本語, 英語) で、ページの言語のほうを使う */
+export const EN = typeof document !== 'undefined' && document.documentElement.lang === 'en', L10 = (ja, en) => (EN ? en : ja);
+export const ord = n => L10(`${n}位`, `${n}${['th', 'st', 'nd', 'rd'][n] || 'th'}`);   // 順位
 export const SEG = 60, PER_LEG = 3, LEAD = 14, LEG_LEN = LEAD + SEG * PER_LEG, V0 = 4.6;
 export const SCALE = 92;   // 画面に出すタイム：ゲームの1秒を92秒として見せる（1区がおよそ1時間）
 export const PACE = { combo: .04, comboMax: 3, slip: 1.6, slipV: .55, after: .92 };
 /* 答えの速さは5段階。to … 時間の何割までか、k … 加速、name … 知らせる言葉、label … 帯の短い言葉 */
 export const ZONES = [
-  { to: .24, k: .56, name: 'スーパーダッシュ', label: 'スーパー' }, { to: .42, k: .35, name: 'ダッシュ', label: 'ダッシュ' }, { to: .6, k: .26, name: 'スピードアップ', label: 'アップ' }, { to: .8, k: .18, name: '少しスピードアップ', label: '少し' }, { to: 1, k: .1, name: 'ぎりぎりセーフ', label: 'ぎりぎり' },
+  { to: .24, k: .56, name: L10('スーパーダッシュ', 'Super Dash'), label: L10('スーパー', 'Super') }, { to: .42, k: .35, name: L10('ダッシュ', 'Dash'), label: L10('ダッシュ', 'Dash') }, { to: .6, k: .26, name: L10('スピードアップ', 'Speed Up'), label: L10('アップ', 'Fast') }, { to: .8, k: .18, name: L10('少しスピードアップ', 'A Little Faster'), label: L10('少し', 'A little') }, { to: 1, k: .1, name: L10('ぎりぎりセーフ', 'Just Made It'), label: L10('ぎりぎり', 'Just') },
 ];
 export const zoneOf = (t, limit) => { const i = ZONES.findIndex(z => t / limit <= z.to); return i < 0 ? ZONES.length - 1 : i; };
 /* アクシデント：歌に入るときに、たまに起きる（どのチームも同じ割合。前に起きてから rest 首の間は起きず、must 首続けて起きなければ必ず起きる）。走りが think 倍の速さになり、その歌に正解すれば立て直す。まちがえると、よろける時間が slip 秒にのびる */
 export const ACC = { rate: .2, rest: 4, must: 9, think: .84, slip: 2.5, types: {
-  side: { name: '横腹がいたい', foe: 'は横腹がいたい', fixed: '横腹のいたみが取れた' }, cramp: { name: '足がつった', foe: 'は足がつった', fixed: '足が元にもどった' }, shoe: { name: '靴がぬげた', foe: 'の靴がぬげた', fixed: 'いそいで靴をはき直す' }, tasuki: { name: 'たすきを落とした', foe: 'がたすきを落とした', fixed: 'いそいでたすきをかけ直す' } } };
+  side: { name: L10('横腹がいたい', 'Side stitch'), foe: L10('は横腹がいたい', ' has a side stitch'), fixed: L10('横腹のいたみが取れた', 'The side stitch is gone') }, cramp: { name: L10('足がつった', 'Leg cramp'), foe: L10('は足がつった', ' has a leg cramp'), fixed: L10('足が元にもどった', 'The leg is fine again') }, shoe: { name: L10('靴がぬげた', 'Lost a shoe'), foe: L10('の靴がぬげた', ' lost a shoe'), fixed: L10('いそいで靴をはき直す', 'Hurrying to put the shoe back on') }, tasuki: { name: L10('たすきを落とした', 'Dropped the sash'), foe: L10('がたすきを落とした', ' dropped the sash'), fixed: L10('いそいでたすきをかけ直す', 'Hurrying to put the sash back on') } } };
 export const stops = acc => acc === 'shoe' || acc === 'tasuki';   // 立ち止まって直すアクシデント（進みぐあいは fix と SHOE）
 /* 靴がぬげたとき・たすきを落としたとき（たすきは、拾って、かけ直す）：止まる → 取りにもどる → しゃがんではく → 走り出す。fix（0〜1）が進みぐあいで、sec 秒かかる。正解すると ok 倍、まちがえると ng 倍の速さで進む */
 export const SHOE = { sec: 2.5, ok: 1.7, ng: .65, back: .14, stoop: .4, on: .7, up: .84, speed: -2 };
 /* たすきのわたし方：区間の3首目の答えで決まる。v … わたす間の速さ、pass … 中継所の線から何メートルでわたるか */
-export const HANDS = { good: { v: 1.1, pass: 1.4, name: 'スムーズ', mark: '◎' }, slow: { v: .9, pass: 4, name: 'もたついた', mark: '△' }, trip: { v: .74, pass: 3.2, name: '転びそうになった', mark: '×' } };
+export const HANDS = { good: { v: 1.1, pass: 1.4, name: L10('スムーズ', 'Smooth'), mark: '◎' }, slow: { v: .9, pass: 4, name: L10('もたついた', 'Fumbled'), mark: '△' }, trip: { v: .74, pass: 3.2, name: L10('転びそうになった', 'Almost fell'), mark: '×' } };
 export const passOf = t => (HANDS[t.hand] || HANDS.good).pass;
 export const DASH = { sec: 5, k: 1.07 }, CHASE = { time: .022, ok: .012, max: .22, okMax: .1 };
 
 /* 区間。pool … テーマに合う歌（歌の内容から選んだもの。どの歌も、どこかの区間に入っている）、km … 本物の道のり、from・to … 中継所、slope … 速さにかける数（区間の中の位置 0〜1 で変わる） */
 const up = (a, b, k) => u => (u > a && u < b ? k : 1);
 export const LEGS = [
-  { theme: '春・桜・花', course: '平らな市街地', from: '東京', to: '鶴見', km: 21.3, pool: [9, 15, 33, 35, 61, 66, 67, 73, 96] },
-  { theme: '夏・ほととぎす・夜明け', course: '長い上り坂', from: '鶴見', to: '戸塚', km: 23.1, slope: up(.28, .82, .93), pool: [2, 36, 81, 98, 30, 52, 62] },
-  { theme: '秋・紅葉', course: '海ぞいの道と大きな橋', from: '戸塚', to: '平塚', km: 21.4, pool: [1, 5, 17, 22, 23, 24, 26, 29, 32, 37, 47, 69, 70, 71, 87, 94] },
-  { theme: '月・夜', course: '家がならぶ平らな道', from: '平塚', to: '小田原', km: 20.9, pool: [3, 7, 21, 23, 30, 36, 53, 57, 59, 68, 79, 81, 85, 86, 91] },
-  { theme: '冬・雪', course: '急な山登り', from: '小田原', to: '芦ノ湖', km: 20.8, slope: up(.08, .94, .88), pool: [4, 6, 15, 28, 31, 64, 78] },
-  { theme: '恋・恋心', course: '急な山下り', from: '芦ノ湖', to: '小田原', km: 20.8, slope: up(.08, .94, 1.05), pool: [13, 14, 18, 19, 20, 25, 27, 38, 39, 40, 41, 43, 44, 45, 46, 48, 49, 50, 51, 54, 56, 58, 63, 74, 77, 80, 88, 89, 97] },
-  { theme: '旅・道', course: 'みかん畑の平らな道', from: '小田原', to: '平塚', km: 21.3, pool: [7, 10, 11, 16, 24, 46, 60, 62, 76, 78, 93] },
-  { theme: '山・川・自然', course: '後半に上り坂', from: '平塚', to: '戸塚', km: 21.4, slope: up(.5, .92, .94), pool: [4, 5, 8, 12, 13, 17, 22, 26, 27, 32, 55, 58, 64, 69, 71, 72, 73, 76, 77, 94, 95, 98] },
-  { theme: '別れ・涙', course: '長く平らな道', from: '戸塚', to: '鶴見', km: 23.1, pool: [16, 21, 30, 42, 53, 57, 63, 65, 72, 80, 82, 86, 90, 92] },
-  { theme: '人生・無常', course: '市街地の最終区間', from: '鶴見', to: '東京', km: 23.0, pool: [8, 9, 34, 50, 54, 55, 56, 66, 68, 75, 83, 84, 93, 95, 96, 99, 100] },
+  { theme: L10('春・桜・花', 'Spring & Blossoms'), course: L10('平らな市街地', 'Flat city streets'), from: L10('東京', 'Tokyo'), to: L10('鶴見', 'Tsurumi'), km: 21.3, pool: [9, 15, 33, 35, 61, 66, 67, 73, 96] },
+  { theme: L10('夏・ほととぎす・夜明け', 'Summer & Dawn'), course: L10('長い上り坂', 'A long climb'), from: L10('鶴見', 'Tsurumi'), to: L10('戸塚', 'Totsuka'), km: 23.1, slope: up(.28, .82, .93), pool: [2, 36, 81, 98, 30, 52, 62] },
+  { theme: L10('秋・紅葉', 'Autumn Leaves'), course: L10('海ぞいの道と大きな橋', 'Seaside road and a big bridge'), from: L10('戸塚', 'Totsuka'), to: L10('平塚', 'Hiratsuka'), km: 21.4, pool: [1, 5, 17, 22, 23, 24, 26, 29, 32, 37, 47, 69, 70, 71, 87, 94] },
+  { theme: L10('月・夜', 'Moon & Night'), course: L10('家がならぶ平らな道', 'A flat road past houses'), from: L10('平塚', 'Hiratsuka'), to: L10('小田原', 'Odawara'), km: 20.9, pool: [3, 7, 21, 23, 30, 36, 53, 57, 59, 68, 79, 81, 85, 86, 91] },
+  { theme: L10('冬・雪', 'Winter & Snow'), course: L10('急な山登り', 'A steep mountain climb'), from: L10('小田原', 'Odawara'), to: L10('芦ノ湖', 'Lake Ashi'), km: 20.8, slope: up(.08, .94, .88), pool: [4, 6, 15, 28, 31, 64, 78] },
+  { theme: L10('恋・恋心', 'Love'), course: L10('急な山下り', 'A steep way down'), from: L10('芦ノ湖', 'Lake Ashi'), to: L10('小田原', 'Odawara'), km: 20.8, slope: up(.08, .94, 1.05), pool: [13, 14, 18, 19, 20, 25, 27, 38, 39, 40, 41, 43, 44, 45, 46, 48, 49, 50, 51, 54, 56, 58, 63, 74, 77, 80, 88, 89, 97] },
+  { theme: L10('旅・道', 'Travel'), course: L10('みかん畑の平らな道', 'A flat road past orange groves'), from: L10('小田原', 'Odawara'), to: L10('平塚', 'Hiratsuka'), km: 21.3, pool: [7, 10, 11, 16, 24, 46, 60, 62, 76, 78, 93] },
+  { theme: L10('山・川・自然', 'Mountains & Rivers'), course: L10('後半に上り坂', 'A climb in the second half'), from: L10('平塚', 'Hiratsuka'), to: L10('戸塚', 'Totsuka'), km: 21.4, slope: up(.5, .92, .94), pool: [4, 5, 8, 12, 13, 17, 22, 26, 27, 32, 55, 58, 64, 69, 71, 72, 73, 76, 77, 94, 95, 98] },
+  { theme: L10('別れ・涙', 'Parting & Tears'), course: L10('長く平らな道', 'Long and flat'), from: L10('戸塚', 'Totsuka'), to: L10('鶴見', 'Tsurumi'), km: 23.1, pool: [16, 21, 30, 42, 53, 57, 63, 65, 72, 80, 82, 86, 90, 92] },
+  { theme: L10('人生・無常', 'Life'), course: L10('市街地の最終区間', 'The last leg through the city'), from: L10('鶴見', 'Tsurumi'), to: L10('東京', 'Tokyo'), km: 23.0, pool: [8, 9, 34, 50, 54, 55, 56, 66, 68, 75, 83, 84, 93, 95, 96, 99, 100] },
 ].map((l, i) => ({ id: i + 1, ...l }));
-export const COURSES = { full: { name: '全10区間', first: 0, legs: 10 }, out: { name: '往路（1〜5区）', first: 0, legs: 5 }, back: { name: '復路（6〜10区）', first: 5, legs: 5 } };
+export const COURSES = { full: { name: L10('全10区間', 'All 10 legs'), first: 0, legs: 10 }, out: { name: L10('往路（1〜5区）', 'Outward (legs 1–5)'), first: 0, legs: 5 }, back: { name: L10('復路（6〜10区）', 'Return (legs 6–10)'), first: 5, legs: 5 } };
 
 export const LEVELS = {   // limit … 1首の時間（秒）、ok … 相手の正解率、time … 相手が答える速さ（秒。最短・最長）
   easy: { limit: 12, ok: .68, time: [4.8, 9.5] },
@@ -46,11 +49,11 @@ export const LEVELS = {   // limit … 1首の時間（秒）、ok … 相手の
 };
 // チーム：0 があなた。power … 相手の強さのちがい（答える速さにかける）、best … 得意な区間（少し速くなる）
 export const TEAMS = [
-  { id: 'sakura', name: 'パンダ', color: '#e2417a', power: 1, best: [] },
-  { id: 'momiji', name: 'ライオン', color: '#e8691c', power: .95, best: [1, 3, 7] },
-  { id: 'nami', name: 'ひつじ', color: '#1f6fd6', power: .99, best: [3, 8, 10] },
-  { id: 'matsu', name: 'しか', color: '#1f9150', power: 1.03, best: [2, 5, 6] },
-  { id: 'tsuki', name: 'うさぎ', color: '#7647c4', power: 1.07, best: [4, 9, 10] },
+  { id: 'sakura', name: L10('パンダ', 'Panda'), color: '#e2417a', power: 1, best: [] },
+  { id: 'momiji', name: L10('ライオン', 'Lion'), color: '#e8691c', power: .95, best: [1, 3, 7] },
+  { id: 'nami', name: L10('ひつじ', 'Sheep'), color: '#1f6fd6', power: .99, best: [3, 8, 10] },
+  { id: 'matsu', name: L10('しか', 'Deer'), color: '#1f9150', power: 1.03, best: [2, 5, 6] },
+  { id: 'tsuki', name: L10('うさぎ', 'Rabbit'), color: '#7647c4', power: 1.07, best: [4, 9, 10] },
 ];
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -73,7 +76,7 @@ function makeRng(a) { return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = 
 const mix = (seed, id) => [...id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, (seed ^ 2166136261) >>> 0);
 export const seeded = (seed, id) => makeRng(mix(seed, id));
 // 2人の画面で同じチームになるように、あとから入った人は 1番（momiji）のチームになる（自分は、いつも 0 番）
-export const nameTeams = me => { [TEAMS[0].name, TEAMS[1].name] = me === 'lion' ? ['ライオン', 'パンダ'] : ['パンダ', 'ライオン']; };   // チーム名は動物の名前。自分が選ばなかったほうが 1番
+export const nameTeams = me => { [TEAMS[0].name, TEAMS[1].name] = me === 'lion' ? [L10('ライオン', 'Lion'), L10('パンダ', 'Panda')] : [L10('パンダ', 'Panda'), L10('ライオン', 'Lion')]; };   // チーム名は動物の名前。自分が選ばなかったほうが 1番
 const FIRST = TEAMS[0].id; export function asGuest(on) { if ((TEAMS[0].id !== FIRST) !== on) [TEAMS[0], TEAMS[1]] = [TEAMS[1], TEAMS[0]]; }
 export function newRace(level, course = 'full', { seed = null, remote = false } = {}) {
   const { first, legs } = COURSES[course]; return { level, L: LEVELS[level], first, legs, half: legs === 10 ? 5 : 0, back: false, t: 0, n: 0, live: false, chase: seed == null, goal: legs * LEG_LEN, teams: TEAMS.map((T, i) => ({ i, T, rnd: seed == null ? Math.random : seeded(seed, T.id), remote: remote && i === 1, ans: {}, snap: null, lag: 0, n: 0, begun: 0, s: 0, v: 0, q: 0, state: 'lead', tq: 0, k: 1, slip: 0, streak: 0, plan: null, zone: null, acc: null, accQ: -9, fix: 1, hand: null, times: [], end: null })) };
@@ -140,4 +143,4 @@ export const order = race => [...race.teams].sort((a, b) => (a.end != null && b.
 export function legRank(race, i, k) { const at = t => t.times[k] ?? 1e9, own = t => at(t) - (k ? t.times[k - 1] ?? 0 : 0), me = race.teams[i]; return { total: 1 + race.teams.filter(t => at(t) < at(me)).length, leg: 1 + race.teams.filter(t => own(t) < own(me)).length, time: own(me) }; }
 // 2チームの差（ゲームの秒）
 export const gap = (race, a, b) => { const [p, q] = [race.teams[a], race.teams[b]], h = race.half - 1; if ((still(p) || still(q)) && p.times[h] != null && q.times[h] != null) return Math.abs(p.times[h] - q.times[h]); return Math.abs(race.teams[a].s - race.teams[b].s) / V0; };
-export const clock = sec => { const s = Math.max(0, Math.round(sec * SCALE)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return h ? `${h}時間${String(m).padStart(2, '0')}分${ss}秒` : m ? `${m}分${ss}秒` : `${s}秒`; };
+export const clock = sec => { const s = Math.max(0, Math.round(sec * SCALE)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return h ? L10(`${h}時間${String(m).padStart(2, '0')}分${ss}秒`, `${h}h ${String(m).padStart(2, '0')}m ${ss}s`) : m ? L10(`${m}分${ss}秒`, `${m}m ${ss}s`) : L10(`${s}秒`, `${s}s`); };

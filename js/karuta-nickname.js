@@ -234,4 +234,7 @@ async function deleteAllRecords(fs, db, uid) {
     await batch.commit();
   }
   await deleteDoc(doc(fs, 'users', uid));
+
+  // ゲームの続き（js/game-cloud-save.js）。ルールがまだ無い間は記録も無いので、permission-denied は無視する
+  await deleteDoc(doc(fs, 'gameSaves', uid)).catch(e => { if (e.code !== 'permission-denied') throw e; });
 }

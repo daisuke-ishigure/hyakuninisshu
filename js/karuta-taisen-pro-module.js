@@ -1,7 +1,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, get, runTransaction, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-    import { setupNickname, deleteAccount } from "./karuta-nickname.js?20261006-02";
+    import { setupNickname, deleteAccount } from "./karuta-nickname.js?20270101-15";
 
     const LANG = window.LANG;
 

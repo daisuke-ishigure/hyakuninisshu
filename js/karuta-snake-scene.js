@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeCobra } from './karuta-snake-cobra.js?20270101-02';
-import { makeCharmer, stepCharmer } from './karuta-snake-charmer.js?20270101-02';
+import { makeCharmer, stepCharmer } from './karuta-snake-charmer.js?20270101-15';
 import { makeFx } from './karuta-snake-fx.js?20270101-02';
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, PI = Math.PI, sin = Math.sin, cos = Math.cos, sm = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 function tex(w, h, draw, aniso = 4) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; }

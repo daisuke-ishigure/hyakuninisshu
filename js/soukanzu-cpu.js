@@ -1,7 +1,7 @@
 /* 百人一首 人物相関図バトル：コンピューターの考え方。CPU戦でもオンラインでも、これを使う。強さで変わるのは「気づく割合」と「捨てる牌の選び方」。
    人間が何もできないうちに終わらないように、人間の番が min 回来て、関係を links つ作るまで（作れなくても max 回まで）は、上がりになる種類を取らない */
-import { KINDS, WIN_KINDS, WIN_BONUS, SET_MAX, JOIN_BONUS, linkOf, near } from './soukanzu-data.js?20261224-20';
-import { score, canWin, topOther, joinLinks, setLinks, setBonus, river } from './soukanzu-core.js?20261224-20';
+import { KINDS, WIN_KINDS, WIN_BONUS, SET_MAX, JOIN_BONUS, linkOf, near } from './soukanzu-data.js?20270101-15';
+import { score, canWin, topOther, joinLinks, setLinks, setBonus, river } from './soukanzu-core.js?20270101-15';
 
 /* hand・claim・pick … 気づく割合、noise … 捨てる牌選びのぶれ、keep … 2人だけのときに、すぐ出さずにためておく割合 */
 export const CPU = {

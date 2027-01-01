@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, palm } from './karuta-rpg-figure.js?20261227-11';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20261227-11';
-import { land1 } from './karuta-rpg-land1.js?20261227-11';
-import { land2 } from './karuta-rpg-land2.js?20261227-11';
-import { land3 } from './karuta-rpg-land3.js?20261227-11';
-import { land4 } from './karuta-rpg-land4.js?20261227-11';
-import { land5 } from './karuta-rpg-land5.js?20261227-11';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, palm } from './karuta-rpg-figure.js?20270101-15';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20270101-15';
+import { land1 } from './karuta-rpg-land1.js?20270101-15';
+import { land2 } from './karuta-rpg-land2.js?20270101-15';
+import { land3 } from './karuta-rpg-land3.js?20270101-15';
+import { land4 } from './karuta-rpg-land4.js?20270101-15';
+import { land5 } from './karuta-rpg-land5.js?20270101-15';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -132,7 +132,8 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   const env = { happy: 0, to: 0, night: 0, nightTo: 0, dusk: 0, duskTo: 0, snow: false, fest: false, smoke: true }, C = (...h) => h.map(x => new THREE.Color(x));
   const SKY = { top: C('#8a8a90', '#3f97de'), low: C('#d9c19c', '#d6eef6'), fog: C('#cdbb9d', '#c4e2ea'), sun: C('#ffd9a8', '#fff1d6'), gnd: C('#8a7350', '#7f9a55') }, NIGHT = { top: new THREE.Color('#0b1638'), low: new THREE.Color('#33497e'), fog: new THREE.Color('#2a3a63'), sun: new THREE.Color('#a9c4ff') }, DUSK = { top: new THREE.Color('#6f78b8'), low: new THREE.Color('#ffae72'), fog: new THREE.Color('#e9a980'), sun: new THREE.Color('#ff9d5c') }, _c = new THREE.Color();
   Object.entries(land.sky || {}).forEach(([k, c]) => SKY[k][0].set(c));   // 歌がそろう前の空の色（村ごと）
-  function setEnv() { const h = env.happy, n = env.night, mix = (k, t) => t.lerpColors(SKY[k][0], SKY[k][1], h).lerp(DUSK[k] || SKY[k][1], DUSK[k] ? env.dusk : 0).lerp(NIGHT[k] || SKY[k][1], NIGHT[k] ? n : 0); mix('top', skyU.a.value); mix('low', skyU.b.value); skyU.n.value = n; mix('fog', scene.fog.color); mix('sun', sun.color); sun.intensity = lerp(lerp(1.7, 2.35, h), .8 * (land.dark || 1), n); hemi.intensity = lerp(lerp(.5, .62, h), .34 * (land.dark || 1), n); hemi.color.copy(skyU.b.value).lerp(_c.set('#ffffff'), .5); mix('gnd', hemi.groundColor); renderer.toneMappingExposure = lerp(.9, .92, h); scene.fog.near = lerp(20, 34, h); scene.fog.far = lerp(66, 98, h);
+  let above = false;   // 全体を見ているところか（霧を遠くへ下げる）
+  function setEnv() { const h = env.happy, n = env.night, mix = (k, t) => t.lerpColors(SKY[k][0], SKY[k][1], h).lerp(DUSK[k] || SKY[k][1], DUSK[k] ? env.dusk : 0).lerp(NIGHT[k] || SKY[k][1], NIGHT[k] ? n : 0); mix('top', skyU.a.value); mix('low', skyU.b.value); skyU.n.value = n; mix('fog', scene.fog.color); mix('sun', sun.color); sun.intensity = lerp(lerp(1.7, 2.35, h), .8 * (land.dark || 1), n); hemi.intensity = lerp(lerp(.5, .62, h), .34 * (land.dark || 1), n); hemi.color.copy(skyU.b.value).lerp(_c.set('#ffffff'), .5); mix('gnd', hemi.groundColor); renderer.toneMappingExposure = lerp(.9, .92, h); scene.fog.near = above ? 130 : lerp(20, 34, h); scene.fog.far = above ? 330 : lerp(66, 98, h);
     const glow = .35 + n * 2.2; HOUSES.forEach(o => { o.shoji.emissiveIntensity = o.fix ? n * .9 + (o.inn && o.open ? .28 : 0) : 0; }); lanterns.forEach(m => { m.emissiveIntensity = glow; }); here.light(n); moon.visible = n > .02; moon.children.forEach((m, i) => { m.material.opacity = n; }); moon.position.y = lerp(4, env.moonY || land.moonY || 23, smooth(.1, 1, n)); }
   const L0 = land.base; U.uL.value.forEach(u => u.set(0, 0, 0)); U.uL.value[0].set(...L0); U.uGrow.value = U.uPlum.value = U.uGlow.value = 0;
   // 歌がそろった人の足もとから、緑が広がる
@@ -184,8 +185,12 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     }
     me.x = x0; me.z = z0; [cam.yaw, cam.near] = best;
   }
-  const camera2 = { follow() { cam.mode = 'follow'; }, talk(id) { const p = people.get(id); if (cam.who !== p) { cam.yaw = 0; cam.near = 1; } cam.mode = 'talk'; cam.who = p; }, shot(p, l, k = 3) { cam.mode = 'shot'; cam.tp.set(...p); cam.tl.set(...l); cam.k = k; if (tall) { const v = cam.tp.clone().sub(cam.tl); cam.tp.copy(cam.tl).addScaledVector(v, 1.3); } }, cut() { aim(); cam.p.copy(cam.tp); cam.l.copy(cam.tl); }, pad(px) { cam.pad = px; } };
-  function aim() { if (cam.mode === 'follow' && me) follow(); else if (cam.mode === 'talk') talkCam(cam.who); }
+  /* 全体を見る：歩ける範囲（BOUND）が全部画面に入る高さから見下ろす。遠くまで見えるように、霧と影の範囲も広げる */
+  
+  function overview() { const el = (tall ? 66 : 54) * Math.PI / 180, w = BOUND.x1 - BOUND.x0 + 1, h = BOUND.z1 - BOUND.z0 + 4, t = Math.tan(camera.fov * Math.PI / 360), d = Math.max(w / 2 / t / (W / H) + h / 2 * Math.cos(el), h / 2 * Math.sin(el) / t / .78 + h / 2 * Math.cos(el)); cam.tl.set((BOUND.x0 + BOUND.x1) / 2, 0, (BOUND.z0 + BOUND.z1) / 2 - (tall ? 0 : 1.2)); cam.tp.set(cam.tl.x, Math.sin(el) * d, cam.tl.z + Math.cos(el) * d); cam.k = 3.4; }
+  function wide(on) { if (above === on) return; above = on; const c = sun.shadow.camera, r = on ? 27 : 13; Object.assign(c, { left: -r, right: r, top: r, bottom: -r, far: on ? 90 : 60 }); c.updateProjectionMatrix(); sun.shadow.needsUpdate = true; }
+  const camera2 = { follow() { cam.mode = 'follow'; }, over() { cam.mode = 'over'; }, talk(id) { const p = people.get(id); if (cam.who !== p) { cam.yaw = 0; cam.near = 1; } cam.mode = 'talk'; cam.who = p; }, shot(p, l, k = 3) { cam.mode = 'shot'; cam.tp.set(...p); cam.tl.set(...l); cam.k = k; if (tall) { const v = cam.tp.clone().sub(cam.tl); cam.tp.copy(cam.tl).addScaledVector(v, 1.3); } }, cut() { aim(); cam.p.copy(cam.tp); cam.l.copy(cam.tl); }, pad(px) { cam.pad = px; } };
+  function aim() { if (cam.mode === 'follow' && me) follow(); else if (cam.mode === 'talk') talkCam(cam.who); else if (cam.mode === 'over') overview(); wide(cam.mode === 'over'); }
   // 話すときの立ち位置：カメラから見て、主人公は左の手前、相手は右。二人とも、顔がこちらに見える向き
   async function meet(id) { const p = people.get(id); people.forEach(q => { q.to = null; }); p.speed = 0; p.rest0 = p.face; camera2.talk(id); talkView(p); const [x, z] = stand(p, cam.yaw); await walk('me', x, z, 3.4, true); me.x = x; me.z = z; me.face = cam.yaw + .92; p.face = cam.yaw - .62; }
   function part() { const p = cam.who; if (p) p.face = p.ry; camera2.follow(); }
@@ -206,15 +211,15 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   const bowl = { g: null, who: null, put: null, key: '', k: 1, sec: .6, from: V(), full: true, kind: (story.people.find(p => typeof p.gift === 'string') || {}).gift }, bA = V(), bB = V(), LIFT = { soup: .012, onigiri: .055, cloth: .062 };
   function hold(p, sec = .6) { if (!bowl.kind) return; if (!bowl.g) { bowl.g = makeGift(bowl.kind); scene.add(bowl.g); } if (!p) { bowl.g.visible = false; bowl.who = bowl.put = null; bowl.key = ''; return; } if (!bowl.g.visible) bowl.key = ''; bowl.g.visible = true; bowl.who = p.x === undefined || !p.f ? null : p; bowl.put = bowl.who ? null : p; bowl.sec = sec; }
   const bowlFull = v => { bowl.full = v; const f = bowl.g && bowl.g.getObjectByName('food'); if (f) f.visible = v; };
-  const busy = p => p === me && ['work', 'dig', 'cheer'].includes(p.act);   // お手伝いの間は、足もとに置く
+  const busy = p => p === me && ['work', 'dig', 'cheer'].includes(p.act);   // お手伝いの間は、しまっておく（地面には置かない）
   const carry = p => (p.reach || bowl.who === p && !busy(p) ? (p.sip ? 'sip' : 'hold') : null);
   function bowlStep(dt) {
     if (!bowl.who && !bowl.put) return; const p = bowl.who, down = p && busy(p), key = p ? p.id + (down ? '-' : '') : 'put'; const to = bA;
     if (p && !down) { p.h.updateWorldMatrix(true, true); palm(p.f, -1, to); palm(p.f, 1, bB); to.add(bB).multiplyScalar(.5); to.y += LIFT[bowl.kind]; const a = p.ry0 ?? p.ry; to.x += Math.sin(a) * .02; to.z += Math.cos(a) * .02; }
     else if (p) { const a = (p.ry0 ?? p.ry) + 1.5; to.set(p.x + Math.sin(a) * .5, .02, p.z + Math.cos(a) * .5); } else to.set(bowl.put.x, bowl.put.y || .02, bowl.put.z);
     if (key !== bowl.key) { bowl.k = bowl.key ? 0 : 1; bowl.from.copy(bowl.g.position); bowl.key = key; }
-    bowl.k = Math.min(1, bowl.k + dt / bowl.sec); const u = bowl.k * bowl.k * (3 - 2 * bowl.k); bowl.g.position.copy(bowl.from).lerp(to, u); bowl.g.position.y += Math.sin(u * Math.PI) * .05; bowl.g.rotation.set(p && p.sip ? (bowl.kind === 'soup' ? -.5 : -.2) : 0, p ? p.ry0 ?? p.ry : 0, 0, 'YXZ');
-    if (bowl.full && bowl.kind !== 'cloth' && Math.random() < dt * 5) fx.add(bB.copy(bowl.g.position).add(V(rnd(-.05, .05), .14, rnd(-.05, .05))), V(rnd(-.04, .04), rnd(.22, .36), 0), { life: 1.1, size: .07, grow: .14, color: '#ffffff', a: .32 });
+    bowl.g.visible = !down; bowl.k = Math.min(1, bowl.k + dt / bowl.sec); const u = bowl.k * bowl.k * (3 - 2 * bowl.k); bowl.g.position.copy(bowl.from).lerp(to, u); bowl.g.position.y += Math.sin(u * Math.PI) * .05; bowl.g.rotation.set(p && p.sip ? (bowl.kind === 'soup' ? -.5 : -.2) : 0, p ? p.ry0 ?? p.ry : 0, 0, 'YXZ');
+    if (bowl.full && bowl.g.visible && bowl.kind !== 'cloth' && Math.random() < dt * 5) fx.add(bB.copy(bowl.g.position).add(V(rnd(-.05, .05), .14, rnd(-.05, .05))), V(rnd(-.04, .04), rnd(.22, .36), 0), { life: 1.1, size: .07, grow: .14, color: '#ffffff', a: .32 });
   }
   function step(dt, input = null) {
     clock += dt; U.uT.value = clock; if (moon.visible) moonTex.offset.x = clock % 1.7 < 1.15 ? 0 : .5; const done = []; jobs = jobs.filter(j => { let e = false; try { e = j.step(dt); } catch (x) { e = true; } if (e) done.push(j); return !e; });
@@ -236,7 +241,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     if (env.snow && me) for (let i = 0; i < 2; i++) if (Math.random() < dt * 26) fx.add(V(me.x + rnd(-10, 10), rnd(4, 7), me.z + rnd(-9, 8)), V(rnd(-.25, .1), rnd(-.95, -.6), 0), { life: 7, size: rnd(.07, .13), color: '#ffffff', a: .95, sway: .35 });
     if (again && (again.t -= dt) < 0) speak(again.id, true);
     fx.step(dt); aim(); const e = 1 - Math.exp(-dt * cam.k); cam.p.lerp(cam.tp, e); cam.l.lerp(cam.tl, e); camera.position.copy(cam.p); camera.lookAt(cam.l); cam.padNow += (cam.pad - cam.padNow) * (1 - Math.exp(-dt * 8)); camera.setViewOffset(W, H, 0, cam.padNow / 2, W, H); sky.position.copy(cam.p);
-    const s = cam.mode === 'shot' ? cam.l : me ? V(me.x, 0, me.z) : V(); sun.target.position.copy(s); sun.position.set(s.x - 9, 17, s.z + 9); if (env.night > .5) sun.position.set(s.x + 5, 17, s.z + 3);
+    const s = cam.mode === 'shot' || above ? cam.l : me ? V(me.x, 0, me.z) : V(); sun.target.position.copy(s); sun.position.set(s.x - 9, 17, s.z + 9); if (above) sun.position.set(s.x - 18, 34, s.z + 18); if (env.night > .5) sun.position.set(s.x + 5, 17, s.z + 3);
   }
   function resize(w, h) { W = w; H = h; tall = h > w; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fx.mat.uniforms.uH.value = h * ratio; }
   const _v = V(); const screen = (x, y, z) => { _v.set(x, y, z).project(camera); return { x: (_v.x + 1) / 2 * W, y: (1 - _v.y) / 2 * H, on: _v.z < 1 && Math.abs(_v.x) < 1 && Math.abs(_v.y) < 1, back: _v.z >= 1 }; };

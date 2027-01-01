@@ -190,3 +190,11 @@
 .sk-judge.ng { color: #b5203f; }
 /* 出せたのに、出さなかった関係：どこにいたか */
 .sk-why { flex: 0 0 100%; margin: 0; color: #7a4a00; font-size: 13px; line-height: 1.8; text-align: center; }
+
+/* ── 英語版（hyakunin-soukanzu_en.html）：横書きで文が長いので、字と行間をつめる ── */
+html[lang="en"] .sk-rel.got .sk-mid::after { content: "✓ Found"; }
+html[lang="en"] .sk-rel > a, html[lang="en"] .sk-rel > .sk-p { font-size: 12.5px; line-height: 1.3; }
+html[lang="en"] .sk-found i { font-size: 12.5px; line-height: 1.25; }
+html[lang="en"] .sk-mid small { line-height: 1.3; }
+html[lang="en"] #um-poem.many .sk-found i { font-size: 11px; line-height: 1.15; }
+html[lang="en"] #um-say, html[lang="en"] .sk-bio { line-height: 1.4; }

@@ -27,6 +27,7 @@ function kimono(bg, ink, kind) {
       if (kind === 'nami') for (let r = 0; r < 9; r++) for (let c = -1; c < 5; c++) { const x = c * 64 + (r % 2 ? 32 : 0), y = r * 32; for (const q of [30, 20, 10]) { g.beginPath(); g.arc(x + 32, y + 32, q, Math.PI, 0); g.stroke(); } }
       if (kind === 'ume') for (let i = 0; i < 9; i++) { const x = (i % 3) * 85 + 42 + (Math.floor(i / 3) % 2 ? 42 : 0), y = Math.floor(i / 3) * 85 + 42; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 - Math.PI / 2; for (const X of [x, x - w]) { g.beginPath(); g.arc(X + Math.cos(a) * 11, y + Math.sin(a) * 11, 9, 0, TAU); g.fill(); } } }
       if (kind === 'ya') for (let c = 0; c < 4; c++) for (let r = -1; r < 4; r++) { const x = c * 64, y = r * 80 + (c % 2 ? 40 : 0); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 32, y + 26); g.lineTo(x + 64, y); g.lineTo(x + 64, y + 40); g.lineTo(x + 32, y + 66); g.lineTo(x, y + 40); g.fill(); }
+      [[20, 16, .1], [74, 22, .07], [131, 14, .11], [176, 24, .06], [222, 15, .09]].forEach(([x, q, a]) => { const d = g.createLinearGradient(x - q, 0, x + q, 0); d.addColorStop(0, 'rgba(20,10,30,0)'); d.addColorStop(.45, `rgba(20,10,30,${a})`); d.addColorStop(.55, `rgba(255,255,255,${a * .8})`); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(x - q, 0, q * 2, w); });   // 布のしわ：うすい影と光
     });
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1.5); t.anisotropy = 4;
     return new THREE.MeshStandardMaterial({ map: t, roughness: .82, side: THREE.DoubleSide });
@@ -58,19 +59,38 @@ const arc = (p, dir, depth, w, m, up, len = .8) => { const g = onFace(p, dir, de
 
 /* 衿・帯・そで（主人公と村の動物で共通）。体はカプセル（半径 .218、高さ 0〜.46） */
 const BODY = [[.262, -.02], [.262, .1], [.25, .22], [.222, .33], [.155, .42], [.1, .46]];
-const bodyR = y => { for (let i = 1; i < BODY.length; i++) if (y <= BODY[i][1]) { const [a, b] = [BODY[i - 1], BODY[i]], t = clamp((y - a[1]) / (b[1] - a[1]), 0, 1); return a[0] + (b[0] - a[0]) * t; } return .1; };
-function collar(p, mat, k, side, w = .024) {   // 衿の先は、帯（上のはしは y=.17）の下へ入れる
-  const pts = [], Y = t => .4 + .03 * k - Math.max(0, t - .4) ** 1.25 * .52; let end = 1; while (Y(end) < .135) end -= .005;
-  for (let i = 0; i <= 14; i++) { const t = i / 14 * end, a = Math.PI * (1 - t) * side - side * .14 * t, y = Y(t), r = bodyR(y) - .004 + (side > 0 ? .008 : 0) - clamp((.205 - y) / .05, 0, 1) * .03; pts.push([Math.sin(a) * r, y, Math.cos(a) * r]); }
-  tube(p, mat, pts, w, 30);
+// 体の表面の半径。体の形（lathe）と同じ曲線を使うので、衿は体の表面にぴったり沿う
+const PROF = new THREE.SplineCurve(BODY.map(q => new THREE.Vector2(...q))).getPoints(12), bodyR = y => { for (let i = 1; i < PROF.length; i++) if (y <= PROF[i].y) { const a = PROF[i - 1], b = PROF[i], t = clamp((y - a.y) / (b.y - a.y || 1), 0, 1); return a.x + (b.x - a.x) * t; } return .1; };
+const dark = (c, k = .78) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString();
+/* 衿：体の表面に沿う、うすい布の帯（管のように丸くふくらませない）。side … 1 左前（上に重なる）・-1 右前、k … 上下のずれ、w … はば、lift … 体からの浮き */
+const neck = t => [Math.PI - (Math.PI + .62) * t, .428 - .29 * (Math.max(0, t - .42) / .58) ** 1.75];   // 衿の通り道（首のうしろ → 胸もとで打ち合わせ → 帯の下）
+function collar(p, mat, k, side, w, lift) {   // 衿の先は、帯（上のはしは y=.17）の下へ入れる
+  const N = 40, J = 6, pos = [], uv = [], idx = [], C = []; for (let i = 0; i <= N; i++) { const [a, y] = neck(i / N); C.push([a * side, y + .03 * k]); }
+  for (let i = 0; i <= N; i++) {
+    const [a, y] = C[i], A = C[Math.max(0, i - 1)], B = C[Math.min(N, i + 1)], R0 = bodyR(y), dx = (B[0] - A[0]) * R0, dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
+    for (let j = 0; j <= J; j++) { const q = j / J * 2 - 1, o = q * w / 2, a2 = a - dy / L * o / R0, y2 = y + dx / L * o, e = bodyR(y2) + (lift + (side > 0 ? .004 : 0)) * (1 - q ** 6 * .8) - clamp((.2 - y2) / .05, 0, 1) * .03; pos.push(Math.sin(a2) * e, y2, Math.cos(a2) * e); uv.push(i / N, j / J); if (i < N && j < J) { const n = i * (J + 1) + j; idx.push(n, n + 1, n + J + 1, n + 1, n + J + 2, n + J + 1); } }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(side > 0 ? idx : idx.reverse()); g.computeVertexNormals(); put(p, g, mat);
 }
+// 胸もと：左右の衿の間に見える、胸の毛
+function chest(p, mat) { const N = 14, J = 12, pos = [], uv = [], idx = []; for (let i = 0; i <= N; i++) { const [a, y] = neck(.5 + i / N * (Math.PI / (Math.PI + .62) - .5)); for (let j = 0; j <= J; j++) { const q = a * (j / J * 2 - 1), e = bodyR(y) + .004; pos.push(Math.sin(q) * e, y, Math.cos(q) * e); uv.push(0, 0); if (i < N && j < J) { const n = i * (J + 1) + j; idx.push(n, n + J + 1, n + 1, n + 1, n + J + 1, n + J + 2); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); put(p, g, mat); }
+// 体のまわりの一部分だけの布（角度 a0 から len）。柄は、体の布とつながる
+function wrap(p, m, pts, a0, len) { const g = new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(q => new THREE.Vector2(...q))).getPoints(8), Math.max(2, Math.round(len * 6)), a0, len), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, (a0 + u.getX(i) * len) / TAU); return put(p, g, m); }
+/* 着物を着せる（主人公と村の動物で共通）：白い半衿 → 着物の衿（左前が上）→ すその打ち合わせ → 帯と帯じめ。hem … すその形 */
+function wear(t, robe, K, hem, skin) {
+  const plain = cloth(dark(K.robe[0])), obi = cloth(K.obi), trim = cloth(K.trim), out = d => hem.map(([x, y]) => [x + d, y]), [hx, hy] = hem[hem.length - 1];
+  lathe(t, robe, BODY); lathe(t, robe, hem); wrap(t, robe, out(.006), -.42, 2.9); wrap(t, plain, out(.0075), -.46, .07); lathe(t, plain, [[hx + .004, hy], [hx + .002, hy - .006], [hx - .014, hy - .002]]);
+  chest(t, skin); collar(t, trim, .1, -1, .05, .005); collar(t, plain, -1.25, -1, .062, .01); collar(t, trim, .1, 1, .05, .007); collar(t, plain, -1.25, 1, .062, .013);
+  lathe(t, obi, [[.262, .036], [.273, .048], [.274, .105], [.272, .16], [.258, .176]]); lathe(t, cloth(dark(K.obi, .62)), [[.271, .096], [.2785, .1], [.2785, .11], [.271, .114]]);
+}
+
 /* 腕（全員共通）：肩 → ひじ → 手。そでは手首まであり、内がわに裏地をつけて、中が空に見えないようにふさぐ。
    a … 肩の関節、返り値 … ひじの関節（肩と同じように、-y が手の方向） */
 const UP = ARM / 2, FORE = ARM / 2;
-function arm(a, skin, robe, trim) {
+function arm(a, skin, robe, lining) {
   const u = group(a); ball(u, robe, 0, 0, 0, .094, .09, .098); lathe(u, robe, [[.091, .012], [.09, -.06], [.088, -.13], [.086, -UP]]); merge(u);
   const e = group(a, 0, -UP), g = group(e); ball(g, robe, 0, 0, 0, .087, .087, .087); lathe(g, robe, [[.086, 0], [.092, -.045], [.101, -.09], [.108, -.128]]);
-  put(g, geo('rim', () => new THREE.TorusGeometry(.103, .0125, 8, 28)), trim, 0, -.13).rotation.x = Math.PI / 2; lathe(g, trim, [[.103, -.13], [.095, -.112], [.08, -.098], [.04, -.09]]);
+  lathe(g, robe, [[.108, -.127], [.1085, -.131], [.105, -.133], [.102, -.128]]); lathe(g, lining, [[.102, -.13], [.096, -.112], [.08, -.098], [.04, -.09]]);   // そで口は、布を折り返しただけにする（白いふちは付けない）
   put(g, geo('fore', () => new THREE.CylinderGeometry(.058, .06, .12, 16)), skin, 0, -.13); ball(g, skin, 0, -FORE - .012, 0, .076, .078, .076); merge(g); return e;
 }
 
@@ -91,14 +111,12 @@ function foot(b, m, thong, kind = 'zori', k = 1, bird = false) {
 /* ── 主人公：旅の着物・はかま・わらじ・背中の巻物と風呂敷 ── */
 const HERO = [{ robe: ['#c8344a', '#e8909a', 'asa'], hak: '#3a3346', trim: '#fff6e4', obi: '#e9b53c', cape: '#f3e3c0' }, { robe: ['#2b5a9e', '#7fa6d8', 'nami'], hak: '#d9cdb4', trim: '#fff6e4', obi: '#d9542f', cape: '#efdcae' }];
 export function hero(team) {
-  const f = base(team, 9), H = HERO[team], robe = kimono(...H.robe), hak = cloth(H.hak), trim = cloth(H.trim), obi = cloth(H.obi), drop = (o, bad) => [...o.children].forEach(c => { if (c.isMesh && bad(c)) o.remove(c); });
+  const f = base(team, 9), H = HERO[team], robe = kimono(...H.robe), hak = cloth(H.hak), obi = cloth(H.obi), drop = (o, bad) => [...o.children].forEach(c => { if (c.isMesh && bad(c)) o.remove(c); });
   drop(f.torso, () => true); drop(f.hip, c => c.material === mats.pants[team]);
-  [f.foreL, f.foreR] = [f.armL, f.armR].map(a => { drop(a, () => true); return arm(a, team ? mats.lion : mats.pandaB, robe, trim); });
+  [f.foreL, f.foreR] = [f.armL, f.armR].map(a => { drop(a, () => true); return arm(a, team ? mats.lion : mats.pandaB, robe, cloth(dark(H.robe[0], .6))); });
   [f.legL, f.legR].forEach(l => { drop(l, () => true); lathe(l, hak, [[.115, .03], [.128, -.06], [.142, -.15], [.146, -.215]]); });
   [f.kneeL, f.kneeR].forEach(k => { drop(k, () => true); const skin = team ? mats.lion : mats.pandaB; ball(k, skin, 0, -.05, 0, .082, .115, .082); foot(k, skin, obi, 'waraji', 1.06); merge(k); });
-  const t = group(f.torso); lathe(t, robe, [...BODY]); lathe(t, robe, [[.258, .06], [.272, -.02], [.29, -.09], [.3, -.13]]);
-  lathe(t, obi, [[.264, .04], [.274, .08], [.274, .13], [.262, .17]]); ball(t, obi, .06, .105, .275, .05, .035, .03); ball(t, obi, -.02, .1, .28, .05, .035, .03);
-  collar(t, trim, 0, -1); collar(t, trim, 0, 1); collar(t, robe, -.9, 1, .02);
+  const t = group(f.torso); wear(t, robe, H, [[.258, .06], [.272, -.02], [.29, -.09], [.3, -.13]], team ? mats.lion : mats.pandaB);
   // 背中：巻物と、ふろしき
   const roll = put(t, geo('roll', () => new THREE.CylinderGeometry(.062, .062, .5, 20)), cloth('#f4ead0'), 0, .3, -.27); roll.rotation.z = .95; const cap = s => { const c = put(t, geo('cap', () => new THREE.CylinderGeometry(.03, .03, .09, 12)), mats.mane[2], -Math.sin(.95) * .28 * s, .3 + Math.cos(.95) * .28 * s, -.27); c.rotation.z = .95; }; cap(1); cap(-1);
   const band = put(t, geo('band', () => new THREE.CylinderGeometry(.066, .066, .09, 20)), obi, 0, .3, -.27); band.rotation.z = .95; ball(t, cloth(H.cape), 0, .1, -.27, .15, .12, .1);
@@ -138,14 +156,13 @@ const KIND = {
 };
 const HUES = [null, ['#5b7fb5', '#a9c3e6', 'koushi'], ['#c76a8a', '#efb3c8', 'ume'], ['#6f9c57', '#b9d7a4', 'ya']];
 export function animal(kind, { hue = 0, size = 1 } = {}) {
-  const K = KIND[kind], S = fur(K.fur), IN = fur(K.in), MZ = fur(K.muz), NOSE = gloss(K.nose), robe = kimono(...(hue && HUES[hue] || K.robe)), trim = cloth(K.trim), obi = cloth(K.obi);
+  const K = KIND[kind], S = fur(K.fur), IN = fur(K.in), MZ = fur(K.muz), NOSE = gloss(K.nose), RB = hue && HUES[hue] || K.robe, robe = kimono(...RB), trim = cloth(K.trim), obi = cloth(K.obi);
   const root = new THREE.Group(), hip = group(root, 0, HIP), torso = group(hip), bird = ['owl', 'rooster', 'kingfisher', 'peacock', 'crane'].includes(kind);
   const shoe = K.shoe || 'zori', leg = x => { const th = group(hip, x), kn = group(th, 0, -THIGH), a = group(th), b = group(kn); ball(a, S, 0, -.06, 0, .1, .12, .1); ball(b, bird ? NOSE : S, 0, -.05, 0, bird ? .04 : .078, .1, bird ? .04 : .078); foot(b, bird ? NOSE : S, obi, shoe, 1, bird); merge(a); merge(b); return [th, kn]; };
   const [legL, kneeL] = leg(-.1), [legR, kneeR] = leg(.1);
   // 着物：体・すそ・帯・衿
-  const t = group(torso); lathe(t, robe, BODY); lathe(t, robe, [[.262, .05], [.278, -.03], [.296, -.12], [.3, -.2]]); lathe(t, trim, [[.292, -.195], [.301, -.202], [.303, -.215]]);
-  lathe(t, obi, [[.264, .04], [.276, .08], [.276, .14], [.262, .18]]); collar(t, trim, 0, -1); collar(t, trim, 0, 1); collar(t, robe, -.9, 1, .02);
-  if (kind === 'cat' || kind === 'rabbit' || kind === 'sheep') { ball(t, obi, -.08, .15, -.28, .1, .07, .04); ball(t, obi, .08, .15, -.28, .1, .07, .04); ball(t, trim, 0, .15, -.3, .035, .04, .03); }
+  const t = group(torso); wear(t, robe, { ...K, robe: RB }, [[.262, .05], [.278, -.03], [.296, -.12], [.302, -.21]], S);
+  if (kind === 'cat' || kind === 'rabbit' || kind === 'sheep') { ball(t, obi, -.08, .15, -.28, .1, .07, .04); ball(t, obi, .08, .15, -.28, .1, .07, .04); ball(t, obi, 0, .15, -.3, .035, .04, .03); }
   if (kind === 'bear' || kind === 'rabbit') { const ap = put(t, new THREE.CylinderGeometry(.283, .312, .22, 24, 1, true, -.7, 1.4), cloth(kind === 'bear' ? '#6b4a2e' : '#fffaf0'), 0, -.075); ap.castShadow = false; }   // 前かけ
   merge(t);
   // しっぽ
@@ -271,7 +288,7 @@ export function animal(kind, { hue = 0, size = 1 } = {}) {
   if (kind === 'rabbit' && !hue) { const h = group(face, 0, 0, 0); ball(h, cloth('#c94f5f'), 0, R * .56, -.1, R * .92, R * .5, R * .84); }   // 手ぬぐい
   merge(face); merge(eyes, false); merge(lids, false);
   // 腕（フクロウは羽）
-  const limb = s => { const p = group(torso, s * .235, .34), g = group(p); if (bird) { ball(g, S, s * .02, -.17, 0, .055, .23, .13); ball(g, fur(kind === 'owl' ? '#7a5c40' : kind === 'kingfisher' ? '#1f6f9e' : kind === 'peacock' ? '#2a8f86' : K.in), s * .035, -.27, -.01, .045, .16, .1); ball(g, robe, 0, 0, 0, .1, .1, .1); } else p.fore = arm(p, S, robe, trim); merge(g); return p; };
+  const limb = s => { const p = group(torso, s * .235, .34), g = group(p); if (bird) { ball(g, S, s * .02, -.17, 0, .055, .23, .13); ball(g, fur(kind === 'owl' ? '#7a5c40' : kind === 'kingfisher' ? '#1f6f9e' : kind === 'peacock' ? '#2a8f86' : K.in), s * .035, -.27, -.01, .045, .16, .1); ball(g, robe, 0, 0, 0, .1, .1, .1); } else p.fore = arm(p, S, robe, cloth(dark(RB[0], .6))); merge(g); return p; };
   const armL = limb(-1), armR = limb(1);
   const f = { root, hip, torso, head, legL, legR, kneeL, kneeR, armL, armR, foreL: armL.fore, foreR: armR.fore, brows, eyes, lids, ears, hat, tail, blinkAt: 800 + Math.random() * 4000, blinkEnd: 0, t: Math.random() * 10, kind, size: (K.size || 1) * size };
   // 兵士の胴（武器を置くまで）
@@ -292,11 +309,11 @@ function finish(f, kind, [ex, ey], es) {
   const m = kind in MOUTH ? MOUTH[kind] : [-.44, 1.02];
   if (m) {
     const g = onFace(f.head, [0, m[0], 1], R * m[1]), dark = kind !== 'panda' && kind !== 'lion'; let y0 = -.012, z0 = .004;
-    if (dark) {   // にっこりした口：顔の表面に沿わせてかく（表面から浮かせない）
+    if (dark) {   // 話すときの口を、顔の表面に合わせる。U の形の線は、口もとのふくらみがある動物では、話す口と重なって見えるのでかかない（ほかに口のないカエルとカメだけ）
       f.head.updateWorldMatrix(true, true); const skin = []; f.head.traverse(o => { if (o.isMesh) skin.push(o); });
       const C = f.head.getWorldPosition(V()), on = (x, y) => { const a = g.localToWorld(V(x, y, 0)), d = C.clone().sub(a).normalize(), h = new THREE.Raycaster(a.clone().addScaledVector(d, -.12), d, 0, .4).intersectObjects(skin, false)[0]; return h ? g.worldToLocal(h.point.addScaledVector(d, -.002)) : V(x, y, 0); };
       const q = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * (1.1 + .8 * i / 10); q.push(on(Math.cos(a) * .036, Math.sin(a) * .034).toArray()); }
-      f.smile = tube(g, mats.mouth, q, .0062, 26); f.smile.castShadow = false; [q[0], q[10]].forEach(e => ball(f.smile, mats.mouth, ...e, .0062)); const c = on(0, y0); y0 = c.y; z0 = c.z + .002;
+      if (['frog', 'turtle'].includes(kind)) { f.smile = tube(g, mats.mouth, q, .0062, 26); f.smile.castShadow = false; [q[0], q[10]].forEach(e => ball(f.smile, mats.mouth, ...e, .0062)); } const c = on(0, y0); y0 = c.y; z0 = c.z + .002;
     }
     f.mouth = ball(g, gloss('#a03a3a'), 0, y0, z0, .03, .001, .012); f.mouth.castShadow = false; f.mouth.visible = false;
   }
@@ -392,7 +409,7 @@ export function pose(f, act, mood, t, dt, o = {}) {
   f.up = n.up * f.size;
   browSad(f, n.sad);
   const joy = (mood === 'happy' && Math.sin(w * .9) > -.55) || act === 'cheer'; f.joy.visible = joy; if (joy) f.eyes.visible = f.lids.visible = false; else if (!f.blinkEnd) f.eyes.visible = true; if (!joy) blinkStep(f, t * 1000);
-  if (f.mouth) { const on = o.talking, q = on ? .35 + .65 * Math.abs(Math.sin(w * 13) * Math.sin(w * 5.3 + 1)) : 0; f.mouth.visible = on; f.mouth.scale.y = .004 + .026 * q; if (f.smile) f.smile.visible = !on || mood !== 'sad'; }
+  if (f.mouth) { const on = o.talking, q = on ? .35 + .65 * Math.abs(Math.sin(w * 13) * Math.sin(w * 5.3 + 1)) : 0; f.mouth.visible = on; f.mouth.scale.y = .004 + .026 * q; if (f.smile) f.smile.visible = !on; }
   if (f.ears && f.ears.length) f.ears.forEach((x, i) => { x.rotation.x = Math.max(0, n.sad) * (f.kind === 'rabbit' ? -.75 : -.3) + (Math.sin(w * 1.3 + i * 2) > .96 ? .22 : 0); });
   if (f.tail && ['fox', 'cat', 'dog', 'monkey', 'mouse', 'tanuki', 'squirrel', 'wolf', 'tiger', 'elephant'].includes(f.kind)) f.tail.rotation.y = Math.sin(w * (mood === 'happy' || act === 'cheer' ? 9 : 1.8)) * (mood === 'sad' ? .05 : .32);
 }

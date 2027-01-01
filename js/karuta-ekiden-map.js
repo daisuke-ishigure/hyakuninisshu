@@ -1,9 +1,10 @@
 /* 百人一首 かるた駅伝の地図。東京から芦ノ湖までの往復の道を、かんたんな絵にしたもの（中継所の並びと、海・山のおおよその位置は本物に合わせてある）。
    const map = ekidenMap(el, { big, face }) … el の中に SVG を作る。big … 地名と区間の番号を出す大きい地図、face … あなたの印の絵文字
    map.update({ first, legs, pos, leg }) … pos はチームごとの「スタートからの区間の数」（1.5 なら2番目の区間の真ん中）、leg はいまの区間（1〜10） */
-import { LEGS, TEAMS, clamp } from './karuta-ekiden-core.js?20270101-01';
+import { LEGS, TEAMS, clamp } from './karuta-ekiden-core.js?20270101-15';
+import { L10 } from './karuta-ekiden-core.js?20270101-15';
 
-const STOPS = [['東京', 322, 40, 'end', -9, -6], ['鶴見', 286, 84, 'end', -10, 2], ['戸塚', 246, 116, 'middle', 0, -11], ['平塚', 176, 127, 'middle', 0, -11], ['小田原', 112, 139, 'middle', 6, -12], ['芦ノ湖', 56, 116, 'middle', 6, -15]];
+const STOPS = [[L10('東京', 'Tokyo'), 322, 40, 'end', -9, -6], [L10('鶴見', 'Tsurumi'), 286, 84, 'end', -10, 2], [L10('戸塚', 'Totsuka'), 246, 116, 'middle', 0, -11], [L10('平塚', 'Hiratsuka'), 176, 127, 'middle', 0, -11], [L10('小田原', 'Odawara'), 112, 139, 'middle', 6, -12], [L10('芦ノ湖', 'Lake Ashi'), 56, 116, 'middle', 6, -15]];
 const WAY = ['M322 40 C316 58 300 66 286 84', 'M286 84 C280 102 262 104 246 116', 'M246 116 C230 134 200 131 176 127', 'M176 127 C154 128 134 134 112 139', 'M112 139 C98 141 98 126 88 128 C78 130 82 118 72 121 C64 123 62 116 56 116'];
 const NS = 'http://www.w3.org/2000/svg', ways = WAY.map(d => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); return { p, len: p.getTotalLength() }; });
 // 往路は1〜5区、復路は6〜10区。u（0〜10）の場所
@@ -18,7 +19,7 @@ const ART = `<rect width="360" height="200" fill="#8fcbe6"/><path d="${LAND}" fi
 
 export function ekidenMap(el, { big = false, face = '' } = {}) {
   const line = (cls, w, c) => WAY.map((d, i) => `<path class="${cls}" data-i="${i}" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`).join('');
-  el.innerHTML = `<svg viewBox="0 0 360 200" role="img" aria-label="コースの地図">${ART}${line('w0', big ? 8 : 12, '#fff')}${line('w1', big ? 4.5 : 7, '#c9b48a')}<g class="stops">${STOPS.map(([n, x, y, a, dx, dy]) => `<circle cx="${x}" cy="${y}" r="${big ? 4.5 : 6}" fill="#fff" stroke="#4a2a16" stroke-width="2"/>${big ? `<text x="${x + dx}" y="${y + dy}" text-anchor="${a}">${n}</text>` : ''}`).join('')}</g>${big ? '<text class="sea" x="196" y="172">相模湾</text><text class="sea" x="318" y="150" font-size="10">東京湾</text><text class="hill" x="44" y="20" text-anchor="middle">富士山</text>' : ''}
+  el.innerHTML = `<svg viewBox="0 0 360 200" role="img" aria-label="${L10(`コースの地図`, `Map of the course`)}">${ART}${line('w0', big ? 8 : 12, '#fff')}${line('w1', big ? 4.5 : 7, '#c9b48a')}<g class="stops">${STOPS.map(([n, x, y, a, dx, dy]) => `<circle cx="${x}" cy="${y}" r="${big ? 4.5 : 6}" fill="#fff" stroke="#4a2a16" stroke-width="2"/>${big ? `<text x="${x + dx}" y="${y + dy}" text-anchor="${a}">${n}</text>` : ''}`).join('')}</g>${big ? L10('<text class="sea" x="196" y="172">相模湾</text><text class="sea" x="318" y="150" font-size="10">東京湾</text><text class="hill" x="44" y="20" text-anchor="middle">富士山</text>', '<text class="sea" x="196" y="172">Sagami Bay</text><text class="sea" x="318" y="150" font-size="10">Tokyo Bay</text><text class="hill" x="44" y="20" text-anchor="middle">Mt. Fuji</text>') : ''}
     <g class="rivals">${TEAMS.slice(1).map(t => `<circle r="${big ? 5 : 8}" fill="${t.color}" stroke="#fff" stroke-width="1.5"/>`).join('')}</g><g class="me"><circle r="${big ? 11 : 17}" fill="#fff" stroke="${TEAMS[0].color}" stroke-width="${big ? 3 : 5}"/><text text-anchor="middle" y="${big ? 5 : 8}" font-size="${big ? 14 : 22}">${face}</text></g></svg>`;
   const roads = [...el.querySelectorAll('.w1')], me = el.querySelector('.me'), riv = [...el.querySelectorAll('.rivals circle')]; let key = '';
   return { update({ first, legs, pos, leg }) {

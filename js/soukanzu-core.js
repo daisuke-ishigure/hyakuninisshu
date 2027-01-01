@@ -7,7 +7,7 @@
      j.a.g  手牌の a を、自分の g 番目の組につなげる（組のだれかと関係があるとき）。1回ごとに JOIN_BONUS
      d.a    a を捨てる               w      上がる（WIN_KINDS 種類そろったとき）
      q.s.a(.b(.c))  席 s が手牌の人たちで、いま捨てられた牌をもらう（早取り。合わせて4人まで）     p  だれももらわない */
-import { ALL, KINDS, KEYS, HAND, STARS, WIN_KINDS, WIN_BONUS, QUICK_BONUS, JOIN_BONUS, SET_BONUS, SET_MAX, PAIRS, DECK_LINKS, linkOf } from './soukanzu-data.js?20261224-20';
+import { ALL, KINDS, KEYS, HAND, STARS, WIN_KINDS, WIN_BONUS, QUICK_BONUS, JOIN_BONUS, SET_BONUS, SET_MAX, PAIRS, DECK_LINKS, linkOf } from './soukanzu-data.js?20270101-15';
 
 export const makeRng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 export const shuffle = (a, rng) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Hyakunin Isshu Karuta Soccer – Free 3D Game | Shigure no Hyakunin Isshu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A free 3D soccer game between pandas and lions, played with the Hyakunin Isshu. Match the lower verse to the upper verse to pass, dribble and shoot. Choose the difficulty and the length of the match.">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8X7WDTSLFD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8X7WDTSLFD');
+  </script>
+  <!-- 構造化データ — パンくずリスト -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://hyakuninisshu.com/index_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Hyakunin Isshu Games",
+      "item": "https://hyakuninisshu.com/introduction-app_en.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hyakunin Isshu Karuta Soccer",
+      "item": "https://hyakuninisshu.com/karuta-soccer_en.html"
+    }
+  ]
+}
+</script>
+  <!-- 構造化データ — SoftwareApplication -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Hyakunin Isshu Karuta Soccer",
+  "operatingSystem": "Web Browser",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Educational Game",
+  "description": "A free 3D soccer game between pandas and lions, played with the Hyakunin Isshu. Match the lower verse to the upper verse to pass, dribble and shoot. Choose the difficulty and the length of the match.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Daisuke Ishigure",
+    "url": "https://hyakuninisshu.com/"
+  },
+  "url": "https://hyakuninisshu.com/karuta-soccer_en.html",
+  "image": "https://hyakuninisshu.com/img/ogp_karuta_soccer_en.webp?20270101-12"
+}
+</script>
+  <!-- OGP -->
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hyakunin Isshu Karuta Soccer – Free 3D Game">
+  <meta property="og:description" content="A free 3D soccer game between pandas and lions, played with the Hyakunin Isshu. Match the lower verse to the upper verse to pass, dribble and shoot. Choose the difficulty and the length of the match.">
+  <meta property="og:image" content="https://hyakuninisshu.com/img/ogp_karuta_soccer_en.webp?20270101-12">
+  <meta property="og:url" content="https://hyakuninisshu.com/karuta-soccer_en.html">
+  <meta property="og:site_name" content="Shigure no Hyakunin Isshu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyakunin Isshu Karuta Soccer – Free 3D Game">
+  <link rel="canonical" href="https://hyakuninisshu.com/karuta-soccer_en.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-soccer.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-soccer_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-soccer.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?20261105-05">
+  <!-- 選択肢の取り札：ほかのゲームと同じ札の表（js/fuda-face.js） -->
+  <link rel="stylesheet" href="css/fuda-face.css?20261211-31">
+  <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
+  <link rel="stylesheet" href="css/karuta-soccer.css?20270101-01">
+  <link rel="stylesheet" href="css/quiz-ask.css?20261226-01">
+  <!-- three.js（3D の道・町・選手）。かるたラグビーと同じ版を import map で読む -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <p class="site-title">
+      <a href="https://hyakuninisshu.com/index_en.html">Shigure no Hyakunin Isshu</a>
+    </p>
+    <div class="header_list">
+      <a href="index_en.html"><img src="img/icon_top_en.svg?ver-01" alt="Top" class="icon" width="59" height="22"></a>
+      <a href="introduction_en.html" style="color:#333"><img src="img/icon_column_en.svg?ver-01" alt="Articles" class="icon" width="72" height="22"></a>
+      <a href="introduction-app_en.html" style="color:#333"><img src="img/icon_app_en.svg?ver-02" alt="Games" class="icon" width="70" height="22"></a>
+      <a href="karuta-soccer.html"><img src="img/icon_lang.svg?ver-01" alt="Japanese" class="icon" width="59" height="22"></a>
+      <a href="list_en.html"><img src="img/icon_list_en.svg?ver-01" alt="Hyakunin Isshu Poem List" class="icon" width="59" height="22"></a>
+    </div>
+  </header>
+<script src="js/back-to-top.js?20261215-02"></script>
+
+  <main>
+
+    <!-- タイトル画面 -->
+    <section id="start-section">
+      <div class="game-intro-box">
+        <div class="intro-body">
+          <nav>
+            <ol class="breadcrumb">
+              <li><a href="index_en.html">Top</a></li>
+              <li><a href="introduction-app_en.html">Games</a></li>
+              <li>Karuta Soccer</li>
+            </ol>
+          </nav>
+          <h1 class="game-title">Hyakunin Isshu Karuta Soccer</h1>
+          <p class="sc-lead" id="sc-lead"></p>
+
+          <div class="diff-section">
+            <p class="diff-label">Character</p>
+            <div class="diff-row" data-opt="team">
+              <button type="button" class="mode-btn" data-v="panda">Panda</button>
+              <button type="button" class="mode-btn" data-v="lion">Lion</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Difficulty</p>
+            <div class="diff-row" data-opt="diff">
+              <button type="button" class="mode-btn" data-v="easy">Easy</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal</button>
+              <button type="button" class="mode-btn" data-v="hard">Hard</button>
+              <button type="button" class="mode-btn" data-v="oni">Oni</button>
+            </div>
+            <p class="sc-hint" id="sc-diff-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Match length</p>
+            <div class="diff-row" data-opt="len">
+              <button type="button" class="mode-btn" data-v="short">Short</button>
+              <button type="button" class="mode-btn" data-v="normal">Normal</button>
+              <button type="button" class="mode-btn" data-v="long">Long</button>
+            </div>
+            <p class="sc-hint" id="sc-len-hint"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Poems</p>
+            <div class="diff-row" data-opt="order">
+              <button type="button" class="mode-btn" data-v="weak">Weak cards first</button>
+              <button type="button" class="mode-btn" data-v="all">Any</button>
+            </div>
+            <p class="sc-hint" id="sc-setnow"></p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Questions</p>
+            <div class="diff-row" data-opt="dir">
+              <button type="button" class="mode-btn" data-v="kami">Upper → lower verse</button>
+              <button type="button" class="mode-btn" data-v="shimo">Lower → upper verse</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Show the kimariji of the upper verse in red</p>
+            <div class="diff-row" data-opt="kmr">
+              <button type="button" class="mode-btn" data-v="on">On</button>
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+            </div>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">How questions appear</p>
+            <div class="diff-row" data-opt="voice">
+              <button type="button" class="mode-btn" data-v="on">Card + voice</button>
+              <button type="button" class="mode-btn" data-v="ear">Voice only</button>
+              <button type="button" class="mode-btn" data-v="off">No sound</button>
+            </div>
+            <p class="ask-hint">Voice only: no question card, and larger answer cards. Listen and choose.<br>No sound: the upper verse appears letter by letter on a white strip.</p>
+          </div>
+          <div class="diff-section">
+            <p class="diff-label">Volume</p>
+            <div class="diff-row" data-opt="vol">
+              <button type="button" class="mode-btn" data-v="off">Off</button>
+              <button type="button" class="mode-btn" data-v="low">Low</button>
+              <button type="button" class="mode-btn" data-v="mid">Medium</button>
+              <button type="button" class="mode-btn" data-v="high">High</button>
+            </div>
+          </div>
+
+          <p class="sc-device-note">On smartphones, the animation may be choppy.<br>※Reader: Noriko Makifuji</p>
+          <p class="sc-record" id="sc-record"></p>
+          <button id="sc-study-btn" class="sc-btn" type="button" disabled>Study the 20 poems first</button>
+          <p class="sc-study-sub">You can also switch the poems here.</p>
+          <button id="sc-start" class="action-btn" type="button" disabled>Kick off</button>
+          <p class="sc-hint" id="sc-load" role="status"></p>
+
+          <h2 class="sc-h2">How to Play</h2>
+          <p class="sc-you">Pandas and lions play each other, 11 a side. Choose the lower verse that matches the upper verse from 3 cards to move the match along. The players run by themselves.</p>
+          <p class="sc-you">When your team has the ball, a correct answer moves you forward with a dribble or a pass. When you reach the goal, it is time for a “shot question”. The faster you answer, the harder and more accurate your shot.</p>
+          <p class="sc-you">When the other team attacks, a correct answer wins the ball. A wrong answer lets them get closer to your goal.</p>
+
+          <h2 class="sc-h2">Detailed Rules</h2>
+          <ul class="rules-list">
+            <li>There are two halves. The clock is converted to 45 minutes each, like a real match. A half never ends in the middle of play in front of a goal.</li>
+            <li>There are 3 answer speeds, from fastest: Perfect, Nice and Just. A fast answer may take you past two players at once or send a through ball. A slow one may not move you forward, even if it is correct.</li>
+            <li>On a shot question, the keeper may still save your shot even if you are right. The faster you answer, the more likely it goes in.</li>
+            <li>On a defense question, the faster you answer, the more likely your keeper makes the save. Even if you are wrong, the other team may miss.</li>
+            <li>Get 3 in a row and you gain momentum, which makes your plays succeed more often. At 5 and 7 in a row, they succeed even more.</li>
+            <li>There are also throw-ins, corner kicks, free kicks and penalty kicks.</li>
+            <li>If the score is level after the second half, there is a penalty shootout: 3 kicks each, then one at a time until someone wins.</li>
+            <li>The difficulty changes your time to answer, how strong the other team is, and the number of poems: 20 on Easy, 50 on Normal, and 100 on Hard and Oni. On Oni you have 3.5 seconds per poem. The other team is very strong, and even correct answers will not win unless they are quick.</li>
+            <li>With “Weak cards first”, up to half of the poems are your weak cards, and they come up a little earlier. A poem you miss comes up again 4 poems later.</li>
+            <li>Tap the screen to skip goal celebrations and replays.</li>
+            <li>Running out of time counts as a wrong answer.</li>
+            <li>Tap or click a card to choose it. On a computer, you can also use the <kbd>1</kbd>–<kbd>3</kbd> keys.</li>
+            <li>When you play to the end, poems you got wrong or ran out of time on are recorded as “weak cards”. This record is shared with the other games.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ゲーム画面（js/karuta-soccer-scene.js が #sc-canvas に3Dを描く） -->
+    <section id="game-section" class="hidden">
+      <canvas id="sc-canvas"></canvas>
+      <div id="sc-wipe" aria-hidden="true"></div>
+      <div id="sc-top">
+        <div class="sc-score"><span class="tm a" id="sc-n0"></span><span class="num" id="sc-s0">0</span><span>−</span><span class="num" id="sc-s1">0</span><span class="tm b" id="sc-n1"></span></div>
+        <div id="sc-time"></div>
+        <div class="sc-tools"><button type="button" id="sc-sound">Sound on</button><button type="button" id="sc-quit">Quit</button></div>
+      </div>
+      <div id="sc-view">
+        <div id="sc-field" class="hidden" aria-hidden="true"><i>Own half</i><i>Midfield</i><i>Attack</i><i>Box</i></div>
+        <p id="sc-combo" aria-hidden="true"></p>
+        <div id="sc-pk" class="hidden"></div>
+        <div id="sc-call" aria-live="polite"></div>
+        <div id="sc-pop" aria-hidden="true"></div>
+      </div>
+      <p id="sc-replay" class="hidden">Replay</p>
+      <p id="sc-skip" class="hidden">Tap to skip</p>
+      <!-- 出題 -->
+      <div id="sc-quiz" class="away">
+        <div class="sc-qhead"><span id="sc-role"></span><span id="sc-timer"></span></div>
+        <div id="sc-bar" aria-hidden="true"></div>
+        <div class="sc-qbody">
+          <div id="sc-question" class="empty" lang="ja"><p id="sc-kami"></p></div>
+          <div id="sc-choices"></div>
+        </div>
+        <div id="sc-msg" aria-live="polite"></div>
+      </div>
+      <!-- ルール説明・ハーフタイム -->
+      <div id="sc-mid" class="hidden" role="dialog" aria-modal="true">
+        <div class="sc-mid-in"><div id="sc-mid-body"></div><button type="button" class="sc-btn main" id="sc-mid-go">Kick off</button></div>
+      </div>
+      <!-- 結果 -->
+      <div id="sc-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sc-result-title">
+        <div class="sc-result-in">
+          <h2 id="sc-result-title">Full Time</h2>
+          <div id="sc-result-body"></div>
+          <div class="sc-result-btns">
+            <button type="button" class="sc-btn main" id="sc-again">Play again</button>
+            <button type="button" class="sc-btn" id="sc-back">Back to title</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 先に見て覚える -->
+    <dialog id="sc-study" aria-labelledby="sc-study-title">
+      <h2 id="sc-study-title">Study the 30 poems that will come up</h2>
+      <div id="sc-study-body" tabindex="0">
+        <p class="sc-study-note" id="sc-study-note"></p>
+        <button id="sc-swap" class="sc-btn" type="button">Switch to 30 different poems</button>
+        <p id="sc-swap-msg" class="sc-hint" role="status"></p>
+        <div class="sc-study-grid" id="sc-study-list"></div>
+      </div>
+      <div class="sc-result-btns">
+        <button type="button" class="sc-btn main" id="sc-study-start">I’m ready, start!</button>
+        <button type="button" class="sc-btn" id="sc-study-close">Close</button>
+      </div>
+    </dialog>
+
+  </main>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy;2023 Shigure no Hyakunin Isshu</span>
+      <ul>
+        <li><a href="policy_en.html">Privacy Policy</a></li>
+        <li>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSeXx7TKlqnTfKrw2Nuh4f37swVwFH-RFDsNkTGQ4JEF50q2wQ/viewform?usp=header"
+            target="_blank" rel="noopener">Contact Form</a>
+        </li>
+        <li><a href="https://x.com/shigurenotaifu" target="_blank" rel="noopener">Official X</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/fuda-face.js?20261226-01"></script>
+  <!-- 苦手札の記録（ほかのゲームと共通） -->
+  <script src="js/karuta-analysis.js?20270101-15"></script>
+  <script type="module" src="js/karuta-soccer.js?20270101-15"></script>
+</body>
+
+</html>

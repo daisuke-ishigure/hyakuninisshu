@@ -1,5 +1,6 @@
 /* 百人一首 人物相関図バトル：画面いっぱいの演出（#um-fx に描く）。かるた麻雀（js/uta-mahjong.js）の演出の部分を写したもの（あちらのファイルは変えていない） */
 import { soundOn } from './soukanzu-sound.js?20261224-20';
+import { L10 } from './soukanzu-en.js?20270101-15';
 const $ = id => document.getElementById(id);
 // ===== 画面いっぱいの演出（桜吹雪・花火・稲妻） =====
 // 同じ canvas を使い、新しい演出が始まったら前のものは止まる。「動きを減らす」設定の端末では出さない
@@ -168,7 +169,7 @@ export function quickFx(x, y) {
       // 「早取り！」の大きな金文字（大きく出て、ドンと止まる）
       const k = Math.min(1, t / 220), sc = k < 1 ? 2.6 - 1.7 * k : 1 + .05 * Math.sin(t / 70) * Math.max(0, 1 - (t - 220) / 400);
       const fs = Math.min(w * .17, h * .14, 120);
-      const label = '早取り！';
+      const label = L10('早取り！', 'Quick grab!');
       g.font = `900 italic ${fs}px "Noto Sans JP", sans-serif`;
       const fit = Math.min(1, w * .86 / (g.measureText(label).width + fs * .2));   // 英語（Quick grab!）も画面に収める
       g.save(); g.globalAlpha = out * Math.min(1, t / 90); g.translate(w / 2, Math.min(y, h * .42)); g.rotate(-.07); g.scale(sc * fit, sc * fit);

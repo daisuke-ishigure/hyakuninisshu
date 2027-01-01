@@ -3,8 +3,9 @@
    色だけの物は、近くどうしを1つの形にまとめて軽くする（bag）。景色は区間がかわるたびに作り直し、前のものは dispose で消す。 */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LEG_LEN, LEGS, TEAMS } from './karuta-ekiden-core.js?20270101-01';
-import { canvasTex, tapeMap, TAPE } from './karuta-ekiden-figure.js?20270101-01';
+import { LEG_LEN, LEGS, TEAMS } from './karuta-ekiden-core.js?20270101-15';
+import { canvasTex, tapeMat, TAPE } from './karuta-ekiden-figure.js?20270101-15';
+import { EN, L10 } from './karuta-ekiden-core.js?20270101-15';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const ROAD = 4.6, FROM = -100, TO = LEG_LEN + 100, L = LEG_LEN;
@@ -125,10 +126,10 @@ export function buildLand(idx, { ends, last }) {
     const t = canvasTex(1024, 128, (c, w, h) => { c.fillStyle = color; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd84a'; c.fillRect(0, 0, w, 8); c.fillRect(0, h - 8, w, 8); c.fillStyle = '#fff'; c.font = '900 78px "Noto Sans JP", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(word, w / 2, h / 2 + 4); });
     [0, Math.PI].forEach(y => { const m = add(new THREE.PlaneGeometry(ROAD * 2 + .7, 1.2), std(0xffffff, { map: t }), 0, 4.1, y ? -.02 : .02, g); m.rotation.y = y; }); return place(g, s, 0);
   }
-  const red = w => /スタート|ゴール/.test(w); ends.forEach((w, i) => gate(i * L, w, red(w) ? '#b82343' : '#1b4f8f'));
-  const pole = new THREE.CylinderGeometry(.025, .025, 2.7, 6), sheet = new THREE.PlaneGeometry(.55, 1.9); [-1, 1].forEach(k => TEAMS.forEach((T, i) => [-20, L - 22].forEach(s0 => { const g = new THREE.Group(); add(pole, M.white, 0, 1.35, 0, g); add(sheet, keep(`nobori${T.id}${T.name}`, () => std(0xffffff, { side: THREE.DoubleSide, map: canvasTex(96, 320, (c, w, h) => { c.fillStyle = T.color; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '900 62px "Noto Sans JP", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; [...T.name].forEach((q, n, a) => c.fillText(q, w / 2, h * (n + .5) / a.length * .9 + h * .05)); }) })), .3, 1.65, 0, g); place(g, s0 + i * 3.4, k * (ROAD + .55), .15); })));
+  const red = w => /スタート|ゴール|START|FINISH/.test(w); ends.forEach((w, i) => gate(i * L, w, red(w) ? '#b82343' : '#1b4f8f'));
+  const pole = new THREE.CylinderGeometry(.025, .025, 2.7, 6), sheet = new THREE.PlaneGeometry(.55, 1.9); [-1, 1].forEach(k => TEAMS.forEach((T, i) => [-20, L - 22].forEach(s0 => { const g = new THREE.Group(); add(pole, M.white, 0, 1.35, 0, g); add(sheet, keep(`nobori${T.id}${T.name}`, () => std(0xffffff, { side: THREE.DoubleSide, map: canvasTex(96, 320, (c, w, h) => { c.fillStyle = T.color; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '900 62px "Noto Sans JP", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; if (EN) { c.font = '900 76px "Noto Sans JP", sans-serif'; c.translate(w / 2, h / 2); c.rotate(Math.PI / 2); c.fillText(T.name.toUpperCase(), 0, 4); } else [...T.name].forEach((q, n, a) => c.fillText(q, w / 2, h * (n + .5) / a.length * .9 + h * .05)); }) })), .3, 1.65, 0, g); place(g, s0 + i * 3.4, k * (ROAD + .55), .15); })));
   [-1, 1].forEach(k => [6, 11, 16, L + 6, L + 11, L + 16].forEach(s => { const r = new THREE.ConeGeometry(2.3, 1, 4); r.rotateY(Math.PI / 4); put(r, '#ffffff', s, k * (ROAD + 4), 3.15); [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]].forEach(([x, z]) => { const p = new THREE.CylinderGeometry(.04, .04, 2.7, 6); p.translate(x, 1.25, z); put(p, '#cfd3d6', s, k * (ROAD + 4), .1); }); }));
-  let tape = null; if (last) { tape = place(new THREE.Mesh(new THREE.PlaneGeometry(6.4, TAPE.w), std(0xffffff, { side: THREE.DoubleSide, map: tapeMap() })), L, 0, TAPE.y); }
+  let tape = null; if (last) { tape = place(new THREE.Mesh(new THREE.PlaneGeometry(6, TAPE.w, 32, 1), tapeMat(true)), L, 0, TAPE.y); tape.material.userData.keep = tapeMat(false).userData.keep = true; }
 
   bags.forEach(l => { const m = add(mergeGeometries(l), flat); m.castShadow = true; });
   /* ── 遠くの景色 ── カメラについてくるので、近づいても大きさは変わらない */
@@ -143,5 +144,5 @@ export function buildLand(idx, { ends, last }) {
   return { idx, group: G, back, crowd, fans, S, at, turn, Y, grade, tape, dispose() { [G, back].forEach(r => r.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.material && !o.material.userData.keep) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } })); } };
 }
 export const gateWords = (first, legs, k) => {   // k 番目の区間の、はじめと終わりの門の文字
-  const l = LEGS[first + k], n = LEGS[first + k + 1]; return [k === 0 ? `${l.from}　スタート` : l.id === 6 ? '芦ノ湖　復路スタート' : `${l.from}中継所`, k === legs - 1 ? `${l.to}　ゴール` : n && n.id === 6 ? '芦ノ湖　往路ゴール' : `${l.to}中継所`];
+  const l = LEGS[first + k], n = LEGS[first + k + 1]; return [k === 0 ? L10(`${l.from}　スタート`, `START  ${l.from}`) : l.id === 6 ? L10('芦ノ湖　復路スタート', 'RETURN START  Lake Ashi') : L10(`${l.from}中継所`, `${l.from} Relay Station`), k === legs - 1 ? L10(`${l.to}　ゴール`, `FINISH  ${l.to}`) : n && n.id === 6 ? L10('芦ノ湖　往路ゴール', 'OUTWARD FINISH  Lake Ashi') : L10(`${l.to}中継所`, `${l.to} Relay Station`)];
 };

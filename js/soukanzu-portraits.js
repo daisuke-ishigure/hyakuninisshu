@@ -1,7 +1,7 @@
 /* 百人一首 人物相関図バトル：歴史上の人物の肖像（SVGをその場で描く）。歌人100人は img/zNN.webp（丸い肖像）と img/N.svg を使う。
    サイトの歌人の絵と同じ、黒い線と平らな色。写真や実在の肖像の写しではない。
    LOOK … 番号: [衣の色, 衿・裏の色, 向き（1 左 / -1 右）, 目印, 背景] */
-import { PERSON } from './soukanzu-data.js?20261224-20';
+import { PERSON } from './soukanzu-data.js?20270101-15';
 const LOOK = {
   101: ['#3a3a3e', '#d9463d', 1, 'big', '#f3dfae'], 102: ['#d9587c', '#f4c7d3', 1, 'cho', '#dcecd9'], 103: ['#8a6bb5', '#e8d6f2', -1, 'fuji', '#f0e3ef'], 104: ['#e6d3a0', '#fff', -1, 'fue', '#d7e6ee'],
   105: ['#c9473a', '#f3d27a', 1, 'shaku', '#efe3c4'], 106: ['#c98a34', '#fff', 1, 'sho', '#e4e0ee'], 107: ['#d9a93b', '#fff', 1, 'fude', '#e3ead3'], 108: ['#5b4a86', '#d8cbe9', -1, 'hige', '#ece4d2'],

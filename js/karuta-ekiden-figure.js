@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { makeFigure as base, mats, makeMats, canvasTex, blinkStep, NUMS } from './karuta-basketball-figure.js?20261226-05';
 import { browSad } from './karuta-dragonboat-figure.js?20261223-11';
-import { animal } from './karuta-rpg-figure.js?20261227-11';
+import { animal } from './karuta-rpg-figure.js?20270101-15';
 export { makeMats, canvasTex, blinkStep };
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
@@ -13,6 +13,7 @@ export const TALL = { deer: 2.0, rabbit: 2.1 };   // 角や耳の高さ（名札
 // たすきの布：「パンダチーム」のように、肩から腰へたて書きで入れる。左半分が胸側、右半分が背中側（帯は腰で折り返すので、背中側は逆向きにかく）
 function sashText(g, w, h, T) {
   g.fillStyle = '#fffdf4'; g.fillRect(0, 0, w, h); g.fillStyle = '#e0a51e'; g.fillRect(0, 0, w, 5); g.fillRect(0, h - 5, w, 5); g.fillStyle = T.color; g.font = '900 44px "Noto Sans JP", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (document.documentElement.lang === 'en') { [0, 1].forEach(k => { g.save(); g.translate(w * (.25 + k * .5), h / 2 + 2); if (k) g.rotate(Math.PI); g.fillText(`TEAM ${T.name.toUpperCase()}`, 0, 0, w * .46); g.restore(); }); return; }   // 英語版：帯にそって横書き
   const cs = [...`${T.name}チーム`], p = 43; [0, 1].forEach(k => { g.save(); g.translate(w * (.25 + k * .5), h / 2); if (k) g.rotate(Math.PI); cs.forEach((c, i) => { g.save(); g.translate((i - (cs.length - 1) / 2) * p + 26, 0); if (c !== 'ー') g.rotate(-Math.PI / 2); g.fillText(c, 0, 2); g.restore(); }); g.restore(); });
 }
 const kits = new Map();
@@ -89,11 +90,12 @@ export function makeFx(color) {
 }
 
 /* ゴールのテープ。切ったあとは、胸にかかったまま両はしがうしろへなびき、しばらくすると道に落ちる（座標は選手の root から見た位置） */
-export const tapeMap = () => canvasTex(16, 64, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#d6273f'; g.fillRect(0, 0, w, 13); g.fillRect(0, h - 13, w, 13); });
-export const TAPE = { y: .84, w: .2 }; let tapeMat = null;
-export function makeTape() {
+// 1位のテープは、赤地に金のふちと星。2位からは、白いテープ（win … 1位か）
+const tapeMap = () => canvasTex(1024, 64, (g, w, h) => { g.fillStyle = '#d6142f'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffcf3a'; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10); for (let i = 0; i < 16; i++) { const x = (i + .5) * w / 16; g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 6.5 : 16, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(x + Math.cos(a) * r * .8, h / 2 + Math.sin(a) * r); } g.fill(); } });
+export const TAPE = { y: .84, w: .2 }; const tapeMats = []; export const tapeMat = win => tapeMats[+win] || (tapeMats[+win] = new THREE.MeshStandardMaterial({ map: win ? tapeMap() : null, side: THREE.DoubleSide, roughness: .7, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: win ? 0 : .12 }));
+export function makeTape(win) {
   const N = 40, pos = new Float32Array((N + 1) * 6), uv = [], idx = []; for (let i = 0; i <= N; i++) { uv.push(0, 0, 0, 1); if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); tapeMat = tapeMat || new THREE.MeshStandardMaterial({ map: tapeMap(), side: THREE.DoubleSide, roughness: .7, emissive: 0xffffff, emissiveIntensity: .12 }); const g = new THREE.Mesh(geo, tapeMat); g.frustumCulled = false; g.castShadow = true;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); const g = new THREE.Mesh(geo, tapeMat(win)); g.frustumCulled = false; g.castShadow = true;
   let age = 0, fall = 0; return { g, get age() { return age; }, step(dt, falling) {
     age += dt; if (falling) fall = Math.min(1, fall + dt * 1.5); const p = 1 - (1 - Math.min(1, age / .4)) ** 2, a = .1 + p * 1.12, k = 1 - fall, tilt = fall * Math.PI / 2, hw = TAPE.w / 2;
     for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1, s = Math.sign(u), r = Math.abs(u) * 2.3, q = Math.max(0, r - .2), wave = Math.sin(q * 5 - age * 19 + s) * .13 * Math.min(1, q) * k, x = s * (Math.min(r, .2) + q * Math.cos(a) + wave * .8), z = .27 - q * Math.sin(a) - (r < .2 ? 0 : .05 * Math.min(1, q * 6)), y = Math.max(.04, lerp(TAPE.y - q * .08 + wave, .04, fall * fall)); pos.set([x, y - hw * Math.cos(tilt), z - hw * Math.sin(tilt), x, y + hw * Math.cos(tilt), z + hw * Math.sin(tilt)], i * 6); }
@@ -140,6 +142,7 @@ function target(f, act, c, t) {
   if (act === 'wear') { const b = Math.sin(t * 11); P[0] = .62 + b * .03; P[3] = 1.5; P[4] = 1.05; P[5] = 1.95; P[6] = 2.1; P[7] = -.75 + b * .12; P[8] = -.95 - b * .12; P[9] = .02; P[10] = -.12; P[11] = .35; P[12] = .45; P[13] = .25; P[15] = .7; }   // しゃがんで靴をはく
   if (act === 'pick') { P[0] = 1.25; P[3] = 1.25; P[4] = .75; P[5] = 1.5; P[6] = 1.6; P[7] = -1.25; P[8] = .35; P[9] = .05; P[10] = .3; P[11] = .05; P[12] = .6; P[13] = .25; P[15] = .7; }   // しゃがんで、右手で落ちたたすきを拾う
   if (act === 'don') { const b = Math.sin(t * 12) * .08; P[0] = .02; P[7] = -2.75 + b; P[8] = -2.6 - b; P[9] = P[10] = .25; P[11] = P[12] = .45; P[13] = -.05; P[15] = .4; }   // 両うでを上げて、たすきを頭からかける
+  if (act === 'tape') { P[2] = 0; P[7] = P[8] = -1.28 + br; P[9] = P[10] = -.06; P[11] = P[12] = .1; P[13] = .04; P[14] = c.look || 0; }   // ゴールのテープのはしを、両手で前に持つ
   if (act === 'bow') { P[0] = .95; P[7] = P[8] = .1; P[13] = .2; }
   return P;
 }

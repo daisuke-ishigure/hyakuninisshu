@@ -3,6 +3,8 @@
            打ち返すと、答えの速さに応じてパワー（SPEEDS）がたまる。FULL になるまではタコも必ず打ち返し、FULL になった返球にはタコがとどかず、こちらの得点。
            速い答えだけなら3回、中くらいだけなら4回、遅い答えだけなら5回で FULL になる。smash 秒以内の正解は、1回で FULL。誤答・時間切れには、タコがスマッシュを打つ。アウトやネットはない。
    座標（メートル）：x が左右、z が前後。ネットが z=0、プレイヤーは z>0 の側、タコは z<0 の側。 */
+/* 英語版（*_en.html）：L10(日本語, 英語) で、ページの言語のほうを使う */
+export const EN = typeof document !== 'undefined' && document.documentElement.lang === 'en', L10 = (ja, en) => (EN ? en : ja);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 export const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 export const COURT = { HW: 3.9, HL: 9.5, NET: .95 }, HOME = -7.2, PLAYER_Z = 8.8;   // HW … コートの幅の半分、HL … ネットからうしろのラインまで
@@ -12,7 +14,7 @@ export const SET = 20, RACKETS = 6;
    pace … 「速い」「ふつう」になる秒数 */
 export const LEVELS = { easy: { limit: 20, hint3: 11, like: false, fly: 2, smash: 3, pace: [6, 12] }, normal: { limit: 15, hint3: 0, like: false, fly: 1.55, smash: 2, pace: [5, 10] }, hard: { limit: 10, hint3: 0, like: true, fly: 1.3, smash: 1, pace: [3.5, 7] } };
 /* 答えの速さと、たまるパワー。FULL は 20×3 = 15×4 = 12×5 */
-export const FULL = 60, SPEEDS = [{ name: '速い！', power: 20 }, { name: 'ふつう', power: 15 }, { name: 'ゆっくり', power: 12 }];
+export const FULL = 60, SPEEDS = [{ name: L10('速い！', 'Fast!'), power: 20 }, { name: L10('ふつう', 'Normal'), power: 15 }, { name: L10('ゆっくり', 'Slow'), power: 12 }];
 export const speedOf = (L, sec) => (sec <= L.pace[0] ? 0 : sec <= L.pace[1] ? 1 : 2);
 export const leftHits = power => ({ min: Math.ceil((FULL - power) / SPEEDS[0].power), max: Math.ceil((FULL - power) / SPEEDS[2].power) });   // 得点まで、あと何回か
 export const LENGTHS = { one: { win: 1 }, three: { win: 2 } };   // 何ゲーム先に取れば勝ちか

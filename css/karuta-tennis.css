@@ -158,3 +158,6 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 @keyframes tt-smash { 0% { transform: scale(.35) rotate(-10deg); opacity: 0; animation-timing-function: cubic-bezier(.1, .75, .35, .97); } 24% { transform: scale(.97) rotate(-6.5deg); opacity: 1; } 66% { transform: scale(1.06) rotate(-5.5deg); opacity: 1; animation-timing-function: cubic-bezier(.45, .12, .75, .6); } 100% { transform: scale(1.6) rotate(-4.5deg); opacity: 0; } }
 @keyframes tt-smash-calm { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #tt-fx { display: none; } #tt-smash.on { animation: tt-smash-calm 1.3s ease both; } }
+/* 英語版：歌にそえる英文 */
+.tt-missed .en { display: block; margin-top: 2px; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.45; color: #555; }
+#tt-study .tt-study-card p.tt-study-en { margin: 6px 0 0; font-family: "Noto Sans", sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: left; }
