@@ -1,8 +1,8 @@
 /* 百人一首 3D RPG（karuta-rpg.html）第1章「国境の村」の景色。共通のしくみは js/karuta-rpg-scene.js、部品は js/karuta-rpg-kit.js。
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。建物や物は、南がわ（手前）に人が立てるように置く。 */
 import * as THREE from 'three';
-import { V, clamp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-18';
-import { merge } from './karuta-rpg-figure.js?20270101-18';
+import { V, clamp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-23';
+import { merge } from './karuta-rpg-figure.js?20270101-23';
 
 const PATHS = [   // 道（地面の絵・草をはやさない所）。[点…]、はば
   [[[-15, -4], [-15, 0], [-11, 2.2], [-5, 2.6], [0, 1.6], [6, 1.4], [12, 3.2], [14.5, 6.4], [24, 7.6]], 1.5],
@@ -49,6 +49,9 @@ export const land1 = {
   const scrollG = grp(scene, -15, 0, -6.1); { box(scrollG, M.wood, .8, .08, .42, 0, .56, 0); [-.32, .32].forEach(x => box(scrollG, M.wood, .06, .54, .34, x, .27, 0)); const s = grp(scrollG, 0, .66, 0); cyl(s, std(0xf4ead0), .055, .055, .5, 0, 0, 0, 0, 0, Math.PI / 2); cyl(s, M.red, .06, .06, .08, 0, 0, 0, 0, 0, Math.PI / 2); [-1, 1].forEach(k => cyl(s, M.gold, .026, .026, .07, k * .28, 0, 0, 0, 0, Math.PI / 2)); block(-15, -6.1, .45); live.push(() => { s.position.y = .72 + Math.sin(U.uT.value * 2) * .03; }); scrollG.userData.roll = s; }
   HOUSES.forEach((h, i) => house(h, i === 2)); HOUSES[2].lamps.forEach(l => { l.visible = false; });
 
+  /* 遠くの山桜：村の歌が全部そろうと、高い所に咲く */
+    { const L = [], r = i => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); }; for (let i = 0; i < 120; i++) { const x = -33 + r(i) * 32, z = -33 - r(i + 150) * 14, s = .55 + r(i + 290) * .4; if (hill(x, z) < 8.5) continue; for (let k = 0; k < 6; k++) { const q = i * 7 + k, a = k * 1.9 + r(q) * 1.2, d = k ? s * (.45 + r(q + 900) * .55) : 0; L.push([x + Math.cos(a) * d, hill(x, z) + s * (.9 + r(q + 400) * .8), z + Math.sin(a) * d, s * (.42 + r(q + 700) * .3), r(q) * 6, ['#f3b4c6', '#f8cfdb', '#eea6bc', '#fbdfe7'][Math.floor(r(q + 99) * 4)]]); } }
+      const m = inst(new THREE.IcosahedronGeometry(1, 2), std(0xffffff), L); m.receiveShadow = false; m.visible = false; live.push(() => { m.visible = env.to > .69; }); }
   /* 梅の木 */
   const plum = grp(scene, 12.4, 0, -6.6); { const t = grp(plum), br = [], limb = (pts, r) => { const c = new THREE.CatmullRomCurve3(pts.map(p => V(...p))); add(t, new THREE.TubeGeometry(c, 14, r, 8), M.bark); for (let i = 2; i <= 10; i++) br.push(c.getPoint(i / 10)); }; add(t, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, 0, 0), V(.12, .5, 0), V(-.08, 1, .05), V(.05, 1.5, 0)]), 14, .17, 10), M.bark);
     [[[0, 1.1, 0], [.5, 1.5, .2], [1.1, 1.75, .3], [1.6, 2.2, .2]], [[0, 1.3, 0], [-.5, 1.7, .1], [-1, 1.8, .4], [-1.5, 2.2, .3]], [[0, 1.5, 0], [.2, 2.1, -.1], [.1, 2.6, .1], [.35, 3.1, 0]], [[0, 1.4, 0], [-.2, 1.9, -.4], [-.6, 2.3, -.7], [-.8, 2.8, -.6]], [[0, 1.4, 0], [.3, 1.9, -.4], [.8, 2.3, -.6], [1.1, 2.8, -.5]], [[0, 1.2, 0], [.1, 1.5, .5], [.3, 1.9, .9], [.2, 2.3, 1.2]], [[.5, 1.5, .2], [.8, 2, .5], [.9, 2.5, .5]], [[-.5, 1.7, .1], [-.7, 2.2, .4], [-.6, 2.7, .3]]].forEach((p, i) => limb(p, .075 - i * .004)); merge(t);

@@ -5,7 +5,7 @@
    答えの待ち時間のあいだも、天気や犬の動きは止まらない。苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。
    ?debug で window.TK（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
 import * as C from './karuta-takoage-core.js?20270101-15';
-import { createScene } from './karuta-takoage-scene.js?20270101-18';
+import { createScene } from './karuta-takoage-scene.js?20270101-23';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
 import { askMode } from './quiz-ask.js?20261226-01';

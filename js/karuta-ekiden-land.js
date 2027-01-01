@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LEG_LEN, LEGS, TEAMS } from './karuta-ekiden-core.js?20270101-22';
-import { canvasTex, tapeMat, TAPE } from './karuta-ekiden-figure.js?20270101-18';
+import { canvasTex, tapeMat, TAPE } from './karuta-ekiden-figure.js?20270101-23';
 import { EN, L10 } from './karuta-ekiden-core.js?20270101-22';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

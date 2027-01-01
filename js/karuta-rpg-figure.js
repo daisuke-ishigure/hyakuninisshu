@@ -369,6 +369,28 @@ function bowl() {   // 若菜汁のお椀
   [[.03, .03, .4], [-.045, .02, 1.7], [.01, -.05, 2.8], [-.03, -.03, .9], [.065, -.02, 2.2], [-.005, .07, 0]].forEach(([x, z, a]) => { ball(soup, leaf, x, .1, z, .03, .007, .014).rotation.y = a; });
   soup.name = 'food'; return g;
 }
+// 大工仕事のあいだ、右手に持つ金づち
+export function hammer(f) { const g = group(f.foreR, 0, -FORE - .01, .02), h = put(g, new THREE.CylinderGeometry(.017, .019, .36, 12), cloth('#d2ad62'), 0, 0, .1); h.rotation.x = Math.PI / 2; put(g, new THREE.BoxGeometry(.075, .17, .075), cloth('#59616a'), 0, 0, .27); g.traverse(m => { if (m.isMesh) m.material.envMapIntensity = .45; }); return g; }
+/* ── 村の人が、両手でかかえている物（story の crowd の hold）。原点は底の真ん中、左右が x ── */
+export function makeLoad(kind) {
+  const g = new THREE.Group(), wood = cloth('#9a6a3c'), dark = cloth('#6b4526'), straw = cloth('#d2ad62'), leaf = cloth('#5b9a3e'), soil = cloth('#5a3b26'), white = cloth('#fbf9f0');
+  const box = (m, w, h, d, x, y, z) => put(g, new THREE.BoxGeometry(w, h, d), m, x, y, z), cyl = (m, a, b, h, x, y, z) => put(g, new THREE.CylinderGeometry(a, b, h, 18), m, x, y, z), basket = (w, h) => { lathe(g, straw, [[.001, 0], [w * .8, 0], [w * .95, h * .6], [w, h], [w * .93, h], [w * .85, h * .3]]); put(g, new THREE.TorusGeometry(w, .012, 8, 28), dark, 0, h).rotation.x = Math.PI / 2; }, tray = (w, d) => { box(dark, w, .025, d, 0, .012, 0); [-1, 1].forEach(s => { box(dark, w, .05, .02, 0, .025, s * d / 2); box(dark, .02, .05, d, s * w / 2, .025, 0); }); };
+  if (kind === 'tools') {   // 大工道具の箱：金づち・のこぎり
+    box(wood, .46, .025, .26, 0, .012, 0); [-1, 1].forEach(s => { box(wood, .46, .15, .022, 0, .085, s * .12); box(wood, .022, .24, .24, s * .22, .12, 0); }); const h = cyl(dark, .016, .016, .44, 0, .225, 0); h.rotation.z = Math.PI / 2;
+    const k = cyl(straw, .014, .014, .3, -.1, .19, .05); k.rotation.z = .5; const t = box(cloth('#59616a'), .12, .06, .06, -.17, .32, .05); t.rotation.z = .5; const b = box(cloth('#b9c2c8'), .24, .1, .008, .1, .19, -.05); b.rotation.z = .25; }
+  if (kind === 'yarn') { basket(.2, .13); [['#b5483f', -.08, .03], ['#3f6f9f', .08, .04], ['#b5483f', .04, -.08], ['#3f6f9f', -.06, -.07], ['#efe4c8', 0, .02]].forEach(([c, x, z], i) => { const y = .15 + (i === 4 ? .07 : 0); ball(g, cloth(c), x, y, z, .075, .07, .075); for (let j = 0; j < 3; j++) put(g, new THREE.TorusGeometry(.074, .005, 5, 22), cloth(c === '#efe4c8' ? '#d8c89c' : c === '#b5483f' ? '#d06a5c' : '#6a97c2'), x, y, z).rotation.set(j * 1.1, j * .9 + i, 0); }); }
+  if (kind === 'flag') {   // 二つの国の糸で作った、ひとつの旗。両手で広げて見せる
+    const t = canvasTex(256, 160, (c, w, h = 160) => { c.fillStyle = '#b5483f'; c.fillRect(0, 0, 128, 160); c.fillStyle = '#3f6f9f'; c.fillRect(128, 0, 128, 160); c.fillStyle = '#fbf3dc'; for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - Math.PI / 2; c.beginPath(); c.arc(128 + Math.cos(a) * 24, 80 + Math.sin(a) * 24, 20, 0, TAU); c.fill(); } c.fillStyle = '#e0a83c'; c.beginPath(); c.arc(128, 80, 11, 0, TAU); c.fill(); });
+    const G = new THREE.PlaneGeometry(.62, .4, 24, 10), a = G.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(a.getX(i) * 20) * .014 * (1 - a.getY(i) * 2)); G.computeVertexNormals(); put(g, G, new THREE.MeshStandardMaterial({ map: t, roughness: .9, side: THREE.DoubleSide }), 0, -.1, .06); const r = cyl(dark, .012, .012, .7, 0, .105, .06); r.rotation.z = Math.PI / 2; }
+  if (kind === 'seeds') { ball(g, cloth('#d8c39a'), 0, .1, 0, .13, .11, .11); cyl(cloth('#d8c39a'), .075, .045, .07, 0, .225, 0); put(g, new THREE.TorusGeometry(.05, .012, 8, 18), cloth('#c0503f'), 0, .2, 0).rotation.x = Math.PI / 2; for (let i = 0; i < 3; i++) { const q = ball(g, leaf, Math.cos(i * 2.1) * .035, .1 + Math.sin(i * 2.1) * .035, .108, .03, .016, .006); q.rotation.z = i * 2.1; } }
+  if (kind === 'sapling') for (let i = 0; i < 5; i++) { const x = (i - 2) * .11, z = i % 2 ? .06 : -.04, h = .24 + (i % 3) * .04; ball(g, cloth('#b9945a'), x, .06, z, .062, .06, .062); ball(g, soil, x, .105, z, .04, .02, .04); cyl(dark, .008, .011, h, x, .1 + h / 2, z); for (let j = 0; j < 7; j++) { const a = j * 2.4 + i, q = ball(g, leaf, x + Math.cos(a) * .045, .17 + j * h * .11, z + Math.sin(a) * .045, .045, .014, .024); q.rotation.set(0, -a, .5); } }
+  if (kind === 'beam') { const b = put(g, new THREE.BoxGeometry(1.3, .19, .19), cloth('#c99a62'), 0, .1, 0); b.name = 'beam'; [-1, 1].forEach(s => { box(cloth('#e3c08c'), .012, .17, .17, s * .651, .1, 0); [.03, .055].forEach(r => put(g, new THREE.TorusGeometry(r, .004, 5, 20), dark, s * .659, .1, 0).rotation.y = Math.PI / 2); }); [-.3, 0, .28].forEach((x, i) => box(dark, .4, .004, .006, x, .197, (i - 1) * .05)); }
+  if (kind === 'plum') { const q = [[-.28, .02, 0], [-.1, .1, .02], [.08, .24, 0], [.3, .42, .02]]; tube(g, dark, q, .016, 20); tube(g, dark, [[.02, .19, 0], [.02, .32, .03], [-.05, .44, .02]], .01, 12); tube(g, dark, [[-.1, .1, .02], [-.18, .22, .03], [-.17, .33, .02]], .01, 12); [[-.05, .44], [.02, .34], [0, .26], [-.17, .33], [-.18, .24], [.1, .27], [.17, .31], [.23, .38], [.3, .42], [.06, .2]].forEach(([x, y], i) => { const s = group(g, x, y, .035); s.rotation.z = i; for (let k = 0; k < 5; k++) { const a = k * TAU / 5; ball(s, cloth(i % 3 ? '#f4a9bd' : '#fbe3ea'), Math.cos(a) * .026, Math.sin(a) * .026, 0, .021, .021, .009); } ball(s, cloth('#e8c24a'), 0, 0, .008, .01, .01, .008); }); }
+  if (kind === 'riceballs') { tray(.56, .34); [-.17, 0, .17].forEach(x => [-.075, .075].forEach(z => { const o = onigiri(), f = o.getObjectByName('food'); f.position.set(x, .03, z); f.scale.setScalar(.78); g.add(f); })); }
+  if (kind === 'three') { tray(.5, .26); [-1, 0, 1].forEach(s => { const h = s ? makeHalf(s) : group(g); if (!s) { put(h, new THREE.BoxGeometry(.05, .12, .09), white, 0, .065, 0); put(h, new THREE.BoxGeometry(.052, .07, .094), cloth('#1f2a22'), 0, .045, 0); } h.position.set(s * .11, .025, 0); g.add(h); }); }   // 三つに割ったおにぎり
+  if (kind === 'soup') { tray(.46, .3); [-.11, .11].forEach(x => { const b = bowl(); b.position.set(x, .025, 0); b.scale.setScalar(.8); g.add(b); }); }
+  g.traverse(m => { if (m.isMesh) { m.castShadow = true; if (m.material.isMeshStandardMaterial) m.material.envMapIntensity = .45; } }); return g;
+}
 export const palm = (f, s, v) => (s < 0 ? f.foreL : f.foreR).localToWorld(v.set(0, -FORE - .012, 0));   // 手のひらの位置（世界の座標）
 
 /* ── 腕の動き：肩の角度（x 前後・z 左右）、b ひじの曲げ、i 前腕を内がわへ向ける角度。
@@ -389,6 +411,7 @@ function limbPose(a, e, side, x, z, b, i, plus) {
 }
 
 /* ── 動き。act … idle・walk・talk・cheer・bow・sit・work・clap・wave・look・give・float。mood … sad・happy・oops・angry・talk ── */
+export const WEAVE = 2.6;   // はた織りの1往復（秒）。機（はた）の動きは js/karuta-rpg-land2.js
 const KEYS = ['y', 'hx', 'tx', 'ty', 'tz', 'dx', 'dy', 'dz', 'lL', 'lR', 'kL', 'kR', 'aLx', 'aLz', 'aRx', 'aRz', 'bL', 'bR', 'iL', 'iR', 'sad', 'up'], P = {};
 export function pose(f, act, mood, t, dt, o = {}) {
   const w = t + f.t; KEYS.forEach(k => { P[k] = 0; }); P.aLz = -.16; P.aRz = .16; P.bL = P.bR = .32; P.sad = .55; let sp = 11; const br = Math.sin(w * 1.9);
@@ -399,12 +422,14 @@ export function pose(f, act, mood, t, dt, o = {}) {
   if (act === 'bow') { P.tx = .75; P.dx = .25; P.aLx = P.aRx = -.4; P.bL = P.bR = .8; P.iL = P.iR = .7; }
   if (act === 'sit') { P.y = -.2; P.lL = P.lR = -1.45; P.kL = P.kR = .35; P.lL -= .05; P.tx = .1 + br * .012; P.aLx = P.aRx = -.5; P.bL = P.bR = .6; P.iL = P.iR = .45; }
   if (act === 'work') { const k = Math.sin(w * 6.5); sp = 20; P.tx = .3; P.aRx = -1.25 + k * .65; P.bR = .55 - k * .25; P.aLx = -.6; P.bL = .8; P.iL = .4; P.dx = -.1; P.lL = -.15; P.lR = .2; }
+  if (act === 'weave') { const u = w / WEAVE % 1, s = u < .5 ? 1 : -1, v = u * 2 % 1, th = Math.sin(Math.PI * clamp(v / .4, 0, 1)), hit = Math.sin(Math.PI * clamp((v - .45) / .4, 0, 1)); sp = 22; P.tx = .2 - hit * .1; P.dx = .1; P.dy = s * (.5 - clamp(v / .4, 0, 1)) * .3; P.aLx = P.aRx = -1.15 + hit * .3; P.bL = P.bR = .35 + hit * .75; P.iL = P.iR = .25; if (s > 0) P.aRz = .16 + th * .45; else P.aLz = -.16 - th * .45; }   // はたを織る：杼（ひ）を左右に通しては、手前へトントンと打つ
   if (act === 'dig') { const k = Math.sin(w * 2.4); P.tx = .62 + k * .07; P.aLx = -1.0 + k * .25; P.aRx = -1.0 - k * .25; P.dx = -.25; P.kL = P.kR = .45; P.lL = P.lR = -.55; P.y = -.02; }
   if (act === 'clap') { const k = Math.max(0, Math.sin(w * 8.5)); sp = 26; P.aLx = P.aRx = -1.5; P.bL = P.bR = .4; P.iL = P.iR = .15 + k * .5; P.aLz = -.2 + k * .75; P.aRz = .2 - k * .75; P.dx = -.04 + k * .03; P.dz = Math.sin(w * 1.3) * .05; }   // 拍手
   if (act === 'wave') { sp = 18; P.aRx = -2.7; P.aRz = .3 + Math.sin(w * 9) * .32; P.dz = -.08; P.dx = -.08; }
   if (act === 'look') { P.dx = -.42; P.tx = -.06; P.aLz = -.1; P.aRz = .1; }   // 空を見上げる
   if (act === 'give') { P.aLx = P.aRx = -.85; P.bL = P.bR = .6; P.iL = P.iR = .35; P.tx = .08; }
   if (act === 'idle' && o.wait) { P.dy = Math.sin(w * .5) * .4; P.dx = -.05; }
+  if (o.perch) { P.y = -.1; P.lL = P.lR = -1.3; P.kL = P.kR = 1.05; }   // 台に腰かけている
   if (mood === 'sad') { P.sad = 1; if (act !== 'walk' && act !== 'look') { P.dx += .2; P.tx += .1; } if (act === 'idle' || act === 'talk') { P.aLx *= .3; P.aRx *= .3; P.aLz = -.06; P.aRz = .06; } }
   if (mood === 'oops') { P.sad = .7; P.dx -= .1; P.up += Math.max(0, 1 - (o.since ?? 9) * 4) * .1; }
   if (mood === 'angry') { P.sad = -.35; P.dx += .06; if (act === 'idle' || act === 'talk') { P.aLx = P.aRx = -.42; P.aLz = -.12; P.aRz = .12; P.bL = P.bR = 1.2; P.iL = P.iR = 1.25; } }

@@ -3,7 +3,7 @@
    画面の左下の小窓（pip）には、糸をあやつる主人公の手元を、もう1つのカメラで大きく映す。はじまり（launch）は、画面いっぱいの手元のアップ。 */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeFlyer } from './karuta-takoage-figure.js?20270101-18';
+import { makeFlyer } from './karuta-takoage-figure.js?20270101-23';
 import { makeKite, makeDog, makeAlien, canvasTex, V, clamp, lerp, smooth, TAU } from './karuta-takoage-cast.js?20270101-02';
 
 const rnd = (a, b) => a + Math.random() * (b - a), seeded = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };

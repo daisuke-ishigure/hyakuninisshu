@@ -4,7 +4,7 @@
    糸は「糸巻き → 右手のこぶしの中 → たこ」と1本につながる：こぶしの向きを糸の向きに合わせ、糸はこぶしの指の輪の中を通す。
    動き（step の mode）：hold 糸を張って、ときどきクイッと引く・let 糸をくり出す（糸巻きが回る）・haul 大きく何度もたぐる・slack 糸がゆるんであわてる・cheer・sad */
 import * as THREE from 'three';
-import { hero as headOf, makeMats, pose as facePose } from './karuta-rpg-figure.js?20270101-18';
+import { hero as headOf, makeMats, pose as facePose } from './karuta-rpg-figure.js?20270101-23';
 import { canvasTex, V, clamp, lerp, smooth, TAU } from './karuta-takoage-cast.js?20270101-02';
 
 const THIGH = .215, SHIN = .205, ANKLE = .085, UP = .215, FORE = .205, SHO = [.232, .335], STAND = THIGH + SHIN + ANKLE - .012, GRIP = V(0, -.082, .03);   // GRIP … 手首から見た、こぶしの指の輪の中心

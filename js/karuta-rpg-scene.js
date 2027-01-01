@@ -6,13 +6,13 @@
    村全体の明るさ（空・日ざし・かすみ）は happy（0〜1）で決まる。 */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, makeHalf, palm } from './karuta-rpg-figure.js?20270101-18';
-import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20270101-18';
-import { land1 } from './karuta-rpg-land1.js?20270101-18';
-import { land2 } from './karuta-rpg-land2.js?20270101-18';
-import { land3 } from './karuta-rpg-land3.js?20270101-18';
-import { land4 } from './karuta-rpg-land4.js?20270101-18';
-import { land5 } from './karuta-rpg-land5.js?20270101-18';
+import { makeMats, hero as makeHero, animal, pose, merge, canvasTex, makeGift, makeHalf, makeLoad, hammer, palm } from './karuta-rpg-figure.js?20270101-23';
+import { V, clamp, lerp, smooth, rng, U, patch, IP, pathDist, groundTex, plankTex, thatchTex, textTex, decreeTex, FONT, std, add, box, cyl, ball, grp, frus, makeParticles } from './karuta-rpg-kit.js?20270101-23';
+import { land1 } from './karuta-rpg-land1.js?20270101-23';
+import { land2 } from './karuta-rpg-land2.js?20270101-23';
+import { land3 } from './karuta-rpg-land3.js?20270101-23';
+import { land4 } from './karuta-rpg-land4.js?20270101-23';
+import { land5 } from './karuta-rpg-land5.js?20270101-23';
 
 export const CANCEL = Symbol('cancel');
 export const BOUND = { x0: -19, x1: 19.4, z0: -13.2, z1: 12.6 };
@@ -130,10 +130,10 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
 
   /* ── 景色 ── */
   const env = { happy: 0, to: 0, night: 0, nightTo: 0, dusk: 0, duskTo: 0, snow: false, fest: false, smoke: true }, C = (...h) => h.map(x => new THREE.Color(x));
-  const SKY = { top: C('#8a8a90', '#3f97de'), low: C('#d9c19c', '#d6eef6'), fog: C('#cdbb9d', '#c4e2ea'), sun: C('#ffd9a8', '#fff1d6'), gnd: C('#8a7350', '#7f9a55') }, NIGHT = { top: new THREE.Color('#0b1638'), low: new THREE.Color('#33497e'), fog: new THREE.Color('#2a3a63'), sun: new THREE.Color('#a9c4ff') }, DUSK = { top: new THREE.Color('#6f78b8'), low: new THREE.Color('#ffae72'), fog: new THREE.Color('#e9a980'), sun: new THREE.Color('#ff9d5c') }, _c = new THREE.Color();
+  const SKY = { top: C('#8a8a90', '#3f97de'), low: C('#d9c19c', '#d6eef6'), fog: C('#cdbb9d', '#c4e2ea'), sun: C('#ffd9a8', '#fff1d6'), gnd: C('#8a7350', '#7f9a55') }, NIGHT = { top: new THREE.Color('#0b1638'), low: new THREE.Color('#33497e'), fog: new THREE.Color('#2a3a63'), sun: new THREE.Color('#a9c4ff') }, DUSK = { top: new THREE.Color('#d98a78'), low: new THREE.Color('#ffa45c'), fog: new THREE.Color('#e9a980'), sun: new THREE.Color('#ff9d5c') }, _c = new THREE.Color();
   Object.entries(land.sky || {}).forEach(([k, c]) => SKY[k][0].set(c));   // 歌がそろう前の空の色（村ごと）
   let above = false;   // 全体を見ているところか（霧を遠くへ下げる）
-  function setEnv() { const h = env.happy, n = env.night, mix = (k, t) => t.lerpColors(SKY[k][0], SKY[k][1], h).lerp(DUSK[k] || SKY[k][1], DUSK[k] ? env.dusk : 0).lerp(NIGHT[k] || SKY[k][1], NIGHT[k] ? n : 0); mix('top', skyU.a.value); mix('low', skyU.b.value); skyU.n.value = n; mix('fog', scene.fog.color); mix('sun', sun.color); sun.intensity = lerp(lerp(1.7, 2.35, h), .8 * (land.dark || 1), n); hemi.intensity = lerp(lerp(.5, .62, h), .34 * (land.dark || 1), n); hemi.color.copy(skyU.b.value).lerp(_c.set('#ffffff'), .5); mix('gnd', hemi.groundColor); renderer.toneMappingExposure = lerp(.9, .92, h); scene.fog.near = above ? 130 : lerp(20, 34, h); scene.fog.far = above ? 330 : lerp(66, 98, h);
+  function setEnv() { const h = env.happy, n = env.night, mix = (k, t) => t.lerpColors(SKY[k][0], SKY[k][1], h).lerp(DUSK[k] || SKY[k][1], DUSK[k] ? env.dusk : 0).lerp(NIGHT[k] || SKY[k][1], NIGHT[k] ? n : 0); mix('top', skyU.a.value); mix('low', skyU.b.value); skyU.n.value = n; mix('fog', scene.fog.color); mix('sun', sun.color); sun.intensity = lerp(lerp(1.7, 2.35, h), .8 * (land.dark || 1), n); hemi.intensity = lerp(lerp(.5, .62, h), .34 * (land.dark || 1), n); hemi.color.copy(skyU.b.value).lerp(_c.set('#ffffff'), .5); mix('gnd', hemi.groundColor); renderer.toneMappingExposure = lerp(.9, .92, h) * (1 - n * (land.gloom || 0)); scene.fog.near = above ? 130 : lerp(20, 34, h); scene.fog.far = above ? 330 : lerp(66, 98, h);
     const glow = .35 + n * 2.2; HOUSES.forEach(o => { o.shoji.emissiveIntensity = o.fix ? n * .9 + (o.inn && o.open ? .28 : 0) : 0; }); lanterns.forEach(m => { m.emissiveIntensity = glow; }); here.light(n); moon.visible = n > .02; moon.children.forEach((m, i) => { m.material.opacity = n; }); moon.position.y = lerp(4, env.moonY || land.moonY || 23, smooth(.1, 1, n)); }
   const L0 = land.base; U.uL.value.forEach(u => u.set(0, 0, 0)); U.uL.value[0].set(...L0); U.uGrow.value = U.uPlum.value = U.uGlow.value = 0;
   // 歌がそろった人の足もとから、緑が広がる
@@ -160,7 +160,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   // セリフごと：話す人の顔が見えるようにする。後ろ向きなら振りむき、画面の外や物のかげなら、その人が見える所へカメラを移す
   const probe = new THREE.PerspectiveCamera(); let turned = null, again = null;
   function speak(id, re) {   // re … おじぎなどが終わったころの、確かめ直し
-    const p = people.get(id); again = p && !re ? { id, t: .45 } : null; if (turned && turned.p !== p) { if (turned.p.face === turned.to) turned.p.face = turned.from; turned = null; } if (!p || !p.vis || !me) return;
+    const p = people.get(id); again = p && !re ? { id, t: .45 } : null; if (turned && turned.p !== p) { if (turned.p.face === turned.to) turned.p.face = turned.from; turned = null; } if (!p || !p.vis || !me || env.still) return;   // env.still … みんなで空を見上げている間は、カメラを動かさない
     aim(); p.h.visible = true; const ms = blockers(p), y = headY(p); probe.copy(camera, false); probe.position.copy(cam.tp); probe.lookAt(cam.tl); probe.setViewOffset(W, H, 0, cam.pad / 2, W, H); probe.updateMatrixWorld(true);
     const n = V(p.x, y, p.z).project(probe), inside = Math.abs(n.x) < .86 && n.y < .9 && n.y > -1 + 2 * cam.pad / H + .12 && n.z < 1; let a = Math.atan2(cam.tp.x - p.x, cam.tp.z - p.z);
     if (!inside || seen(p, cam.tp, ms) < 2) {
@@ -172,7 +172,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
       if (top < 2) for (const [k, up] of [[1, .2], [.7, .2], [1, .5], [.8, .6]]) { for (const da of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI]) { const [x, z] = spin(0, d * k, a + da), at = V(p.x + x, ty + d * k * up, p.z + z), c = seen(p, at, ms) - Math.min(2, crowd(at) * .8); if (c > top) { top = c; best = [at, a + da]; } if (c === 3) break; } if (top === 3) break; }
       const far = cam.tp.distanceTo(best[0]) > 5; cam.mode = 'shot'; cam.tp.copy(best[0]); cam.tl.set(p.x, ty, p.z); cam.k = 4; a = best[1]; if (far) { cam.p.copy(cam.tp); cam.l.copy(cam.tl); }
     }
-    const off = wrap(a - p.face); if (Math.abs(off) > 1) { const from = p.face; p.face = a - Math.sign(off) * .6; turned = { p, from, to: p.face }; }
+    const off = wrap(a - p.face); if (Math.abs(off) > 1 && !p.keep) { const from = p.face; p.face = a - Math.sign(off) * .6; turned = { p, from, to: p.face }; }
   }
   function talkView(p) {
     const ms = blockers(p, me);
@@ -220,7 +220,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   function hold(p, sec = .6) { if (!bowl.kind) return; if (!bowl.g) { bowl.g = makeGift(bowl.kind); scene.add(bowl.g); } if (!p) { bowl.g.visible = false; bowl.who = bowl.put = null; bowl.key = ''; return; } if (!bowl.g.visible) bowl.key = ''; bowl.g.visible = true; bowl.who = p.x === undefined || !p.f ? null : p; bowl.put = bowl.who ? null : p; bowl.sec = sec; }
   const bowlFull = v => { bowl.full = v; const f = bowl.g && bowl.g.getObjectByName('food'); if (f) f.visible = v; };
   const busy = p => p === me && ['work', 'dig', 'cheer'].includes(p.act);   // お手伝いの間は、しまっておく（地面には置かない）
-  const carry = p => (p.reach || p.snack || bowl.who === p && !busy(p) ? (p.sip ? 'sip' : 'hold') : null);
+  const carry = p => (p.load && p.load.visible || p.reach || p.snack || bowl.who === p && !busy(p) ? (p.sip ? 'sip' : 'hold') : null);
   function bowlStep(dt) {
     if (!bowl.who && !bowl.put) return; const p = bowl.who, down = p && busy(p), key = p ? p.id + (down ? '-' : '') : 'put'; const to = bA;
     if (p && !down) { p.h.updateWorldMatrix(true, true); palm(p.f, -1, to); palm(p.f, 1, bB); to.add(bB).multiplyScalar(.5); to.y += LIFT[bowl.kind]; const a = p.ry0 ?? p.ry; to.x += Math.sin(a) * .02; to.z += Math.cos(a) * .02; }
@@ -229,6 +229,16 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     bowl.g.visible = !down; bowl.k = Math.min(1, bowl.k + dt / bowl.sec); const u = bowl.k * bowl.k * (3 - 2 * bowl.k); bowl.g.position.copy(bowl.from).lerp(to, u); bowl.g.position.y += Math.sin(u * Math.PI) * .05; bowl.g.rotation.set(p && p.sip ? (bowl.kind === 'soup' ? -.5 : -.2) : 0, p ? p.ry0 ?? p.ry : 0, 0, 'YXZ');
     if (bowl.full && bowl.g.visible && bowl.kind !== 'cloth' && Math.random() < dt * 5) fx.add(bB.copy(bowl.g.position).add(V(rnd(-.05, .05), .14, rnd(-.05, .05))), V(rnd(-.04, .04), rnd(.22, .36), 0), { life: 1.1, size: .07, grow: .14, color: '#ffffff', a: .32 });
   }
+  // 大きな物を両手でかかえて運ぶ（p.load）。ほかの人にわたすと、なめらかに動く
+  function load(id, g) { people.forEach(p => { if (p.load === g) p.load = null; }); if (id) people.get(id).load = g; g.visible = true; g.userData.k = g.userData.on ? 0 : 1; g.userData.on = !!id; g.userData.from = g.position.clone(); }
+  // 村の人の持ち物（story の crowd の hold：歌の数 → 物）。両手を使うときと、みんなで集まる場では、しまう
+  const held = new Map();
+  function crowdHold(n) { story.crowd.forEach((c, i) => { if (!c.hold) return; const p = people.get(`c${i}`), k = c.hold[n]; if (p.load) p.load.visible = false; p.load = null; if (!k) return; const key = i + k; if (!held.has(key)) { const g = makeLoad(k); merge(g); g.userData = { k: 1, from: V(), own: true }; scene.add(g); held.set(key, g); } p.load = held.get(key); }); }
+  // 物を出して、その人に持たせる（kind なし … しまう）
+  function give(id, kind) { const p = people.get(id); if (p.load) { p.load.visible = false; p.load = null; } if (!kind) return; const key = id + kind; if (!held.has(key)) { const g = makeLoad(kind); merge(g); g.userData = { k: 1, from: V() }; scene.add(g); held.set(key, g); } p.load = held.get(key); p.load.visible = true; }
+  const BUILD = { 1: ['bear'], 2: ['c3'], 5: ['elephant', 'tiger'] }[story.id] || [];   // 大工仕事をする人：金づちを持つ（きららは翼なので、持たない）
+  function loadStep(dt) { people.forEach(p => { const g = p.load; if (g && g.userData.own) g.visible = p.vis && !(p.reach || p.snack || bowl.who === p || env.nightTo || p.rest === 'party' || !['idle', 'talk', 'look'].includes(p.act)); });
+    people.forEach(p => { const g = p.load; if (!g || !g.visible) return; p.h.updateWorldMatrix(true, true); palm(p.f, -1, bA); palm(p.f, 1, bB); bA.add(bB).multiplyScalar(.5); const a = p.ry0 ?? p.ry, q = g.userData; bA.x += Math.sin(a) * .1; bA.z += Math.cos(a) * .1; bA.y -= p.f.size < 1.1 ? .2 : .05; q.k = Math.min(1, q.k + dt / .8); const u = q.k * q.k * (3 - 2 * q.k); g.position.copy(q.from).lerp(bA, u); g.rotation.y += Math.atan2(Math.sin(a - g.rotation.y), Math.cos(a - g.rotation.y)) * (q.k < 1 ? Math.min(1, dt * 6) : 1); }); }
   function step(dt, input = null) {
     clock += dt; U.uT.value = clock; if (moon.visible) moonTex.offset.x = clock % 1.7 < 1.15 ? 0 : .5; const done = []; jobs = jobs.filter(j => { let e = false; try { e = j.step(dt); } catch (x) { e = true; } if (e) done.push(j); return !e; });
     people.forEach(p => {
@@ -238,9 +248,9 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
       const v = Math.hypot(vx, vz); p.speed += (v - p.speed) * (1 - Math.exp(-dt * 14));
       if (v > .05) { const free = p === me && !(p.to && p.to.through); p.x += vx * dt; p.z += vz * dt; if (free) collide(p); p.face = Math.atan2(vx, vz); const a = p.phase; p.phase += dt * (5.4 + v * 1.75) / Math.sqrt(p.f.size); if (p === me && Math.floor(a / Math.PI) !== Math.floor(p.phase / Math.PI)) { onStep(); if (v > 3) fx.add(V(p.x, .05, p.z), V(rnd(-.2, .2), .25, rnd(-.2, .2)), { life: .5, size: .1, grow: .22, color: '#d8c8a2', a: .3 }); } }
       let da = p.face - p.ry0; if (p.ry0 === undefined) { p.ry0 = p.ry; da = 0; } da = Math.atan2(Math.sin(da), Math.cos(da)); p.ry0 += da * (1 - Math.exp(-dt * 12)); p.h.rotation.y = p.ry0; p.h.position.set(p.x, p.x > 20 ? hill(p.x, p.z) : 0, p.z); p.f.root.position.y = (p.f.up || 0);
-      const mv = p.speed > .25; let ac = mv ? 'walk' : p.act !== 'idle' ? p.act : cam.mode === 'talk' && cam.who === p && p.rest !== 'sit' ? 'idle' : p.rest === 'party' ? (p.talking ? 'talk' : party(p, dt)) : p.rest || 'idle'; let look = p.rest === 'party' && !mv && p.act === 'idle' && !p.talking && p.pt ? p.pt.look : p.look; if (!mv && p !== me && cam.mode === 'follow' && me) { const dx = me.x - p.x, dz = me.z - p.z; if (Math.hypot(dx, dz) < 3.2 && !p.rest) { const a = Math.atan2(dx, dz) - p.ry0; look = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9); } }
-      pose(p.f, ac, p.mood, clock, dt, { speed: clamp(p.speed / 4.3, .35, 1.1), phase: p.phase, talking: p.talking, look, since: p.since, wait: p.id === 'cat', carry: carry(p) });
-    }); bowlStep(dt); snackStep();
+      const mv = p.speed > .25; let ac = mv ? 'walk' : p.act !== 'idle' ? p.act : cam.mode === 'talk' && cam.who === p && p.rest !== 'sit' && !p.keep ? 'idle' : p.rest === 'party' ? (p.talking ? 'talk' : party(p, dt)) : p.rest || 'idle'; let look = p.rest === 'party' && !mv && p.act === 'idle' && !p.talking && p.pt ? p.pt.look : p.look; if (!mv && p !== me && cam.mode === 'follow' && me) { const dx = me.x - p.x, dz = me.z - p.z; if (Math.hypot(dx, dz) < 3.2 && !p.rest) { const a = Math.atan2(dx, dz) - p.ry0; look = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9); } }
+      pose(p.f, ac, p.mood, clock, dt, { speed: clamp(p.speed / 4.3, .35, 1.1), phase: p.phase, talking: p.talking, look, since: p.since, wait: p.id === 'cat', carry: carry(p), perch: p.rest === 'weave' && !mv }); p.weaving = ac === 'weave'; if (p.hammer || ac === 'work' && BUILD.includes(p.id)) { p.hammer = p.hammer || hammer(p.f); p.hammer.visible = ac === 'work'; }
+    }); bowlStep(dt); loadStep(dt); snackStep();
     // 村の人：ときどき、少し歩く
     if (cam.mode === 'follow') story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis || p.to || env.fest && p.rest === 'party') return; p.idle = (p.idle ?? rnd(2, 7)) - dt; if (p.idle < 0 && me && Math.hypot(me.x - p.x, me.z - p.z) > 2) { p.idle = rnd(4, 9); const x = p.home[0] + rnd(-1.2, 1.2), z = p.home[1] + rnd(-.9, .9); if (![.25, .5, .75, 1].some(t => stuck(lerp(p.x, x, t), lerp(p.z, z, t), .5))) p.to = { x, z, speed: 1.1 }; } });
     done.forEach(j => j.ok());
@@ -258,7 +268,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   /* 村だけの物（land.build）。K … 村のファイルにわたす道具 */
   // 王の立て札の紙。心を改めた王（kings）の分だけ、新しい文の紙に取りかえる
   const notes = [], note = (king, o, kids) => { const mat = std(0xffffff, o); notes.push({ king, mat, old: mat.map, kids }); return mat; }, decrees = kings => notes.forEach(q => { const on = kings.includes(q.king); if (on && !q.now) q.now = decreeTex(q.king, q.old.image.width, q.old.image.height, q.kids); q.mat.map = on ? q.now : q.old; });
-  const K = { note, scene, world, M, live, block, wall, colliders, R, rnd, mobile, inst, merged, broadG, cedarG, trunkG, house, lantern, flame, fx, tween, wait, puff, glitter, people, env, cam, view: () => ({ eye: cam.tp, look: cam.tl, fov: camera.fov, aspect: W / H }), show, act, homes: story.crowd.map(c => [c.x, c.z]), get me() { return me; } };
+  const K = { note, load, scene, world, M, live, block, wall, colliders, R, rnd, mobile, inst, merged, broadG, cedarG, trunkG, house, lantern, flame, fx, tween, wait, puff, glitter, people, env, cam, view: () => ({ eye: cam.tp, look: cam.tl, fov: camera.fov, aspect: W / H }), show, act, homes: story.crowd.map(c => [c.x, c.z]), get me() { return me; } };
   const here = land.build(K); Object.assign(act, here.act); merge(world);
   /* お手伝いの物 */
   const deeds = {}; story.deeds.forEach(d => {
@@ -300,7 +310,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
 
   /* 進みぐあいに合わせて、村をその姿にする（続きから・はじめから） */
   // 村の人がふえる（歌がそろうと、見えていない人が出てくる）
-  const crowd = n => story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis && n >= c.at) { [p.x, p.z] = p.home; p.h.position.set(p.x, 0, p.z); show(p, true); puff(p.x, p.z, 8); } p.mood = n ? 'happy' : 'sad'; });
+  const crowd = n => { crowdHold(n); story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); if (!p.vis && n >= c.at) { [p.x, p.z] = p.home; p.h.position.set(p.x, 0, p.z); show(p, true); puff(p.x, p.z, 8); } p.mood = n ? 'happy' : 'sad'; }); };
   // 手わたす：二人が向き合って近づき、とどける物が手から手へ移る。終わると、話すときの立ち位置にもどる
   async function pass(from, to) {
     const a = people.get(from), b = people.get(to), other = a === me ? b : a, x0 = me.x, z0 = me.z, fa = a.face, fb = b.face, d = Math.hypot(x0 - other.x, z0 - other.z) || 1, D = .52 * (a.f.size + b.f.size), x1 = other.x + (x0 - other.x) / d * D, z1 = other.z + (z0 - other.z) / d * D;
@@ -317,12 +327,12 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     at(snack.leaf, snack.a, .055, 0); snack.half.forEach((h, i) => { const s = i ? 1 : -1, o = s * .055 * snack.open; if (i && snack.k > 0) at(h.g, snack.b, .06, .06 * snack.b.f.size, snack.k < 1 ? { k: snack.k, off: o } : null); else at(h.g, snack.a, .055, o + (i ? 0 : .05 * snack.k)); h.g.scale.setScalar(Math.max(.001, snack.size)); });
   }
   const share = {
-    take() { noSnack(); const leaf = makeGift('onigiri'); leaf.getObjectByName('food').visible = false; snack = { a: me, b: null, leaf, half: [-1, 1].map(s => ({ g: makeHalf(s) })), open: 0, k: 0, size: 1 }; me.snack = true; scene.add(leaf, ...snack.half.map(h => h.g)); snackStep(); },
+    take(id) { noSnack(); const A = id ? people.get(id) : me; const leaf = makeGift('onigiri'); leaf.getObjectByName('food').visible = false; snack = { a: A, b: null, leaf, half: [-1, 1].map(s => ({ g: makeHalf(s) })), open: 0, k: 0, size: 1 }; A.snack = true; scene.add(leaf, ...snack.half.map(h => h.g)); snackStep(); },
     async split(id) {
-      const q = snack, b = q.b = people.get(id), x0 = me.x, z0 = me.z, fa = me.face, fb = b.face, d = Math.hypot(x0 - b.x, z0 - b.z) || 1, D = .52 * (me.f.size + b.f.size), ease = t => t * t * (3 - 2 * t);
+      const q = snack, A = q.a, b = q.b = people.get(id), x0 = A.x, z0 = A.z, fa = A.face, fb = b.face, d = Math.hypot(x0 - b.x, z0 - b.z) || 1, D = .52 * (A.f.size + b.f.size), ease = t => t * t * (3 - 2 * t);
       await tween(.5 / quickT, t => { q.open = ease(t); }); for (let i = 0; i < 6; i++) fx.add(V().copy(q.leaf.position).add(V(rnd(-.03, .03), .1, rnd(-.03, .03))), V(rnd(-.2, .2), rnd(.3, .6), rnd(-.2, .2)), { life: .7, size: .03, color: '#ffffff', g: 2.4 }); await wait(.7 / quickT);
-      turn(me, b.x, b.z); turn(b, x0, z0); const go = (x, z) => { const p = [me.x, me.z]; return tween(.45 / quickT, t => { me.x = lerp(p[0], x, t); me.z = lerp(p[1], z, t); }); };
-      await go(b.x + (x0 - b.x) / d * D, b.z + (z0 - b.z) / d * D); b.snack = true; await wait(.35 / quickT); await tween(.7 / quickT, t => { q.k = ease(t); }); q.k = 1; await wait(.3 / quickT); me.face = fa; b.face = fb; await go(x0, z0);
+      turn(A, b.x, b.z); turn(b, x0, z0); const go = (x, z) => { const p = [A.x, A.z]; return tween(.45 / quickT, t => { A.x = lerp(p[0], x, t); A.z = lerp(p[1], z, t); }); };
+      await go(b.x + (x0 - b.x) / d * D, b.z + (z0 - b.z) / d * D); b.snack = true; await wait(.35 / quickT); await tween(.7 / quickT, t => { q.k = ease(t); }); q.k = 1; await wait(.3 / quickT); A.face = fa; b.face = fb; await go(x0, z0);
     },
     async eat() { const q = snack; for (const s of [.66, 0]) { q.a.sip = q.b.sip = true; await wait(1 / quickT); const s0 = q.size; await tween(.25 / quickT, t => { q.size = lerp(s0, s, t); }); q.a.sip = q.b.sip = false; await wait(.55 / quickT); } noSnack(); },
   };
@@ -332,7 +342,7 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
     cancel(); const n = solved.length; U.uL.value.forEach((u, i) => { if (i) u.set(0, 0, 0); }); U.uGrow.value = U.uPlum.value = U.uGlow.value = 0;
     people.forEach(p => { if (p !== me) Object.assign(p, { mood: '', act: 'idle', rest: null, to: null, talking: false, look: 0 }); }); Object.keys(story.extra || {}).forEach(k => show(people.get(k), false));
     Object.entries(land.home).forEach(([k, [x, z, r]]) => act.seat(k, x, z, r)); here.reset(n, pos); if (songT) songT.set(n === story.people.length, songs);
-    solved.forEach(k => { bloom(k, true); const p = people.get(k); p.mood = 'happy'; p.rest = null; here.settle(k); }); story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); [p.x, p.z] = p.home; show(p, n >= c.at); p.mood = n ? 'happy' : 'sad'; }); dd.forEach(id => deeds[id] && deeds[id].done(true)); setHappy(happy, true); env.night = env.nightTo = env.dusk = env.duskTo = 0;
+    solved.forEach(k => { bloom(k, true); const p = people.get(k); p.mood = 'happy'; p.rest = null; here.settle(k); }); story.crowd.forEach((c, i) => { const p = people.get(`c${i}`); [p.x, p.z] = p.home; show(p, n >= c.at); p.mood = n ? 'happy' : 'sad'; }); crowdHold(n); dd.forEach(id => deeds[id] && deeds[id].done(true)); setHappy(happy, true); env.still = false; env.night = env.nightTo = env.dusk = env.duskTo = 0;
     const s = pos || story.start; Object.assign(me, { x: s.x, z: s.z, ry: s.ry || 0, face: s.ry || 0, act: 'idle', mood: '' }); people.forEach(p => { p.reach = p.sip = false; }); hold(null); noSnack(); bowlFull(true); if (gift) hold(me); collide(me); camera2.follow(); setEnv(); camera2.cut();
   }
   if (here.ready) here.ready();
@@ -340,5 +350,5 @@ export function createScene(canvas, { story, mobile = false, reduced = false, on
   setHero('panda'); restore({ solved: [], deeds: [], happy: 0, pos: null });
   function dispose() { cancel(); const geos = new Set(), mt = new Set(); scene.traverse(o => { if (o.geometry) geos.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => mt.add(m)); if (o.isInstancedMesh) o.dispose(); }); geos.forEach(q => q.dispose()); mt.forEach(m => { ['map', 'emissiveMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); [wet, noiseT, scene.environment].forEach(t => t.dispose()); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } renderer.renderLists.dispose(); }
   act.home = k => act.seat(k, ...land.home[k]); act.settle = k => here.settle(k);
-  return { decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, visit, backHome, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, gift: giftT, share, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
+  return { give, decrees, id: story.id, dispose, crowd, heroes, step, render: () => renderer.render(scene, camera), resize, setHero, restore, people, get me() { return me; }, walk, wait, tween, cancel, turn, show, camera: camera2, get yaw() { return cam.yaw; }, speak, meet, visit, backHome, part, bloom, guide, setHappy, act, deed: (id, f) => deeds[id].done(f), setQuick: v => { quick = v; }, get quick() { return quick; }, glitter, puff, screen, ground, env, songs: songT, gift: giftT, share, lights, guest, compile: () => renderer.compile(scene, camera), setRatio(k) { ratio = k; renderer.setPixelRatio(k); resize(W, H); }, get ratio() { return ratio; }, info: () => renderer.info.render, collide };
 }

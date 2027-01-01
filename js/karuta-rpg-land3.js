@@ -2,8 +2,8 @@
    はじめは、屋根も壁も木も草も金色。歌がそろうと、足もとから金がはがれて、本当の色になる（gild … 金をぬった材質）。
    uGrow … 滝の水（0 かれている → 1 流れている）。 */
 import * as THREE from 'three';
-import { V, lerp, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-18';
-import { merge } from './karuta-rpg-figure.js?20270101-18';
+import { V, lerp, U, patch, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-23';
+import { merge } from './karuta-rpg-figure.js?20270101-23';
 
 const PATHS = [
   [[[0, 30], [0, 12], [0, 5], [0, 2]], 2.0], [[[-2, .6], [1.9, -3.4], [0, -6], [0, -9.8]], 1.8], [[[2, .6], [-1.9, -3.4], [0, -6]], 1.6], [[[-2.4, 1.4], [-6, 3], [-8.4, 3.2], [-10.4, 2.7]], 1.5], [[[-2.4, -1.4], [-6.4, -4.4], [-10.4, -5.0], [-15.8, -4.6], [-21, -4.4]], 1.3],
@@ -15,7 +15,7 @@ const near = (o, x, z, a, b) => Math.abs(x - o.x) < o.w / 2 + a && Math.abs(z - 
 function hill(x, z) { const dx = Math.max(0, Math.abs(x) - 21), dn = Math.max(0, -15.6 - z), ds = Math.max(0, z - 15), n = Math.sin(x * .22 + 1) * Math.cos(z * .2) + Math.sin(x * .1 - z * .13) * .8; return dn * (.4 + n * .1) + dx * (.27 + n * .09) * (ds > 0 ? .5 : 1) + ds * .04 * (1 + n * .4); }
 
 export const land3 = {
-  paths: PATHS, plaza: PLAZA, hill, houses: HOUSES, moonY: 34, dryTree: '.86, .6, .16', dark: .5, sky: { top: '#c9a064', low: '#ffe2a0', fog: '#f2d491', sun: '#ffd58a', gnd: '#b08a42' },
+  paths: PATHS, plaza: PLAZA, hill, houses: HOUSES, moonY: 34, dryTree: '.86, .6, .16', dark: .5, gloom: .45, sky: { top: '#c9a064', low: '#ffe2a0', fog: '#f2d491', sun: '#ffd58a', gnd: '#b08a42' },
   ground: [{ smooth: true, base: '#cfa444', spots: ['rgba(238,200,104,1)', 'rgba(184,136,48,1)', 'rgba(222,178,84,1)'], edge: '#b98a34', road: '#f0cd76', far: 'rgba(180,132,44,1)' }, { base: '#79ac48', spots: ['rgba(140,186,84,1)', 'rgba(96,154,62,1)', 'rgba(170,200,102,1)'], edge: '#a99a6a', road: '#dccba2', far: 'rgba(70,128,60,1)' }],
   grass: [[.78, .56, .14], [.3, .52, .14]], flowers: ['#ffffff', '#ffd1e0', '#ff9fc0', '#fff06a', '#b9a2f0'],
   broad: ['#f6b6cc', '#f7bcd0', '#7fb44c', '#f2a4c0', '#5f9f45'], cedar: ['#4a8f4a', '#5a9a48', '#3f8248'],

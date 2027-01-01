@@ -2,8 +2,8 @@
    座標は js/karuta-rpg-scene.js と同じ（x 東、z 南、カメラは南から見下ろす）。
    uGrow … 稲の実り、uPlum … つる草のほどけぐあい（0 おおわれている → 1 紅葉したつるが少し残る）。 */
 import * as THREE from 'three';
-import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-18';
-import { merge } from './karuta-rpg-figure.js?20270101-18';
+import { V, clamp, lerp, smooth, U, patch, IP, pathDist, std, add, box, cyl, ball, grp, frus, textTex, FONT } from './karuta-rpg-kit.js?20270101-23';
+import { merge, WEAVE } from './karuta-rpg-figure.js?20270101-23';
 
 const PATHS = [
   [[[0, 30], [0, 12], [.4, 6], [0, 1], [0, -4], [0, -9.6]], 1.8], [[[-.5, 1], [-5, 1.8], [-8, 2.6], [-10.4, 2.5]], 1.3], [[[-1, -1], [-5.6, -4.4], [-11.6, -5.6], [-14.6, -5.7]], 1.2],
@@ -18,6 +18,7 @@ function hill(x, z) {   // 里をかこむ山。第1章より高い
   return dn * (.58 + n * .13) + dx * (.42 + n * .12) * (ds > 0 ? .5 : 1) + ds * .05 * (1 + n * .4);
 }
 
+const LOOM = { x: 11.95, z: 5.25, ry: 1.4 };   // ちぢみの機（はた）。腰かける所と向き
 export const land2 = {
   paths: PATHS, plaza: PLAZA, hill, houses: HOUSES, moonX: -4, moonY: 40,
   ground: [{ base: '#96866a', spots: ['rgba(170,154,122,1)', 'rgba(118,102,80,1)', 'rgba(140,132,102,1)'], edge: '#8c7b5d', road: '#b3a084', far: 'rgba(104,94,76,1)' }, { base: '#a8a04a', spots: ['rgba(196,172,82,1)', 'rgba(128,146,62,1)', 'rgba(214,150,74,1)'], edge: '#b09a5c', road: '#dcc08c', far: 'rgba(150,104,52,1)' }],
@@ -32,7 +33,7 @@ export const land2 = {
     g.fillStyle = lush ? '#7a5a38' : '#6d5a45'; g.fillRect(X(FIELD.x - FIELD.w / 2), Z(FIELD.z - FIELD.d / 2), FIELD.w * k, FIELD.d * k);
     g.fillStyle = lush ? '#c2ae7c' : '#8f7d5e'; g.beginPath(); g.ellipse(X(POND.x), Z(POND.z), (POND.a + .35) * k, (POND.b + .35) * k, 0, 0, 7); g.fill(); g.fillStyle = '#4d5a52'; g.beginPath(); g.ellipse(X(POND.x), Z(POND.z), POND.a * k, POND.b * k, 0, 0, 7); g.fill();
   },
-  home: { boar: [-7.6, 3.6, .3], squirrel: [9.4, -4.9, .2], mouse: [12.0, 5.3, -.2], turtle: [-11.8, -6.0, .3], tanuki: [2.2, -9.2, -.2], elder: [-1.7, 8.0, .5] },
+  home: { boar: [-7.6, 3.6, .3], squirrel: [9.4, -4.9, .2], mouse: [LOOM.x, LOOM.z, LOOM.ry], turtle: [-11.8, -6.0, .3], tanuki: [2.2, -9.2, -.2], elder: [-1.7, 8.0, .5] },
   bloom: { boar: [-11, 4, 11.5, 1], squirrel: [10.6, -6, 11, 2], mouse: [12.6, 4.6, 10.5, 3], turtle: [-12, -6.6, 11, 4], tanuki: [0, -9, 46, 5] }, base: [0, 11, 3.4],
 
   build(K) {
@@ -82,6 +83,27 @@ export const land2 = {
     { const g = grp(world, 14.9, 0, 4.55); box(g, M.wood, .7, .06, .4, 0, .5, 0); [[-.3, -.15], [.3, -.15], [-.3, .15], [.3, .15]].forEach(([x, z]) => box(g, M.wood, .05, .5, .05, x, .25, z)); box(g, M.straw, .4, .03, .28, 0, .56, 0); box(g, M.straw, .4, .03, .28, 0, .86, 0); for (let i = 0; i < 7; i++) [-.13, .13].forEach(z => cyl(g, M.straw, .008, .008, .3, -.18 + i * .06, .71, z, 0, 0, 0, 5)); add(g, new THREE.TorusGeometry(.09, .012, 6, 16, Math.PI), M.beam, 0, .87, 0); block(14.9, 4.5, .42);
       const c = grp(world, 16.6, 0, 5.2); [-.9, .9].forEach(x => cyl(c, M.beam, .04, .04, 1.5, x, .75, 0)); cyl(c, M.beam, .03, .03, 2, 0, 1.48, 0, 0, 0, Math.PI / 2); ['#3f6f8f', '#b5483f', '#d9a441'].forEach((k, i) => { const m = add(c, new THREE.PlaneGeometry(.5, 1.15), std(k, { side: THREE.DoubleSide }), -.56 + i * .56, .88, .03 + i * .01); m.rotation.y = (i - 1) * .08; }); block(16.6, 5.2, .5); }
 
+    /* ちぢみの機（はた）：腰かけた人の前（+z）に、たて糸をはった台。織っているあいだ（people の weaving）、綜絖（そうこう）が上下し、杼（ひ）が左右に走り、筬（おさ）が手前へ打つ */
+    { const g = grp(scene, LOOM.x, 0, LOOM.z, LOOM.ry), W = .4, A = .4, B = 1.5, s = grp(g), line = (p, m, a, b, r = .006) => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), q = cyl(p, m, r, r, d.length(), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0, 0, 0, 5); q.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return q; };
+      box(s, M.wood, .62, .06, .32, 0, .3, -.04); [-1, 1].forEach(i => box(s, M.beam, .05, .3, .26, i * .24, .15, -.04));   // 腰かけ
+      [-1, 1].forEach(i => { box(s, M.beam, .07, .66, .07, i * (W + .06), .33, A); box(s, M.beam, .07, 1.3, .07, i * (W + .06), .65, .98); box(s, M.beam, .07, .8, .07, i * (W + .06), .4, B); box(s, M.wood, .06, .08, B - A + .1, i * (W + .06), .3, (A + B) / 2); box(s, M.wood, .06, .06, B - A + .1, i * (W + .06), .6, (A + B) / 2); }); [[1.27, .98], [.14, B]].forEach(([y, z]) => box(s, M.beam, W * 2 + .24, .06, .07, 0, y, z));
+      const red = std(0xb5483f), white = std(0xf3ead2), blue = std(0x3f6f8f); cyl(s, red, .07, .07, W * 1.8, 0, .6, A, 0, 0, Math.PI / 2); [-1, 1].forEach(i => cyl(s, M.beam, .035, .035, .16, i * (W + .05), .6, A, 0, 0, Math.PI / 2)); cyl(s, white, .075, .075, W * 1.8, 0, .68, B, 0, 0, Math.PI / 2);   // 手前に布、向こうに、たて糸をまいた棒
+      const clothT = textTex(128, 64, (c, a, b) => { c.fillStyle = '#b5483f'; c.fillRect(0, 0, a, b); c.fillStyle = '#f0d9a0'; for (let i = 0; i < 4; i++) c.fillRect(0, 7 + i * 16, a, 3); }); add(s, new THREE.PlaneGeometry(W * 1.7, .24), std(0xffffff, { map: clothT, side: THREE.DoubleSide }), 0, .672, A + .13, -Math.PI / 2 + .02); merge(s);
+      // たて糸：綜絖の所で、上の糸と下の糸に分かれる
+      const H = [grp(g, 0, 0, .94), grp(g, 0, 0, 1.03)], yarn = new THREE.BufferGeometry(), n = 34, ya = new Float32Array(n * 2 * 2 * 3); yarn.setAttribute('position', new THREE.BufferAttribute(ya, 3)); const ym = new THREE.LineSegments(yarn, new THREE.LineBasicMaterial({ color: 0xf6ecd2 })); ym.frustumCulled = false; g.add(ym);
+      H.forEach(h => { [.52, .86].forEach(y => box(h, M.wood, W * 1.9, .03, .025, 0, y, 0)); for (let i = 0; i < 17; i++) cyl(h, white, .003, .003, .34, (i - 8) * .042, .69, 0, 0, 0, 0, 4); merge(h); });
+      const ropes = H.map(h => { const q = grp(g, 0, 0, h.position.z); [-1, 1].forEach(i => line(q, M.straw, [i * W * .6, 0, 0], [i * W * .6, 1, 0], .007)); return q; });
+      const reed = grp(g, 0, 1.24, .76); [-1, 1].forEach(i => box(reed, M.wood, .035, .66, .03, i * (W - .02), -.33, 0)); box(reed, M.wood, W * 2, .05, .05, 0, -.5, 0); box(reed, M.wood, W * 2, .05, .05, 0, -.68, 0); for (let i = 0; i < 19; i++) cyl(reed, M.straw, .003, .003, .15, (i - 9) * .038, -.59, 0, 0, 0, 0, 4); merge(reed);
+      const hi = grp(g, 0, .69, .68); ball(hi, M.beam, 0, 0, 0, .12, .026, .034); ball(hi, blue, 0, .016, 0, .06, .02, .022); merge(hi);
+      const put = (x, up, beat, t) => { H.forEach((h, i) => { h.position.y = (i ? -1 : 1) * up * .045; ropes[i].position.y = .86 + h.position.y; ropes[i].scale.y = 1.25 - ropes[i].position.y; }); reed.rotation.x = -.12 + beat * .42; hi.position.x = x; hi.position.y = .69 + Math.abs(up) * .004;
+        for (let i = 0; i < n; i++) { const X = (i / (n - 1) - .5) * W * 1.62, k = i % 2, y = .69 + H[k].position.y, z = H[k].position.z; ya.set([X, .672, A + .24, X, y, z, X, y, z, X, .745, B], i * 12); } yarn.attributes.position.needsUpdate = true; };
+      put(.3, .3, 0); wall(LOOM.x + 1.0, LOOM.z + .15, 1.25, 1.05); wall(LOOM.x - .04, LOOM.z, .3, .6);
+      live.push(t => { const p = people.get('mouse'); if (!p || !p.weaving) return; const u = (t + p.f.t) / WEAVE % 1, s = u < .5 ? 1 : -1, v = u * 2 % 1; put(-s * (.36 - .72 * smooth(.06, .4, v)), s * (1 - 2 * smooth(.84, 1, v)), Math.sin(Math.PI * clamp((v - .45) / .4, 0, 1))); }); }
+    /* いわおが持ってくるふとん：たたんだふとん2まいと、まくら。上に、こはるの若菜のかご */
+    const futon = grp(scene), greens = grp(futon, -.14, .37, 0); { const pat = textTex(128, 128, (c, a) => { c.fillStyle = '#3d6a94'; c.fillRect(0, 0, a, a); c.strokeStyle = '#e9eef2'; c.lineWidth = 4; for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) for (const r of [14, 8]) { c.beginPath(); c.arc(x * 32 + (y % 2) * 16, y * 32, r, Math.PI, 0); c.stroke(); } }), red = std(0xffffff, { map: pat, roughness: 1 }), wh = std(0xfbf6ea, { roughness: 1 }), soft = (m, w, h, d, x, y, z) => { const G = new THREE.SphereGeometry(1, 28, 20), a = G.attributes.position, e = (v, k) => Math.sign(v) * Math.abs(v) ** k; for (let i = 0; i < a.count; i++) a.setXYZ(i, e(a.getX(i), .34) * w / 2, e(a.getY(i), .6) * h / 2, e(a.getZ(i), .34) * d / 2); G.computeVertexNormals(); return add(futon, G, m, x, y, z); };
+      soft(wh, .7, .13, .44, 0, .065, 0); soft(wh, .7, .1, .44, 0, .15, 0); soft(red, .68, .11, .43, 0, .235, 0); soft(red, .68, .1, .43, 0, .32, 0); soft(wh, .3, .1, .18, .17, .42, 0);
+      cyl(greens, M.straw, .09, .12, .09, 0, .045, 0); add(greens, new THREE.TorusGeometry(.1, .01, 6, 18, Math.PI), M.beam, 0, .08, 0); const leaf = std(0x5fa23f); for (let i = 0; i < 9; i++) ball(greens, leaf, Math.cos(i * 2.4) * .06, .1 + (i % 3) * .015, Math.sin(i * 2.4) * .06, .045, .02, .025).rotation.set(.4, i, .5); futon.visible = false; }
+
     /* 池と水車 */
     { const p = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshPhysicalMaterial({ color: 0x4a93a0, roughness: .08, clearcoat: 1, transparent: true, opacity: .88 })); p.rotation.x = -Math.PI / 2; p.scale.set(POND.a, POND.b, 1); p.position.set(POND.x, .015, POND.z); p.receiveShadow = true; scene.add(p); const g = grp(world); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, q = ball(g, i % 2 ? M.stone : M.stone2, POND.x + Math.cos(a) * (POND.a + .1), .05, POND.z + Math.sin(a) * (POND.b + .1), .2 + R() * .1, .13 + R() * .06, .17); q.rotation.y = a; } colliders.push({ x: POND.x, z: POND.z, ea: POND.a + .25, eb: POND.b + .25 }); }
     const wheel = grp(scene, 5.0, .82, 7.35); { const w = M.wood; [-.17, .17].forEach(z => { add(wheel, new THREE.TorusGeometry(.78, .045, 8, 32), M.beam, 0, 0, z); add(wheel, new THREE.TorusGeometry(.6, .03, 8, 32), M.beam, 0, 0, z); for (let i = 0; i < 4; i++) box(wheel, w, 1.56, .06, .05, 0, 0, z, 0, 0, i * Math.PI / 4); }); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, q = box(wheel, w, .24, .03, .4, Math.cos(a) * .72, Math.sin(a) * .72, 0); q.rotation.z = a + .5; } merge(wheel); cyl(world, M.beam, .06, .06, .8, 5.0, .82, 7.35, Math.PI / 2); [-.36, .36].forEach(z => { cyl(world, M.beam, .05, .05, .95, 4.8, .44, 7.35 + z, 0, 0, -.22); cyl(world, M.beam, .05, .05, .95, 5.2, .44, 7.35 + z, 0, 0, .22); }); block(5.0, 7.2, .72);
@@ -110,6 +132,8 @@ export const land2 = {
       P.forEach((a, i) => { const b = P[(i + 1) % 4], c = new THREE.QuadraticBezierCurve3(V(a[0], 2.9, a[1]), V((a[0] + b[0]) / 2, 2.0, (a[1] + b[1]) / 2), V(b[0], 2.9, b[1])); add(side[i].g, new THREE.TubeGeometry(c, 20, .015, 5), M.char); for (let k = 1; k < 7; k++) { const p = c.getPoint(k / 7), l = lantern(scene, p.x, p.y - .2, p.z, .85); lamps.push(l); side[i].l.push(l); l.visible = false; } }); fest.visible = false; }
 
     const act = {
+      // ふとん：持つ人（id）か、家のえんがわ（'home'）。null … まだない
+      futon(to) { if (!to) { K.load(null, futon); futon.visible = false; futon.userData.on = false; return; } greens.position.set(...(to === 'home' ? [.55, 0, .02] : [-.14, .37, 0])); if (to !== 'home') { K.load(to, futon); return; } K.load(null, futon); futon.userData.on = false; futon.position.set(12.15, .25, 4.16); futon.rotation.y = 0; },
       rice: fast => { if (fast) { U.uGrow.value = 1; return null; } return tween(3, t => { U.uGrow.value = t; if (Math.random() < .5) fx.add(V(FIELD.x + rnd(-4, 4), .6, FIELD.z + rnd(-2.6, 2.6)), V(0, rnd(.4, 1), 0), { life: 1.2, size: .09, color: '#ffe27a' }); }); },
       vines(fast) { const on = () => { K.noren.visible = true; K.mansionLamps.forEach(l => { l.visible = true; }); HOUSES[2].open = HOUSES[2].inn = true; }; if (fast) { U.uPlum.value = 1; on(); return null; } return tween(3, t => { U.uPlum.value = t; if (Math.random() < .8) { const H = HOUSES[2]; fx.add(V(H.x + rnd(-3.4, 3.4), rnd(.6, 2), H.z + H.d / 2 + .4), V(rnd(-.4, .4), .2, rnd(.2, .7)), { life: 2, size: .12, color: ['#6f8f3a', '#c4472c', '#dc8a30'][Math.floor(Math.random() * 3)], g: .7, sway: .6 }); } }).then(on); },
       potAt(x = POT.x, z = POT.z) { [pot, stew, hot, potFire].forEach(g => { g.position.x = x; g.position.z = z; }); light.position.set(x, 1, z + .9); steamAt.set(x, 1.05, z); },
@@ -126,11 +150,11 @@ export const land2 = {
         logs(d) { const a = grp(scene, d.x, 0, d.z), b = grp(scene, d.x, 0, d.z), log = (p, x, y, z, ry, rx = 0) => { const g = grp(p, x, y, z, ry); cyl(g, M.bark, .1, .1, .8, 0, 0, 0, 0, 0, Math.PI / 2, 10); [-1, 1].forEach(s => add(g, new THREE.CircleGeometry(.092, 12), M.straw, s * .401, 0, 0, 0, s * Math.PI / 2)); }; [[-.5, .1, .2, .6], [.4, .1, -.3, -.5], [.1, .1, .5, 1.6], [-.3, .1, -.4, -1], [.6, .1, .35, .2], [.05, .27, .05, .9]].forEach(q => log(a, ...q)); for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) log(b, 0, .1 + r * .18, (i - (3 - r) / 2) * .21, 0); merge(a); merge(b); b.visible = false; block(d.x, d.z, .55); return { d, done(fast) { if (fast) { a.visible = false; b.visible = true; return; } puff(d.x, d.z, 14); a.visible = false; b.visible = true; tween(.5, t => { b.scale.y = t < .7 ? t / .7 * 1.12 : 1.12 - (t - .7) / .3 * .12; }); glitter(d.x, d.z, 14, .7); } }; },
       },
       light(n) { light.intensity = fireOn ? 2 + n * 9 : 0; K.hermitWin.emissiveIntensity = K.hermitOn ? .3 + n * .8 : 0; },
-      reset(n) { act.potAt(); const P = k => people.get(k); ['boar', 'squirrel', 'mouse', 'turtle', 'tanuki'].forEach(k => { P(k).mood = 'sad'; }); P('mouse').rest = 'work'; P('turtle').rest = 'sit'; P('tanuki').mood = 'angry'; env.smoke = false; env.snow = n > 4; K.act.butterflies(0); },
+      reset(n) { act.potAt(); const P = k => people.get(k); ['boar', 'squirrel', 'mouse', 'turtle', 'tanuki'].forEach(k => { P(k).mood = 'sad'; }); P('mouse').rest = 'weave'; act.futon(null); P('turtle').rest = 'sit'; P('tanuki').mood = 'angry'; env.smoke = false; env.snow = n > 4; K.act.butterflies(0); },
       settle(k) {
         if (k === 'boar') act.rice(true);
         if (k === 'squirrel') { act.vines(true); act.pot(true); }
-        if (k === 'mouse') { K.act.fix(0, true); K.act.fix(1, true); K.act.seat('mouse', 11.4, 5.2, .2); }
+        if (k === 'mouse') { K.act.fix(0, true); K.act.fix(1, true); K.act.seat('mouse', 10.9, 5.5, .2); act.futon('home'); }
         if (k === 'turtle') { K.hermitOn = true; K.act.seat('turtle', -10.4, -5.2, .3); }
         if (k === 'tanuki') { act.kura(true); act.pot(true, true); act.festival(true); }
       },
