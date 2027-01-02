@@ -1,17 +1,17 @@
 /* 百人一首パズル（karuta-puzzle.html）の進行：スタート画面・出題・時間・完成・結果。
    和歌データ -data.js ／ 出題と苦手札 -deck.js ／ 得点と記録 -score.js ／ 盤面の部品 -stage.js ／ 音と紙ふぶき -fx.js ／ 3D の演出 -3d.js（始めてから読む）
    モード：-slide.js（計算は -solver.js）・-ku.js・-block.js・-rush.js。どれも { layout, hint, reset, destroy, … } を返し、ここへは api.move・miss・done で知らせる */
-import { EN, L, setRomaji, showRomaji } from './karuta-puzzle-text.js?20270102-06';
-import { loadSongs, song, isUpper } from './karuta-puzzle-data.js?20270102-06';
-import { makeDeck, recordSong, weakNums, isWeak } from './karuta-puzzle-deck.js?20270102-06';
-import { MODES, DIFFS, HINT_COST, songScore, starsOf, isOwn, rushScore, comboRate, bestOf, doneList, saveResult, clock } from './karuta-puzzle-score.js?20270102-06';
-import { SND, initAudio, setSound, loadPoem, readPoem, reading, stopVoice, sleep, wake, confetti, stopConfetti } from './karuta-puzzle-fx.js?20270102-06';
+import { EN, L, setRomaji, showRomaji } from './karuta-puzzle-text.js?20270102-07';
+import { loadSongs, song, isUpper } from './karuta-puzzle-data.js?20270102-07';
+import { makeDeck, recordSong, weakNums, isWeak } from './karuta-puzzle-deck.js?20270102-07';
+import { MODES, DIFFS, HINT_COST, songScore, starsOf, isOwn, rushScore, comboRate, bestOf, doneList, saveResult, clock } from './karuta-puzzle-score.js?20270102-07';
+import { SND, initAudio, setSound, loadPoem, readPoem, reading, stopVoice, sleep, wake, confetti, stopConfetti } from './karuta-puzzle-fx.js?20270102-07';
 import { gameViewport } from './game-viewport.js?20261226-03';
-import * as rank from './karuta-puzzle-rank.js?20270102-06';
-import { createSlide } from './karuta-puzzle-slide.js?20270102-06';
-import { createKu } from './karuta-puzzle-ku.js?20270102-06';
-import { createBlock } from './karuta-puzzle-block.js?20270102-06';
-import { createRush } from './karuta-puzzle-rush.js?20270102-06';
+import * as rank from './karuta-puzzle-rank.js?20270102-07';
+import { createSlide } from './karuta-puzzle-slide.js?20270102-07';
+import { createKu } from './karuta-puzzle-ku.js?20270102-07';
+import { createBlock } from './karuta-puzzle-block.js?20270102-07';
+import { createRush } from './karuta-puzzle-rush.js?20270102-07';
 
 const $ = id => document.getElementById(id), CREATE = { slide: createSlide, ku: createKu, block: createBlock, time: createRush }, NAME = L({ slide: '文字スライド', ku: '句並べ替え', block: '文字ブロック', time: 'タイムアタック' }, { slide: 'Letter Slide', ku: 'Line Order', block: 'Letter Blocks', time: 'Time Attack' }), DIFF = L({ easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' }, { easy: 'Easy', normal: 'Normal', hard: 'Hard' }), LIMIT = 90;
 const HINT_TEXT = L({
@@ -48,7 +48,7 @@ $('pz-weak-open').addEventListener('click', () => KA() && KA().open({ lang: L('j
 function load3D() {
   if (opt.three === 'off' || no3D) { if (world) world.stop(); document.body.classList.remove('has-3d'); return; }
   if (world) { ready3D(); return; } if (worldWait) return;
-  worldWait = import('./karuta-puzzle-3d.js?20270102-06').then(m => { if (!G) return; world = m.createWorld($('pz-3d')); $('pz-3d').addEventListener('webglcontextlost', () => { no3D = true; if (world) world.stop(); world = null; document.body.classList.remove('has-3d'); if (G && G.phase === 'clear') drawClearPoem(); }); ready3D(); }).catch(() => { world = null; no3D = true; }).finally(() => { worldWait = null; });
+  worldWait = import('./karuta-puzzle-3d.js?20270102-07').then(m => { if (!G) return; world = m.createWorld($('pz-3d')); $('pz-3d').addEventListener('webglcontextlost', () => { no3D = true; if (world) world.stop(); world = null; document.body.classList.remove('has-3d'); if (G && G.phase === 'clear') drawClearPoem(); }); ready3D(); }).catch(() => { world = null; no3D = true; }).finally(() => { worldWait = null; });
 }
 function ready3D() { if (!world || !G || opt.three === 'off') return; document.body.classList.add('has-3d'); world.resize(); world.season(song(G.n).theme); world.lantern(G.solved.length); if (G.phase !== 'clear') world.hidePoem(); world.start(); }
 const use3D = () => !!world && document.body.classList.contains('has-3d');

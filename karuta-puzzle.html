@@ -85,7 +85,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-puzzle.css?20270102-06">
+  <link rel="stylesheet" href="css/karuta-puzzle.css?20270102-07">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
@@ -203,12 +203,13 @@
             <p id="pz-rank-note" class="hidden" role="status"></p>
             <div id="pz-rank-auth"></div>
             <ul class="rules-list">
-              <li>遊び方の種類ごとに、得点の合計（累積スコア）で順位が決まります。難しさは分けず、合わせて数えます。</li>
+              <li>遊び方の種類ごとに、順位が決まります。難しさは分けません。</li>
+              <li>文字スライド・句並べ替え・文字ブロックは、得点の合計（累積スコア）で競います。タイムアタックは、1回の最高得点で競います。</li>
               <li>歌を完成させて「終わる」を押すか、タイムアタックが終わると、得点がランキングに加わります。ログインする前の得点も、ログインしたときに加わります。</li>
               <li>ログインすると、Googleアカウントの表示名・メールアドレス・プロフィール画像URLの情報を取得します。これらはログインの確認のためにFirebase（Google）の認証機能に保管されますが、ランキングには表示せず、ランキング用のデータにも保存しません（ランキングにはご自身で付けたニックネームが表示されます）。法令に基づく場合を除き、第三者に提供することはありません。詳しくは<a href="policy.html">プライバシーポリシー</a>をご参照ください。</li>
               <li>ログインすると、「ログアウト」ボタンの横に「データ削除」ボタンが表示されます。「データ削除」ボタンを押すと、ランキングに登録されたデータと、ログイン情報（Googleアカウントのメールアドレス・表示名など）をすべて削除できます。ただし、削除すると元に戻せないのでご注意ください。</li>
               <li>ログインしなくても、すべての遊び方を楽しめます。</li>
-              <li>累積スコアに応じて、称号がつきます。称号は、かるたゲームと同じです。</li>
+              <li>タイムアタックのほかは、累積スコアに応じて、称号がつきます。称号は、かるたゲームと同じです。</li>
             </ul>
           <details class="title-accordion">
             <summary>称号一覧</summary>
@@ -385,7 +386,7 @@
 
   <!-- 苦手札の記録（ほかのゲームと共通） -->
   <script src="js/karuta-analysis.js?20270102-05"></script>
-  <script type="module" src="js/karuta-puzzle.js?20270102-06"></script>
+  <script type="module" src="js/karuta-puzzle.js?20270102-07"></script>
 </body>
 
 </html>

@@ -1,5 +1,5 @@
 /* 文字スライドの「解き方のコツ」。いまの盤面に合わせたアドバイス（adviceHTML）と、図つきのコツ（tipsHTML）。順番は、ヒントの「次の文字をそろえる」（-solver.js の nextGroup）と同じ */
-import { L, EN, rm } from './karuta-puzzle-text.js?20270102-06';
+import { L, EN, rm } from './karuta-puzzle-text.js?20270102-07';
 const S = 30, C = ['#f6c6d3', '#f2dd9c', '#bfe0c3', '#b9d6f0', '#d9caf0'];
 // 図：rows は行ごとの文字の配列。'_' は空き、'・' は関係のないコマ。hot … 色をつける文字、arrows … [列, 行, 横, 縦]（そのマスから動く向き）
 function grid(rows, { hot = '', fill = null, arrows = [] } = {}) {

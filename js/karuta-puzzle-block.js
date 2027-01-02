@@ -1,8 +1,8 @@
 /* C 文字ブロック。ちらばった文字を、句ごとの列のマスへはめていく。押すと次のマスへ飛び、つまめば好きなマスへ置ける。合わない文字は、はね返る。
    やさしい … 下の句だけ（文字が薄く見える）。ふつう … 1首ぜんぶ（句のはじめの文字が薄く見える）。むずかしい … 薄い文字なし、にせの文字が6つまざる。 */
-import { letters, song, shuffle, fakeLetters, KU_NAME } from './karuta-puzzle-data.js?20270102-06';
-import { makeStage } from './karuta-puzzle-stage.js?20270102-06';
-import { L, rm } from './karuta-puzzle-text.js?20270102-06';
+import { letters, song, shuffle, fakeLetters, KU_NAME } from './karuta-puzzle-data.js?20270102-07';
+import { makeStage } from './karuta-puzzle-stage.js?20270102-07';
+import { L, rm } from './karuta-puzzle-text.js?20270102-07';
 export function createBlock({ root, n, diff, api }) {
   const all = letters(n), blocks = shuffle([...all.filter(l => diff !== 'easy' || l.ku > 2).map(l => ({ ch: l.ch, ku: l.ku })), ...(diff === 'hard' ? fakeLetters(6, all.map(l => l.ch)).map(ch => ({ ch, ku: -1 })) : [])]).map(b => ({ ...b, slot: -1, fx: 0, fy: 0, home: null }));
   let fill = all.map(l => (diff === 'easy' && l.ku < 3 ? 'given' : -1)), over = false, tint = false, pos = [], geo = null, slots = [];

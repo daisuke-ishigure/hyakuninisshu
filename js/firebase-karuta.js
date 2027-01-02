@@ -104,6 +104,11 @@ const KARUTA_FIREBASE_CONFIG = {
     }
 
     // ── Firestore: スコア保存 ─────────────────────────────────────────────
+    // 累積ではなく「1回の最高得点」で競うゲーム（color）。gameScore_<color> には、いちばん高い得点だけを残す。累積で決まる称号はつけない
+    const _BEST_COLORS = new Set(['puzzle_time']);
+    const _isBestField = f => f.startsWith('gameScore_') && _BEST_COLORS.has(f.slice('gameScore_'.length));
+
+    // 戻り値：保存したあとの、そのゲームの得点と、最高得点を更新したか
     async function _saveGameScore({ totalScore, correctAnswers, totalQuestions, color, lang, skipCumulative }) {
         if (!currentUser) return;
 
@@ -122,11 +127,13 @@ const KARUTA_FIREBASE_CONFIG = {
         const userRef   = db.collection('users').doc(uid);
         const gameKey   = color ? 'gameScore_' + color : null;
         const gameGames = color ? 'gameGames_' + color : null;
-        await db.runTransaction(async tx => {
+        return db.runTransaction(async tx => {
             const snap = await tx.get(userRef);
             const d    = snap.exists ? snap.data() : {};
+            const before = (gameKey && d[gameKey]) || 0;
+            const after  = _BEST_COLORS.has(color) ? Math.max(before, totalScore) : before + totalScore;
             const gameExtra = gameKey ? {
-                [gameKey]:   ((d[gameKey]   || 0) + totalScore),
+                [gameKey]:   after,
                 [gameGames]: ((d[gameGames] || 0) + 1),
             } : {};
             // skipCumulative: true のゲームは全ゲーム共通スコアを更新しない
@@ -147,6 +154,7 @@ const KARUTA_FIREBASE_CONFIG = {
             } else {
                 tx.set(userRef, payload);
             }
+            return { score: after, updated: after > before };
         });
     }
 
@@ -339,7 +347,7 @@ const KARUTA_FIREBASE_CONFIG = {
             ? (isJa ? '累積スコア = 全ゲームの得点合計' : 'Cumulative = sum of all game scores')
             : (isJa ? 'このゲームの累積スコア' : 'Cumulative score for this game');
 
-        const showTitle = true;
+        const showTitle = !_isBestField(scoreField);
         const rowsHTML = rows.map(r => {
             const medal = medals[r.rank - 1] || '';
             const rankCell = medal
@@ -384,7 +392,7 @@ const KARUTA_FIREBASE_CONFIG = {
         // 圏外の自分の行
         let myRowHTML = '';
         if (myRow) {
-            const titleText = _getKarutaTitle(myRow[scoreField]);
+            const titleText = showTitle ? _getKarutaTitle(myRow[scoreField]) : null;
             const titleBadge = titleText
                 ? `<span style="font-size:10px;padding:1px 6px;border-radius:8px;
                                font-weight:bold;background:#fff3cd;color:#856404;
@@ -693,7 +701,7 @@ const KARUTA_FIREBASE_CONFIG = {
         getUser: () => currentUser,
         // 画面を自分で作るゲーム用（百人一首パズル）。saveScore は保存できないとき例外を投げる
         signIn: signInWithGoogle,
-        saveScore: async params => { if (!currentUser) throw new Error('not signed in'); await _saveGameScore(params); },
+        saveScore: async params => { if (!currentUser) throw new Error('not signed in'); return _saveGameScore(params); },
         onAuth: fn => { _authListeners.push(fn); if (_authReady) fn(currentUser); }
     };
 

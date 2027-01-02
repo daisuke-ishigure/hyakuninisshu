@@ -1,8 +1,8 @@
 /* B 句並べ替え。縦書きの短冊を、右から初句・二句・三句・四句・結句の順に並べる。つまんで動かすか、2枚を順に押すと入れかわる。
    やさしい … 初句は置いてあり、合った短冊はすぐに決まる。ふつう … 「確かめる」で答え合わせ。むずかしい … ほかの歌の短冊が2枚まざる。 */
-import { song, shuffle, fakeKu, RHYTHM, KU_NAME } from './karuta-puzzle-data.js?20270102-06';
-import { makeStage } from './karuta-puzzle-stage.js?20270102-06';
-import { L, rmLine, showRomaji } from './karuta-puzzle-text.js?20270102-06';
+import { song, shuffle, fakeKu, RHYTHM, KU_NAME } from './karuta-puzzle-data.js?20270102-07';
+import { makeStage } from './karuta-puzzle-stage.js?20270102-07';
+import { L, rmLine, showRomaji } from './karuta-puzzle-text.js?20270102-07';
 export function createKu({ root, n, diff, api }) {
   const s = song(n), cards = s.kana.map((kana, ku) => ({ ku, kana, kanji: s.kanji[ku], romaji: s.romaji[ku] })); if (diff === 'hard') cards.push(...fakeKu(n, 2, s.kana).map(f => ({ ku: -1, kana: f.kana, kanji: f.kanji, romaji: f.romaji })));
   const M = cards.length, good = (at, p) => p < 5 && cards[at[p]].kana === s.kana[p], start = (() => { for (;;) { const a = diff === 'easy' ? [0, ...shuffle([1, 2, 3, 4])] : shuffle([...cards.keys()]); if (![0, 1, 2, 3, 4].some(p => good(a, p) && !(diff === 'easy' && p === 0))) return a; } })();

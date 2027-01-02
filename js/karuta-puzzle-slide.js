@@ -1,9 +1,9 @@
 /* A 文字スライドパズル。盤は 3×3・4×4・5×5。入りきらない句は「できている句」として、上の帯に出しておく。余ったマスは、さくらのコマでうめる。 */
-import { song, pickOne } from './karuta-puzzle-data.js?20270102-06';
-import { makeStage } from './karuta-puzzle-stage.js?20270102-06';
-import { scramble, slide, neighbors, isSolved, frozenRows, nextSteps, nextGroup } from './karuta-puzzle-solver.js?20270102-06';
-import { L, rm } from './karuta-puzzle-text.js?20270102-06';
-import { tipsHTML, adviceHTML } from './karuta-puzzle-tips.js?20270102-06';
+import { song, pickOne } from './karuta-puzzle-data.js?20270102-07';
+import { makeStage } from './karuta-puzzle-stage.js?20270102-07';
+import { scramble, slide, neighbors, isSolved, frozenRows, nextSteps, nextGroup } from './karuta-puzzle-solver.js?20270102-07';
+import { L, rm } from './karuta-puzzle-text.js?20270102-07';
+import { tipsHTML, adviceHTML } from './karuta-puzzle-tips.js?20270102-07';
 const SIZE = { easy: 3, normal: 4, hard: 5 }, STEPS = { easy: 18, normal: 50, hard: 110 }, PAD = '🌸';
 // 盤に入れる文字。3×3 は七音の句を1つ、4×4 は下の句、5×5 は初句から四句まで（字余りで入りきらない分は、はじめの文字を先に置いておく）
 export function boardLetters(n, diff) {
