@@ -1,0 +1,214 @@
+@charset "UTF-8";
+/* 百人一首パズル（karuta-puzzle.html）。スタート画面は、ほかのゲームと同じ見た目（css/karuta-ekiden.css から必要な分だけ写したもの）。
+   コマ・札・ブロックの位置と大きさ（--fs など）は、js/karuta-puzzle-*.js の layout() が決める。句の色は --c0〜--c4。 */
+:root { --vh100: 100dvh; }
+main { display: block; padding: 0; }
+.hidden { display: none !important; }
+#start-section { width: 100%; max-width: 800px; margin: 32px auto; padding: 0 8px 10px; }
+.game-intro-box { overflow: hidden; border: 1px solid #d9a8b8; border-radius: 8px; background: #fdf9f2; box-shadow: 0 4px 20px rgba(0, 0, 0, .12); }
+.intro-body { padding: 0 22px 24px; }
+.intro-body .breadcrumb { display: flex; flex-wrap: wrap; margin: 0 0 .6em; padding: 12px 0 0; list-style: none; color: #666; font-size: 16px; }
+.intro-body .breadcrumb li:not(:last-of-type)::after { content: "》"; margin: 0 .4em; color: #aaa; }
+.game-title { margin: 0 0 .6em; padding: 1rem .5rem .75rem; border-top: 3px solid #b82343; border-bottom: 3px solid #b82343; background: #fff; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.3rem; font-weight: bold; }
+.pz-lead { margin: 0 0 16px; color: #4a2a16; font-family: "Noto Serif JP", serif; font-size: 18px; font-weight: 700; text-align: center; }
+.diff-section { margin-bottom: 16px; }
+.diff-label { margin: 0 0 7px; color: #555; font-size: 13px; font-weight: bold; text-align: center; }
+.diff-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; }
+.mode-btn { margin: 0 5px; padding: 8px 16px; border: 2px solid #bdc3c7; border-radius: 8px; background: #ecf0f1; color: #333; font-size: 14px; cursor: pointer; transition: all .3s; }
+.mode-btn.selected { border-color: #d4699a; background: #d4699a; color: #fff; }
+.pz-hint { margin: 6px 0 0; color: #666; font-size: 13px; line-height: 1.6; text-align: center; }
+.pz-hint:empty { display: none; }
+.pz-done { margin: 12px 0 18px; color: #555; font-size: 14px; text-align: center; }
+.pz-done b { color: #b82343; font-size: 1.25em; }
+.pz-weak-open { display: block; margin: 8px auto 0; padding: 7px 16px; border: 1px solid #b82343; border-radius: 8px; background: #fff; color: #b82343; font-size: 14px; cursor: pointer; }
+.pz-weak-open[hidden] { display: none; }
+.pz-toggles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; }
+.pz-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pz-mode { display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid #c9ad84; border-radius: 10px; background: #fff; color: #333; text-align: left; cursor: pointer; box-shadow: 0 2px 6px rgba(80, 50, 20, .14); transition: transform .18s, box-shadow .18s; }
+.pz-mode:disabled { opacity: .6; cursor: wait; }
+.pz-mode-pic svg { display: block; width: 100%; height: auto; }
+.pz-mode-text { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 10px 12px 12px; font-size: 13px; line-height: 1.6; }
+.pz-mode-text b { color: #b82343; font-size: 16px; line-height: 1.35; }
+.pz-mode-diff { color: #5b4630; font-size: 12px; }
+.pz-mode-best { margin-top: auto; padding-top: 4px; color: #666; font-size: 12px; }
+.pz-mode-best b { font-size: 14px; }
+@media (hover: hover) { .pz-mode:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(80, 50, 20, .24); } .mode-btn:hover:not(.selected) { transform: translateY(-2px); } }
+@media (max-width: 480px) { .intro-body { padding: 0 12px 20px; } .pz-modes { gap: 9px; } .pz-mode-text { padding: 8px 9px 10px; } .pz-mode-text b { font-size: 15px; } .mode-btn { margin: 0 4px; padding: 8px 14px; } }
+#start-section h2.pz-h2 { display: flex; align-items: center; width: fit-content; margin: 1.5em auto 6px; padding: 3px 0 0; border: none; background: none; color: #333; font-family: "noto-sans-pro", sans-serif; font-size: 1.1rem; font-weight: bold; }
+#start-section h2.pz-h2::before, #start-section h2.pz-h2::after { content: ""; flex: none; width: 1em; height: 1em; background: url(../img/double_arrow_right.svg) center / contain no-repeat; }
+#start-section h2.pz-h2::after { background-image: url(../img/double_arrow_left.svg); }
+.rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
+.rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
+
+/* ── ゲーム画面 ── */
+body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
+body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }
+body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bottom: 0; }
+#game-section { --c0: #f6c6d3; --c1: #f2dd9c; --c2: #bfe0c3; --c3: #b9d6f0; --c4: #d9caf0; --i0: #a83258; --i1: #8a6410; --i2: #2f6b43; --i3: #2a5b8c; --i4: #5f3f95; --wood: #7c5a3c; position: relative; overflow: hidden; width: 100%; height: var(--vh100); background: #ece2cc url(../img/washi.webp); color: #2b211b; font-family: "Noto Sans JP", sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+#game-section :is(button, span, b, small, p, a) { letter-spacing: 0; }
+#game-section p { margin: 0; }
+#pz-3d, #pz-fx { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+#pz-3d { opacity: 0; transition: opacity .8s; }
+.has-3d #pz-3d { opacity: 1; }
+#pz-fx { z-index: 8; }
+.pz-ui { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; width: 100%; height: 100%; max-width: 980px; margin: 0 auto; padding: 8px; }
+.pz-head { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.pz-bar { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 24px; background: rgba(255, 251, 241, .94); box-shadow: 0 1px 5px rgba(40, 20, 10, .2); }
+.pz-round { display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #b82343; color: #fff; cursor: pointer; }
+#pz-mode-name span { display: inline-block; white-space: nowrap; }
+#pz-mode-name { color: #6b4a2c; font-size: 12px; font-weight: 700; line-height: 1.3; }
+#pz-stats { display: flex; flex: 1; justify-content: flex-end; gap: 10px; font-size: 12px; white-space: nowrap; }
+#pz-stats b { margin: 0 2px; font-size: 17px; font-variant-numeric: tabular-nums; }
+#pz-stats b.hurry { color: #c8102e; }
+#pz-time-bar { height: 9px; overflow: hidden; border-radius: 5px; background: rgba(255, 251, 241, .7); }
+#pz-time-bar i { display: block; height: 100%; background: linear-gradient(90deg, #d4699a, #b82343); transform-origin: 0 50%; }
+#pz-poem-info { display: flex; align-items: center; justify-content: center; gap: 8px; align-self: center; padding: 2px 14px; border-radius: 12px; background: rgba(255, 251, 241, .9); font-family: "Noto Serif JP", serif; font-size: 14px; font-weight: 700; }
+#pz-poem-info b { color: #b82343; }
+#pz-poem-info em { padding: 0 7px; border-radius: 8px; background: #b82343; color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: 11px; font-style: normal; }
+#pz-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255, 251, 241, .94); font-family: "Noto Serif JP", serif; }
+.pz-ku { display: inline-flex; gap: 1px; padding: 1px 3px 2px; border-bottom: 3px solid var(--ink); }
+.pz-ku i { display: flex; align-items: center; justify-content: center; width: 17px; height: 21px; border-radius: 3px; font-size: 15px; font-style: normal; font-weight: 700; line-height: 1; }
+.pz-ku i.given { color: #6a5d50; }
+.pz-ku i.ok { background: var(--bg); }
+.pz-ku i.dim { color: #b3a48f; }
+.pz-ku i.off { background: #e6dac3; }
+.pz-clue { max-width: 46em; font-size: 14px; line-height: 1.6; text-align: left; }
+.pz-clue b { margin-right: 8px; color: #b82343; font-family: "Noto Sans JP", sans-serif; font-size: 12px; }
+#pz-combo { align-self: center; color: #b82343; font-size: 17px; font-weight: 900; text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 8px #fff; }
+#pz-combo:empty { display: none; }
+#game-section[data-mode="time"] #pz-combo { position: absolute; top: 72px; right: 14px; z-index: 3; }
+.ku0 { --bg: var(--c0); --ink: var(--i0); } .ku1 { --bg: var(--c1); --ink: var(--i1); } .ku2 { --bg: var(--c2); --ink: var(--i2); } .ku3 { --bg: var(--c3); --ink: var(--i3); } .ku4 { --bg: var(--c4); --ink: var(--i4); }
+
+.pz-area { position: relative; min-height: 0; }
+#pz-stage { position: absolute; inset: 0; perspective: 900px; }
+#pz-stage.hold { visibility: hidden; }
+.pz-slot { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: color-mix(in srgb, var(--bg, #e8dcc4) 45%, #fff8ea); color: #a8977f; font-family: "Noto Serif JP", serif; font-size: var(--fs, 20px); font-weight: 700; line-height: 1; }
+.pz-slot.board { z-index: 0; border-radius: 12px; background: var(--wood); box-shadow: 0 6px 20px rgba(30, 15, 5, .4), inset 0 0 0 2px rgba(255, 230, 180, .25); }
+.pz-slot:not(.board) { z-index: 1; }
+.pz-slot.none { background: #e9dfca; }
+.pz-piece { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; padding: 0; border: 0; background: none; color: #2b211b; cursor: pointer; touch-action: none; transition: transform .17s cubic-bezier(.3, .8, .4, 1), opacity .3s; -webkit-tap-highlight-color: transparent; transform-style: preserve-3d; will-change: transform; }
+.pz-piece.still { transition: none; }
+.pz-piece.drag { z-index: 9; transition: none; filter: drop-shadow(0 10px 10px rgba(30, 15, 5, .4)); cursor: grabbing; }
+.pz-piece:focus { outline: none; }
+.pz-piece:focus-visible .pz-face { outline: 3px solid #1f6fd6; outline-offset: 1px; }
+.pz-face { position: absolute; inset: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid #cdb488; border-radius: 7px; background: linear-gradient(160deg, #fffdf6, #f5ead2); box-shadow: 0 2px 0 #b99b6a, 0 3px 6px rgba(40, 20, 5, .28); font-family: "Noto Serif JP", serif; font-size: var(--fs, 24px); font-weight: 700; line-height: 1; }
+.pz-piece.ok .pz-face { border-color: var(--ink, #6a5d50); background: var(--bg, #f4ecd9); color: var(--ink, #6a5d50); box-shadow: 0 2px 0 var(--ink, #b99b6a), inset 0 0 0 2px rgba(255, 255, 255, .55); }
+.pz-piece.tile:not(.ok):is(.ku0, .ku1, .ku2, .ku3, .ku4) .pz-face, .pz-piece.block:not(.ok):is(.ku0, .ku1, .ku2, .ku3, .ku4) .pz-face { border-color: var(--ink); box-shadow: inset 0 calc(var(--fs) * -.16) 0 var(--ink), 0 3px 6px rgba(40, 20, 5, .28); }
+.tile.pad img { width: 52%; height: 52%; opacity: .32; pointer-events: none; }
+.tile.ok.pad .pz-face { background: #f3e9d3; }
+.tile.lock .pz-face::after { content: ""; position: absolute; right: 7%; top: 7%; width: 17%; height: 17%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b8, #c98f1c 70%); box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.auto .pz-piece { transition-duration: .11s; }
+.pz-slot.cell { font-size: calc(var(--fs) * .9); }
+.pz-slot.cell.given { background: var(--bg); color: var(--ink); }
+.pz-slot.cell.next, .pz-slot.row.next { box-shadow: 0 0 0 3px #ffcf4a; z-index: 2; }
+.block .pz-face { font-size: var(--bs); transform: rotate(var(--r)); transition: transform .25s; }
+.block.drag .pz-face, .block.ok .pz-face { transform: none; }
+.block.ok { pointer-events: none; z-index: 1; }
+.block.ok .pz-face { font-size: var(--fs); }
+.pz-piece.gone { opacity: 0; pointer-events: none; }
+.pz-slot.cap { gap: 4px; border-radius: 11px; background: rgba(255, 251, 241, .94); color: #4a3a2c; font-family: "Noto Sans JP", sans-serif; font-size: 12px; }
+.pz-slot.cap b { color: #b82343; font-size: 12px; }
+.pz-slot.tray { border: 2px dashed #a88a5a; background: rgba(255, 248, 234, .6); }
+.tanzaku .pz-face { border: 3px solid #c9a24a; border-radius: 4px; background: linear-gradient(170deg, #fffdf6, #f8eed8 60%, #f3e3c6); }
+.tanzaku .pz-v { writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", "Noto Serif JP", serif; font-weight: 500; line-height: 1.3; letter-spacing: .04em; white-space: nowrap; }
+.tanzaku rt { font-family: "Noto Sans JP", sans-serif; font-size: .36em; }
+.tanzaku em { position: absolute; left: 3px; right: 3px; bottom: 3px; border-radius: 2px; background: var(--ink, #77706a); color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: 11px; font-style: normal; line-height: 1.5; text-align: center; white-space: nowrap; }
+.tanzaku.up em { background: #b82343; }
+.tanzaku.low em { background: #2a5b8c; }
+.tanzaku em:empty { display: none; }
+.tanzaku.sel { z-index: 4; }
+.tanzaku.sel .pz-face { transform: translateY(-9px); box-shadow: 0 0 0 4px #ffb400, 0 14px 16px rgba(40, 20, 5, .35); }
+.tanzaku .pz-face { transition: transform .15s; }
+.pz-slot.row { justify-content: flex-start; padding: 0 14px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 35%, rgba(255, 251, 241, .92)); }
+.pz-slot.row small { color: var(--ink); font-size: 13px; opacity: .75; }
+.pz-slot.row.given { background: var(--bg); color: var(--ink); }
+.pz-slot.row.given, .bar.ok .pz-face { justify-content: center; }
+.bar .pz-face { white-space: nowrap; }
+.pz-slot rt, .bar rt { font-family: "Noto Sans JP", sans-serif; font-size: .46em; }
+.bar ruby, .tanzaku ruby { ruby-align: center; }
+
+.shake .pz-face { animation: pz-shake .38s; }
+.hit .pz-face { animation: pz-hit .5s; }
+.flip .pz-face { animation: pz-flip .68s ease-out; }
+.glow .pz-face { animation: pz-glow .9s; }
+@keyframes pz-shake { 20%, 60% { translate: -5px 0; background: #ffd6d6; } 40%, 80% { translate: 5px 0; } }
+@keyframes pz-hit { 0% { scale: 1.22; } 50% { box-shadow: 0 0 0 5px rgba(255, 200, 60, .8); } 100% { scale: 1; } }
+@keyframes pz-flip { 0% { rotate: y 0deg; } 50% { scale: 1.12; } 100% { rotate: y 360deg; } }
+@keyframes pz-glow { 20%, 70% { box-shadow: 0 0 0 5px #ffb400, 0 0 20px 6px rgba(255, 190, 40, .9); } }
+#pz-say { position: absolute; left: 50%; top: -14px; z-index: 7; padding: 8px 20px; border-radius: 22px; background: rgba(60, 25, 35, .92); color: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(-50%, -50%); }
+#pz-say.on { animation: pz-say 1.8s; }
+@keyframes pz-say { 0% { opacity: 0; transform: translate(-50%, 0); } 12%, 70% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(-50%, -90%); } }
+#pz-count { position: absolute; left: 50%; top: 45%; display: flex; align-items: center; justify-content: center; width: 130px; height: 130px; border-radius: 50%; background: #b82343; color: #fff; font-family: "Noto Serif JP", serif; font-size: 72px; font-weight: 900; transform: translate(-50%, -50%); }
+#pz-peek { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: rgba(255, 250, 238, .97); }
+.pz-verse { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", "Noto Serif JP", serif; font-size: clamp(21px, 4.2vmin, 34px); line-height: 1.9; }
+.pz-verse p { animation: pz-write .7s both; animation-delay: calc(var(--k) * .16s); }
+.pz-verse { display: block; }
+.pz-verse .shimo { padding-top: 2em; }
+@keyframes pz-write { from { opacity: 0; filter: blur(5px); } }
+#pz-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pz-tool { min-height: 44px; padding: 4px 11px; border: 1px solid #b99b6a; border-radius: 10px; background: rgba(255, 251, 241, .95); color: #3b2b1e; font-size: 13px; font-weight: 700; line-height: 1.3; cursor: pointer; }
+.pz-tool small { display: block; color: #7a6650; font-size: 11px; font-weight: 400; }
+.pz-tool:disabled { opacity: .45; cursor: default; }
+.pz-tool.main { flex-basis: 100%; max-width: 320px; min-height: 48px; border-color: #b82343; background: #b82343; color: #fff; font-size: 17px; }
+
+/* ── 完成・結果・一時停止 ── */
+#pz-clear, #pz-result, #pz-pause { position: absolute; inset: 0; z-index: 9; }
+#pz-clear { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: rgba(246, 237, 217, .96); animation: pz-fade .4s; }
+.has-3d #pz-clear { background: none; }
+.has-3d:has(#pz-clear:not(.hidden)) .pz-ui { visibility: hidden; }
+@keyframes pz-fade { from { opacity: 0; } }
+#pz-clear-verse { display: flex; align-items: center; justify-content: center; min-height: 0; margin: 8px; overflow: hidden; }
+.pz-clear-in { display: flex; flex-direction: column; width: min(640px, calc(100% - 16px)); max-height: calc(var(--vh100) * .64); margin: 0 auto 8px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 251, 241, .96); box-shadow: 0 6px 26px rgba(30, 15, 5, .35); text-align: center; touch-action: pan-y; animation: pz-up .5s .15s both; }
+@keyframes pz-up { from { transform: translateY(40px); opacity: 0; } }
+#pz-clear-body { min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.pz-clear-in .pz-btns { flex: none; gap: 6px; margin-top: 8px; }
+.pz-clear-in .pz-btn:not(.main) { flex: 1 1 auto; padding: 4px 8px; font-size: 13px; }
+#pz-clear-title { display: inline-block; margin: 0 10px 0 0; padding: 1px 12px 2px; border: 2px solid #b82343; border-radius: 6px; background: none; color: #b82343; font-family: "Noto Serif JP", serif; font-size: 17px; font-weight: 900; vertical-align: middle; }
+#game-section #pz-clear-poet { display: inline-block; font-family: "Noto Serif JP", serif; font-size: 18px; font-weight: 700; line-height: 1.7; vertical-align: middle; }
+#pz-clear-poet b { color: #b82343; }
+#game-section #pz-clear-kana { margin: 6px 0 4px; font-family: "Noto Serif JP", serif; font-size: 16px; line-height: 2; }
+#pz-clear-kana span { white-space: nowrap; }
+.pz-stars, .pz-points { display: inline-block; margin: 0 6px !important; }
+.pz-points.big { display: block; }
+.pz-stars { color: #e0a100; font-size: 24px; line-height: 1.2; }
+.pz-stars i { color: #ddd0b8; font-style: normal; }
+.pz-points { font-size: 15px; } .pz-points b { color: #b82343; font-size: 28px; } .pz-points.big b { font-size: 42px; }
+.pz-nums { color: #55483b; font-size: 13px; line-height: 1.8; }
+.pz-points em, .pz-nums em { margin-left: 5px; padding: 1px 7px; border-radius: 8px; background: #d6a72c; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; }
+.pz-note { color: #55483b; font-size: 14px; }
+#game-section #pz-clear-weak { margin: 4px 0; color: #b82343; font-size: 13px; font-weight: 700; }
+#game-section .pz-modern-label { margin-top: 6px; color: #8a6410; font-size: 12px; font-weight: 700; }
+#pz-clear-modern { font-size: 15px; line-height: 1.7; text-align: left; }
+.pz-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.pz-btns.col { flex-direction: column; }
+.pz-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 14px; border: 1px solid #b99b6a; border-radius: 10px; background: #fff; color: #3b2b1e; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pz-btn.main { flex-basis: 100%; border-color: #b82343; background: #b82343; color: #fff; font-size: 18px; }
+.pz-btns.col .pz-btn.main { flex-basis: auto; }
+#pz-result, #pz-pause { display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(40, 20, 25, .6); }
+#pz-pause { background: rgba(60, 35, 30, .93); }
+.pz-box { display: flex; flex-direction: column; width: min(460px, 100%); max-height: 100%; padding: 16px; border-radius: 14px; background: #fffaf0; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.pz-box h2 { margin: 0 0 8px; padding: 0; border: 0; background: none; color: #b82343; font-family: "Noto Serif JP", serif; font-size: 22px; font-weight: 900; }
+#pz-result-body { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+#pz-result-body h3 { margin: 14px 0 6px; padding: 0; border: 0; background: none; color: #4a2a16; font-size: 15px; }
+.pz-list { margin: 0; padding: 0; list-style: none; text-align: left; }
+.pz-list a { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-bottom: 1px solid #eadbbf; color: #2b211b; font-family: "Noto Serif JP", serif; font-size: 14px; line-height: 1.6; text-decoration: none; }
+.pz-list b { flex: none; width: 2em; color: #b82343; text-align: right; }
+/* 横長：完成した歌は左、説明は右 */
+@media (min-aspect-ratio: 11/10) {
+  #pz-clear { grid-template-rows: none; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
+  #pz-clear-verse { height: calc(100% - 16px); }
+  .pz-clear-in { width: auto; max-width: 520px; max-height: calc(var(--vh100) - 16px); margin: 8px 12px 8px 0; }
+}
+/* 横向きのスマホ：左に歌と道具、右に盤 */
+@media (min-aspect-ratio: 11/10) and (max-height: 560px) {
+  .pz-ui { grid-template-columns: minmax(200px, 34%) minmax(0, 1fr); grid-template-rows: auto 1fr; max-width: none; }
+  .pz-head { grid-area: 1 / 1; } .pz-area { grid-area: 1 / 2 / 3 / 3; } #pz-tools { grid-area: 2 / 1; align-content: flex-end; gap: 4px; overflow-y: auto; }
+  .pz-bar { flex-wrap: wrap; gap: 2px 8px; border-radius: 14px; } #pz-stats { flex-basis: 100%; justify-content: space-around; }
+  .pz-tool { min-height: 38px; padding: 2px 8px; font-size: 12px; } .pz-tool.main { min-height: 40px; } .pz-tool small { font-size: 10px; }
+  #pz-strip { padding: 4px; gap: 2px 4px; } .pz-ku i { width: 14px; height: 17px; font-size: 13px; } .pz-clue { font-size: 12px; }
+  #game-section[data-mode="time"] #pz-combo { position: static; }
+  .pz-verse { font-size: 21px; line-height: 1.8; }
+  #pz-say { top: 18px; }
+}
+@media (max-width: 400px) { #pz-stats { gap: 7px; } #pz-stats b { font-size: 15px; } .pz-tool { padding: 4px 8px; font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .flip .pz-face, .pz-clear-in, #pz-clear { animation: none; } .pz-verse p { animation: none; } }
