@@ -144,19 +144,13 @@ function target(f, act, c, t) {
   if (act === 'pick') { P[0] = 1.25; P[3] = 1.25; P[4] = .75; P[5] = 1.5; P[6] = 1.6; P[7] = -1.25; P[8] = .35; P[9] = .05; P[10] = .3; P[11] = .05; P[12] = .6; P[13] = .25; P[15] = .7; }   // しゃがんで、右手で落ちたたすきを拾う
   if (act === 'don') { const b = Math.sin(t * 12) * .08; P[0] = .02; P[7] = -2.75 + b; P[8] = -2.6 - b; P[9] = P[10] = .25; P[11] = P[12] = .45; P[13] = -.05; P[15] = .4; }   // 両うでを上げて、たすきを頭からかける
   if (act === 'tape') { P[2] = 0; P[7] = P[8] = -1.28 + br; P[9] = P[10] = -.06; P[11] = P[12] = .1; P[13] = .04; P[14] = c.look || 0; }   // ゴールのテープのはしを、両手で前に持つ
-  /* 走り終えたランナーの介抱：sit 座りこんで肩で息をする、drink 水を飲む、fine 元気がもどって、こぶしを上げる、tend しゃがんで背中をさする、offer しゃがんで水をさし出す */
-  if (act === 'sit' || act === 'drink' || act === 'fine') {
-    const b = Math.sin(t * (act === 'sit' ? 7 : 3)); P[0] = -.1 + b * .04; P[2] = .03; P[3] = 1.42; P[4] = 1.38; P[5] = .5; P[6] = .42; P[7] = P[8] = .7; P[9] = P[10] = .4; P[11] = P[12] = .06; P[13] = -.2 - b * .05; P[15] = act === 'sit' ? .85 : 0;
-    if (act === 'drink') { P[7] = -1.85; P[9] = .05; P[11] = 1.05; P[17] = .5; P[13] = -.34 + Math.sin(t * 9) * .02; }
-    if (act === 'fine') { const w = Math.sin(t * 10) * .14; P[7] = -2.5 + w; P[8] = -2.5 - w; P[9] = P[10] = .75; P[11] = P[12] = .2; P[13] = -.1; }
-  }
-  if (act === 'tend' || act === 'offer') { const b = Math.sin(t * 8); P[0] = .3; P[3] = 1.5; P[4] = 1.0; P[5] = 1.95; P[6] = 2.1; P[7] = -1.15 + b * .14; P[8] = -1.0 - b * .14; P[9] = P[10] = .04; P[11] = P[12] = .35; P[13] = .05; P[15] = c.calm ? 0 : .6; if (act === 'offer') { P[7] = -1.45; P[11] = .1; P[8] = -.5; P[12] = .8; } }
   if (act === 'bow') { P[0] = .95; P[7] = P[8] = .1; P[13] = .2; }
   return P;
 }
 const _m = new THREE.Matrix4(), _a = v3(), _b = v3(), _q = new THREE.Quaternion();
 /* 1コマ。act … 動きの名前、c … { v（速さ）, effort（がんばり 0〜1）, hill（坂。上りが +）, look, reach, hold（手に持つたすき 0 右・1 左・null）, sash（体にかけているか）, sad（よろける）, tired（息があがる）, acc（アクシデント）, bare（右足がはだし）, fumble（たすきがもたつく）, trip（転びそうな度合い 0〜1）, fast（スーパーダッシュ）, banzai（万歳の度合い 0〜1） } */
 export function pose(f, act, c, t, dt) {
+  if (f.rest) { f.rest = null; f.eyes.visible = true; f.lids.visible = false; f.legs.forEach(l => { l.low.quaternion.identity(); }); }   // 休む動き（js/karuta-ekiden-rest.js）のあと
   const moving = act === 'run' || act === 'give' || act === 'jog'; if (moving) f.ph += dt * (c.fast ? 4.2 : clamp(1.35 + (c.v || 0) * .235, 1.2, 3.1));
   const T = target(f, act, c, t), tag = act + (c.reach ? 'r' : '') + (c.acc || '') + (c.tired ? 't' : '') + (c.trip ? 'x' : '') + (c.sad > .5 ? 's' : '') + (c.fast ? 'f' : ''); if (f.act !== tag) { f.off = f.P ? f.P.map((v, i) => v - T[i]) : null; f.act = tag; }
   if (f.off) { const k = Math.exp(-dt * 9); let m = 0; f.off = f.off.map(v => { const q = v * k; m = Math.max(m, Math.abs(q)); return q; }); if (m < .004) f.off = null; }

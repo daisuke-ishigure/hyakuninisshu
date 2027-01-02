@@ -6,8 +6,8 @@
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。
    ?debug で window.EK（テスト用）、?debug&fast=4 で時間を4倍速にできる。 */
 import * as C from './karuta-ekiden-core.js?20270101-22';
-import { createScene, kindOf } from './karuta-ekiden-scene.js?20270102-02';
-import { line, talk } from './karuta-ekiden-lines.js?20270102-02';
+import { createScene, kindOf } from './karuta-ekiden-scene.js?20270102-03';
+import { line, talk } from './karuta-ekiden-lines.js?20270102-03';
 import { ekidenMap, legLine } from './karuta-ekiden-map.js?20270101-22';
 import { wireQuit, closeQuit, quitOpen } from './game-quit-dialog.js?20261226-01';
 import { gameViewport } from './game-viewport.js?20261226-03';
@@ -243,8 +243,8 @@ const legKey = () => (game.k === R.legs - 1 ? 'last' : Math.random() < .5 ? 'pla
 /* 走り終えたランナーの介抱（scene の care）。画面をさわるか、Enter・スペースで飛ばせる。オンライン対戦では、レースを止められないので出さない */
 let skipCare = null;
 async function care() {
-  const tok = run, l = LEG(), trip = R.teams[0].hand === 'trip'; let on = true; game.care = true; hush(); popAt = 0; $('ek-pop').innerHTML = ''; scene.care(true);
-  const show = async () => { const at = async (ms, f) => { await wait(ms); if (on) f(); }; call(L10('おつかれさま！', 'Well done!'), 'relay care', 6400, L10(`${l.id}区を走りきった<small>画面をさわると、次へ</small>`, `Leg ${l.id} complete<small>Tap to skip</small>`)).catch(() => { }); await at(200, () => say('prev', 'careRun', 1700)); await at(1500, () => say('h0', trip ? 'careTrip' : 'careTowel', 1700)); await at(1100, () => { hush('prev'); say('h1', 'careWater', 1600); }); await at(1900, () => { hush(); say('prev', 'careOk', 1900); playFile('middle-applause', .4); }); await wait(1700); };
+  const tok = run, l = LEG(), trip = R.teams[0].hand === 'trip'; let on = true; game.care = true; hush(); popAt = 0; $('ek-pop').innerHTML = ''; const kind = scene.care(true, { trip, kind: DEBUG && window.EK.care || '' }), first = trip ? 'careTrip' : kind === 'lean' ? 'careLean' : ['flop', 'side', 'prone'].includes(kind) ? 'careDown' : 'careTowel';   // 倒れ方に合わせて、仲間の言葉をかえる
+  const show = async () => { const at = async (ms, f) => { await wait(ms); if (on) f(); }; call(L10('おつかれさま！', 'Well done!'), 'relay care', 7200, L10(`${l.id}区を走りきった<small>画面をさわると、次へ</small>`, `Leg ${l.id} complete<small>Tap to skip</small>`)).catch(() => { }); await at(200, () => say('prev', 'careRun', 1700)); await at(1500, () => say('h0', first, 1800)); await at(2000, () => { hush(); say('h1', 'careWater', 1700); }); await at(2200, () => { hush(); say('prev', 'careOk', 1900); playFile('middle-applause', .4); }); await wait(1700); };
   try { await Promise.race([show(), new Promise(res => { skipCare = res; })]); if (tok !== run) throw CANCEL; } finally { on = false; if (tok === run) { skipCare = null; game.care = false; hush(); $('ek-call').innerHTML = ''; $('ek-call').className = ''; } }
 }
 const endCare = e => { if (!skipCare || pausedAt != null || quitOpen() || e.target.closest && e.target.closest('button, dialog')) return; e.preventDefault(); SND.select(); skipCare(); };
