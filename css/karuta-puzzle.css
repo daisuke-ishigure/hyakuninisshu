@@ -1,5 +1,5 @@
 @charset "UTF-8";
-/* 百人一首パズル（karuta-puzzle.html）。スタート画面は、ほかのゲームと同じ見た目（css/karuta-ekiden.css から必要な分だけ写したもの）。
+/* 百人一首パズル（karuta-puzzle.html・karuta-puzzle_en.html）。スタート画面は、ほかのゲームと同じ見た目（css/karuta-ekiden.css から必要な分だけ写したもの）。
    コマ・札・ブロックの位置と大きさ（--fs など）は、js/karuta-puzzle-*.js の layout() が決める。句の色は --c0〜--c4。 */
 :root { --vh100: 100dvh; }
 main { display: block; padding: 0; }
@@ -112,7 +112,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .tanzaku .pz-face { border: 3px solid #c9a24a; border-radius: 4px; background: linear-gradient(170deg, #fffdf6, #f8eed8 60%, #f3e3c6); }
 .tanzaku .pz-v { writing-mode: vertical-rl; font-family: "Kaisei HarunoUmi", "Noto Serif JP", serif; font-weight: 500; line-height: 1.3; letter-spacing: .04em; white-space: nowrap; }
 .tanzaku rt { font-family: "Noto Sans JP", sans-serif; font-size: .36em; }
-.tanzaku em { position: absolute; left: 3px; right: 3px; bottom: 3px; border-radius: 2px; background: var(--ink, #77706a); color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: 11px; font-style: normal; line-height: 1.5; text-align: center; white-space: nowrap; }
+.tanzaku em { position: absolute; left: 3px; right: 3px; bottom: 3px; border-radius: 2px; background: var(--ink, #77706a); color: #fff; font-family: "Noto Sans JP", sans-serif; font-size: var(--em, 11px); font-style: normal; line-height: 1.5; text-align: center; white-space: nowrap; }
 .tanzaku.up em { background: #b82343; }
 .tanzaku.low em { background: #2a5b8c; }
 .tanzaku em:empty { display: none; }
@@ -152,7 +152,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .pz-tool.main { flex-basis: 100%; max-width: 320px; min-height: 48px; border-color: #b82343; background: #b82343; color: #fff; font-size: 17px; }
 
 /* ── 完成・結果・一時停止 ── */
-#pz-clear, #pz-result, #pz-pause { position: absolute; inset: 0; z-index: 9; }
+#pz-clear, #pz-result, #pz-pause, #pz-tips { position: absolute; inset: 0; z-index: 9; }
 #pz-clear { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: rgba(246, 237, 217, .96); animation: pz-fade .4s; }
 .has-3d #pz-clear { background: none; }
 .has-3d:has(#pz-clear:not(.hidden)) .pz-ui { visibility: hidden; }
@@ -184,7 +184,7 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .pz-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 14px; border: 1px solid #b99b6a; border-radius: 10px; background: #fff; color: #3b2b1e; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .pz-btn.main { flex-basis: 100%; border-color: #b82343; background: #b82343; color: #fff; font-size: 18px; }
 .pz-btns.col .pz-btn.main { flex-basis: auto; }
-#pz-result, #pz-pause { display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(40, 20, 25, .6); }
+#pz-result, #pz-pause, #pz-tips { display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(40, 20, 25, .6); }
 #pz-pause { background: rgba(60, 35, 30, .93); }
 .pz-box { display: flex; flex-direction: column; width: min(460px, 100%); max-height: 100%; padding: 16px; border-radius: 14px; background: #fffaf0; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
 .pz-box h2 { margin: 0 0 8px; padding: 0; border: 0; background: none; color: #b82343; font-family: "Noto Serif JP", serif; font-size: 22px; font-weight: 900; }
@@ -193,6 +193,39 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 .pz-list { margin: 0; padding: 0; list-style: none; text-align: left; }
 .pz-list a { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-bottom: 1px solid #eadbbf; color: #2b211b; font-family: "Noto Serif JP", serif; font-size: 14px; line-height: 1.6; text-decoration: none; }
 .pz-list b { flex: none; width: 2em; color: #b82343; text-align: right; }
+/* 文字スライドの、解き方のコツ */
+.pz-tool.tips { border-color: #c98f1c; background: #fff3cd; }
+#pz-tips .pz-box { width: min(560px, 100%); }
+#pz-tips-body { flex: 1; min-height: 0; overflow-y: auto; text-align: left; touch-action: pan-y; }
+#game-section .pz-now { padding: 10px 14px; border: 2px solid #e0b040; border-radius: 10px; background: #fff6da; line-height: 1.7; }
+.pz-now > b { color: #b82343; font-size: 13px; }
+.pz-now p { font-size: 16px; font-weight: 700; }
+.pz-now small { color: #6a5a3c; font-size: 12px; }
+#pz-tips-body h3 { margin: 16px 0 4px; padding: 0; border: 0; background: none; color: #4a2a16; font-size: 16px; line-height: 1.5; }
+#pz-tips-body section p, #pz-tips-body li { font-size: 14px; line-height: 1.8; }
+#pz-tips-body ul { margin: 0; padding-left: 1.3em; }
+.pz-fig { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px 0 0; color: #8a6a48; font-size: 20px; font-weight: 700; }
+.pz-fig svg { flex: none; max-width: 44%; height: auto; font-family: "Noto Serif JP", serif; }
+.pz-slot.goal { z-index: 3; border: 4px solid #ffb400; background: none; box-shadow: 0 0 10px rgba(255, 180, 0, .9); pointer-events: none; animation: pz-goal 1.1s infinite alternate; }
+@keyframes pz-goal { to { opacity: .35; } }
+.tile.aim .pz-face { border: 3px solid #e09a00; background: #ffe9a8; }
+
+/* 英語版：ローマ字 */
+.rm { font-family: "Noto Sans", "Noto Sans JP", sans-serif; font-weight: 700; line-height: 1; color: #7a5a3a; }
+.pz-piece.ok .rm, .pz-slot.given .rm { color: inherit; }
+.tile .pz-face:has(.rm), .block .pz-face:has(.rm) { padding-bottom: .34em; }
+.tile .rm, .block .rm { position: absolute; left: 0; right: 0; bottom: 5%; font-size: max(9px, .3em); text-align: center; }
+.tanzaku .pz-face:has(.rm) { padding-left: 12px; }
+.tanzaku .rm { position: absolute; left: 0; top: 4px; bottom: 20px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-size: 11px; white-space: nowrap; }
+.bar .pz-face:has(.rm), .pz-slot.row.given:has(.rm) { flex-direction: column; gap: 3px; }
+.bar .rm, .pz-slot.row.given .rm { color: inherit; font-size: var(--rm, 11px); opacity: 1; }
+.pz-romaji { display: block; color: #6a5540; font-family: "Noto Sans", sans-serif; font-size: 13px; line-height: 1.6; }
+#pz-peek:has(.pz-romaji) { flex-direction: column; gap: 10px; text-align: center; }
+html[lang="en"] #pz-poem-info { text-align: center; font-size: 13px; line-height: 1.3; }
+html[lang="en"] #pz-poem-info b, html[lang="en"] #pz-poem-info em { flex: none; }
+html[lang="en"] #game-section { font-family: "Noto Sans", "Noto Sans JP", sans-serif; }
+html[lang="en"] .pz-lead { font-size: 17px; }
+
 /* 横長：完成した歌は左、説明は右 */
 @media (min-aspect-ratio: 11/10) {
   #pz-clear { grid-template-rows: none; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
@@ -202,9 +235,9 @@ body.game-active.has-sp-appbar { height: var(--vh100); min-height: 0; padding-bo
 /* 横向きのスマホ：左に歌と道具、右に盤 */
 @media (min-aspect-ratio: 11/10) and (max-height: 560px) {
   .pz-ui { grid-template-columns: minmax(200px, 34%) minmax(0, 1fr); grid-template-rows: auto 1fr; max-width: none; }
-  .pz-head { grid-area: 1 / 1; } .pz-area { grid-area: 1 / 2 / 3 / 3; } #pz-tools { grid-area: 2 / 1; align-content: flex-end; gap: 4px; overflow-y: auto; }
+  .pz-head { grid-area: 1 / 1; } .pz-area { grid-area: 1 / 2 / 3 / 3; } #pz-tools { grid-area: 2 / 1; display: grid; grid-template-columns: 1fr 1fr; align-content: safe end; gap: 4px; min-height: 0; overflow-y: auto; }
   .pz-bar { flex-wrap: wrap; gap: 2px 8px; border-radius: 14px; } #pz-stats { flex-basis: 100%; justify-content: space-around; }
-  .pz-tool { min-height: 38px; padding: 2px 8px; font-size: 12px; } .pz-tool.main { min-height: 40px; } .pz-tool small { font-size: 10px; }
+  .pz-tool { min-height: 34px; padding: 1px 4px; font-size: 11.5px; line-height: 1.2; } .pz-tool.main { grid-column: 1 / -1; max-width: none; min-height: 38px; } .pz-tool small { font-size: 10px; }
   #pz-strip { padding: 4px; gap: 2px 4px; } .pz-ku i { width: 14px; height: 17px; font-size: 13px; } .pz-clue { font-size: 12px; }
   #game-section[data-mode="time"] #pz-combo { position: static; }
   .pz-verse { font-size: 21px; line-height: 1.8; }

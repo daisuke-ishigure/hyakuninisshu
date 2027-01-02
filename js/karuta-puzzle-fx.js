@@ -15,10 +15,21 @@ export const SND = {
   good: k => koto(SCALE[Math.min(SCALE.length - 1, Math.max(0, k))], 0, .55), line: k => [0, 2, 4].forEach((d, i) => koto(SCALE[Math.min(9, k + d)], i * .07, .45)),
   clear: () => [0, 2, 3, 5, 7, 8].forEach((d, i) => koto(SCALE[d], i * .1, .5)), end: () => [5, 3, 0].forEach((d, i) => koto(SCALE[d], i * .22, .55)),
 };
-export function readPoem(n, force = false) { stopVoice(); if (!voiceOn && !force) return; voice = new Audio(`sound/d_${String(n).padStart(3, '0')}.mp3`); voice.volume = .9; voice.play().catch(() => { }); }
-export function stopVoice() { if (voice) { voice.pause(); voice.removeAttribute('src'); voice = null; } }
-export function sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => { }); if (voice) voice.pause(); }
-export function wake() { if (ac && ac.state === 'suspended') ac.resume().catch(() => { }); if (voice && voice.paused && !voice.ended) voice.play().catch(() => { }); }
+/* 歌の読み上げ。完成から少したって鳴らすので、<audio> だと、操作していないとみなして止めるブラウザがある。始めたときに許された AudioContext で鳴らす（使えないときだけ <audio>） */
+const voices = new Map(); let turn = 0; const src = n => `sound/d_${String(n).padStart(3, '0')}.mp3?v=20260527`;
+export function loadPoem(n, force = false) {   // 歌が出たときに、先に読み込んでおく
+  if (!ac || (!voiceOn && !force)) return null; if (voices.has(n)) return voices.get(n); if (voices.size > 3) voices.delete(voices.keys().next().value);
+  const p = fetch(src(n)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(() => { voices.delete(n); return null; }); voices.set(n, p); return p;
+}
+export async function readPoem(n, force = false) {
+  stopVoice(); if (!voiceOn && !force) return; const my = ++turn; if (ac && ac.state !== 'running') ac.resume().catch(() => { }); const buf = await loadPoem(n, force); if (my !== turn) return;
+  if (buf) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; g.gain.value = 1.1; s.connect(g).connect(ac.destination); s.start(); s.onended = () => { if (voice && voice.s === s) voice = null; }; voice = { s, g, n }; }
+  else { const a = new Audio(src(n)); voice = { a, n }; a.play().catch(() => { }); }
+}
+export function stopVoice() { turn++; if (!voice) return; const v = voice; voice = null; if (v.a) v.a.pause(); else { try { v.g.gain.setTargetAtTime(0, ac.currentTime, .05); v.s.stop(ac.currentTime + .25); } catch (e) { /* もう止まっている */ } } }
+export const reading = () => (voice ? voice.n : 0);
+export function sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => { }); if (voice && voice.a) voice.a.pause(); }
+export function wake() { if (ac && ac.state !== 'running') ac.resume().catch(() => { }); if (voice && voice.a && !voice.a.ended) voice.a.play().catch(() => { }); }
 
 /* 紙ふぶきと、さくらの花びら。canvas の大きさいっぱいに、少しの間だけ降らせる */
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; let raf = 0;

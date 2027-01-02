@@ -1,7 +1,8 @@
 /* 百人一首パズル（karuta-puzzle.html）の和歌データ。歌は、サイト共通の js/hyakunin.json だけを使い、ここでは分けるだけで書きかえない。
    1首 … { n 番号, kana [5句のかな（読み札の表記。濁点・歴史的仮名遣いのまま）], kanji [5句の漢字まじり（ふりがなの HTML つき）], poet（ふりがなつき）, poetText, modern 現代語訳, theme 部立て（3D の景色の季節に使う） } */
+import { L, romaji } from './karuta-puzzle-text.js?20270102-05';
 export const ALL = Array.from({ length: 100 }, (_, i) => i + 1);
-export const KU_NAME = ['初句', '二句', '三句', '四句', '結句'], RHYTHM = ['五', '七', '五', '七', '七'];
+export const KU_NAME = L(['初句', '二句', '三句', '四句', '結句'], ['1st', '2nd', '3rd', '4th', '5th']), RHYTHM = L([...'五七五七七'], [...'57577']);
 export const plain = h => String(h || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '');
 export const isUpper = ku => ku < 3;   // 上の句か
 
@@ -12,7 +13,7 @@ export async function loadSongs() {
   SONGS = ALL.map(n => {
     const s = by.get(n), kana = s.yomihuda.split('<br>'), kanji = [...s.first.split('<br>'), ...s.second.split('<br>')];
     if (kana.length !== 5 || kanji.length !== 5) throw new Error(`poem ${n}`);
-    return { n, kana, kanji, poet: s.name, poetText: plain(s.name), modern: s.modern, theme: s.theme };
+    return { n, kana, kanji, romaji: s.yomi.trim().split(/[\s　]+/).map(romaji), poet: L(s.name, s.name_en), poetText: L(plain(s.name), s.name_en), modern: L(s.modern, s.modern_en), theme: s.theme };
   });
 }
 export const song = n => SONGS[n - 1];
@@ -23,7 +24,7 @@ export const letters = n => song(n).kana.flatMap((k, ku) => [...k].map((ch, i) =
 // にせ札・にせ文字：使ってはいけない文字列（avoid）をのぞいて、ほかの歌から選ぶ
 export function fakeKu(n, count, avoid) {
   const out = [], list = shuffle(ALL.filter(m => m !== n));
-  for (const m of list) { if (out.length >= count) break; const ku = Math.floor(Math.random() * 5), kana = song(m).kana[ku]; if (avoid.includes(kana) || out.some(o => o.kana === kana)) continue; out.push({ n: m, ku, kana, kanji: song(m).kanji[ku] }); }
+  for (const m of list) { if (out.length >= count) break; const ku = Math.floor(Math.random() * 5), kana = song(m).kana[ku]; if (avoid.includes(kana) || out.some(o => o.kana === kana)) continue; out.push({ n: m, ku, kana, kanji: song(m).kanji[ku], romaji: song(m).romaji[ku] }); }
   return out;
 }
 export function fakeLetters(count, avoid) { return shuffle([...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわがぎぐじずだでどばび'].filter(c => !avoid.includes(c))).slice(0, count); }

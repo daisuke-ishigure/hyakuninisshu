@@ -1,12 +1,13 @@
 /* C 文字ブロック。ちらばった文字を、句ごとの列のマスへはめていく。押すと次のマスへ飛び、つまめば好きなマスへ置ける。合わない文字は、はね返る。
    やさしい … 下の句だけ（文字が薄く見える）。ふつう … 1首ぜんぶ（句のはじめの文字が薄く見える）。むずかしい … 薄い文字なし、にせの文字が6つまざる。 */
-import { letters, song, shuffle, fakeLetters, KU_NAME } from './karuta-puzzle-data.js?20270102-03';
-import { makeStage } from './karuta-puzzle-stage.js?20270102-03';
+import { letters, song, shuffle, fakeLetters, KU_NAME } from './karuta-puzzle-data.js?20270102-05';
+import { makeStage } from './karuta-puzzle-stage.js?20270102-05';
+import { L, rm } from './karuta-puzzle-text.js?20270102-05';
 export function createBlock({ root, n, diff, api }) {
   const all = letters(n), blocks = shuffle([...all.filter(l => diff !== 'easy' || l.ku > 2).map(l => ({ ch: l.ch, ku: l.ku })), ...(diff === 'hard' ? fakeLetters(6, all.map(l => l.ch)).map(ch => ({ ch, ku: -1 })) : [])]).map(b => ({ ...b, slot: -1, fx: 0, fy: 0, home: null }));
   let fill = all.map(l => (diff === 'easy' && l.ku < 3 ? 'given' : -1)), over = false, tint = false, pos = [], geo = null, slots = [];
   const stage = makeStage(root, { onTap: id => tap(id), onDrop: drop, canDrag: id => !over && blocks[id].slot < 0 });
-  blocks.forEach((b, i) => stage.piece(i, `<span class="pz-face" style="--r:${(Math.random() * 22 - 11).toFixed(1)}deg">${b.ch}</span>`, 'block', b.ch));
+  blocks.forEach((b, i) => stage.piece(i, `<span class="pz-face" style="--r:${(Math.random() * 22 - 11).toFixed(1)}deg">${b.ch}${rm(b.ch)}</span>`, 'block', b.ch));
   const nextSlot = () => fill.indexOf(-1);
   function paint() {
     const nx = nextSlot(); blocks.forEach((b, i) => { const el = stage.pieces.get(i).el, on = b.slot >= 0, ku = on ? all[b.slot].ku : b.ku; el.classList.toggle('ok', on); for (let k = 0; k < 5; k++) el.classList.toggle(`ku${k}`, ku === k && (on || tint)); el.tabIndex = on ? -1 : 0; });
@@ -23,7 +24,7 @@ export function createBlock({ root, n, diff, api }) {
   }
   const placeOne = (i, now) => { const b = blocks[i]; if (b.slot >= 0) stage.put(i, pos[b.slot].x + 1.5, pos[b.slot].y + 1.5, geo.s - 3, geo.s - 3, now); else stage.put(i, b.home.x, b.home.y, geo.b, geo.b, now); }, place = now => blocks.forEach((b, i) => placeOne(i, now));
   function set(i, slot) {
-    blocks[i].slot = slot; fill[slot] = i; placeOne(i); stage.pulse(i, 'hit', 500); const ku = all[slot].ku, full = all.every((l, k) => l.ku !== ku || fill[k] !== -1); if (full) { api.snd.line(ku); api.say(`${KU_NAME[ku]}「${song(n).kana[ku]}」`); } else api.snd.good(all[slot].i + 1); paint();
+    blocks[i].slot = slot; fill[slot] = i; placeOne(i); stage.pulse(i, 'hit', 500); const ku = all[slot].ku, full = all.every((l, k) => l.ku !== ku || fill[k] !== -1); if (full) { api.snd.line(ku); api.say(L(`${KU_NAME[ku]}「${song(n).kana[ku]}」`, `${KU_NAME[ku]} line: ${song(n).romaji[ku]}`)); } else api.snd.good(all[slot].i + 1); paint();
     if (nextSlot() < 0) { over = true; blocks.forEach((b, k) => { if (b.slot >= 0) setTimeout(() => stage.pulse(k, 'flip', 700), b.slot * 28); else stage.mark(k, 'gone'); }); api.done(); }
   }
   function wrong(i) { api.miss(); api.snd.ng(); stage.pulse(i, 'shake'); }
@@ -35,6 +36,6 @@ export function createBlock({ root, n, diff, api }) {
   }
   function hint(kind) { if (over) return false; if (kind === 'tint') { if (tint) return false; tint = true; paint(); return true; } if (kind === 'fix') { const nx = nextSlot(), i = blocks.findIndex(b => b.slot < 0 && b.ch === all[nx].ch); set(i, nx); return true; } return true; }
   api.strip(''); const count = all.length - fill.filter(f => f === 'given').length;
-  return { layout, hint, par: { sec: count * 2.2, moves: count }, limit: 6, missCost: .03, hints: { tint: '句を色分け', fix: '次の文字を置く', peek: '歌を3秒見る' },
+  return { layout, hint, par: { sec: count * 2.2, moves: count }, limit: 6, missCost: .03, hints: { tint: L('句を色分け', 'Color the lines'), fix: L('次の文字を置く', 'Place the next one'), peek: L('歌を3秒見る', 'See poem for 3 sec') },
     reset() { blocks.forEach(b => { b.slot = -1; b.free = false; b.home = b.auto; stage.mark(blocks.indexOf(b), 'gone', false); }); fill = fill.map(f => (f === 'given' ? f : -1)); place(); paint(); }, destroy() { stage.destroy(); }, debug: { blocks, all, tap, nextSlot, get pos() { return pos; }, get geo() { return geo; } } };
 }

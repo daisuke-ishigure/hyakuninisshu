@@ -77,12 +77,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="百人一首パズル — 和歌の文字と句を並べる無料ゲーム">
   <link rel="canonical" href="https://hyakuninisshu.com/karuta-puzzle.html">
+  <link rel="alternate" hreflang="ja" href="https://hyakuninisshu.com/karuta-puzzle.html">
+  <link rel="alternate" hreflang="en" href="https://hyakuninisshu.com/karuta-puzzle_en.html">
+  <link rel="alternate" hreflang="x-default" href="https://hyakuninisshu.com/karuta-puzzle.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-puzzle.css?20270102-03">
+  <link rel="stylesheet" href="css/karuta-puzzle.css?20270102-05">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
@@ -98,7 +101,7 @@
       <a href="/"><img src="img/icon_top.svg?ver-03" alt="トップ" class="icon" width="67" height="22"></a>
       <a href="introduction.html" style="color:#333"><img src="img/icon_column.svg?ver-03" alt="コラム" class="icon" width="67" height="22"></a>
       <a href="introduction-app.html" style="color:#333"><img src="img/icon_app.svg?ver-04" alt="ゲーム" class="icon" width="67" height="22"></a>
-      <a href="index_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
+      <a href="karuta-puzzle_en.html"><img src="img/icon_lang.svg?ver-01" alt="English" class="icon" width="59" height="22"></a>
       <a href="list.html"><img src="img/icon_search.svg?ver-04" alt="百人一首一覧" class="icon" width="59" height="22"></a>
     </div>
   </header>
@@ -186,7 +189,7 @@
 
           <h2 class="pz-h2">遊び方</h2>
           <ul class="rules-list">
-            <li><b>文字スライドパズル</b>　空いたマスのとなりの文字を押すと、そこへ動きます。同じ列の離れた文字を押すと、間の文字もまとめて動きます。パソコンなら、矢印キーでも動かせます。文字はかならず最後までそろいます。</li>
+            <li><b>文字スライドパズル</b>　空いたマスのとなりの文字を押すと、そこへ動きます。同じ列の離れた文字を押すと、間の文字もまとめて動きます。パソコンなら、矢印キーでも動かせます。文字はかならず最後までそろいます。難しいときは「解き方のコツ」を押すと、いまの盤面に合わせたアドバイスと、そろえ方の図を見られます。見ている間は時間が止まり、得点も下がりません。</li>
             <li><b>句並べ替え</b>　短冊をつまんで動かすか、2枚を順に押して入れかえます。縦書きなので、右から順に並べます。</li>
             <li><b>文字ブロック</b>　文字を押すと、次のマスへ飛びます。つまんで好きなマスへ運ぶこともできます。合わない文字は、はね返ります。</li>
             <li><b>タイムアタック</b>　句を、歌の順に押していきます。早いほど得点が高く、まちがえずに続けると、得点が最大2倍になります。</li>
@@ -241,6 +244,10 @@
       <div id="pz-pause" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pz-pause-title">
         <div class="pz-box"><h2 id="pz-pause-title">一時停止中</h2><p id="pz-pause-info"></p><div class="pz-btns col"><button type="button" class="pz-btn main" id="pz-resume">続ける</button><button type="button" class="pz-btn" id="pz-restart">始めからやり直す</button><button type="button" class="pz-btn" id="pz-quit">終わる</button></div></div>
       </div>
+      <!-- 文字スライドの、解き方のコツ -->
+      <div id="pz-tips" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pz-tips-title">
+        <div class="pz-box"><h2 id="pz-tips-title">解き方のコツ</h2><div id="pz-tips-body" tabindex="0"></div><div class="pz-btns"><button type="button" class="pz-btn main" id="pz-tips-close">閉じて続ける</button></div></div>
+      </div>
       <canvas id="pz-fx" aria-hidden="true"></canvas>
     </section>
 
@@ -262,8 +269,8 @@
   </footer>
 
   <!-- 苦手札の記録（ほかのゲームと共通） -->
-  <script src="js/karuta-analysis.js?20270102-04"></script>
-  <script type="module" src="js/karuta-puzzle.js?20270102-03"></script>
+  <script src="js/karuta-analysis.js?20270102-05"></script>
+  <script type="module" src="js/karuta-puzzle.js?20270102-05"></script>
 </body>
 
 </html>
