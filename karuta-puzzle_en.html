@@ -85,7 +85,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Kaisei+HarunoUmi:wght@500&family=Noto+Serif+JP:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans:wght@400;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?20261105-05">
   <link rel="stylesheet" href="css/karuta-analysis.css?20261223-04">
-  <link rel="stylesheet" href="css/karuta-puzzle.css?20270102-05">
+  <link rel="stylesheet" href="css/karuta-puzzle.css?20270102-06">
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d2f01c23361b402aadede990ea58da0b"}'></script>
   <!-- End Cloudflare Web Analytics -->
@@ -153,6 +153,7 @@
           </div>
           <p class="pz-hint" id="pz-load" role="status"></p>
           <p class="pz-done" id="pz-done"></p>
+          <button type="button" class="pz-weak-open" id="pz-rank-go">See the ranking</button>
 
           <div class="diff-section">
             <p class="diff-label">Poems</p>
@@ -193,6 +194,60 @@
             </div>
             </div>
           </div>
+
+          <section id="pz-rank" aria-labelledby="pz-rank-title">
+            <h2 class="pz-h2" id="pz-rank-title">Ranking</h2>
+            <div class="diff-row" id="pz-rank-tabs">
+              <button type="button" class="mode-btn" data-v="slide">Letter Slide</button>
+              <button type="button" class="mode-btn" data-v="ku">Line Order</button>
+              <button type="button" class="mode-btn" data-v="block">Letter Blocks</button>
+              <button type="button" class="mode-btn" data-v="time">Time Attack</button>
+            </div>
+            <div id="pz-board-slide"></div>
+            <div id="pz-board-ku"></div>
+            <div id="pz-board-block"></div>
+            <div id="pz-board-time"></div>
+            <p id="pz-rank-note" class="hidden" role="status"></p>
+            <div id="pz-rank-auth"></div>
+            <ul class="rules-list">
+              <li>Each mode has its own ranking, based on your total score in that mode. All difficulty levels count together.</li>
+              <li>Your points are added when you finish poems and press “Quit”, or when a time attack ends. Points you earned before signing in are added once you sign in.</li>
+              <li>When you sign in, we receive your Google account's display name, email address, and profile photo URL. This information is stored by Firebase (Google) Authentication to verify your sign-in, but it is not shown on the leaderboard or saved in the ranking data (the leaderboard shows the nickname you set). It will not be shared with third parties except as required by law. See our <a href="policy_en.html">Privacy Policy</a> for details.</li>
+              <li>Once you sign in, a "Delete my data" button appears next to "Log Out." It deletes all your ranking data and your sign-in information (your Google account email address, display name, etc.). This cannot be undone.</li>
+              <li>You can play every mode without signing in.</li>
+              <li>You earn a title based on your total score. The titles are the same as in the Karuta Game.</li>
+            </ul>
+        <details class="title-accordion">
+          <summary>Title List</summary>
+          <table class="title-table">
+            <thead>
+            <tr>
+            <th>Cumulative Score</th>
+            <th>Title</th>
+            <th>Description</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr><td>500+</td><td>Scholar<br><span style="font-size:0.82em;color:#777;">文章生</span></td><td>University student.</td></tr>
+            <tr><td>2,000+</td><td>Gifted Scholar<br><span style="font-size:0.82em;color:#777;">文章得業生</span></td><td>Top student.</td></tr>
+            <tr><td>5,000+</td><td>Junior Secretary<br><span style="font-size:0.82em;color:#777;">少内記</span></td><td>Official handling imperial edicts.</td></tr>
+            <tr><td>10,000+</td><td>Professor<br><span style="font-size:0.82em;color:#777;">文章博士</span></td><td>University professor.</td></tr>
+            <tr><td>20,000+</td><td>Chief Secretary<br><span style="font-size:0.82em;color:#777;">蔵人頭</span></td><td>Emperor's secretary.</td></tr>
+            <tr><td>40,000+</td><td>Senior Official<br><span style="font-size:0.82em;color:#777;">左中弁</span></td><td>Elite bureaucrat.</td></tr>
+            <tr><td>70,000+</td><td>Councillor<br><span style="font-size:0.82em;color:#777;">参議</span></td><td>Joining the court nobles.</td></tr>
+            <tr><td>120,000+</td><td>Middle Counselor<br><span style="font-size:0.82em;color:#777;">中納言</span></td><td>Senior court official.</td></tr>
+            <tr><td>200,000+</td><td>Upper Counselor<br><span style="font-size:0.82em;color:#777;">大納言</span></td><td>Court elder.</td></tr>
+            <tr><td>300,000+</td><td>Minister of the Right<br><span style="font-size:0.82em;color:#777;">右大臣</span></td><td>Highest court official.</td></tr>
+            <tr><td>400,000+</td><td>Exiled Governor<br><span style="font-size:0.82em;color:#777;">大宰権帥</span></td><td>Demoted to the provinces.</td></tr>
+            <tr><td>500,000+</td><td>Vengeful Spirit<br><span style="font-size:0.82em;color:#777;">怨霊</span></td><td>Lightning strikes the palace.</td></tr>
+            <tr><td>700,000+</td><td>Minister of the Left<br><span style="font-size:0.82em;color:#777;">左大臣</span></td><td>Bestowed posthumously.</td></tr>
+            <tr><td>1,000,000+</td><td>Chancellor of the Realm<br><span style="font-size:0.82em;color:#777;">太政大臣</span></td><td>Bestowed posthumously.</td></tr>
+            <tr><td>1,500,000+</td><td>God of Learning<br><span style="font-size:0.82em;color:#777;">天神様</span></td><td>God of learning.</td></tr>
+            </tbody>
+          </table>
+          <p class="title-note">※ Titles are modeled after the life of Sugawara no Michizane.</p>
+        </details>
+          </section>
 
           <h2 class="pz-h2">How to play</h2>
           <ul class="rules-list">
@@ -245,7 +300,7 @@
 
       <!-- タイムアタックの結果 -->
       <div id="pz-result" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pz-result-title">
-        <div class="pz-box"><h2 id="pz-result-title">Time’s up</h2><div id="pz-result-body" tabindex="0"></div><div class="pz-btns"><button type="button" class="pz-btn main" id="pz-again">Play again</button><button type="button" class="pz-btn" id="pz-back">Back to settings</button></div></div>
+        <div class="pz-box"><h2 id="pz-result-title">Time’s up</h2><div id="pz-result-body" tabindex="0"></div><div class="pz-btns"><button type="button" class="pz-btn main" id="pz-again">Play again</button><button type="button" class="pz-btn" id="pz-result-rank">See the ranking</button><button type="button" class="pz-btn" id="pz-back">Back to settings</button></div></div>
       </div>
 
       <!-- 一時停止 -->
@@ -278,7 +333,7 @@
 
   <!-- 苦手札の記録（ほかのゲームと共通） -->
   <script src="js/karuta-analysis.js?20270102-05"></script>
-  <script type="module" src="js/karuta-puzzle.js?20270102-05"></script>
+  <script type="module" src="js/karuta-puzzle.js?20270102-06"></script>
 </body>
 
 </html>

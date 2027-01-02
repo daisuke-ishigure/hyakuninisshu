@@ -1,8 +1,8 @@
 /* D タイムアタックの1首。ばらばらの5句を、初句から順に押していく。1枚ずつ、上の列へ飛んでいく。
    やさしい … 初句は置いてある（漢字まじり）。ふつう … 5句（かな）。むずかしい … ほかの歌の句が2枚まざる。 */
-import { song, shuffle, fakeKu, RHYTHM } from './karuta-puzzle-data.js?20270102-05';
-import { makeStage } from './karuta-puzzle-stage.js?20270102-05';
-import { rmLine } from './karuta-puzzle-text.js?20270102-05';
+import { song, shuffle, fakeKu, RHYTHM } from './karuta-puzzle-data.js?20270102-06';
+import { makeStage } from './karuta-puzzle-stage.js?20270102-06';
+import { rmLine } from './karuta-puzzle-text.js?20270102-06';
 export function createRush({ root, n, diff, api }) {
   const s = song(n), cards = shuffle([...s.kana.map((kana, ku) => ({ kana, kanji: s.kanji[ku], ku, romaji: s.romaji[ku] })).slice(diff === 'easy' ? 1 : 0), ...(diff === 'hard' ? fakeKu(n, 2, s.kana).map(f => ({ kana: f.kana, kanji: f.kanji, ku: -1, romaji: f.romaji })) : [])]).map(c => ({ ...c, at: -1 })); let next = diff === 'easy' ? 1 : 0, over = false, rows = [], tray = [];
   const text = (kana, kanji) => (diff === 'easy' ? kanji : kana), stage = makeStage(root, { onTap: tap }); cards.forEach((c, i) => stage.piece(i, `<span class="pz-face"><span>${text(c.kana, c.kanji)}</span>${rmLine(c.romaji)}</span>`, 'bar', c.kana));

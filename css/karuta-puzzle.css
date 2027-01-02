@@ -40,6 +40,90 @@ main { display: block; padding: 0; }
 .rules-list { margin: 0 0 1em; padding: 0; list-style: none; color: #333; font-size: 1rem; }
 .rules-list li { margin-bottom: .5em; padding-left: 25px; background: url(../img/sakura.svg) 0 6px / 1em no-repeat; font-size: 1em; line-height: 1.8; }
 
+/* ランキング（称号一覧は karuta.html と同じ見た目） */
+#pz-rank { scroll-margin-top: 12px; }
+#pz-rank-tabs { margin-bottom: 4px; }
+#pz-rank .title-accordion { margin-bottom: 18px; }
+#pz-rank-note { margin: 10px 0; padding: 8px 12px; border-radius: 8px; background: #fff3cd; color: #4a3a10; font-size: 14px; line-height: 1.7; text-align: center; }
+#pz-rank-note.hidden { display: none; }
+#pz-rank-result { margin-bottom: 6px !important; padding: 8px 12px; border-radius: 8px; background: #fff3cd; color: #4a3a10; font-size: 13px; line-height: 1.7; }
+#pz-rank-go { margin-bottom: 18px; }
+.title-accordion {
+  margin: 12px 0;
+  border: 1px solid #e0d8c8;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.title-accordion summary {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  color: #B82343;
+  background: #fff9f0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.title-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.title-accordion summary::after {
+  content: '▼';
+  margin-left: auto;
+  font-size: 10px;
+  color: #aaa;
+  transition: transform 0.2s;
+}
+
+.title-accordion[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.title-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.title-table th {
+  background: #f7f1e0;
+  padding: 6px 12px;
+  text-align: left;
+  color: #666;
+  font-weight: bold;
+  border-bottom: 1px solid #e0d8c8;
+}
+
+.title-table td {
+  padding: 6px 12px;
+  border-bottom: 1px solid #f0ebe0;
+  color: #444;
+}
+
+.title-table tr:last-child td {
+  border-bottom: none;
+}
+
+.title-table tr:nth-child(even) td {
+  background: #fdf9f2;
+}
+
+.title-note {
+  font-size: 0.8rem !important;
+  color: #333;
+  padding: 8px 16px;
+  margin: 0 !important;
+  background: #fafafa;
+  border-top: 1px solid #f0ebe0;
+}
+
 /* ── ゲーム画面 ── */
 body.game-active { position: fixed; inset: 0; height: var(--vh100); overflow: hidden; }
 body.game-active header, body.game-active footer, body.game-active .sp-appbar, body.game-active .back-to-top { display: none !important; }

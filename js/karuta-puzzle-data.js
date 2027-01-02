@@ -1,6 +1,6 @@
 /* 百人一首パズル（karuta-puzzle.html）の和歌データ。歌は、サイト共通の js/hyakunin.json だけを使い、ここでは分けるだけで書きかえない。
    1首 … { n 番号, kana [5句のかな（読み札の表記。濁点・歴史的仮名遣いのまま）], kanji [5句の漢字まじり（ふりがなの HTML つき）], poet（ふりがなつき）, poetText, modern 現代語訳, theme 部立て（3D の景色の季節に使う） } */
-import { L, romaji } from './karuta-puzzle-text.js?20270102-05';
+import { L, romaji } from './karuta-puzzle-text.js?20270102-06';
 export const ALL = Array.from({ length: 100 }, (_, i) => i + 1);
 export const KU_NAME = L(['初句', '二句', '三句', '四句', '結句'], ['1st', '2nd', '3rd', '4th', '5th']), RHYTHM = L([...'五七五七七'], [...'57577']);
 export const plain = h => String(h || '').replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '');

@@ -1,6 +1,6 @@
 /* 百人一首パズルの出題と苦手札。
    苦手札の記録は、ほかのゲームと共通の js/karuta-analysis.js（record・weakList）だけを使う。ここから消すことはない。 */
-import { ALL, shuffle } from './karuta-puzzle-data.js?20270102-05';
+import { ALL, shuffle } from './karuta-puzzle-data.js?20270102-06';
 const KA = () => window.KarutaAnalysis;
 export const weakNums = () => { const k = KA(); return k && k.weakList ? k.weakList().map(x => Number(x.n)).filter(n => ALL.includes(n)) : []; };
 export const isWeak = n => weakNums().includes(n);

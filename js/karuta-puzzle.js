@@ -1,16 +1,17 @@
 /* 百人一首パズル（karuta-puzzle.html）の進行：スタート画面・出題・時間・完成・結果。
    和歌データ -data.js ／ 出題と苦手札 -deck.js ／ 得点と記録 -score.js ／ 盤面の部品 -stage.js ／ 音と紙ふぶき -fx.js ／ 3D の演出 -3d.js（始めてから読む）
    モード：-slide.js（計算は -solver.js）・-ku.js・-block.js・-rush.js。どれも { layout, hint, reset, destroy, … } を返し、ここへは api.move・miss・done で知らせる */
-import { EN, L, setRomaji, showRomaji } from './karuta-puzzle-text.js?20270102-05';
-import { loadSongs, song, isUpper } from './karuta-puzzle-data.js?20270102-05';
-import { makeDeck, recordSong, weakNums, isWeak } from './karuta-puzzle-deck.js?20270102-05';
-import { MODES, DIFFS, HINT_COST, songScore, starsOf, isOwn, rushScore, comboRate, bestOf, doneList, saveResult, clock } from './karuta-puzzle-score.js?20270102-05';
-import { SND, initAudio, setSound, loadPoem, readPoem, reading, stopVoice, sleep, wake, confetti, stopConfetti } from './karuta-puzzle-fx.js?20270102-05';
+import { EN, L, setRomaji, showRomaji } from './karuta-puzzle-text.js?20270102-06';
+import { loadSongs, song, isUpper } from './karuta-puzzle-data.js?20270102-06';
+import { makeDeck, recordSong, weakNums, isWeak } from './karuta-puzzle-deck.js?20270102-06';
+import { MODES, DIFFS, HINT_COST, songScore, starsOf, isOwn, rushScore, comboRate, bestOf, doneList, saveResult, clock } from './karuta-puzzle-score.js?20270102-06';
+import { SND, initAudio, setSound, loadPoem, readPoem, reading, stopVoice, sleep, wake, confetti, stopConfetti } from './karuta-puzzle-fx.js?20270102-06';
 import { gameViewport } from './game-viewport.js?20261226-03';
-import { createSlide } from './karuta-puzzle-slide.js?20270102-05';
-import { createKu } from './karuta-puzzle-ku.js?20270102-05';
-import { createBlock } from './karuta-puzzle-block.js?20270102-05';
-import { createRush } from './karuta-puzzle-rush.js?20270102-05';
+import * as rank from './karuta-puzzle-rank.js?20270102-06';
+import { createSlide } from './karuta-puzzle-slide.js?20270102-06';
+import { createKu } from './karuta-puzzle-ku.js?20270102-06';
+import { createBlock } from './karuta-puzzle-block.js?20270102-06';
+import { createRush } from './karuta-puzzle-rush.js?20270102-06';
 
 const $ = id => document.getElementById(id), CREATE = { slide: createSlide, ku: createKu, block: createBlock, time: createRush }, NAME = L({ slide: '文字スライド', ku: '句並べ替え', block: '文字ブロック', time: 'タイムアタック' }, { slide: 'Letter Slide', ku: 'Line Order', block: 'Letter Blocks', time: 'Time Attack' }), DIFF = L({ easy: 'やさしい', normal: 'ふつう', hard: 'むずかしい' }, { easy: 'Easy', normal: 'Normal', hard: 'Hard' }), LIMIT = 90;
 const HINT_TEXT = L({
@@ -47,7 +48,7 @@ $('pz-weak-open').addEventListener('click', () => KA() && KA().open({ lang: L('j
 function load3D() {
   if (opt.three === 'off' || no3D) { if (world) world.stop(); document.body.classList.remove('has-3d'); return; }
   if (world) { ready3D(); return; } if (worldWait) return;
-  worldWait = import('./karuta-puzzle-3d.js?20270102-05').then(m => { if (!G) return; world = m.createWorld($('pz-3d')); $('pz-3d').addEventListener('webglcontextlost', () => { no3D = true; if (world) world.stop(); world = null; document.body.classList.remove('has-3d'); if (G && G.phase === 'clear') drawClearPoem(); }); ready3D(); }).catch(() => { world = null; no3D = true; }).finally(() => { worldWait = null; });
+  worldWait = import('./karuta-puzzle-3d.js?20270102-06').then(m => { if (!G) return; world = m.createWorld($('pz-3d')); $('pz-3d').addEventListener('webglcontextlost', () => { no3D = true; if (world) world.stop(); world = null; document.body.classList.remove('has-3d'); if (G && G.phase === 'clear') drawClearPoem(); }); ready3D(); }).catch(() => { world = null; no3D = true; }).finally(() => { worldWait = null; });
 }
 function ready3D() { if (!world || !G || opt.three === 'off') return; document.body.classList.add('has-3d'); world.resize(); world.season(song(G.n).theme); world.lantern(G.solved.length); if (G.phase !== 'clear') world.hidePoem(); world.start(); }
 const use3D = () => !!world && document.body.classList.contains('has-3d');
@@ -108,7 +109,7 @@ function done() {
 function finishSong(gaveUp) { G.gaveUp = gaveUp; G.phase = 'finish'; G.wait = gaveUp ? 0 : 1.15; $('pz-peek').classList.add('hidden'); G.peek = 0; if (!gaveUp) SND.clear(); }
 function showClear() {
   const s = song(G.n), I = G.inst, own = isOwn({ gaveUp: G.gaveUp, hints: G.hints, misses: G.misses, limit: I.limit }), wasWeak = isWeak(G.n); recordSong(G.n, own); G.phase = 'clear'; G.streak = own ? G.streak + 1 : 0; G.bestStreak = Math.max(G.bestStreak, G.streak); let sc = 0, fresh = [];
-  if (!G.gaveUp) { sc = songScore({ diff: G.diff, sec: G.sec, moves: G.moves, par: I.par, cost: G.cost, misses: G.misses, missCost: I.missCost }); G.total += sc; G.solved.push(G.n); fresh = saveResult(G.mode, G.diff, { score: sc, time: G.cost ? null : Math.round(G.sec * 10) / 10, moves: G.cost ? null : G.moves, streak: G.streak, nums: [G.n], clears: 1 }); } else G.missed.push(G.n);
+  if (!G.gaveUp) { sc = songScore({ diff: G.diff, sec: G.sec, moves: G.moves, par: I.par, cost: G.cost, misses: G.misses, missCost: I.missCost }); G.total += sc; G.solved.push(G.n); fresh = saveResult(G.mode, G.diff, { score: sc, time: G.cost ? null : Math.round(G.sec * 10) / 10, moves: G.cost ? null : G.moves, streak: G.streak, nums: [G.n], clears: 1 }); rank.addScore(G.mode, sc); } else G.missed.push(G.n);
   const st = G.gaveUp ? 0 : starsOf(sc, G.diff), weakNote = !own ? L('この歌は、苦手札の記録に「できなかった」と残しました。', 'This poem was added to your weak-card record as missed.') : wasWeak && !isWeak(G.n) ? L('苦手札を、ひとつ克服しました！', 'One weak card overcome!') : '';
   $('pz-clear-poet').innerHTML = `<b>${L(`${G.n}番`, `No. ${G.n}`)}</b> ${s.poet}`; $('pz-clear-title').textContent = G.gaveUp ? L('答え', 'Answer') : L('完成', 'Complete'); $('pz-clear-kana').innerHTML = s.kanji.map((t, k) => `<span>${t}</span>${k === 2 ? '<br>' : ' '}`).join('') + (EN ? `<small class="pz-romaji">${romajiOf(G.n)}</small>` : ''); $('pz-clear-modern').textContent = s.modern;
   $('pz-clear-score').innerHTML = G.gaveUp ? `<p class="pz-note">${L('次は、最後まで並べてみましょう。', 'Try to finish it yourself next time.')}</p>` : `<p class="pz-stars" aria-label="${L(`星${st}つ`, `${st} stars`)}">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></p><p class="pz-points"><b>${sc.toLocaleString()}</b>${L('点', ' pts')}${fresh.includes('score') ? `<em>${L('自己最高', 'New best')}</em>` : ''}</p><p class="pz-nums">${L('時間', 'Time')} ${clock(G.sec)}${fresh.includes('time') ? `<em>${L('最速', 'Fastest')}</em>` : ''}　${L('手数', 'Moves')} ${G.moves}${fresh.includes('moves') ? `<em>${L('最少', 'Fewest')}</em>` : ''}　${L(`ヒント ${G.hints}回　連続 ${G.streak}首`, `Hints ${G.hints}　Streak ${G.streak}`)}</p>`; $('pz-clear-weak').textContent = weakNote; $('pz-clear-weak').classList.toggle('hidden', !weakNote); $('pz-clear-link').href = `${G.n}${L('', '_en')}.html`;
@@ -135,16 +136,18 @@ $('pz-restart').addEventListener('click', () => { if (!G) return; resume(); if (
 $('pz-quit').addEventListener('click', () => { if (G && G.mode === 'time' && G.solved.length) { resume(); timeUp(true); } else quit(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G && (G.phase === 'clear' || G.phase === 'result')) { sleep(); if (world) world.stop(); } else pause(); } else if (G && !G.paused) { wake(); if (use3D()) world.start(); } });
 window.addEventListener('pagehide', () => pause());
-function quit() { stopVoice(); wake(); stopConfetti($('pz-fx')); if (G && G.inst) G.inst.destroy(); G = null; if (world) { world.hidePoem(); world.stop(); } document.body.classList.remove('game-active', 'has-3d'); $('game-section').classList.add('hidden'); $('start-section').classList.remove('hidden'); ['pz-clear', 'pz-pause', 'pz-result', 'pz-count', 'pz-peek', 'pz-tips'].forEach(id => $(id).classList.add('hidden')); paintStart(); scrollTo(0, 0); }
+function quit() { const mode = G && G.mode; stopVoice(); wake(); stopConfetti($('pz-fx')); if (G && G.inst) G.inst.destroy(); G = null; if (world) { world.hidePoem(); world.stop(); } document.body.classList.remove('game-active', 'has-3d'); $('game-section').classList.add('hidden'); $('start-section').classList.remove('hidden'); ['pz-clear', 'pz-pause', 'pz-result', 'pz-count', 'pz-peek', 'pz-tips'].forEach(id => $(id).classList.add('hidden')); paintStart(); scrollTo(0, 0); if (mode) rank.finish(mode); }
 
 /* ── タイムアタックの結果 ── */
 function timeUp(stopped = false) {
   G.left = Math.max(0, G.left); G.phase = 'result'; G.inst.destroy(); G.inst = null; $('pz-count').classList.add('hidden'); SND.end(); const fresh = saveResult('time', G.diff, { score: G.total, solved: G.solved.length, streak: G.bestStreak, nums: [...new Set(G.solved)], clears: G.solved.length }), b = bestOf('time', G.diff) || {};
   const item = n => `<li><a href="${n}${L('', '_en')}.html" target="_blank" rel="noopener"><b>${n}</b><span>${song(n).kana.slice(0, 3).join(' ')}<br>${song(n).kana.slice(3).join(' ')}${EN ? `<small class="pz-romaji">${romajiOf(n)}</small>` : ''}</span></a></li>`, missed = [...new Set(G.missed)];
-  $('pz-result-title').textContent = stopped ? L('ここまでの結果', 'Your result so far') : L('時間です', 'Time’s up'); $('pz-result-body').innerHTML = `<p class="pz-points big"><b>${G.total.toLocaleString()}</b>${L('点', ' pts')}${fresh.includes('score') && G.total ? `<em>${L('自己最高', 'New best')}</em>` : ''}</p><p class="pz-nums">${L(`完成 ${G.solved.length}首　最大 ${G.bestStreak}連続`, `Poems ${G.solved.length}　Longest combo ${G.bestStreak}`)}</p><p class="pz-nums">${L(`最高得点 ${(b.score || 0).toLocaleString()}点・最多 ${b.solved || 0}首`, `Best score ${(b.score || 0).toLocaleString()}, most poems ${b.solved || 0}`)}</p>${missed.length ? `<h3>${L('もう一度おぼえたい歌', 'Poems to practice again')}</h3><ul class="pz-list">${missed.map(item).join('')}</ul>` : ''}${G.solved.length ? `<h3>${L('完成した歌', 'Poems completed')}</h3><ul class="pz-list">${G.solved.map(item).join('')}</ul>` : ''}`;
-  $('pz-result').classList.remove('hidden'); $('pz-result-body').scrollTop = 0; if (G.solved.length) { if (use3D()) world.burst(150); else confetti($('pz-fx')); } $('pz-again').focus({ preventScroll: true });
+  $('pz-result-title').textContent = stopped ? L('ここまでの結果', 'Your result so far') : L('時間です', 'Time’s up'); $('pz-result-body').innerHTML = `<p id="pz-rank-result" class="hidden" role="status"></p><p class="pz-points big"><b>${G.total.toLocaleString()}</b>${L('点', ' pts')}${fresh.includes('score') && G.total ? `<em>${L('自己最高', 'New best')}</em>` : ''}</p><p class="pz-nums">${L(`完成 ${G.solved.length}首　最大 ${G.bestStreak}連続`, `Poems ${G.solved.length}　Longest combo ${G.bestStreak}`)}</p><p class="pz-nums">${L(`最高得点 ${(b.score || 0).toLocaleString()}点・最多 ${b.solved || 0}首`, `Best score ${(b.score || 0).toLocaleString()}, most poems ${b.solved || 0}`)}</p>${missed.length ? `<h3>${L('もう一度おぼえたい歌', 'Poems to practice again')}</h3><ul class="pz-list">${missed.map(item).join('')}</ul>` : ''}${G.solved.length ? `<h3>${L('完成した歌', 'Poems completed')}</h3><ul class="pz-list">${G.solved.map(item).join('')}</ul>` : ''}`;
+  $('pz-result').classList.remove('hidden'); rank.addScore('time', G.total, G.solved.length, G.solved.length + missed.length); rank.finish('time'); $('pz-result-body').scrollTop = 0; if (G.solved.length) { if (use3D()) world.burst(150); else confetti($('pz-fx')); } $('pz-again').focus({ preventScroll: true });
 }
 $('pz-again').addEventListener('click', () => { stopConfetti($('pz-fx')); start('time'); }); $('pz-back').addEventListener('click', quit);
+const toRank = () => $('pz-rank').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('pz-rank-go').addEventListener('click', toRank); $('pz-result-rank').addEventListener('click', () => { quit(); toRank(); });
+rank.setup(NAME);
 
 paintStart(); document.querySelectorAll('.pz-mode').forEach(b => { b.disabled = true; });
 loadSongs().then(() => { loaded = true; document.querySelectorAll('.pz-mode').forEach(b => { b.disabled = false; }); }).catch(() => { $('pz-load').textContent = L('歌のデータを読み込めませんでした。通信を確かめて、ページを読み直してください。', 'The poems could not be loaded. Check your connection and reload the page.'); });

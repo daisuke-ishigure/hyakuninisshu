@@ -36,6 +36,8 @@ const KARUTA_FIREBASE_CONFIG = {
     // ── 状態 ─────────────────────────────────────────────────────────────
     let currentUser  = null;
     let currentNickname = null; // users/{uid}.nickname（未設定なら null）
+    let _authReady = false;     // ログインしているかどうかが分かったか
+    const _authListeners = [];  // 百人一首パズル（js/karuta-puzzle-rank.js）が使う
     let _pendingSave = null;    // 結果画面で未ログイン→ログイン後に自動保存
 
     // ── かるたゲーム 称号（累積スコア基準） ───────────────────────────────
@@ -85,6 +87,8 @@ const KARUTA_FIREBASE_CONFIG = {
             const el = document.getElementById('karuta-save-result');
             if (el) await _doSaveAndRender(el, user, params);
         }
+        _authReady = true;
+        _authListeners.forEach(fn => fn(user));
     });
 
     // ── Google ログイン / ログアウト ───────────────────────────────────────
@@ -686,7 +690,11 @@ const KARUTA_FIREBASE_CONFIG = {
         renderAuthArea,
         renderLeaderboard,
         renderSaveResult,
-        getUser: () => currentUser
+        getUser: () => currentUser,
+        // 画面を自分で作るゲーム用（百人一首パズル）。saveScore は保存できないとき例外を投げる
+        signIn: signInWithGoogle,
+        saveScore: async params => { if (!currentUser) throw new Error('not signed in'); await _saveGameScore(params); },
+        onAuth: fn => { _authListeners.push(fn); if (_authReady) fn(currentUser); }
     };
 
 })();
